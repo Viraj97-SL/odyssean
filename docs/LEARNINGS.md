@@ -36,6 +36,12 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Lesson: Test hostile nesting depth for every parser of untrusted input; prefer the stdlib event parser for text extraction
 - Tags: #python
 
+## 2026-12-12: Alembic autogenerate bakes in the dialect it ran on
+- Context: baseline migration (T17), generated against an empty SQLite database
+- What happened: Boolean `server_default=true()` was rendered as `sa.text('1')` and the custom `UtcDateTime` as a reference to `atalanta.storage.types`; the first would fail on PostgreSQL (boolean column, integer default) and the second ties the baseline to application code
+- Lesson: Treat autogenerate output as a draft: use `sa.true()`/`sa.false()` and plain SQLAlchemy types in migrations, and keep a test that diffs the migrated schema against the table metadata so drift is caught
+- Tags: #alembic #postgres
+
 ## Template
 ## YYYY-MM-DD: <short title>
 - Context:

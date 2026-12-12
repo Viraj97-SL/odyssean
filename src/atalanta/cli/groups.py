@@ -8,7 +8,12 @@ import typer
 
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
 from atalanta.cli.stub import not_implemented
+from atalanta.config.settings import load_settings
 from atalanta.reference.loader import ReferenceDataError, load_manifest, verify_integrity
+from atalanta.storage.engine import create_db_engine
+from atalanta.storage.migrate import upgrade_to_head
+
+SNAPSHOT_DIRNAME = "snapshots"
 
 SourceId = Annotated[str, typer.Argument(help="Source id, for example `adzuna`.")]
 
@@ -21,16 +26,35 @@ report_app = typer.Typer(help="Run reports.", no_args_is_help=True)
 reference_app = typer.Typer(help="Reference data status.", no_args_is_help=True)
 
 
+def _migrate() -> None:
+    """Shared body of `db init` and `db migrate`: both are idempotent upgrades to head."""
+    settings = load_settings()
+    engine = create_db_engine(settings)
+    try:
+        result = upgrade_to_head(engine, snapshot_dir=settings.data_dir / SNAPSHOT_DIRNAME)
+    except RuntimeError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE) from exc
+    finally:
+        engine.dispose()
+    if result.previous == result.current:
+        typer.echo(f"database is up to date (revision {result.current}).")
+        return
+    if result.snapshot is not None:
+        typer.echo(f"snapshot saved to {result.snapshot}")
+    typer.echo(f"database migrated from {result.previous or 'empty'} to {result.current}.")
+
+
 @db_app.command("init")
 def db_init() -> None:
-    """Create the schema in an empty database."""
-    not_implemented("db init", "T17")
+    """Create the schema in an empty database (a no-op once it exists)."""
+    _migrate()
 
 
 @db_app.command("migrate")
 def db_migrate() -> None:
-    """Upgrade the schema to the latest migration (idempotent)."""
-    not_implemented("db migrate", "T17")
+    """Upgrade the schema to the latest migration (idempotent; snapshots SQLite first)."""
+    _migrate()
 
 
 @sources_app.command("list")
