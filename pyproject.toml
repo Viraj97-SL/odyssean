@@ -106,6 +106,10 @@ ignore_missing_imports = true  # datasketch ships no type stubs or py.typed mark
 module = ["reportlab", "reportlab.*"]
 ignore_missing_imports = true  # reportlab ships no type stubs; dev-only synthetic CV tooling
 
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true  # no py.typed marker; used only for the PDF page count (C15)
+
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
