@@ -22,6 +22,7 @@ from odyssean.domain.errors import (
     ParseError,
     PolicyViolation,
     RateLimited,
+    ResponseTooLarge,
     SourceUnavailable,
 )
 from odyssean.domain.policy import RateLimit
@@ -173,7 +174,7 @@ async def test_oversized_response_maps_to_parse_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, content=b"x" * 3_000_000)
 
-    with pytest.raises(ParseError, match="larger than"):
+    with pytest.raises(ResponseTooLarge, match="larger than"):
         await _fetch(_client(handler))
 
 

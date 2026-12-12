@@ -274,3 +274,10 @@ async def test_undeclared_host_is_refused() -> None:
     connector = Rogue(SecretStr("k"))
     with pytest.raises(PolicyViolation):
         await _collect(connector, _ctx(connector, lambda r: _json({})))
+
+
+def test_adzuna_sends_no_where_filter() -> None:
+    """FR-13: `gb` is UK-only already; `where=United Kingdom` matched no jobs (0 results)."""
+    connector = AdzunaConnector(SecretStr("id"), SecretStr("key"))
+    _, params, _ = connector.request_for("data scientist", 1)
+    assert "where" not in params

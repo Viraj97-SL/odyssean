@@ -155,7 +155,10 @@ def exit_code(report: RunReport, policy: ExitPolicy) -> int:
 
 def _source_line(source: SourceReport) -> str:
     detail = f" - {source.reason}" if source.reason else ""
-    return f"  {source.source_id:<16} {source.status:<9} {source.postings:>5} postings{detail}"
+    return (
+        f"  {source.source_id:<16} {source.status:<9} {source.postings:>5} postings "
+        f"{source.duration_seconds:>7.1f}s{detail}"
+    )
 
 
 def render_summary(report: RunReport) -> str:

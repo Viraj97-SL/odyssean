@@ -1,5 +1,6 @@
 """FR-33, NFR-4 (AC-33): the run report names failed and skipped sources and sets the exit code."""
 
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -128,3 +129,20 @@ async def test_durations_are_recorded(engine: Engine) -> None:
     report = result.report
     assert report.duration_seconds >= 0
     assert report.finished_at - report.started_at == timedelta(seconds=report.duration_seconds)
+
+
+async def test_per_source_wall_time_is_in_the_summary_and_source_status(engine: Engine) -> None:
+    """FR-33: each source's wall time is shown, so runtime is attributable without inference."""
+    from sqlalchemy import select
+
+    from odyssean.storage.tables import source_status
+
+    result = await _mixed_run(engine)
+    summary = render_summary(result.report)
+    up_line = next(line for line in summary.splitlines() if line.lstrip().startswith("up"))
+    assert re.search(r"\d+\.\ds$", up_line.rstrip())
+    with engine.connect() as conn:
+        counts = conn.execute(
+            select(source_status.c.counts).where(source_status.c.source_id == "up")
+        ).scalar_one()
+    assert counts["duration_seconds"] >= 0

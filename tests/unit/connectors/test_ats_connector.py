@@ -14,7 +14,7 @@ from odyssean.connectors.ats.base import AtsConnector
 from odyssean.connectors.base import Connector, FetchContext
 from odyssean.connectors.http.client import HttpClient
 from odyssean.domain.employer import Employer, make_employer_id
-from odyssean.domain.errors import PolicyViolation, SourceUnavailable
+from odyssean.domain.errors import ParseError, PolicyViolation, ResponseTooLarge, SourceUnavailable
 from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
 from odyssean.domain.raw import RawPosting
 
@@ -159,6 +159,26 @@ async def test_missing_board_is_skipped_and_fetch_continues() -> None:
     assert len(postings) == 3
     assert ctx.stats.complete is False
     assert ctx.stats.incomplete_reasons == ["board not found: greenhouse/gone"]
+
+
+async def test_oversize_board_is_skipped_flagged_and_fetch_continues() -> None:
+    """FR-31: one board over the size cap loses only that employer, and lifecycle will not close."""
+    big = httpx.Response(200, content=b"x" * (11 * 1024 * 1024))
+    handler = _boards({"huge": big, "good": httpx.Response(200, text=PAYLOAD)})
+    ctx = _ctx(handler, [_employer("huge"), _employer("good")])
+    postings = await _collect(ctx)
+    assert len(postings) == 3
+    assert {p.payload["slug"] for p in postings} == {"good"}
+    assert ctx.stats.complete is False
+    assert ctx.stats.incomplete_reasons == ["response too large, board skipped: greenhouse/huge"]
+
+
+async def test_other_parse_errors_still_propagate() -> None:
+    """Only the size cap is skipped per board; a malformed payload still fails the source."""
+    handler = _boards({"acme": httpx.Response(200, text="not json")})
+    with pytest.raises(ParseError) as caught:
+        await _collect(_ctx(handler, [_employer("acme")]))
+    assert not isinstance(caught.value, ResponseTooLarge)
 
 
 async def test_source_down_propagates_for_the_runner_to_handle() -> None:
