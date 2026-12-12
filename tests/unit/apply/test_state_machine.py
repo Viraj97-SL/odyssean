@@ -6,7 +6,7 @@ from itertools import pairwise
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from sqlalchemy import Engine, create_engine, select, update
+from sqlalchemy import Engine, select, update
 
 from odyssean.apply.flow.machine import (
     RESUMABLE_STATES,
@@ -17,8 +17,9 @@ from odyssean.apply.flow.machine import (
     StateMachine,
     is_legal,
 )
-from odyssean.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.store.migrate import open_apply_store
 from odyssean.apply.store.tables import application_events, applications
+from odyssean.config.settings import Settings
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 APP = "app-1"
@@ -27,8 +28,7 @@ APP = "app-1"
 @pytest.fixture(scope="module")
 def engine(tmp_path_factory: pytest.TempPathFactory) -> Engine:
     root = tmp_path_factory.mktemp("sm")
-    eng = create_engine(f"sqlite:///{(root / 'apply.db').as_posix()}")
-    upgrade_apply_store(eng, snapshot_dir=root / "snap")
+    eng = open_apply_store(Settings(_env_file=None, data_dir=root / "data"))
     with eng.begin() as conn:
         conn.execute(
             applications.insert().values(

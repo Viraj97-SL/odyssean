@@ -1,7 +1,9 @@
-"""apply store baseline: applications, application_events, audit_log, ack
+"""apply tables in the CV store: applications, application_events, audit_log, ack
 
-Revision ID: a0001
-Revises:
+Revision ID: 0002
+Revises: 0001
+
+Folds the former apply-store history (baseline plus the nullable `audit_log.application_id`).
 """
 
 from collections.abc import Sequence
@@ -11,8 +13,8 @@ from alembic import op
 
 from odyssean.storage.types import UtcDateTime
 
-revision: str = "a0001"
-down_revision: str | None = None
+revision: str = "0002"
+down_revision: str | None = "0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -60,7 +62,7 @@ def upgrade() -> None:
     op.create_table(
         "audit_log",
         sa.Column("seq", sa.Integer(), autoincrement=True, nullable=False),
-        sa.Column("application_id", sa.String(length=64), nullable=False),
+        sa.Column("application_id", sa.String(length=64), nullable=True),
         sa.Column("event_type", sa.String(length=32), nullable=False),
         sa.Column("payload", sa.JSON(), nullable=False),
         sa.Column("prev_hash", sa.String(length=64), nullable=False),
@@ -86,4 +88,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    raise NotImplementedError("the apply store migrates forward only")
+    raise NotImplementedError("the CV store migrates forward only")

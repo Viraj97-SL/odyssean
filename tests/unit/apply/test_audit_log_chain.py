@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from sqlalchemy import Engine, create_engine, select, text, update
+from sqlalchemy import Engine, select, text, update
 
 from odyssean.apply.audit import (
     EVENT_TYPES,
@@ -18,16 +18,16 @@ from odyssean.apply.audit import (
     restrict_to_owner,
     value_hash,
 )
-from odyssean.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.store.migrate import open_apply_store
 from odyssean.apply.store.tables import applications, audit_log
+from odyssean.config.settings import Settings
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 APP = "app-1"
 
 
 def _engine(tmp_path: Path, name: str = "apply.db") -> Engine:
-    engine = create_engine(f"sqlite:///{(tmp_path / name).as_posix()}")
-    upgrade_apply_store(engine, snapshot_dir=tmp_path / "snap")
+    engine = open_apply_store(Settings(_env_file=None, data_dir=tmp_path / name))
     with engine.begin() as conn:
         conn.execute(
             applications.insert().values(

@@ -122,6 +122,7 @@ SNAPSHOT_SCRIPT: Final = r"""() => {
       accept: clip(el.getAttribute('accept')),
       max_length: el.maxLength > 0 ? el.maxLength : null,
       form_action: form ? clip(form.getAttribute('action')) : null,
+      tab_index: el.hasAttribute('tabindex') ? el.tabIndex : null,
       reasons: hiddenReasons(el),
       options,
     };
@@ -224,6 +225,7 @@ class SnapshotField(_Data):
     autocomplete: str = Field(max_length=MAX_TEXT_CHARS)
     accept: str = Field(max_length=MAX_TEXT_CHARS)
     max_length: int | None = Field(ge=1)
+    tab_index: int | None = None  # set only when the element has a tabindex attribute
     form_action: str | None = Field(max_length=MAX_TEXT_CHARS)
     reasons: tuple[str, ...]
     options: tuple[SnapshotOption, ...] = Field(max_length=MAX_OPTIONS)

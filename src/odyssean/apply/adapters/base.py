@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import ClassVar, Final, Protocol, runtime_checkable
 from urllib.parse import urlsplit
 
+from odyssean.apply.adapters.confirmation import ConfirmationRule, match_rule
 from odyssean.apply.allowlist import parse_url
 from odyssean.apply.hosts import FLOOR_HOSTS, normalise_host
 from odyssean.apply.mapping.rules import Rule
@@ -50,6 +51,9 @@ class AtsAdapter(Protocol):
 
     def detect_confirmation(self, url: str, page_text: str) -> str | None: ...
 
+    @property
+    def confirmation_rules(self) -> tuple[ConfirmationRule, ...]: ...
+
 
 # Bot-wall indicators shared by all adapters (FR-6): CSS selectors, evaluated by the fill layer.
 COMMON_CAPTCHA_INDICATORS: Final[tuple[str, ...]] = (
@@ -74,6 +78,8 @@ class BaseAdapter:
     api_schema_supported: ClassVar[bool] = False  # True for Greenhouse (`questions=true`)
     # Path shape of a hosted application page (assumption A2); groups are the ids it carries.
     url_path: ClassVar[re.Pattern[str] | None] = None
+    # Confirmation-page signals (A37): URL path shape plus text marker, per ATS.
+    confirmation_rules: ClassVar[tuple[ConfirmationRule, ...]] = ()
 
     def parse_application_url(self, url: str) -> tuple[str, ...] | None:
         """The ids in an application URL (e.g. board and job id), or None if it is not one.
@@ -96,8 +102,8 @@ class BaseAdapter:
         return ()
 
     def detect_confirmation(self, url: str, page_text: str) -> str | None:
-        """The rule id of a confirmation signal, or None. A37 implements it per ATS."""
-        return None
+        """The rule id of a confirmation signal (path shape and text marker), or None."""
+        return match_rule(self.confirmation_rules, url, page_text)
 
 
 MIN_FIXTURES: Final = 1
