@@ -1,4 +1,4 @@
-"""FR-10 (AC-10), FR-15, T-17: Hacker News "Who is hiring?" connector, on recorded fixtures."""
+"""FR-10 (AC-10), FR-15, T-17: Hacker News "Who is hiring?" connector, on synthetic fixtures."""
 
 import json
 from datetime import UTC, datetime
@@ -79,8 +79,10 @@ def test_pick_threads_takes_only_who_is_hiring() -> None:
 
 
 def test_parse_header_splits_company_role_location() -> None:
-    header = parse_header("Polaron | Senior Software Engineer | London, UK | HYBRID |<p>More text")
-    assert (header.company, header.title) == ("Polaron", "Senior Software Engineer")
+    header = parse_header(
+        "Lumenfield | Senior Software Engineer | London, UK | HYBRID |<p>More text"
+    )
+    assert (header.company, header.title) == ("Lumenfield", "Senior Software Engineer")
     assert header.location == "London, UK"
 
 
@@ -103,10 +105,10 @@ def test_parse_header_free_text_has_no_structure() -> None:
 async def test_yields_uk_top_level_comments_only() -> None:
     """FR-10: non-UK comments are not yielded; replies are never read."""
     postings, ctx, seen = await _run()
-    assert [p.company_name for p in postings] == ["Polaron", "Seeing Systems"]
+    assert [p.company_name for p in postings] == ["Lumenfield", "Tern Aerial"]
     first = postings[0]
     assert first.source == "hn_whos_hiring"
-    assert first.source_url == "https://news.ycombinator.com/item?id=50716990"
+    assert first.source_url == "https://news.ycombinator.com/item?id=50716901"
     assert first.title == "Senior Software Engineer"
     assert first.location_raw == "London, UK"
     assert first.posted_at_raw == "2026-12-01T16:24:49.000Z"

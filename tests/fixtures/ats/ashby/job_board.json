@@ -1,0 +1,99 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000c1",
+      "title": "Billing Operations Manager",
+      "department": "Finance",
+      "team": "Strategic Finance",
+      "employmentType": "FullTime",
+      "location": "London",
+      "shouldDisplayCompensationOnJobPostings": false,
+      "secondaryLocations": [
+        {
+          "location": "Ireland",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Ireland"
+            }
+          }
+        },
+        {
+          "location": "Australia",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Australia"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-12-07T21:17:13.445+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "address": {
+        "postalAddress": {
+          "addressCountry": "United Kingdom",
+          "addressLocality": "London"
+        }
+      },
+      "jobUrl": "https://jobs.ashby.test/quillbrook/00000000-0000-4000-8000-0000000000c1",
+      "applyUrl": "https://jobs.ashby.test/quillbrook/00000000-0000-4000-8000-0000000000c1/application",
+      "descriptionHtml": "<h2>About Quillbrook Audio</h2><p style=\"min-height:1.5em\">Quillbrook Audio is an invented company that makes voice tools. This paragraph was written for a test fixture and describes no real business. The role below is fiction too: you would improve our imaginary billing operations, working with finance and support on invoices, refunds and month-end close.</p><ul><li>Own invoicing quality</li></ul>",
+      "descriptionPlain": "ABOUT QUILLBROOK AUDIO\n\nQuillbrook Audio is an invented company that makes voice tools. This paragraph was written for a test fixture and describes no real business. The role below is fiction too: you would improve our imaginary billing operations, working with finance and support on invoices, refunds and month-end close.",
+      "compensation": {
+        "compensationTierSummary": null,
+        "scrapeableCompensationSalarySummary": null,
+        "compensationTiers": [],
+        "summaryComponents": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000c2",
+      "title": "Website Growth Engineer",
+      "department": "Engineering & Product",
+      "team": "Creative App",
+      "employmentType": "FullTime",
+      "location": "London",
+      "shouldDisplayCompensationOnJobPostings": false,
+      "secondaryLocations": [
+        {
+          "location": "Spain",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Spain"
+            }
+          }
+        },
+        {
+          "location": "United States",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "United States"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-11-09T14:33:55.263+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "address": {
+        "postalAddress": {
+          "addressCountry": "United Kingdom",
+          "addressLocality": "London"
+        }
+      },
+      "jobUrl": "https://jobs.ashby.test/quillbrook/00000000-0000-4000-8000-0000000000c2",
+      "applyUrl": "https://jobs.ashby.test/quillbrook/00000000-0000-4000-8000-0000000000c2/application",
+      "descriptionHtml": "<h2>About Quillbrook Audio</h2><p style=\"min-height:1.5em\">Quillbrook Audio is an invented company that makes voice tools. This paragraph was written for a test fixture and describes no real business. The role below is fiction too: you would improve our imaginary web growth experiments, working with finance and support on invoices, refunds and month-end close.</p><ul><li>Own invoicing quality</li></ul>",
+      "descriptionPlain": "ABOUT QUILLBROOK AUDIO\n\nQuillbrook Audio is an invented company that makes voice tools. This paragraph was written for a test fixture and describes no real business. The role below is fiction too: you would improve our imaginary web growth experiments, working with finance and support on invoices, refunds and month-end close.",
+      "compensation": {
+        "compensationTierSummary": null,
+        "scrapeableCompensationSalarySummary": null,
+        "compensationTiers": [],
+        "summaryComponents": []
+      }
+    }
+  ]
+}

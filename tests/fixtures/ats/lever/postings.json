@@ -1,0 +1,72 @@
+[
+  {
+    "additionalPlain": "Life at Marlowe\n \nWe want every Marlowe colleague to do their best work, so we plan around strengths rather than rigid ladders. We run quarterly planning weeks and keep meetings short.",
+    "additional": "<div>\n<h3><strong>Life at Marlowe</strong></h3>\n<p>We want every Marlowe colleague to do their best work, so we plan around strengths rather than rigid ladders.</p></div>",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "London, United Kingdom",
+      "team": "Administrative",
+      "allLocations": [
+        "London, United Kingdom"
+      ]
+    },
+    "createdAt": 1711403416463,
+    "descriptionPlain": "A Company Made Up For Tests\n \nMarlowe Systems is an invented company that makes logistics software; every word here was written for this project. We pretend to move parcels for imaginary retailers and measure how late they arrive.",
+    "description": "<div><strong><span style=\"font-size: 18px;\">A Company Made Up For Tests</span></strong></div><div>Marlowe Systems is an invented company that makes logistics software; every word here was written for this project. We pretend to move parcels for imaginary retailers.</div>",
+    "id": "00000000-0000-4000-8000-0000000000b1",
+    "lists": [
+      {
+        "text": "Operations Coordinator",
+        "content": "\n<li>Provide administrative support to a portfolio of teams across the business.</li>\n<li>Manage calendars in a fast-paced environment and prioritise commitments.</li>"
+      },
+      {
+        "text": "What We Value",
+        "content": "\n<li>Ability to adjust quickly and anticipate needs.</li>\n<li>Clear written communication.</li>"
+      }
+    ],
+    "text": "Operations Coordinator",
+    "country": "GB",
+    "workplaceType": "onsite",
+    "opening": "<div><strong><span style=\"font-size: 18px;\">A Company Made Up For Tests</span></strong></div><div>Marlowe Systems is an invented company that makes logistics software; every word here was written for this project.</div>",
+    "openingPlain": "A Company Made Up For Tests\n \nMarlowe Systems is an invented company that makes logistics software; every word here was written for this project.",
+    "descriptionBody": "<div><strong style=\"font-size: 18px;\">The Role</strong></div><div>Our coordinators keep the office calm and the calendars honest.</div>",
+    "descriptionBodyPlain": "The Role\n \nOur coordinators keep the office calm and the calendars honest.",
+    "hostedUrl": "https://jobs.lever.test/marlowe/00000000-0000-4000-8000-0000000000b1",
+    "applyUrl": "https://jobs.lever.test/marlowe/00000000-0000-4000-8000-0000000000b1/apply"
+  },
+  {
+    "additionalPlain": "Life at Marlowe\n \nWe want every Marlowe colleague to do their best work, so we plan around strengths rather than rigid ladders.",
+    "additional": "<div>\n<h3><strong>Life at Marlowe</strong></h3>\n<p>We want every Marlowe colleague to do their best work.</p></div>",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "London, United Kingdom",
+      "team": "Dev",
+      "allLocations": [
+        "London, United Kingdom"
+      ]
+    },
+    "createdAt": 1710188707256,
+    "descriptionPlain": "A Company Made Up For Tests\n \nMarlowe Systems is an invented company that makes logistics software; every word here was written for this project.",
+    "description": "<div><strong><span style=\"font-size: 18px;\">A Company Made Up For Tests</span></strong></div><div>Marlowe Systems is an invented company that makes logistics software; every word here was written for this project.</div>",
+    "id": "00000000-0000-4000-8000-0000000000b2",
+    "lists": [
+      {
+        "text": "Core Responsibilities",
+        "content": "\n<li>Design, build and maintain high-performance backend services.</li>\n<li>Review code and improve our deployment tooling.</li>"
+      },
+      {
+        "text": "Technologies We Use",
+        "content": "\n<li>Different backend languages, including Java, Rust and Python.</li>\n<li>PostgreSQL, Kafka and Kubernetes.</li>"
+      }
+    ],
+    "text": "Backend Software Engineer - Platform",
+    "country": "GB",
+    "workplaceType": "hybrid",
+    "opening": "<div><strong><span style=\"font-size: 18px;\">A Company Made Up For Tests</span></strong></div><div>Marlowe Systems is an invented company that makes logistics software; every word here was written for this project.</div>",
+    "openingPlain": "A Company Made Up For Tests\n \nMarlowe Systems is an invented company that makes logistics software; every word here was written for this project.",
+    "descriptionBody": "<div><strong style=\"font-size: 18px;\">The Role</strong></div><div>Backend engineers at Marlowe build the services that route imaginary parcels.</div>",
+    "descriptionBodyPlain": "The Role\n \nBackend engineers at Marlowe build the services that route imaginary parcels.",
+    "hostedUrl": "https://jobs.lever.test/marlowe/00000000-0000-4000-8000-0000000000b2",
+    "applyUrl": "https://jobs.lever.test/marlowe/00000000-0000-4000-8000-0000000000b2/apply"
+  }
+]

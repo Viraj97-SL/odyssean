@@ -211,7 +211,7 @@ def test_run_weekly_builds_the_snapshot_and_dry_runs_the_send(
     """run --weekly: pipeline, then snapshot; the fixture web is too small for any section."""
     monkeypatch.setattr(wiring, "make_http_client", lambda _s: RecordedWeb().client(fake_time))
     monkeypatch.setattr(wiring, "today", lambda: date(2026, 12, 12))
-    employer = ["employers", "add", "Anthropic", "--vendor", "greenhouse", "--slug", "anthropic"]
+    employer = ["employers", "add", "Larkspur AI", "--vendor", "greenhouse", "--slug", "larkspur"]
     assert runner.invoke(app, employer).exit_code == 0
     result = runner.invoke(app, ["run", "--weekly"])
     assert result.exit_code == 3  # fixture web has a handful of postings: no section clears
