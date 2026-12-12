@@ -1,0 +1,21 @@
+{
+  "documents": 13,
+  "entities": {
+    "address": 12,
+    "date_of_birth": 6,
+    "email": 24,
+    "ni_number": 12,
+    "person_name": 24,
+    "phone": 24,
+    "postcode": 12,
+    "url": 12
+  },
+  "file": "pii.jsonl",
+  "label_quality": "synthetic_known",
+  "offsets": "Python string indices (code points) into `text`, end exclusive",
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "sha256": "91e8a9cd535c38513a9c40183ec03c453c7c08bf365ebc26fd949d269167c7fb",
+  "stage": "pii",
+  "traps": 78
+}
