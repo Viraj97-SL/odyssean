@@ -25,17 +25,22 @@ logger = logging.getLogger("odyssean.connectors.search_api")
 
 HTTP_OK: Final = 200
 
-# One search per role family (every `RoleFamily` except `other`), UK-wide. Phrases are
-# deliberately plain so both engines' keyword matching returns the family's usual titles.
-ROLE_FAMILY_QUERIES: Final[dict[str, str]] = {
-    "ml_engineer": "machine learning engineer",
-    "data_scientist": "data scientist",
-    "ai_engineer": "AI engineer",
-    "data_engineer": "data engineer",
-    "research": "research scientist machine learning",
-    "mlops": "MLOps engineer",
-    "analyst": "data analyst",
-}
+# AI/ML-targeted searches, UK-wide. Phrases are deliberately plain so both engines' keyword
+# matching returns the usual titles. "data engineer" and "data analyst" were dropped: they spent
+# quota on non-AI/ML families (T81-yield2).
+SEARCH_QUERIES: Final[tuple[str, ...]] = (
+    "machine learning engineer",
+    "data scientist",
+    "AI engineer",
+    "research scientist machine learning",
+    "MLOps engineer",
+    "LLM engineer",
+    "generative AI engineer",
+    "applied scientist",
+    "NLP engineer",
+    "computer vision engineer",
+    "AI research engineer",
+)
 
 UNCONFIGURED_REASON: Final = "not configured: no credentials set, nothing was requested"
 SEARCH_REASON: Final = "keyword search window: absence from results does not mean a job closed"
@@ -103,7 +108,7 @@ class SearchApiConnector(ABC):
             return
         ctx.stats.mark_incomplete(SEARCH_REASON)
         seen: set[str] = set()
-        for query in ROLE_FAMILY_QUERIES.values():
+        for query in SEARCH_QUERIES:
             async for posting in self._query(ctx, query, seen):
                 yield posting
                 if ctx.cap_reached():

@@ -1,0 +1,176 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.test/larkspur/jobs/9100001001",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 9200001001,
+      "location": {
+        "name": "London, UK"
+      },
+      "metadata": [
+        {
+          "id": 7000001,
+          "name": "Location Type",
+          "value": "On-Site",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 9100001001,
+      "updated_at": "2026-12-10T15:06:58-05:00",
+      "requisition_id": "REQ-0001-01",
+      "title": "Account Executive, Clinics ",
+      "company_name": "Larkspur AI",
+      "first_published": "2026-12-03T04:14:38-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h2&gt;&lt;strong&gt;About Larkspur AI&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;Larkspur AI is a fictional company written for this test suite. We pretend to build planning software that helps small clinics schedule equipment and staff. Our imaginary team is a growing mix of engineers, designers and operators who like clear writing, small meetings and well-tested software. Nothing in this posting describes a real employer.&lt;/p&gt;&lt;/div&gt;&lt;h3&gt;&l",
+      "departments": [
+        {
+          "id": 7200001,
+          "name": "Sales",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 7100001,
+          "name": "London, UK",
+          "location": "GB",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.test/larkspur/jobs/9100001002",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 9200001002,
+      "location": {
+        "name": "London, UK; Ontario, CAN; Remote-Friendly, United States; Remote, Ireland"
+      },
+      "metadata": [
+        {
+          "id": 7000001,
+          "name": "Location Type",
+          "value": "On-Site",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 9100001002,
+      "updated_at": "2026-12-10T15:06:58-05:00",
+      "requisition_id": "PIP-00042",
+      "title": "Larkspur Fellows Programme, Safety & Reliability",
+      "company_name": "Larkspur AI",
+      "first_published": "2026-04-09T20:28:23-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h2&gt;&lt;strong&gt;About Larkspur AI&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;Larkspur AI is a fictional company written for this test suite. We pretend to build planning software that helps small clinics schedule equipment and staff. Our imaginary team is a growing mix of engineers, designers and operators who like clear writing, small meetings and well-tested software. Nothing in this posting describes a real employer.&lt;/p&gt;&lt;/div&gt;&lt;h3&gt;&l",
+      "departments": [
+        {
+          "id": 7200002,
+          "name": "Research & Engineering",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 7100002,
+          "name": "British Columbia, CA",
+          "location": "CA",
+          "child_ids": [],
+          "parent_id": null
+        },
+        {
+          "id": 7100001,
+          "name": "London, UK",
+          "location": "GB",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.test/larkspur/jobs/9100001003",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 9200001003,
+      "location": {
+        "name": "London, UK"
+      },
+      "metadata": [
+        {
+          "id": 7000001,
+          "name": "Location Type",
+          "value": "On-Site",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 9100001003,
+      "updated_at": "2026-12-10T15:06:58-05:00",
+      "requisition_id": "REQ-0002-01",
+      "title": "Solutions Architect, Education (Public Sector)",
+      "company_name": "Larkspur AI",
+      "first_published": "2026-12-07T06:10:40-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h2&gt;&lt;strong&gt;About Larkspur AI&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;Larkspur AI is a fictional company written for this test suite. We pretend to build planning software that helps small clinics schedule equipment and staff. Our imaginary team is a growing mix of engineers, designers and operators who like clear writing, small meetings and well-tested software. Nothing in this posting describes a real employer.&lt;/p&gt;&lt;/div&gt;&lt;h3&gt;&l",
+      "departments": [
+        {
+          "id": 7200003,
+          "name": "Solutions",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 7100001,
+          "name": "London, UK",
+          "location": "GB",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    }
+  ],
+  "meta": {
+    "total": 3
+  }
+}

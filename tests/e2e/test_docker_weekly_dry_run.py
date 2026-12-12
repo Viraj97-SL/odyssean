@@ -47,6 +47,14 @@ def test_image_is_slim_uv_based_and_runs_as_a_numeric_non_root_user() -> None:
     assert re.fullmatch(r"[1-9]\d*(:[1-9]\d*)?", user), "USER must be a numeric non-root id"
 
 
+def test_weekly_seeds_employers_after_migrate_and_before_the_run() -> None:
+    """A fresh DB has no employers, so every ATS connector would fetch nothing (T78)."""
+    migrate = WEEKLY.index("odyssean db migrate")
+    seed = WEEKLY.index("odyssean employers seed")
+    run = WEEKLY.index("exec odyssean run --weekly")
+    assert migrate < seed < run
+
+
 def test_entrypoint_runs_the_weekly_command_and_sends_only_when_asked() -> None:
     assert 'ENTRYPOINT ["odyssean-weekly"]' in DOCKERFILE
     assert "odyssean db migrate" in WEEKLY

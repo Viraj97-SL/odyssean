@@ -19,7 +19,7 @@ from odyssean.storage.tables import metadata, sponsor
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 CSV_PATH = (
-    "/media/6b1bbe9432c9f5eec411ede7/SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-11.csv"
+    "/media/0123456789abcdef01234567/SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-01.csv"
 )
 
 

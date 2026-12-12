@@ -161,6 +161,9 @@ def _breakdown_builder(
     return build
 
 
+HEADLINE_ROWS_FIT = 3  # rows that fit at full type size
+
+
 def _headline(data: SnapshotData, notes: SnapshotNotes, size: CanvasSize) -> Figure | None:
     frame = Frame(size, data, notes, "This week in UK AI/ML hiring", f"ISO week {data.week}")
     ax = frame.content_axes(axis_pad_px=0)
@@ -169,7 +172,7 @@ def _headline(data: SnapshotData, notes: SnapshotNotes, size: CanvasSize) -> Fig
     ax.set_ylim(0, 1)
     combined = data.salary[0] if data.salary else None
     rows = _headline_rows(data, combined)
-    s = frame.s
+    s = frame.s * HEADLINE_ROWS_FIT / len(rows)  # more rows, smaller type
     for i, (label, value, detail) in enumerate(rows):
         row_h = 1 / len(rows)
         top = 1 - i * row_h
@@ -212,13 +215,17 @@ def _headline(data: SnapshotData, notes: SnapshotNotes, size: CanvasSize) -> Fig
 
 def _headline_rows(data: SnapshotData, salary: SalaryStat | None) -> list[tuple[str, str, str]]:
     if data.n_postings is None:
-        postings = ("New postings this week", SUPPRESSED_TEXT, f"Fewer than {data.min_cell}")
+        postings = ("Open roles this week", SUPPRESSED_TEXT, f"Fewer than {data.min_cell}")
     else:
         postings = (
-            "New postings this week",
+            "Open roles this week",
             f"{data.n_postings:,}",
             _delta_text(data.n_postings, data.n_postings_prev_week),
         )
+    if data.n_new is None:
+        new = ("New this week", SUPPRESSED_TEXT, f"Fewer than {data.min_cell}")
+    else:
+        new = ("New this week", f"{data.n_new:,}", _delta_text(data.n_new, data.n_new_prev_week))
     if salary is None or salary.suppressed or salary.median is None:
         pay = ("Median advertised salary", SUPPRESSED_TEXT, f"Fewer than {data.min_cell} with pay")
     else:
@@ -238,7 +245,7 @@ def _headline_rows(data: SnapshotData, salary: SalaryStat | None) -> list[tuple[
             pct(sponsor.share),
             f"n={sponsor.n_known:,} with a known employer",
         )
-    return [postings, pay, lic]
+    return [postings, new, pay, lic]
 
 
 def _delta_text(now: int, before: int | None) -> str:

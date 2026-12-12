@@ -1,4 +1,4 @@
-"""FR-6, AC-6: the Greenhouse connector against the recorded board payload."""
+"""FR-6, AC-6: the Greenhouse connector against the synthetic board payload."""
 
 import json
 from datetime import UTC, datetime
@@ -17,10 +17,10 @@ FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "ats" / "greenhouse
 PAYLOAD = (FIXTURE / "board_jobs.json").read_text(encoding="utf-8")
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 EMPLOYER = Employer(
-    employer_id=make_employer_id("Anthropic", "greenhouse", "anthropic"),
-    name="Anthropic",
+    employer_id=make_employer_id("Larkspur AI", "greenhouse", "larkspur"),
+    name="Larkspur AI",
     ats_vendor="greenhouse",
-    board_slug="anthropic",
+    board_slug="larkspur",
 )
 
 
@@ -59,7 +59,7 @@ async def test_maps_every_posting_with_structured_fields() -> None:
     assert [p.source_job_id for p in postings] == [str(j["id"]) for j in source]
     first = postings[0]
     assert first.source == "greenhouse"
-    assert first.company_name == "Anthropic"
+    assert first.company_name == "Larkspur AI"
     assert first.title == source[0]["title"]
     assert first.source_url == source[0]["absolute_url"]
     assert first.location_raw == source[0]["location"]["name"]
@@ -79,7 +79,7 @@ async def test_one_request_only_to_the_declared_host() -> None:
     """One board is one GET (content=true, no pagination); no board-name lookup."""
     _, seen = await _fetch()
     assert [str(r.url) for r in seen] == [
-        "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs?content=true"
+        "https://boards-api.greenhouse.io/v1/boards/larkspur/jobs?content=true"
     ]
 
 

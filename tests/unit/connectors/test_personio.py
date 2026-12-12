@@ -1,4 +1,4 @@
-"""FR-7, AC-7, FR-14, T-25, T-07: the Personio XML connector, replayed from recorded fixtures."""
+"""FR-7, AC-7, FR-14, T-25, T-07: the Personio XML connector, replayed from synthetic fixtures."""
 
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -22,7 +22,7 @@ Handler = Callable[[httpx.Request], httpx.Response]
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 
 
-def _employer(slug: str = "personio", name: str = "Personio") -> Employer:
+def _employer(slug: str = "northwind", name: str = "Northwind Robotics") -> Employer:
     return Employer(
         employer_id=make_employer_id(name, "personio", slug),
         name=name,
@@ -78,19 +78,19 @@ async def test_parses_title_location_department_and_url() -> None:
     assert len(postings) == 3
     first = postings[0]
     assert first.source == "personio"
-    assert first.source_job_id == "2919711"
-    assert first.title == "(Associate) Account Manager - Medium Business DACH (d/f/m)"
-    assert first.company_name == "Personio"
+    assert first.source_job_id == "7100201"
+    assert first.title == "(Junior) Field Service Engineer - Warehouse Robotics (d/f/m)"
+    assert first.company_name == "Northwind Robotics"
     assert first.location_raw == "Berlin | Munich"
-    assert first.payload["department"] == "Go to Market"
-    assert first.source_url == "https://personio.jobs.personio.de/job/2919711"
+    assert first.payload["department"] == "Field Operations"
+    assert first.source_url == "https://northwind.jobs.personio.de/job/7100201"
     assert first.employment_type_raw == "full-time"
     assert first.posted_at_raw == "2026-12-03T10:48:56+00:00"
     assert first.salary_min is None
     assert first.salary_max is None
     assert first.salary_currency is None
     assert ctx.stats.complete is True
-    assert [(u.host, u.path) for u in requested] == [("personio.jobs.personio.de", "/xml")]
+    assert [(u.host, u.path) for u in requested] == [("northwind.jobs.personio.de", "/xml")]
 
 
 async def test_requests_english_and_records_the_language() -> None:
@@ -109,7 +109,7 @@ async def test_requests_english_and_records_the_language() -> None:
 async def test_description_is_html_from_the_combined_body() -> None:
     postings = await _collect(_ctx(_xml(FEED_EN)))
     assert all(p.description and "<p>" in p.description for p in postings)
-    assert "impact at Personio" in str(postings[0].description)
+    assert "impact at Northwind" in str(postings[0].description)
 
 
 async def test_feed_without_descriptions_gives_none_not_an_empty_string() -> None:
@@ -152,14 +152,14 @@ async def test_position_without_id_or_name_raises_a_parse_error() -> None:
 async def test_unknown_tenant_is_skipped_and_marks_the_fetch_incomplete() -> None:
     ctx = _ctx(lambda r: httpx.Response(404, text="Not Found"))
     assert await _collect(ctx) == []
-    assert ctx.stats.incomplete_reasons == ["board not found: personio/personio"]
+    assert ctx.stats.incomplete_reasons == ["board not found: personio/northwind"]
     assert ctx.stats.complete is False
 
 
 async def test_empty_feed_marks_the_fetch_incomplete() -> None:
     ctx = _ctx(_xml('<?xml version="1.0"?><workzag-jobs></workzag-jobs>'))
     assert await _collect(ctx) == []
-    assert ctx.stats.incomplete_reasons == ["empty board: personio/personio"]
+    assert ctx.stats.incomplete_reasons == ["empty board: personio/northwind"]
 
 
 async def test_server_error_propagates_for_the_runner() -> None:

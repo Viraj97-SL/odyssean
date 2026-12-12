@@ -19,7 +19,7 @@ from odyssean.delivery.models import Attachment, OutgoingEmail
 from odyssean.domain.errors import OdysseanError
 from odyssean.snapshot.attribution import BRAND, BRAND_LINE, SnapshotNotes
 from odyssean.snapshot.models import SnapshotData
-from odyssean.snapshot.summary import Section, build_sections, headline
+from odyssean.snapshot.summary import Section, build_sections, headline, withheld_titles
 
 LINKEDIN_FILENAME: Final = "linkedin.txt"
 _ENV_ARGS: Final = {
@@ -57,6 +57,7 @@ def _context(data: SnapshotData, notes: SnapshotNotes) -> dict[str, object]:
         "brand_line": BRAND_LINE,
         "headline": headline(data),
         "sections": build_sections(data),
+        "withheld": withheld_titles(data),
         "methodology": notes.methodology.text,
         "noncommercial": notes.noncommercial_statement,
         "sources_footer": notes.footer(),

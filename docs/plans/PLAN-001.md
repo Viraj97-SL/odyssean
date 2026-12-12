@@ -44,7 +44,7 @@ Not carried over from v0.x: LangGraph agents, Tailor, Matchmaker, ChromaDB, `scr
 
 ## 3. Data and API changes
 - **Tables (SQLAlchemy Core, Alembic migrations):** `raw_posting` (PII-stripped payload JSON, fetch id, retention date), `job` (clean, canonical schema v1), `job_enrichment` (curated, versioned with provenance), `reject`, `run`, `source_status`, `employer`, `sponsor`, `dedup_merge`, `snapshot_manifest`. Each layer is rebuildable from the one below (FR-28).
-- **Configuration (env, `ODYSSEAN_` prefix, all in `.env.example`):** `DATABASE_URL`, `DATA_DIR`, `RAW_RETENTION_DAYS` (90), `SNAPSHOT_USE` (unset by default; `noncommercial` to include `aggregate_noncommercial` sources), `SNAPSHOT_MIN_CELL` (20), `SNAPSHOT_MIN_TOTAL` (200), `LLM_MAX_CALLS_PER_RUN`, `LLM_MAX_COST_USD_PER_RUN` (1.00), `FEATURES_CV_TAILORING` (false), per-connector keys (Adzuna, Reed) and SMTP/Resend settings.
+
 - **Public interfaces:** `Connector` protocol and `SourcePolicy` (SPEC-001 8.2, with the `publication` field from ADR-0002), the CLI in 8.3, the run report JSON, the snapshot manifest JSON, the golden-set file format (silver plus sanity subsets).
 - **Breaking vs the old repo:** none; the old repo and its Railway DB are untouched. History is not imported by default (SPEC-001 question 4).
 

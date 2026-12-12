@@ -1,0 +1,66 @@
+{
+  "id": 50716606,
+  "author": "whoishiring",
+  "title": "Ask HN: Who is hiring? (December 2026)",
+  "created_at": "2026-12-01T16:01:40.000Z",
+  "type": "story",
+  "story_id": 50716606,
+  "parent_id": null,
+  "url": null,
+  "children": [
+    {
+      "id": 50716901,
+      "author": "example_poster_1",
+      "created_at": "2026-12-01T16:24:49.000Z",
+      "created_at_i": 1796142289,
+      "parent_id": 50716606,
+      "story_id": 50716606,
+      "type": "comment",
+      "text": "Lumenfield | Senior Software Engineer | London, UK | HYBRID |<p><a href=\"https:&#x2F;&#x2F;lumenfield.example&#x2F;careers\" rel=\"nofollow\">https:&#x2F;&#x2F;lumenfield.example&#x2F;careers</a><p>Lumenfield is an invented company that analyses images of ceramic samples.<p>We pretend to use machine learning to quantify grain structure and link it to process records, so that imaginary manufacturers can see which steps produce strong parts and which don’t.<p>We’re a made-up team of 12 spanning materials science, ML and software. Since raising a fictional $5M seed round, we’ve deployed with two pretend customers.<p>Email jobs@example.com or find me on HN as example_poster_1; Slack @example_poster_1.",
+      "children": [
+        {
+          "id": 1,
+          "author": "example_replier",
+          "text": "a reply, ignored",
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": 50725902,
+      "author": "example_poster_2",
+      "created_at": "2026-12-02T06:44:35.000Z",
+      "created_at_i": 1796193875,
+      "parent_id": 50716606,
+      "story_id": 50716606,
+      "type": "comment",
+      "text": "Tern Aerial | Software Engineering Intern (OCaml) | London, UK | ONSITE | £2,500-£3,000&#x2F;month<p>We build imaginary autonomous drones and the software that flies them in swarms.<p>Our flight code is mostly OCaml, with Python for perception and TypeScript for dashboards.<p>Prior OCaml helps, and so does functional programming in another language. We are hiring people based in the UK.<p>Apply: <a href=\"https:&#x2F;&#x2F;tern-aerial.example&#x2F;jobs&#x2F;intern\">https:&#x2F;&#x2F;tern-aerial.example&#x2F;jobs&#x2F;in...</a><p>Questions? Contact Jane Doe, our recruiter. Phone +44 20 7946 0000.",
+      "children": [
+        {
+          "id": 1,
+          "author": "example_replier",
+          "text": "a reply, ignored",
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": 50724903,
+      "author": "example_poster_3",
+      "created_at": "2026-12-02T04:16:33.000Z",
+      "created_at_i": 1796184993,
+      "parent_id": 50716606,
+      "story_id": 50716606,
+      "type": "comment",
+      "text": "BRICKWRIGHT | <a href=\"https:&#x2F;&#x2F;brickwright.example&#x2F;\" rel=\"nofollow\">https:&#x2F;&#x2F;brickwright.example&#x2F;</a> | Rotterdam, The Netherlands | Full Time | Onsite<p>We make imaginary robots that lay bricks on building sites.<p>There&#x27;s plenty of vapourware in robotics, so in this made-up story we are deploying robots across several sites today. Help us build things that last.<p>We are hiring several experienced software engineers. Problems you could work on:<p>- Syncing telemetry from robots that spend long stretches without a connection",
+      "children": [
+        {
+          "id": 1,
+          "author": "example_replier",
+          "text": "a reply, ignored",
+          "children": []
+        }
+      ]
+    }
+  ]
+}

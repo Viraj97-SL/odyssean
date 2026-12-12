@@ -12,6 +12,8 @@
 {% for line in section.lines %}    <li>{{ line }}</li>
 {% endfor %}  </ul>
 {% endfor %}
+{% if withheld %}  <p style="margin:18px 0 0;color:#52514e;line-height:1.5;">Not shown this week, because every figure was under the minimum of postings: {{ withheld | join(", ") }}.</p>
+{% endif %}
   <h2 style="margin:24px 0 6px;font:700 16px Arial,sans-serif;border-top:1px solid #c3c2b7;padding-top:12px;">Method</h2>
   <p style="margin:0 0 10px;line-height:1.5;">{{ methodology }}</p>
 {% if noncommercial %}  <p style="margin:0 0 10px;line-height:1.5;">{{ noncommercial }}</p>

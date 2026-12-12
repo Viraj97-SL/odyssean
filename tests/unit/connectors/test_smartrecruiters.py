@@ -1,4 +1,4 @@
-"""FR-7, AC-7, FR-14, T-25: the SmartRecruiters connector, replayed from recorded fixtures."""
+"""FR-7, AC-7, FR-14, T-25: the SmartRecruiters connector, replayed from synthetic fixtures."""
 
 import json
 from collections.abc import Callable
@@ -20,10 +20,10 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "ats" / "smartrecr
 Handler = Callable[[httpx.Request], httpx.Response]
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 EMPLOYER = Employer(
-    employer_id=make_employer_id("SmartRecruiters", "smartrecruiters", "smartrecruiters"),
-    name="SmartRecruiters",
+    employer_id=make_employer_id("Cobalt Harbour", "smartrecruiters", "cobalt-harbour"),
+    name="Cobalt Harbour",
     ats_vendor="smartrecruiters",
-    board_slug="smartrecruiters",
+    board_slug="cobalt-harbour",
 )
 
 
@@ -78,13 +78,13 @@ async def test_parses_title_location_department_and_url() -> None:
     first = postings[0]
     assert first.source == "smartrecruiters"
     assert first.source_job_id == "744000164793960"
-    assert first.title == "Senior Engineering Operations Specialist (Delivery Coaching)"
-    assert first.company_name == "SmartRecruiters"
+    assert first.title == "Staff Platform Reliability Engineer (Observability)"
+    assert first.company_name == "Cobalt Harbour"
     assert first.location_raw is not None
     assert "Poland" in first.location_raw
     assert first.payload["department"] == "Engineering"
     assert first.source_url is not None
-    assert first.source_url.startswith("https://jobs.smartrecruiters.com/smartrecruiters/")
+    assert first.source_url.startswith("https://jobs.smartrecruiters.com/cobalt-harbour/")
     assert first.workplace_type_raw == "remote"
     assert first.employment_type_raw == "Full-time"
     assert first.description

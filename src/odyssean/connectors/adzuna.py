@@ -25,7 +25,7 @@ SOURCE_ID: Final = "adzuna"
 SEARCH_URL: Final = "https://api.adzuna.com/v1/api/jobs/gb/search"
 MAX_DAYS_OLD: Final = 14
 PAGE_SIZE: Final = 50  # Adzuna's maximum results_per_page
-MAX_PAGES: Final = 3
+MAX_PAGES: Final = 4
 
 POLICY: Final = SourcePolicy(
     source_id=SOURCE_ID,
@@ -78,7 +78,6 @@ class AdzunaConnector(SearchApiConnector):
             "app_key": self._app_key.get_secret_value(),
             "results_per_page": str(PAGE_SIZE),
             "what": query,
-            "where": "United Kingdom",
             "sort_by": "date",
             "max_days_old": str(MAX_DAYS_OLD),
             "content-type": "application/json",
