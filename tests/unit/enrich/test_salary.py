@@ -6,8 +6,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from atalanta.config.settings import SalarySettings, Settings
 from atalanta.domain.job import SalaryPeriod, SalarySource
 from atalanta.enrich.salary import ExtractedSalary, extract_salary
+from atalanta.enrich.salary_annual import AnnualSalary, annualise_salary
 
 D = Decimal
 Y, DAY, HOUR, MONTH = SalaryPeriod.YEAR, SalaryPeriod.DAY, SalaryPeriod.HOUR, SalaryPeriod.MONTH
@@ -171,3 +173,106 @@ def test_structured_total(low: Decimal | None, high: Decimal | None, text: str) 
     result = extract_salary(salary_min=low, salary_max=high, text=text)
     if result.minimum is not None and result.maximum is not None:
         assert 0 <= result.minimum <= result.maximum
+
+
+# ---------------------------------------------------------------------------------------------
+# T51: normalisation to annual GBP
+# ---------------------------------------------------------------------------------------------
+
+CONFIG = SalarySettings()  # 220 working days of 7.5 hours (v0.x constants)
+
+
+def _annual(
+    text: str, settings: SalarySettings = CONFIG, *, uk_source: bool = True
+) -> AnnualSalary:
+    return annualise_salary(_text(text), settings, uk_source=uk_source)
+
+
+def test_ac23_annual_gbp_ranges() -> None:
+    """AC-23: day, bare-k and hourly examples become annual GBP; no pay stays null."""
+    day = _annual("GBP 400-500 per day")
+    assert (day.annual_gbp_min, day.annual_gbp_max) == (D(88_000), D(110_000))
+    year = _annual("50-60k")
+    assert (year.annual_gbp_min, year.annual_gbp_max) == (D(50_000), D(60_000))
+    hour = _annual("30 per hour")
+    assert (hour.annual_gbp_min, hour.annual_gbp_max) == (D(49_500), D(49_500))
+    none = _annual("Competitive salary")
+    assert (none.annual_gbp_min, none.annual_gbp_max) == (None, None)
+
+
+def test_missing_currency_assumed_gbp_for_uk_sources_and_recorded() -> None:
+    """FR-23, PLAN s12 item 15: an unstated currency is GBP for UK sources, recorded."""
+    uk = _annual("50-60k")
+    assert uk.annual_gbp_min == D(50_000)
+    assert "currency_assumed_gbp" in uk.provenance["assumptions"]
+    elsewhere = _annual("50-60k", uk_source=False)
+    assert (elsewhere.annual_gbp_min, elsewhere.annual_gbp_max) == (None, None)
+    assert elsewhere.provenance["status"] == "currency_missing"
+
+
+def test_stated_gbp_has_no_assumption() -> None:
+    """FR-23: a stated currency is not recorded as an assumption."""
+    assert _annual("£60,000").provenance["assumptions"] == []
+
+
+def test_normalisation_constants_from_config() -> None:
+    """FR-23: day and hour conversion constants come from configuration, not code."""
+    custom = SalarySettings(working_days_per_year=200, hours_per_day=Decimal(8))
+    assert _annual("£500 per day", custom).annual_gbp_min == D(100_000)
+    assert _annual("£50 per hour", custom).annual_gbp_min == D(80_000)
+    assert _annual("£4,000 per month", custom).annual_gbp_min == D(48_000)
+    assert _annual("£500 per day").annual_gbp_min == D(110_000)
+
+
+def test_constants_read_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """FR-23, FR-46: the constants are reachable as ATALANTA_SALARY_* variables."""
+    monkeypatch.setenv("ATALANTA_SALARY_WORKING_DAYS_PER_YEAR", "200")
+    monkeypatch.setenv("ATALANTA_SALARY_FX_TO_GBP", '{"USD": "0.8"}')
+    configured = Settings(_env_file=None).salary
+    assert configured.working_days_per_year == 200
+    assert configured.fx_to_gbp == {"USD": D("0.8")}
+
+
+def test_foreign_currency_needs_configured_rate() -> None:
+    """FR-23: no invented exchange rates; a non-GBP salary is converted only with a set rate."""
+    unconfigured = _annual("$120k-150k")
+    assert (unconfigured.annual_gbp_min, unconfigured.annual_gbp_max) == (None, None)
+    assert unconfigured.provenance["status"] == "no_fx_rate"
+    rated = _annual("$120k-150k", SalarySettings(fx_to_gbp={"USD": D("0.8")}))
+    assert (rated.annual_gbp_min, rated.annual_gbp_max) == (D(96_000), D(120_000))
+    assert rated.provenance["fx_rate"] == "0.8"
+
+
+def test_unknown_period_gives_no_annual_figure() -> None:
+    """FR-23: a salary with an unknown period is kept as posted but never annualised."""
+    result = annualise_salary(
+        ExtractedSalary(D(700), D(800), "GBP", SalaryPeriod.UNKNOWN, STRUCT), CONFIG
+    )
+    assert (result.annual_gbp_min, result.annual_gbp_max) == (None, None)
+    assert result.provenance["status"] == "unknown_period"
+
+
+def test_one_sided_ranges_stay_one_sided() -> None:
+    """FR-23: 'up to' and 'from' keep their open end as null."""
+    up_to = _annual("Up to £70k")
+    assert (up_to.annual_gbp_min, up_to.annual_gbp_max) == (None, D(70_000))
+    from_ = _annual("From £600 per day")
+    assert (from_.annual_gbp_min, from_.annual_gbp_max) == (D(132_000), None)
+
+
+@given(
+    st.integers(min_value=50, max_value=3_000),
+    st.integers(min_value=50, max_value=3_000),
+    st.sampled_from([SalaryPeriod.DAY, SalaryPeriod.HOUR, SalaryPeriod.MONTH, SalaryPeriod.YEAR]),
+)
+def test_annualisation_is_monotonic_and_ordered(a: int, b: int, period: SalaryPeriod) -> None:
+    """FR-23 property: larger amounts never give smaller annual figures; min stays <= max."""
+    low, high = sorted((a, b))
+    lower = annualise_salary(ExtractedSalary(D(low), D(low), "GBP", period, TEXT), CONFIG)
+    upper = annualise_salary(ExtractedSalary(D(low), D(high), "GBP", period, TEXT), CONFIG)
+    assert lower.annual_gbp_min is not None
+    assert upper.annual_gbp_min is not None
+    assert upper.annual_gbp_max is not None
+    assert upper.annual_gbp_min <= upper.annual_gbp_max
+    assert lower.annual_gbp_max is not None
+    assert lower.annual_gbp_max <= upper.annual_gbp_max

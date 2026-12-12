@@ -7,6 +7,7 @@ Nested settings use a single underscore, so `snapshot.use` is `ATALANTA_SNAPSHOT
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
 
@@ -34,6 +35,18 @@ class SnapshotSettings(BaseModel):
     # FR-40: no default, so the publication gate fails closed.
     use: Literal["noncommercial"] | None = None
     min_cell: int = Field(default=MIN_CELL_FLOOR, ge=MIN_CELL_FLOOR)  # FR-38
+
+
+class SalarySettings(BaseModel):
+    """Constants for converting pay to annual GBP (FR-23); defaults follow the v0.x parser."""
+
+    model_config = ConfigDict(frozen=True)
+
+    working_days_per_year: int = Field(default=220, ge=1, le=366)
+    hours_per_day: Decimal = Field(default=Decimal("7.5"), gt=0, le=24)
+    # Exchange rates to GBP by ISO code, for example {"USD": "0.78"}. Empty by default: no
+    # rate is invented, so non-GBP pay gets no annual GBP figure until a rate is configured.
+    fx_to_gbp: dict[str, Decimal] = Field(default_factory=dict)
 
 
 class LLMSettings(BaseModel):
@@ -71,6 +84,7 @@ class Settings(BaseSettings):
     description_max_chars: int = Field(default=15_000, ge=1_000)  # FR-16
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
+    salary: SalarySettings = SalarySettings()
     llm: LLMSettings = LLMSettings()
 
 
@@ -92,7 +106,7 @@ def _redact(value: Any) -> Any:
         return REDACTED
     if isinstance(value, dict):
         return {key: _redact(item) for key, item in value.items()}
-    if isinstance(value, Path):
+    if isinstance(value, Path | Decimal):
         return str(value)
     return value
 

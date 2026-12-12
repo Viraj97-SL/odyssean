@@ -43,3 +43,4 @@ Format: Keep a Changelog. Versioning: SemVer.
 ### Security
 ### Removed
 - PII strip B: recruiter and poster names removed by contact field (`recruiter`, `contact`, `by`, ...), by pattern (contact cues, sign-offs) and wherever a name found in a field recurs; the company name is never modified. `strip_raw_posting` applies strips A and B to a whole posting [SPEC-001 T22].
+- Salary normalisation to annual GBP: day, hour and month rates scale with configurable constants (`ATALANTA_SALARY_WORKING_DAYS_PER_YEAR`, `_HOURS_PER_DAY`), a missing currency counts as GBP for UK sources and is recorded, non-GBP pay converts only with a rate in `ATALANTA_SALARY_FX_TO_GBP` [SPEC-001 T51].
