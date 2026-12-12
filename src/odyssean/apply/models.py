@@ -1,8 +1,8 @@
 """Data models of assisted apply (SPEC-003 section 8.2).
 
 Every model forbids extra keys and is frozen. `ProposedAnswer` is the only shape an LLM may
-return (FR-17): five fields, no tool calls. `SourceSpan` and `UserFacts` come from SPEC-002
-(`odyssean.profile.models`).
+return (FR-17): five fields, no tool calls. `SourceSpan` comes from SPEC-002
+(`odyssean.profile.models`), as does `UserFacts`.
 """
 
 from __future__ import annotations
@@ -10,6 +10,8 @@ from __future__ import annotations
 from typing import Annotated, Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+
+from odyssean.profile.models import SourceSpan
 
 SCHEMA_VERSION: Final = 1
 
@@ -37,35 +39,17 @@ class _Strict(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class SourceSpan(_Strict):
-    """A character range in a source document (stand-in for the SPEC-002 type)."""
-
-    doc_id: str = Field(min_length=1)
-    start: int = Field(ge=0)
-    end: int = Field(ge=0)
-
-    @model_validator(mode="after")
-    def _ordered(self) -> Self:
-        if self.end < self.start:
-            raise ValueError("end must not precede start")
-        return self
-
-
 class ProfileFieldCitation(_Strict):
     kind: Literal["profile_field"] = "profile_field"
     field_id: str = Field(min_length=1)
 
 
 class SpanCitation(_Strict):
+    """A SPEC-002 `SourceSpan` in the profile's source CV (`doc_id` names the CV)."""
+
     kind: Literal["source_span"] = "source_span"
     doc_id: str = Field(min_length=1)
-    start: int = Field(ge=0)
-    end: int = Field(ge=0)
-
-    @model_validator(mode="after")
-    def _ordered(self) -> Self:
-        SourceSpan(doc_id=self.doc_id, start=self.start, end=self.end)
-        return self
+    span: SourceSpan
 
 
 class UserAssertedCitation(_Strict):
@@ -83,7 +67,7 @@ def citation_ref(citation: Citation) -> str:
     if isinstance(citation, ProfileFieldCitation):
         return citation.field_id
     if isinstance(citation, SpanCitation):
-        return f"{citation.doc_id}:{citation.start}-{citation.end}"
+        return f"{citation.doc_id}:{citation.span.start}-{citation.span.end}"
     return citation.fact_id
 
 

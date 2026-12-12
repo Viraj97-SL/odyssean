@@ -13,6 +13,7 @@ from odyssean.apply.models import (
     ProposedAnswer,
     SpanCitation,
     UserAssertedCitation,
+    citation_ref,
 )
 
 CITATION = TypeAdapter(Citation)
@@ -50,13 +51,26 @@ def test_proposed_answer_abstain_has_no_value_and_confidence_is_bounded() -> Non
 
 def test_citation_is_a_tagged_union() -> None:
     """FR-17: a citation is a profile field, a source span or a user-asserted fact."""
-    span = CITATION.validate_python({"kind": "source_span", "doc_id": "cv-1", "start": 3, "end": 9})
+    span = CITATION.validate_python(
+        {
+            "kind": "source_span",
+            "doc_id": "cv-1",
+            "span": {"start": 3, "end": 9, "quote": "Python"},
+        }
+    )
     assert isinstance(span, SpanCitation)
+    assert citation_ref(span) == "cv-1:3-9"
     assert isinstance(
         CITATION.validate_python({"kind": "user_asserted", "fact_id": "u1"}), UserAssertedCitation
     )
     with pytest.raises(ValidationError):
-        CITATION.validate_python({"kind": "source_span", "doc_id": "cv-1", "start": 9, "end": 3})
+        CITATION.validate_python(
+            {
+                "kind": "source_span",
+                "doc_id": "cv-1",
+                "span": {"start": 9, "end": 3, "quote": "Python"},
+            }
+        )
     with pytest.raises(ValidationError):
         CITATION.validate_python({"kind": "web", "url": "https://example.com"})
 
