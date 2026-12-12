@@ -567,3 +567,14 @@ async def test_robots_fetch_respects_declared_hosts(
     )
     with pytest.raises(PolicyViolation, match="not declared"):
         await client.get(PAGE)
+
+
+async def test_per_source_size_limit_override(router: respx.MockRouter, fake: FakeTime) -> None:
+    """T-07, T36: a source may declare a larger (or smaller) cap than the shared default."""
+    router.get(URL).respond(200, content=b"x" * 2048)
+    shared = _shared(router, fake, max_response_bytes=1024)
+    roomy = shared.for_source("roomy_source", FAST, max_response_bytes=4096)
+    strict = shared.for_source("strict_source", FAST)
+    assert (await roomy.get(URL)).content == b"x" * 2048
+    with pytest.raises(ParseError):
+        await strict.get(URL)

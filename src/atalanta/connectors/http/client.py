@@ -128,30 +128,35 @@ class HttpClient:
         *,
         allowed_hosts: Iterable[str] | None = None,
         checks_robots_txt: bool = False,
+        max_response_bytes: int | None = None,
     ) -> SourceClient:
         """The per-source client; repeated calls return the same state.
 
         `allowed_hosts` is the set of hosts the connector declared (T-25). `None` leaves hosts
         unrestricted and is meant for tests; the runner always passes the declared hosts.
+        `max_response_bytes` raises (or lowers) the body cap for a source whose one file is
+        legitimately larger than the shared default (the sponsor register is about 11 MB).
         """
         if source_id not in self._sources:
             hosts = None if allowed_hosts is None else frozenset(h.lower() for h in allowed_hosts)
             self._sources[source_id] = SourceClient(
-                self, source_id, rate_limit, hosts, checks_robots_txt
+                self, source_id, rate_limit, hosts, checks_robots_txt, max_response_bytes
             )
         return self._sources[source_id]
 
-    async def send(self, request: httpx.Request) -> httpx.Response:
+    async def send(self, request: httpx.Request, *, max_bytes: int | None = None) -> httpx.Response:
         """Send once; the body is read within the size and time limits and returned buffered."""
         async with asyncio.timeout(self.total_timeout_seconds):
             response = await self._http.send(request, stream=True)
             try:
-                return await self._buffer(response, request)
+                return await self._buffer(response, request, max_bytes)
             finally:
                 await response.aclose()
 
-    async def _buffer(self, response: httpx.Response, request: httpx.Request) -> httpx.Response:
-        limit = self.max_response_bytes
+    async def _buffer(
+        self, response: httpx.Response, request: httpx.Request, max_bytes: int | None = None
+    ) -> httpx.Response:
+        limit = self.max_response_bytes if max_bytes is None else max_bytes
         declared = response.headers.get("Content-Length", "")
         if declared.isdigit() and int(declared) > limit:
             raise ParseError(f"response larger than {limit} bytes: {_safe(request)}")
@@ -197,8 +202,10 @@ class SourceClient:
         rate_limit: RateLimit,
         allowed_hosts: frozenset[str] | None = None,
         checks_robots_txt: bool = False,
+        max_response_bytes: int | None = None,
     ) -> None:
         self._shared = shared
+        self._max_bytes = max_response_bytes
         self.source_id = source_id
         self._allowed_hosts = allowed_hosts
         self._checks_robots = checks_robots_txt
@@ -301,7 +308,7 @@ class SourceClient:
         for attempt in range(1, self._shared.max_attempts + 1):
             await self._pacer.acquire()
             try:
-                response = await self._shared.send(request)
+                response = await self._shared.send(request, max_bytes=self._max_bytes)
             except (httpx.TransportError, TimeoutError) as exc:
                 what = "timed out" if isinstance(exc, TimeoutError) else type(exc).__name__
                 last_error = SourceUnavailable(
