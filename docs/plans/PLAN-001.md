@@ -143,6 +143,7 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 - [x] T01 scaffold package and tool config
 - [x] T02 pre-commit with real revs
 - [x] T03 GitHub Actions CI (workflow validated by test and actionlint; not yet run on GitHub, see section 12 item 6)
+- [x] T04 settings via pydantic-settings, `.env.example`, redacting config renderer
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.

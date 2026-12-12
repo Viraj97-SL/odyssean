@@ -1,0 +1,111 @@
+"""Application settings (FR-46): environment and `.env` only, secrets redacted on display.
+
+Nested settings use a single underscore, so `snapshot.use` is `ATALANTA_SNAPSHOT_USE` and
+`llm.max_calls_per_run` is `ATALANTA_LLM_MAX_CALLS_PER_RUN`.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ENV_PREFIX = "ATALANTA_"
+REDACTED = "***"
+MIN_CELL_FLOOR = 20  # FR-38: lowering below this needs the recorded CLI override
+
+
+class FeatureSettings(BaseModel):
+    """Feature flags. Everything experimental defaults to off."""
+
+    model_config = ConfigDict(frozen=True)
+
+    cv_tailoring: bool = False  # FR-36: stub only in SPEC-001
+
+
+class SnapshotSettings(BaseModel):
+    """Weekly snapshot publication settings."""
+
+    model_config = ConfigDict(frozen=True)
+
+    # FR-40: no default, so the publication gate fails closed.
+    use: Literal["noncommercial"] | None = None
+    min_cell: int = Field(default=MIN_CELL_FLOOR, ge=MIN_CELL_FLOOR)  # FR-38
+
+
+class LLMSettings(BaseModel):
+    """Optional LLM use. Default is no provider and zero calls (FR-47, NFR-5)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    provider: Literal["none", "gemini", "openai"] = "none"
+    api_key: SecretStr | None = None
+    max_cost_usd_per_run: float = Field(default=1.0, ge=0)
+    max_calls_per_run: int = Field(default=100, ge=0)
+
+
+class Settings(BaseSettings):
+    """Effective configuration, read from `ATALANTA_*` environment variables or `.env`."""
+
+    model_config = SettingsConfigDict(
+        env_prefix=ENV_PREFIX,
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_nested_delimiter="_",
+        env_nested_max_split=1,
+        extra="ignore",
+        frozen=True,
+    )
+
+    data_dir: Path = Path("data/local")
+    database_url: SecretStr | None = None  # may embed a password; SQLite under data_dir if unset
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    raw_retention_days: int = Field(default=90, ge=1)  # NFR-2
+    features: FeatureSettings = FeatureSettings()
+    snapshot: SnapshotSettings = SnapshotSettings()
+    llm: LLMSettings = LLMSettings()
+
+
+def env_var_names(settings_cls: type[BaseSettings]) -> list[str]:
+    """Every environment variable the settings class reads (used to keep `.env.example` current)."""
+    prefix = str(settings_cls.model_config.get("env_prefix", ""))
+    names: list[str] = []
+    for name, field in settings_cls.model_fields.items():
+        annotation = field.annotation
+        if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+            names.extend(f"{prefix}{name}_{sub}".upper() for sub in annotation.model_fields)
+        else:
+            names.append(f"{prefix}{name}".upper())
+    return names
+
+
+def _redact(value: Any) -> Any:
+    if isinstance(value, SecretStr):
+        return REDACTED
+    if isinstance(value, dict):
+        return {key: _redact(item) for key, item in value.items()}
+    if isinstance(value, Path):
+        return str(value)
+    return value
+
+
+def redacted_config(settings: Settings) -> dict[str, Any]:
+    """Effective configuration as a plain dict; set secrets show as `***`, unset stay None."""
+    raw = {name: getattr(settings, name) for name in type(settings).model_fields}
+    dumped: dict[str, Any] = {}
+    for name, value in raw.items():
+        dumped[name] = _redact(value.model_dump() if isinstance(value, BaseModel) else value)
+    return dumped
+
+
+def render_config(settings: Settings) -> str:
+    """JSON text for `atalanta config show`, with secrets redacted."""
+    return json.dumps(redacted_config(settings), indent=2, sort_keys=True)
+
+
+def load_settings() -> Settings:
+    """Load settings from the process environment and `.env`."""
+    return Settings()

@@ -10,6 +10,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - Python package scaffold (`src/atalanta`, uv, ruff, mypy strict, pytest with 80% coverage gate and network blocked, hypothesis profiles) [SPEC-001 T01].
 - pre-commit hooks pinned to real revs (ruff, gitleaks, pre-commit-hooks) with a local `mypy --strict` hook [SPEC-001 T02].
 - GitHub Actions CI: Linux/Windows/macOS matrix, ruff, mypy, pytest with coverage and diff-cover, pip-audit, a licence gate (no GPL/AGPL) and gitleaks; actions pinned by SHA with a read-only token [SPEC-001 T03].
+- Settings via pydantic-settings (`ATALANTA_` prefix, nested `ATALANTA_SNAPSHOT_USE` style), secrets redacted in the effective-config renderer, `.env.example` checked against the code [SPEC-001 T04].
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).
