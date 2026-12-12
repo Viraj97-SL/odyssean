@@ -24,13 +24,28 @@ class GeminiClient:
     name = "gemini"
     enabled = True
 
-    def __init__(self, *, model: str, sdk_client: Any, pricing: Pricing | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        model: str,
+        sdk_client: Any,
+        pricing: Pricing | None = None,
+        thinking_budget: int | None = None,
+    ) -> None:
         self._model = model
         self._sdk = sdk_client
         self._pricing = pricing or Pricing()
+        self._thinking_budget = thinking_budget  # None: the model's default (T76 labelling)
 
     async def complete(self, prompt: str, *, max_output_tokens: int | None = None) -> LLMResponse:
-        config = types.GenerateContentConfig(max_output_tokens=max_output_tokens)
+        thinking = (
+            None
+            if self._thinking_budget is None
+            else types.ThinkingConfig(thinking_budget=self._thinking_budget)
+        )
+        config = types.GenerateContentConfig(
+            max_output_tokens=max_output_tokens, thinking_config=thinking
+        )
         try:
             response = await self._sdk.aio.models.generate_content(
                 model=self._model, contents=prompt, config=config
