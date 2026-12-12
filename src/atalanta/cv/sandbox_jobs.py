@@ -63,6 +63,12 @@ def _spawn_grandchild(payload: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+def _extract_docx(payload: dict[str, Any]) -> dict[str, Any]:
+    from atalanta.cv.extract_docx import extract_docx_job  # needs the `cv` extra: import lazily
+
+    return extract_docx_job(payload)
+
+
 JOBS: Final[dict[str, Job]] = {
     "echo": _echo,
     "heartbeat": _heartbeat,
@@ -72,4 +78,5 @@ JOBS: Final[dict[str, Job]] = {
     "raises": _raises,
     "allocate": _allocate,
     "spawn_grandchild": _spawn_grandchild,
+    "extract_docx": _extract_docx,
 }

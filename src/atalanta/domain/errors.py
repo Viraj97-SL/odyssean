@@ -93,3 +93,7 @@ class CVTooLarge(CVValidationError):
 
 class CVTooManyPages(CVValidationError):
     """The PDF exceeds `cv.max_pages`."""
+
+
+class DoclingUnavailable(CVParseError):
+    """python-docx could not read the file and the Docling environment is not installed."""
