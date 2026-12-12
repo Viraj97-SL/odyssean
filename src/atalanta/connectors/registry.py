@@ -140,3 +140,8 @@ class SourceRegistry:
             RegistryEntry(self._policies[sid], self._connectors.get(sid), self.state(sid))
             for sid in self.source_ids()
         ]
+
+    def missing_credentials(self, source_id: str) -> list[str]:
+        """Names of required environment variables that are unset or blank for this source."""
+        policy = self.policy(source_id)
+        return [n for n in policy.requires_credentials if not self._environ.get(n, "").strip()]

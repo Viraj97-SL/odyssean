@@ -6,7 +6,9 @@ that was killed without cleanup does not block the next one forever; the next ru
 `abandoned`. Each pipeline stage writes inside `RunHandle.transaction()`, which commits on
 success and rolls back on any exception, so a crash never leaves a half-written stage.
 
-A run is expected to finish well inside the lease (default 12 hours); there is no heartbeat.
+A run is expected to finish well inside the lease (default 12 hours). A long run can call
+`RunHandle.heartbeat()` to push the lease forward; if the lock was taken over meanwhile, the
+heartbeat raises `RunLockLostError` so the run stops instead of racing a second one.
 """
 
 from __future__ import annotations
@@ -41,6 +43,10 @@ class RunAlreadyActiveError(RuntimeError):
     """Another run holds the lock."""
 
 
+class RunLockLostError(RuntimeError):
+    """This run's lease expired and another run took the lock over."""
+
+
 def _utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -48,8 +54,17 @@ def _utc_now() -> datetime:
 class RunHandle:
     """What a running pipeline gets: its id, stage transactions and the outcome to record."""
 
-    def __init__(self, engine: Engine, run_id: str) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        run_id: str,
+        *,
+        now: Clock | None = None,
+        lease: timedelta = DEFAULT_LEASE,
+    ) -> None:
         self._engine = engine
+        self._now = now or _utc_now
+        self._lease = lease
         self.run_id = run_id
         self.status = RunStatus.OK
         self.report: dict[str, Any] | None = None
@@ -59,6 +74,17 @@ class RunHandle:
         """One stage's writes: committed together, or rolled back if anything raises."""
         with self._engine.begin() as conn:
             yield conn
+
+    def heartbeat(self) -> None:
+        """Extend the lease from now; raises `RunLockLostError` if the lock is no longer ours."""
+        with self._engine.begin() as conn:
+            extended = conn.execute(
+                update(run_lock)
+                .where(run_lock.c.id == LOCK_ID, run_lock.c.run_id == self.run_id)
+                .values(expires_at=self._now() + self._lease)
+            )
+        if extended.rowcount != 1:
+            raise RunLockLostError(f"run {self.run_id} no longer holds the run lock")
 
     def set_outcome(self, status: RunStatus, report: dict[str, Any] | None = None) -> None:
         """Choose the final status (default `ok`) and attach the run report."""
@@ -134,7 +160,7 @@ def run_session(
     run is recorded as `failed` (with the exception type only) and the exception propagates.
     """
     _acquire(engine, run_id, now(), lease)
-    handle = RunHandle(engine, run_id)
+    handle = RunHandle(engine, run_id, now=now, lease=lease)
     try:
         yield handle
     except BaseException as exc:
