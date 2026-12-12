@@ -77,6 +77,11 @@ class Redactor:
         self._detectors = tuple(detectors)
 
     @property
+    def has_model_detector(self) -> bool:
+        """True when at least one detector beyond the always-on pattern pass is configured."""
+        return bool(self._detectors)
+
+    @property
     def version(self) -> str:
         names = "+".join(["patterns", *(d.name for d in self._detectors)])
         return f"{REDACTOR_VERSION}:{names}"
