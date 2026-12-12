@@ -9,6 +9,7 @@ context. Stdlib only: this module is imported by the base install's tests and th
 from __future__ import annotations
 
 import unicodedata
+from bisect import bisect_left
 from dataclasses import dataclass
 from typing import Final
 
@@ -28,6 +29,14 @@ class NormalisedText:
         if not 0 <= start < end <= len(self.text):
             raise ValueError("span is outside the normalised text")
         return self.starts[start], self.ends[end - 1]
+
+    def to_normalised(self, position: int) -> int:
+        """First normalised offset at or after `position` of the extracted text.
+
+        Use it for both ends of a half-open range found in the extracted text (for example a
+        section from `cv.sections`) to get the offsets that `SourceSpan` and `verify_span` use.
+        """
+        return bisect_left(self.starts, position)
 
 
 def _clusters(original: str) -> list[tuple[int, int]]:
@@ -76,5 +85,5 @@ def verify_span(norm: NormalisedText, start: int, end: int, quote: str) -> bool:
     """
     if not 0 <= start < end <= len(norm.text):
         return False
-    wanted = normalise(quote).text
+    wanted = normalise(quote).text.strip()
     return bool(wanted) and wanted == norm.text[start:end].strip()

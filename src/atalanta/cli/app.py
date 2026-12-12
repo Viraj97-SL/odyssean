@@ -6,10 +6,12 @@ import typer
 
 from atalanta.cli import groups, pipeline, snapshot
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
+from atalanta.cli.gating import FeatureGatedGroup
 from atalanta.config.settings import load_settings
 
 app = typer.Typer(
     name="atalanta",
+    cls=FeatureGatedGroup,
     help="Self-hosted UK/London AI/ML job toolkit and weekly market snapshot.",
     no_args_is_help=True,
     add_completion=False,
