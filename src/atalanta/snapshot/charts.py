@@ -46,7 +46,6 @@ __all__ = ["LANDSCAPE", "PORTRAIT", "Chart", "build_charts", "render_png"]
 PCT = 100
 SMALL_SHARE = 0.095
 MIN_POINTS = 2
-ROW_PX = 120
 
 
 @dataclass(frozen=True)
@@ -90,7 +89,7 @@ def _bar_chart(
     frame: Frame, breakdown: Breakdown, xlabel: str, ylabel: str, *, color: str = BLUE
 ) -> None:
     cells = list(breakdown.cells)
-    ax = frame.content_axes(left=0.27, max_height_px=ROW_PX * len(cells) + 60)
+    ax = frame.content_axes(left=0.27)
     style_axes(ax, grid_axis="x")
     ys = list(range(len(cells)))
     top = max(
@@ -259,7 +258,7 @@ def _salary(data: SnapshotData, notes: SnapshotNotes, size: CanvasSize) -> Figur
         "Annual GBP, midpoint of the posted range. Dot: median. Bar: 25th to 75th percentile."
     )
     frame = Frame(size, data, notes, "What the pay looks like", subtitle)
-    ax = frame.content_axes(left=0.27, max_height_px=ROW_PX * len(rows) + 60)
+    ax = frame.content_axes(left=0.27)
     style_axes(ax, grid_axis="x")
     s = frame.s
     shown = [r.p75 for r in rows if r.p75 is not None]
