@@ -159,6 +159,7 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 - [x] T25 normalise C: UK location parser (city, ITL1 region or nation, ISO country; raw string stays on the record) and a stop-word language detector
 - [x] T41 bundled ESCO v1.2.1 (157 skills) and O*NET 31.0 (39 occupations, 1578 technology examples) extracts, 0.14 MB, with manifest (version, source, licence, attribution, SHA-256), loaders, `reference status`, and `scripts/fetch_reference_data.py`
 - [x] T48 role-family rule classifier (ported, widened to the eight-value taxonomy, `other` fallback, description used only for generic titles)
+- [x] T49 seniority rules (intern, junior, mid, senior, lead_plus; title first, then description words and years of experience)
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.

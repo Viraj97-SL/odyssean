@@ -26,6 +26,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - UK-focused location parsing (city, region, country, with postcode areas and US/Canada/foreign guards such as "Cambridge, MA") and a dependency-free language detector for flagging non-English postings [SPEC-001 T25].
 - Bundled ESCO and O*NET reference extracts (about 0.14 MB, CC BY 4.0) with a manifest of versions, sources, licences, attribution and checksums; `atalanta reference status` prints them, and an attribution footer helper is ready for the snapshot [SPEC-001 T41].
 - Role-family classifier (ML engineer, data scientist, AI engineer, data engineer, research, MLOps, analyst, other) with an explicit `other` fallback and the winning rule reported for provenance [SPEC-001 T48].
+- Seniority classifier (intern, junior, mid, senior, lead_plus, unknown) from title rules, level numerals, and description cues including years of experience [SPEC-001 T49].
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).
