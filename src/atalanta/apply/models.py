@@ -82,6 +82,15 @@ Citation = Annotated[
 ]
 
 
+def citation_ref(citation: Citation) -> str:
+    """The id a citation points at (a context snippet id, a span `doc:start-end`, or a fact id)."""
+    if isinstance(citation, ProfileFieldCitation):
+        return citation.field_id
+    if isinstance(citation, SpanCitation):
+        return f"{citation.doc_id}:{citation.start}-{citation.end}"
+    return citation.fact_id
+
+
 class FormField(_Strict):
     field_id: str = Field(min_length=1)
     label: str
