@@ -25,9 +25,11 @@ from sqlalchemy.engine.url import make_url
 from atalanta.config.settings import Settings
 from atalanta.domain.errors import ConfigurationError
 from atalanta.storage.engine import create_db_engine, resolve_database_url
+from atalanta.storage.migrate import CV_MIGRATIONS_DIR, MigrationResult, upgrade_to_head
 
 CV_STORE_DIRNAME: Final = "cv"
 CV_STORE_FILENAME: Final = "cv_store.db"
+CV_BACKUP_DIRNAME: Final = "backups"
 _DIR_MODE: Final = 0o700
 _FILE_MODE: Final = 0o600
 _WINDOWS_ALWAYS_ALLOWED: Final = frozenset({"NT AUTHORITY\\SYSTEM", "BUILTIN\\ADMINISTRATORS"})
@@ -105,3 +107,22 @@ def ensure_cv_store(settings: Settings) -> Engine:
         engine.dispose()
         raise ConfigurationError("could not make the CV store owner-only")
     return engine
+
+
+def migrate_cv_store(
+    engine: Engine, settings: Settings, *, script_location: Path | None = None
+) -> MigrationResult:
+    """Bring the CV store to its newest schema (forward-only, NFR-3).
+
+    A pending migration on a populated store first copies it into `cv/backups/`, owner-only.
+    `script_location` exists so a test can supply a further revision.
+    """
+    backups = cv_store_path(settings).parent / CV_BACKUP_DIRNAME
+    backups.mkdir(parents=True, exist_ok=True)
+    restrict_to_owner(backups)
+    result = upgrade_to_head(
+        engine, snapshot_dir=backups, script_location=script_location or CV_MIGRATIONS_DIR
+    )
+    if result.snapshot is not None:
+        restrict_to_owner(result.snapshot)
+    return result

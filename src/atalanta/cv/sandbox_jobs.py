@@ -8,6 +8,7 @@ parser. The worker never imports anything the parent names: only keys of this re
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 import time
 from collections.abc import Callable
@@ -47,6 +48,27 @@ def _raises(_payload: dict[str, Any]) -> dict[str, Any]:
     raise ValueError("SECRET-CV-TEXT")
 
 
+def _allocate(payload: dict[str, Any]) -> dict[str, Any]:
+    """Hold `mb` megabytes, touching every page (the memory-cap tests)."""
+    held = [b"x" * (1024 * 1024) for _ in range(int(payload["mb"]))]
+    return {"allocated": len(held)}
+
+
+def _spawn_grandchild(payload: dict[str, Any]) -> dict[str, Any]:
+    """Start a helper that outlives this job unless the whole tree is killed (C17 test)."""
+    subprocess.Popen(  # noqa: S603 - fixed argv; test-only job
+        [sys.executable, "-I", "-c", payload["code"], payload["path"]]
+    )
+    time.sleep(3600)
+    return {}
+
+
+def _extract_docx(payload: dict[str, Any]) -> dict[str, Any]:
+    from atalanta.cv.extract_docx import extract_docx_job  # needs the `cv` extra: import lazily
+
+    return extract_docx_job(payload)
+
+
 JOBS: Final[dict[str, Job]] = {
     "echo": _echo,
     "heartbeat": _heartbeat,
@@ -54,4 +76,7 @@ JOBS: Final[dict[str, Job]] = {
     "noisy": _noisy,
     "crash": _crash,
     "raises": _raises,
+    "allocate": _allocate,
+    "spawn_grandchild": _spawn_grandchild,
+    "extract_docx": _extract_docx,
 }

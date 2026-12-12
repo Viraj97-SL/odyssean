@@ -136,6 +136,7 @@ class CVSettings(BaseModel):
     max_bytes: int = Field(default=DEFAULT_CV_MAX_BYTES, ge=1)
     max_pages: int = Field(default=10, ge=1)
     parse_timeout_s: int = Field(default=60, ge=1)
+    parse_memory_mb: int = Field(default=2048, ge=64)  # address-space cap of the parse sandbox
 
 
 class UISettings(BaseModel):

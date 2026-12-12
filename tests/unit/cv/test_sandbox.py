@@ -65,3 +65,39 @@ def test_unknown_job_and_unserialisable_payload_rejected() -> None:
         run_sandboxed("no_such_job", {}, timeout_s=30)
     with pytest.raises(CVParseError):
         run_sandboxed("echo", {"x": object()}, timeout_s=30)
+
+
+GRANDCHILD_LOOP = (
+    "import sys,time\n"
+    "f=open(sys.argv[1],'a')\n"
+    "while True:\n"
+    "    f.write('.'); f.flush(); time.sleep(0.05)\n"
+)
+
+
+def test_memory_cap_kills_runaway_child() -> None:
+    """NFR-2, T-24: a parser that allocates past the cap fails with CVParseError, the parent
+    survives, and a modest allocation under the same cap still works. (POSIX: RLIMIT_AS;
+    Windows: Job Object; macOS: RSS watchdog, best effort. The CI matrix runs all three.)"""
+    started = time.monotonic()
+    with pytest.raises(CVParseError):
+        run_sandboxed("allocate", {"mb": 3000}, timeout_s=60, memory_mb=256)
+    assert time.monotonic() - started < 50
+    assert run_sandboxed("allocate", {"mb": 20}, timeout_s=60, memory_mb=512) == {"allocated": 20}
+
+
+def test_timeout_kills_grandchildren_too(tmp_path: Path) -> None:
+    """T-24: the whole process tree dies on timeout, not only the direct child (a parser such as
+    Docling can spawn helpers). POSIX: process group; Windows: Job Object."""
+    beat = tmp_path / "grandchild.txt"
+    with pytest.raises(CVParseTimeout):
+        run_sandboxed(
+            "spawn_grandchild",
+            {"path": str(beat), "code": GRANDCHILD_LOOP},
+            timeout_s=8,
+        )
+    assert beat.stat().st_size > 0, "the grandchild really ran"
+    time.sleep(0.3)  # let any in-flight write land
+    size = beat.stat().st_size
+    time.sleep(0.6)
+    assert beat.stat().st_size == size, "the grandchild outlived the timeout"

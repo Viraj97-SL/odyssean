@@ -87,6 +87,12 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "T20", "PT", "
 "tests/**" = ["S101", "S105", "S106"]
 # Spec FR-3 names these errors without an Error suffix.
 "src/atalanta/domain/errors.py" = ["N818"]
+# CV text uses real dash and bullet glyphs; they are the data these parsers must recognise.
+"src/atalanta/cv/dates.py" = ["RUF001"]
+"src/atalanta/cv/extractors.py" = ["RUF001"]
+"src/atalanta/cv/identity.py" = ["RUF001"]
+"src/atalanta/cv/protected.py" = ["RUF001"]
+"tests/unit/cv/test_profile.py" = ["S101", "RUF001"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -105,6 +111,10 @@ ignore_missing_imports = true  # datasketch ships no type stubs or py.typed mark
 [[tool.mypy.overrides]]
 module = ["reportlab", "reportlab.*"]
 ignore_missing_imports = true  # reportlab ships no type stubs; dev-only synthetic CV tooling
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true  # no py.typed marker; used only for the PDF page count (C15)
 
 [tool.pytest.ini_options]
 minversion = "9.0"
