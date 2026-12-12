@@ -1,8 +1,8 @@
-# Atalanta
+# Odyssean
 
-> Named after Atalanta, the swift huntress of Greek myth. The weekly UK AI/ML job-market snapshot is published as **Westwatch: UK AI/ML Jobs Weekly**.
+> Named after Odyssean, the swift huntress of Greek myth. The weekly UK AI/ML job-market snapshot is published as **Westwatch: UK AI/ML Jobs Weekly**.
 
-Atalanta is a self-hosted, open-source toolkit for finding UK/London AI/ML jobs. It collects postings from public, policy-checked sources, cleans and de-duplicates them, and matches them against your own CV with explanations of why each job fits and what is missing. It can pre-fill job application forms in a visible browser, but you always review and click Submit yourself. The maintainer also publishes a weekly UK AI/ML job-market snapshot built from the same pipeline. You run Atalanta on your own machine; nothing is hosted for you.
+Odyssean is a self-hosted, open-source toolkit for finding UK/London AI/ML jobs. It collects postings from public, policy-checked sources, cleans and de-duplicates them, and matches them against your own CV with explanations of why each job fits and what is missing. It can pre-fill job application forms in a visible browser, but you always review and click Submit yourself. The maintainer also publishes a weekly UK AI/ML job-market snapshot built from the same pipeline. You run Odyssean on your own machine; nothing is hosted for you.
 
 ## Status
 
@@ -10,7 +10,7 @@ Atalanta is a self-hosted, open-source toolkit for finding UK/London AI/ML jobs.
 
 ## Why it's different
 
-- **Self-hosted and private.** Your CV, saved searches and application history live in a local database you control. There is no Atalanta account and no Atalanta server.
+- **Self-hosted and private.** Your CV, saved searches and application history live in a local database you control. There is no Odyssean account and no Odyssean server.
 - **Explainable matching, with published evals.** Every match comes with reasons and gaps. Ranking and explanation quality are measured against golden sets in `docs/evals/`, and regressions block merges. The sets are silver (AI-labelled by two different LLMs, adjudicated by a third, with agreement reported) plus small synthetic sanity subsets with known ground truth; no human labels are claimed.
 - **Built for the UK market.** Visa sponsorship is checked against the Home Office sponsor register, and salaries are normalised to GBP and annual figures.
 - **You click Submit.** Assisted apply fills public forms and drafts answers grounded in your CV. Every submission needs your explicit approval. Dry-run is the default, and each action is written to an audit log.
@@ -41,28 +41,28 @@ flowchart LR
 You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer. No API keys are needed for the default sources.
 
 ```bash
-git clone <repo-url> atalanta
-cd atalanta
+git clone <repo-url> odyssean
+cd odyssean
 uv sync                              # install pinned dependencies (add --extra postgres for PostgreSQL)
 cp .env.example .env                 # then edit; every setting is documented in the file
-uv run atalanta db migrate           # create the SQLite database under data/local
-uv run atalanta employers seed       # load the bundled starter list of public job boards
-uv run atalanta sources list         # tiers, what is enabled, terms-review age, rate limits
-uv run atalanta run                  # fetch, clean, de-duplicate and enrich
-uv run atalanta report last          # what the last run did, source by source
+uv run odyssean db migrate           # create the SQLite database under data/local
+uv run odyssean employers seed       # load the bundled starter list of public job boards
+uv run odyssean sources list         # tiers, what is enabled, terms-review age, rate limits
+uv run odyssean run                  # fetch, clean, de-duplicate and enrich
+uv run odyssean report last          # what the last run did, source by source
 ```
 
-`atalanta sources enable <id>` turns on an opt-in source (it also needs its key in `.env`), `sources disable <id>` turns one off and `sources check <id>` fetches a tiny sample to test a connector. Sources with terms that forbid automation (LinkedIn, Indeed and similar) cannot be enabled.
+`odyssean sources enable <id>` turns on an opt-in source (it also needs its key in `.env`), `sources disable <id>` turns one off and `sources check <id>` fetches a tiny sample to test a connector. Sources with terms that forbid automation (LinkedIn, Indeed and similar) cannot be enabled.
 
 ### Build the weekly snapshot
 
 ```bash
-uv run atalanta snapshot build                 # last complete ISO week -> data/local/snapshots/<week>/
-uv run atalanta snapshot send                  # dry run: shows what would be sent, sends nothing
-uv run atalanta snapshot send --confirm        # actually sends (needs ATALANTA_EMAIL_* in .env)
+uv run odyssean snapshot build                 # last complete ISO week -> data/local/snapshots/<week>/
+uv run odyssean snapshot send                  # dry run: shows what would be sent, sends nothing
+uv run odyssean snapshot send --confirm        # actually sends (needs ODYSSEAN_EMAIL_* in .env)
 ```
 
-`snapshot build` writes the email (HTML and plain text), a LinkedIn post text, the chart PNGs at two sizes and a manifest listing the sources used. It refuses to write anything, and exits 3, when a source is not eligible for publication, the week has too few postings (`ATALANTA_SNAPSHOT_MIN_TOTAL`), or the validation gate fails. Cells under 20 postings are suppressed. Email defaults to dry-run: set `ATALANTA_EMAIL_RECIPIENTS` and the transport (SMTP or Resend) in `.env` and pass `--confirm` to send. `uv run atalanta run --weekly` does the run and the build in one go.
+`snapshot build` writes the email (HTML and plain text), a LinkedIn post text, the chart PNGs at two sizes and a manifest listing the sources used. It refuses to write anything, and exits 3, when a source is not eligible for publication, the week has too few postings (`ODYSSEAN_SNAPSHOT_MIN_TOTAL`), or the validation gate fails. Cells under 20 postings are suppressed. Email defaults to dry-run: set `ODYSSEAN_EMAIL_RECIPIENTS` and the transport (SMTP or Resend) in `.env` and pass `--confirm` to send. `uv run odyssean run --weekly` does the run and the build in one go.
 
 ![Sample snapshot: headline figures](docs/assets/sample-snapshot/charts/headline_portrait.png)
 ![Sample snapshot: role family](docs/assets/sample-snapshot/charts/role_family_portrait.png)
@@ -92,7 +92,7 @@ Configuration is read from environment variables through pydantic-settings. Copy
 - **Bring your own keys.** Connectors that need an API key (for example Adzuna or Reed) stay off until you add the key and enable them.
 - **The LLM is optional.** Deterministic stages run without one. LLM-backed stages (fallback skill extraction, grounded answers, explanations) use the provider you configure, and a local-model option is planned.
 - **Cost caps.** Per-run token and cost limits are configurable.
-- **Database.** SQLite under the data directory by default. For PostgreSQL install the extra (`uv sync --extra postgres`) and set `ATALANTA_DATABASE_URL` to a `postgresql://` URL; the pure-Python `pg8000` driver is used.
+- **Database.** SQLite under the data directory by default. For PostgreSQL install the extra (`uv sync --extra postgres`) and set `ODYSSEAN_DATABASE_URL` to a `postgresql://` URL; the pure-Python `pg8000` driver is used.
 
 ## Data sources and responsible use
 
@@ -102,10 +102,10 @@ Sources are grouped by tier. Each connector declares its terms-of-service URL, t
 |------|---------|---------|
 | Default-on | Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Personio public job-board endpoints; UK Home Office sponsor register; Hacker News "Who's Hiring" (contact details stripped); DWP Work Hub (low rate, personal use); ESCO and O*NET taxonomies (bundled with attribution); ONS statistics for context | On |
 | Opt-in | Adzuna, Reed, Companies House, The Muse, JobSpy; search-proxy connectors (Tavily, SerpAPI); Workday (fragile); Recruitee (token required); Teamtailor RSS; Lightcast | Off until you enable them with your own key or explicit consent |
-| Link-out only | LinkedIn, Indeed, Wellfound: Atalanta shows the link, it does not fetch or automate those sites | Never automated |
+| Link-out only | LinkedIn, Indeed, Wellfound: Odyssean shows the link, it does not fetch or automate those sites | Never automated |
 | Not supported | Sources whose terms forbid this use, proxy rotation, CAPTCHA bypass, anti-detect browsers | Excluded |
 
-You are responsible for complying with each site's terms of service, robots.txt and rate limits, and with the data-protection law that applies to you. Atalanta is not legal advice. Do not point it at sites that forbid automated access. The published snapshot is non-commercial, uses aggregates only, suppresses small cells (n < 20), and credits each source. `aggregate_noncommercial` sources (for example Adzuna and Reed) appear in a snapshot only if the operator sets `snapshot.use: noncommercial`; if you earn revenue from what you publish, do not set it. Provider terms can change, so each connector's review date is checked every quarter.
+You are responsible for complying with each site's terms of service, robots.txt and rate limits, and with the data-protection law that applies to you. Odyssean is not legal advice. Do not point it at sites that forbid automated access. The published snapshot is non-commercial, uses aggregates only, suppresses small cells (n < 20), and credits each source. `aggregate_noncommercial` sources (for example Adzuna and Reed) appear in a snapshot only if the operator sets `snapshot.use: noncommercial`; if you earn revenue from what you publish, do not set it. Provider terms can change, so each connector's review date is checked every quarter.
 
 ## Privacy
 
@@ -119,7 +119,7 @@ You are responsible for complying with each site's terms of service, robots.txt 
 Planned layout. It will change as SPEC-001 is implemented.
 
 ```
-src/atalanta/        package: connectors, ingest, storage, matching, apply, reporting
+src/odyssean/        package: connectors, ingest, storage, matching, apply, reporting
 tests/               unit, integration (recorded fixtures) and end-to-end tests
 docs/
   ROADMAP.md         stage map and milestones
@@ -134,7 +134,7 @@ scripts/             maintenance and snapshot jobs
 
 ## Contributing
 
-Atalanta uses a spec-driven workflow with maintainer approval gates:
+Odyssean uses a spec-driven workflow with maintainer approval gates:
 
 1. Write or update a spec in `docs/specs/` with requirement IDs and acceptance criteria.
 2. Write a plan in `docs/plans/`, and an ADR in `docs/adr/` for any significant decision.
@@ -142,7 +142,7 @@ Atalanta uses a spec-driven workflow with maintainer approval gates:
 4. Show lint, type-check, test, and security-scan output before claiming a check passes.
 5. Update the CHANGELOG, README and spec status.
 
-To run the PostgreSQL leg of the storage tests locally, point `ATALANTA_TEST_POSTGRES_URL` at a scratch database you do not mind us creating (and dropping) a schema in; without it those tests are skipped and CI runs them against a service container.
+To run the PostgreSQL leg of the storage tests locally, point `ODYSSEAN_TEST_POSTGRES_URL` at a scratch database you do not mind us creating (and dropping) a schema in; without it those tests are skipped and CI runs them against a service container.
 
 Choices that affect quality (methods, models, sources, thresholds) are decided by experiments written up in `docs/experiments/`, including negative results. Read [CLAUDE.md](CLAUDE.md) for the full project rules, the Definition of Done and the coding standards before opening a pull request. Commits follow Conventional Commits and reference the spec ID.
 

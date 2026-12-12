@@ -13,11 +13,11 @@ import httpx
 import pytest
 import respx
 
-from atalanta.connectors.http.breaker import CircuitBreaker
-from atalanta.connectors.http.cache import ResponseCache
-from atalanta.connectors.http.client import HttpClient, SourceClient, parse_retry_after
-from atalanta.domain.errors import ParseError, PolicyViolation, RateLimited, SourceUnavailable
-from atalanta.domain.policy import RateLimit
+from odyssean.connectors.http.breaker import CircuitBreaker
+from odyssean.connectors.http.cache import ResponseCache
+from odyssean.connectors.http.client import HttpClient, SourceClient, parse_retry_after
+from odyssean.domain.errors import ParseError, PolicyViolation, RateLimited, SourceUnavailable
+from odyssean.domain.policy import RateLimit
 
 URL = "https://boards.example.com/api/jobs"
 
@@ -68,7 +68,7 @@ async def test_sets_identifying_user_agent(router: respx.MockRouter, fake: FakeT
     route = router.get(URL).respond(200, json={"jobs": []})
     client = _client(router, fake)
     await client.get(URL)
-    assert route.calls.last.request.headers["user-agent"].startswith("atalanta/")
+    assert route.calls.last.request.headers["user-agent"].startswith("odyssean/")
 
 
 async def test_retry_after_and_rate_limit(router: respx.MockRouter, fake: FakeTime) -> None:
@@ -243,7 +243,7 @@ async def test_logs_do_not_contain_query_strings(
     """T-15: API keys travel in query strings for some sources; they must never be logged."""
     router.get(url__startswith=URL).mock(side_effect=[httpx.Response(503), httpx.Response(200)])
     client = _client(router, fake)
-    with caplog.at_level(logging.DEBUG, logger="atalanta"):
+    with caplog.at_level(logging.DEBUG, logger="odyssean"):
         await client.get(URL, params={"app_key": "SUPERSECRET"})
     assert "SUPERSECRET" not in caplog.text
     assert caplog.text  # a retry was logged
@@ -332,7 +332,7 @@ async def test_conditional_get(router: respx.MockRouter, fake: FakeTime) -> None
     assert "if-none-match" not in route.calls[0].request.headers
     assert second.status_code == 200
     assert second.content == first.content == b'{"jobs": [1]}'
-    assert second.extensions["atalanta_cache"] == "revalidated"
+    assert second.extensions["odyssean_cache"] == "revalidated"
 
 
 async def test_changed_response_replaces_cache(router: respx.MockRouter, fake: FakeTime) -> None:
@@ -527,7 +527,7 @@ async def test_robots_allow_and_single_fetch_per_host(
 
 
 async def test_robots_rule_for_our_agent_applies(router: respx.MockRouter, fake: FakeTime) -> None:
-    router.get(ROBOTS).respond(200, text="User-agent: atalanta\nDisallow: /\n")
+    router.get(ROBOTS).respond(200, text="User-agent: odyssean\nDisallow: /\n")
     page = router.get(PAGE).respond(200)
     with pytest.raises(PolicyViolation):
         await _html_client(router, fake).get(PAGE)

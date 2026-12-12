@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.dedup.exact import exact_merges, stable_key
-from atalanta.dedup.models import Candidate, MergeRule
+from odyssean.dedup.exact import exact_merges, stable_key
+from odyssean.dedup.models import Candidate, MergeRule
 
 T0 = datetime(2026, 12, 1, tzinfo=UTC)
 

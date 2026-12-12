@@ -5,20 +5,20 @@ from datetime import date, timedelta
 import pytest
 from sqlalchemy import Engine
 
-from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
-from atalanta.domain.errors import SourceUnavailable
-from atalanta.domain.policy import SourceTier
-from atalanta.llm.accounting import UsageReport
-from atalanta.pipeline.report import (
+from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.domain.errors import SourceUnavailable
+from odyssean.domain.policy import SourceTier
+from odyssean.llm.accounting import UsageReport
+from odyssean.pipeline.report import (
     ExitPolicy,
     RunReport,
     exit_code,
     load_last_report,
     render_summary,
 )
-from atalanta.pipeline.runner import RunConfig, RunResult, run_pipeline
-from atalanta.storage.runs import RunStatus
-from atalanta.storage.tables import metadata
+from odyssean.pipeline.runner import RunConfig, RunResult, run_pipeline
+from odyssean.storage.runs import RunStatus
+from odyssean.storage.tables import metadata
 from pipeline_fakes import NOW, FakeConnector, make_http, make_registry
 
 CONFIG = RunConfig(description_max_chars=15_000, raw_retention_days=90, now=lambda: NOW)

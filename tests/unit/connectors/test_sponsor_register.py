@@ -7,9 +7,10 @@ import httpx
 import pytest
 from sqlalchemy import Engine, func, select
 
-from atalanta.connectors.http.client import HttpClient, SourceClient
-from atalanta.connectors.registry import SourceRegistry, SourceState
-from atalanta.connectors.sponsor_register import (
+from conftest import FakeTime
+from odyssean.connectors.http.client import HttpClient, SourceClient
+from odyssean.connectors.registry import SourceRegistry, SourceState
+from odyssean.connectors.sponsor_register import (
     CSV_HOST,
     MAX_REGISTER_BYTES,
     PAGE_URL,
@@ -20,10 +21,9 @@ from atalanta.connectors.sponsor_register import (
     parse_register,
     refresh_register,
 )
-from atalanta.domain.errors import ParseError, SourceUnavailable
-from atalanta.domain.policy import Publication, SourceTier
-from atalanta.storage.tables import metadata, sponsor
-from conftest import FakeTime
+from odyssean.domain.errors import ParseError, SourceUnavailable
+from odyssean.domain.policy import Publication, SourceTier
+from odyssean.storage.tables import metadata, sponsor
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "sponsor_register"
 CSV_URL = (
@@ -199,7 +199,7 @@ def test_policy_and_registry_entry() -> None:
 
 async def test_the_connector_yields_no_postings(fake_time: FakeTime) -> None:
     """A reference connector: it feeds the sponsor table, not the posting stream."""
-    from atalanta.connectors.base import FetchContext
+    from odyssean.connectors.base import FetchContext
 
     ctx = FetchContext(http=_client(Site(), fake_time), run_id="r1")
     assert [p async for p in SponsorRegisterConnector().fetch(ctx)] == []

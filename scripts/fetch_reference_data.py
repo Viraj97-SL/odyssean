@@ -1,4 +1,4 @@
-"""Rebuild the bundled ESCO and O*NET extracts in `src/atalanta/reference/data/` (FR-12).
+"""Rebuild the bundled ESCO and O*NET extracts in `src/odyssean/reference/data/` (FR-12).
 
 Maintainer tool, not part of the runtime. Run it only when a new ESCO or O*NET release should be
 adopted, review the diff, and update the manifest it writes. Both sources are fetched politely
@@ -55,10 +55,10 @@ ONET_SOC_PREFIXES: Final = ("15-", "11-3021")
 
 PAUSE_SECONDS: Final = 1.0
 USER_AGENT: Final = (
-    "atalanta-reference-fetch/0.0.1 (maintainer tool; polite, one request per second)"
+    "odyssean-reference-fetch/0.0.1 (maintainer tool; polite, one request per second)"
 )
 LIST_SEPARATOR: Final = "|"
-DATA_DIR: Final = Path(__file__).resolve().parents[1] / "src" / "atalanta" / "reference" / "data"
+DATA_DIR: Final = Path(__file__).resolve().parents[1] / "src" / "odyssean" / "reference" / "data"
 
 
 def _in_scope(soc_code: str) -> bool:

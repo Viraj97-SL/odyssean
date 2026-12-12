@@ -13,15 +13,15 @@ from alembic.migration import MigrationContext
 from sqlalchemy import Engine, insert, inspect, select, text
 from typer.testing import CliRunner
 
-from atalanta.cli import app
-from atalanta.storage.migrate import (
+from odyssean.cli import app
+from odyssean.storage.migrate import (
     MIGRATIONS_DIR,
     current_revision,
     head_revision,
     snapshot_sqlite,
     upgrade_to_head,
 )
-from atalanta.storage.tables import metadata, run
+from odyssean.storage.tables import metadata, run
 
 TABLES = {"raw_posting", "job", "job_enrichment", "reject", "run", "employer", "sponsor"}
 
@@ -132,10 +132,10 @@ runner = CliRunner()
 
 @pytest.fixture
 def _cli_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
 
 
 @pytest.mark.usefixtures("_cli_env")

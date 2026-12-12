@@ -10,9 +10,9 @@ from pathlib import Path
 
 import httpx
 
-from atalanta.connectors.http.client import HttpClient
-from atalanta.connectors.sponsor_register import PAGE_URL
 from conftest import FakeTime
+from odyssean.connectors.http.client import HttpClient
+from odyssean.connectors.sponsor_register import PAGE_URL
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 HN_THREAD_ID = "50716606"

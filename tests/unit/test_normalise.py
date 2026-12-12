@@ -7,13 +7,13 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.normalise.company import COMPANY_ALIASES, normalise_company
-from atalanta.normalise.language import detect_language
-from atalanta.normalise.location import ParsedLocation, parse_location
-from atalanta.normalise.text import clean_description, html_to_text
-from atalanta.normalise.timestamps import parse_timestamp
-from atalanta.normalise.uk_places import CITY_REGION, POSTCODE_AREA_REGION
-from atalanta.normalise.urls import canonical_url, dedupe_urls
+from odyssean.normalise.company import COMPANY_ALIASES, normalise_company
+from odyssean.normalise.language import detect_language
+from odyssean.normalise.location import ParsedLocation, parse_location
+from odyssean.normalise.text import clean_description, html_to_text
+from odyssean.normalise.timestamps import parse_timestamp
+from odyssean.normalise.uk_places import CITY_REGION, POSTCODE_AREA_REGION
+from odyssean.normalise.urls import canonical_url, dedupe_urls
 
 
 def test_html_cap_and_company_norm() -> None:
@@ -356,8 +356,8 @@ def test_detect_language_total(text: str) -> None:
 
 def test_invalid_records_go_to_rejects() -> None:
     """AC-2: an empty title, an unparseable date and a missing company each give a reject."""
-    from atalanta.domain.raw import RawPosting
-    from atalanta.normalise.pipeline import RejectReason, normalise_posting
+    from odyssean.domain.raw import RawPosting
+    from odyssean.normalise.pipeline import RejectReason, normalise_posting
 
     def raw(job_id: str, **fields: object) -> RawPosting:
         base: dict[str, object] = {

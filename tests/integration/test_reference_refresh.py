@@ -7,14 +7,14 @@ import httpx
 import pytest
 from sqlalchemy import Engine, func, select
 
-from atalanta.connectors.http.client import HttpClient
-from atalanta.connectors.registry import SourceRegistry
-from atalanta.connectors.sponsor_register import PAGE_URL, SponsorRegisterConnector
-from atalanta.pipeline.runner import RunConfig, RunResult, run_pipeline
-from atalanta.pipeline.stage import SourceStatus
-from atalanta.reference.ons import ONS_CACHE_NAME, OnsVacanciesConnector
-from atalanta.storage.tables import metadata, sponsor
 from conftest import FakeTime
+from odyssean.connectors.http.client import HttpClient
+from odyssean.connectors.registry import SourceRegistry
+from odyssean.connectors.sponsor_register import PAGE_URL, SponsorRegisterConnector
+from odyssean.pipeline.runner import RunConfig, RunResult, run_pipeline
+from odyssean.pipeline.stage import SourceStatus
+from odyssean.reference.ons import ONS_CACHE_NAME, OnsVacanciesConnector
+from odyssean.storage.tables import metadata, sponsor
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)

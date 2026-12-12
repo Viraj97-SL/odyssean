@@ -10,13 +10,13 @@ from ats_scrapers.models import Job
 from ats_scrapers.scrapers.base import BaseScraper
 from ats_scrapers.scrapers.greenhouse import GreenhouseScraper
 
-from atalanta.connectors.ats.base import AtsConnector
-from atalanta.connectors.base import Connector, FetchContext
-from atalanta.connectors.http.client import HttpClient
-from atalanta.domain.employer import Employer, make_employer_id
-from atalanta.domain.errors import PolicyViolation, SourceUnavailable
-from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.ats.base import AtsConnector
+from odyssean.connectors.base import Connector, FetchContext
+from odyssean.connectors.http.client import HttpClient
+from odyssean.domain.employer import Employer, make_employer_id
+from odyssean.domain.errors import PolicyViolation, SourceUnavailable
+from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
+from odyssean.domain.raw import RawPosting
 
 PAYLOAD = (
     Path(__file__).resolve().parents[2] / "fixtures" / "ats" / "greenhouse" / "board_jobs.json"

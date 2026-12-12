@@ -1,23 +1,23 @@
 # Runbook: weekly run (container or any scheduler)
 
-The weekly job is one command, `atalanta run --weekly`. It runs the pipeline (ingest, normalise,
+The weekly job is one command, `odyssean run --weekly`. It runs the pipeline (ingest, normalise,
 de-duplicate, enrich), then builds the snapshot and prepares the email. The Docker image wraps it
-in `atalanta-weekly`, which first runs `atalanta db migrate` so a new image upgrades its own
+in `odyssean-weekly`, which first runs `odyssean db migrate` so a new image upgrades its own
 database. Nothing in the image schedules itself: use cron, a systemd timer, Kubernetes CronJob,
 Railway cron or GitHub Actions to start it once a week, after the week has ended (Monday morning).
 
 ```bash
-docker build -t atalanta .
-docker run --rm --env-file .env -v atalanta-data:/data atalanta           # dry run: prepares the email
-docker run --rm --env-file .env -v atalanta-data:/data -e ATALANTA_WEEKLY_SEND=true atalanta
+docker build -t odyssean .
+docker run --rm --env-file .env -v odyssean-data:/data odyssean           # dry run: prepares the email
+docker run --rm --env-file .env -v odyssean-data:/data -e ODYSSEAN_WEEKLY_SEND=true odyssean
 ```
 
 or `docker compose run --rm weekly` with `docker-compose.example.yml`. Extra arguments are passed
-to `atalanta run --weekly` (for example `--source greenhouse`).
+to `odyssean run --weekly` (for example `--source greenhouse`).
 
 The image holds the base install and the `postgres` extra only (no torch, ml, cv or LLM extras). It
 runs as a non-root user (uid 10001), keeps everything under `/data` (SQLite by default; set
-`ATALANTA_DATABASE_URL` for PostgreSQL) and needs no API keys for the default sources.
+`ODYSSEAN_DATABASE_URL` for PostgreSQL) and needs no API keys for the default sources.
 
 ## Exit-code contract
 
@@ -26,14 +26,14 @@ should alert on any non-zero code and treat zero as success.
 
 | Code | Meaning | Typical action |
 |------|---------|----------------|
-| 0 | The run succeeded and the snapshot was built. The email was sent only if `ATALANTA_WEEKLY_SEND=true`; otherwise it was prepared and nothing left the machine. | None. |
-| 1 | Hard failure: a pipeline stage failed, any source failed (the weekly entry passes `--fail-on-source-failure`), the database is not ready or locked by another run, a send failed, or configuration is missing (for example no recipients with sending on). | Read the run summary in the logs, or `atalanta report last`. |
+| 0 | The run succeeded and the snapshot was built. The email was sent only if `ODYSSEAN_WEEKLY_SEND=true`; otherwise it was prepared and nothing left the machine. | None. |
+| 1 | Hard failure: a pipeline stage failed, any source failed (the weekly entry passes `--fail-on-source-failure`), the database is not ready or locked by another run, a send failed, or configuration is missing (for example no recipients with sending on). | Read the run summary in the logs, or `odyssean report last`. |
 | 2 | Usage error: an unknown source or a bad option. | Fix the command. |
-| 3 | Policy refusal, nothing published: a forced source is not eligible, a source's terms review is overdue and was forced, the week is below the low-sample floor (`ATALANTA_SNAPSHOT_MIN_TOTAL`), or the validation gate failed (NaN, overlapping chart labels, a weekly median far from the rolling one, personal data in the text). | The message names the check. No snapshot files are left behind. Often the right response is to skip the week or run the review in `tos-review.md`. |
+| 3 | Policy refusal, nothing published: a forced source is not eligible, a source's terms review is overdue and was forced, the week is below the low-sample floor (`ODYSSEAN_SNAPSHOT_MIN_TOTAL`), or the validation gate failed (NaN, overlapping chart labels, a weekly median far from the rolling one, personal data in the text). | The message names the check. No snapshot files are left behind. Often the right response is to skip the week or run the review in `tos-review.md`. |
 
 Exit 0 also means the run report row exists, so a separate freshness probe is
-`atalanta report last` (exit 1 when no run was ever stored). A dry run
-(`atalanta run --weekly --dry-run`) fetches and prints counts only and builds nothing.
+`odyssean report last` (exit 1 when no run was ever stored). A dry run
+(`odyssean run --weekly --dry-run`) fetches and prints counts only and builds nothing.
 
 A build never leaves a half-written snapshot: it writes to a temporary directory and renames it on
 success. Concurrent runs are refused with exit 1 by the run lock.

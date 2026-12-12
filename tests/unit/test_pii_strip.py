@@ -13,12 +13,12 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.domain.raw import RawPosting
-from atalanta.pii import names as names_module
-from atalanta.pii import strip as strip_module
-from atalanta.pii.names import strip_names, strip_payload
-from atalanta.pii.posting import strip_raw_posting
-from atalanta.pii.strip import PII_TOKENS, strip_pii
+from odyssean.domain.raw import RawPosting
+from odyssean.pii import names as names_module
+from odyssean.pii import strip as strip_module
+from odyssean.pii.names import strip_names, strip_payload
+from odyssean.pii.posting import strip_raw_posting
+from odyssean.pii.strip import PII_TOKENS, strip_pii
 
 _PLANTED = [
     # (posting text, PII substrings that must be gone)

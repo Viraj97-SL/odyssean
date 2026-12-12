@@ -6,11 +6,11 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, insert, select
 
-from atalanta.dedup.lifecycle import LifecycleStage, close_missing
-from atalanta.domain.raw import RawPosting
-from atalanta.normalise import store
-from atalanta.pipeline.stage import StageContext
-from atalanta.storage.tables import job, metadata, run
+from odyssean.dedup.lifecycle import LifecycleStage, close_missing
+from odyssean.domain.raw import RawPosting
+from odyssean.normalise import store
+from odyssean.pipeline.stage import StageContext
+from odyssean.storage.tables import job, metadata, run
 
 T1 = datetime(2026, 12, 5, 9, 0, tzinfo=UTC)
 T2 = T1 + timedelta(days=7)

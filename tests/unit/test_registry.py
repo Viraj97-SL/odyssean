@@ -7,12 +7,12 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from atalanta.connectors.base import FetchContext
-from atalanta.connectors.catalogue import AVOID_SOURCES, default_registry
-from atalanta.connectors.registry import SourceRegistry, SourceState
-from atalanta.domain.errors import PolicyViolation, RegistrationError, UnknownSource
-from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.base import FetchContext
+from odyssean.connectors.catalogue import AVOID_SOURCES, default_registry
+from odyssean.connectors.registry import SourceRegistry, SourceState
+from odyssean.domain.errors import PolicyViolation, RegistrationError, UnknownSource
+from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
+from odyssean.domain.raw import RawPosting
 
 REVIEWED = date(2026, 12, 1)
 

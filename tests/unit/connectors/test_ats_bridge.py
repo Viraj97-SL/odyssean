@@ -11,20 +11,20 @@ import httpx
 import pytest
 from ats_scrapers.scrapers.greenhouse import GreenhouseScraper
 
-from atalanta.connectors.ats.bridge import (
+from odyssean.connectors.ats.bridge import (
     SharedClientTransport,
     fetch_board_jobs,
     make_scraper,
 )
-from atalanta.connectors.http.client import DEFAULT_USER_AGENT, HttpClient, SourceClient
-from atalanta.domain.errors import (
+from odyssean.connectors.http.client import DEFAULT_USER_AGENT, HttpClient, SourceClient
+from odyssean.domain.errors import (
     BoardNotFound,
     ParseError,
     PolicyViolation,
     RateLimited,
     SourceUnavailable,
 )
-from atalanta.domain.policy import RateLimit
+from odyssean.domain.policy import RateLimit
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "ats"
 GREENHOUSE_PAYLOAD = (FIXTURES / "greenhouse" / "board_jobs.json").read_text(encoding="utf-8")
@@ -216,7 +216,7 @@ def test_error_mapping_for_other_library_failures() -> None:
     from ats_scrapers.exceptions import ScraperError
     from ats_scrapers.fetch import RetryExhaustedError
 
-    from atalanta.connectors.ats.bridge import map_error
+    from odyssean.connectors.ats.bridge import map_error
 
     assert isinstance(map_error(RetryExhaustedError("x"), source="s"), SourceUnavailable)
     assert isinstance(map_error(ScraperError("x"), source="s"), ParseError)

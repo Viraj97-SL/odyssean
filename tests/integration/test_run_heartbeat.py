@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import Engine, select
 
-from atalanta.storage.runs import RunAlreadyActiveError, RunLockLostError, run_session
-from atalanta.storage.tables import metadata, run_lock
+from odyssean.storage.runs import RunAlreadyActiveError, RunLockLostError, run_session
+from odyssean.storage.tables import metadata, run_lock
 
 T0 = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 LEASE = timedelta(minutes=10)

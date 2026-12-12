@@ -9,14 +9,14 @@ import pytest
 from sqlalchemy import Engine, insert, select, update
 from typer.testing import CliRunner
 
-from atalanta.cli import app
-from atalanta.config.settings import DedupSettings, Settings
-from atalanta.dedup.audit import explain, render_explanation, run_dedup
-from atalanta.domain.raw import RawPosting
-from atalanta.normalise import store
-from atalanta.storage.engine import create_db_engine
-from atalanta.storage.migrate import upgrade_to_head
-from atalanta.storage.tables import dedup_merge, job, metadata, run
+from odyssean.cli import app
+from odyssean.config.settings import DedupSettings, Settings
+from odyssean.dedup.audit import explain, render_explanation, run_dedup
+from odyssean.domain.raw import RawPosting
+from odyssean.normalise import store
+from odyssean.storage.engine import create_db_engine
+from odyssean.storage.migrate import upgrade_to_head
+from odyssean.storage.tables import dedup_merge, job, metadata, run
 
 T0 = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 PARAMS = DedupSettings()
@@ -145,17 +145,17 @@ def test_rerun_from_clean_matches_without_network(engine: Engine) -> None:
 
 @pytest.fixture
 def cli_db(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Engine:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
     engine = create_db_engine(Settings(_env_file=None, data_dir=tmp_path / "data"))
     upgrade_to_head(engine, snapshot_dir=tmp_path / "snap")
     return engine
 
 
 def test_cli_explain(cli_db: Engine) -> None:
-    """AC-19: `atalanta dedup explain <job_id>` prints rule, similarity and member ids."""
+    """AC-19: `odyssean dedup explain <job_id>` prints rule, similarity and member ids."""
     ids = _seed(cli_db)
     with cli_db.begin() as conn:
         run_dedup(conn, PARAMS)

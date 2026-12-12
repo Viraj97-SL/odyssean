@@ -11,7 +11,7 @@ Allow about two hours.
 ## 1. See what is due
 
 ```bash
-uv run atalanta sources list
+uv run odyssean sources list
 ```
 
 The "ToS review" column is the age in days. Anything at 75 days or more is due this round; 92 days
@@ -21,7 +21,7 @@ too, because a change may let it in.
 ## 2. Review each source
 
 For every due source, open `tos_url` (declared in the connector file under
-`src/atalanta/connectors/`, or in `connectors/catalogue.py` for link-out sources) and check:
+`src/odyssean/connectors/`, or in `connectors/catalogue.py` for link-out sources) and check:
 
 1. Does the page still exist, and has its text changed since the last review (compare with the
    archived copy, see step 4)?
@@ -31,7 +31,7 @@ For every due source, open `tos_url` (declared in the connector file under
    still non-commercial (no revenue, sponsorship or paid distribution)? If not, set `publication`
    to `never` (see step 5).
 4. Is the attribution wording still what the provider asks for? Update `attribution` if not.
-5. Does the connector still behave: `uv run atalanta sources check <id>` (needs the network and any
+5. Does the connector still behave: `uv run odyssean sources check <id>` (needs the network and any
    key). A failure here is a code issue, not a terms issue; raise an issue and carry on.
 
 ## 3. Record the outcome
@@ -56,8 +56,8 @@ Do not bump a date without reading the terms. The date is a statement that a per
 
   ```bash
   uv run pytest -q
-  uv run atalanta sources list
-  uv run atalanta snapshot build
+  uv run odyssean sources list
+  uv run odyssean snapshot build
   ```
 
 - If a provider changed terms after a snapshot was published, follow the correction path in
@@ -65,6 +65,6 @@ Do not bump a date without reading the terms. The date is a statement that a per
 
 ## 5. If the non-commercial reading is challenged
 
-Stop publishing the affected sources: set `ATALANTA_SNAPSHOT_USE` to empty (unset), which fails
+Stop publishing the affected sources: set `ODYSSEAN_SNAPSHOT_USE` to empty (unset), which fails
 closed and excludes every `aggregate_noncommercial` source on the next build, then ask for written
 permission or take legal advice before using them again. ADR-0002 records the residual risk.

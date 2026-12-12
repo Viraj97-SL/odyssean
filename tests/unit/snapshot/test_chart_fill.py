@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from atalanta.snapshot.chart_style import PORTRAIT
-from atalanta.snapshot.charts import build_charts
-from atalanta.snapshot.models import Breakdown, SnapshotData
+from odyssean.snapshot.chart_style import PORTRAIT
+from odyssean.snapshot.charts import build_charts
+from odyssean.snapshot.models import Breakdown, SnapshotData
 from snapshot_outputs_fixture import synthetic_data
 
 # Header and footer take about a fifth of the canvas; the axes must cover >= 70% of the rest.

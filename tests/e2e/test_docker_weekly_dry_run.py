@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCKERFILE = (ROOT / "Dockerfile").read_text(encoding="utf-8")
 WEEKLY = (ROOT / "docker" / "weekly.sh").read_text(encoding="utf-8")
 FORBIDDEN_EXTRAS = {"ml", "cv", "torch", "all"}
-IMAGE = "atalanta-weekly-test"
+IMAGE = "odyssean-weekly-test"
 
 
 def _extras_in_dockerfile() -> set[str]:
@@ -48,13 +48,13 @@ def test_image_is_slim_uv_based_and_runs_as_a_numeric_non_root_user() -> None:
 
 
 def test_entrypoint_runs_the_weekly_command_and_sends_only_when_asked() -> None:
-    assert 'ENTRYPOINT ["atalanta-weekly"]' in DOCKERFILE
-    assert "atalanta db migrate" in WEEKLY
-    assert WEEKLY.count("exec atalanta run --weekly") == 2
+    assert 'ENTRYPOINT ["odyssean-weekly"]' in DOCKERFILE
+    assert "odyssean db migrate" in WEEKLY
+    assert WEEKLY.count("exec odyssean run --weekly") == 2
     send_branch, default_branch = WEEKLY.split("fi\n", 1)
     assert "--confirm" in send_branch
     assert "--confirm" not in default_branch
-    assert "ATALANTA_WEEKLY_SEND" in WEEKLY
+    assert "ODYSSEAN_WEEKLY_SEND" in WEEKLY
     assert "set -eu" in WEEKLY
 
 
@@ -69,7 +69,7 @@ def test_compose_example_is_locked_down_and_holds_no_secrets() -> None:
     service = compose["services"]["weekly"]
     assert service["read_only"] is True
     assert service["cap_drop"] == ["ALL"]
-    assert service["environment"]["ATALANTA_WEEKLY_SEND"] == "false"
+    assert service["environment"]["ODYSSEAN_WEEKLY_SEND"] == "false"
     text = (ROOT / "docker-compose.example.yml").read_text(encoding="utf-8")
     assert not re.search(r"(KEY|PASSWORD|TOKEN|SECRET)\s*:", text)
 
@@ -99,8 +99,8 @@ def test_image_builds_and_runs_without_keys_as_non_root() -> None:
     assert built.returncode == 0, built.stderr[-2000:]
     who = _run("run", "--rm", "--entrypoint", "id", IMAGE, "-u")
     assert who.stdout.strip() == "10001"
-    migrated = _run("run", "--rm", "--entrypoint", "atalanta", IMAGE, "db", "migrate")
+    migrated = _run("run", "--rm", "--entrypoint", "odyssean", IMAGE, "db", "migrate")
     assert migrated.returncode == 0, migrated.stderr[-2000:]
-    sources = _run("run", "--rm", "--entrypoint", "atalanta", IMAGE, "sources", "list")
+    sources = _run("run", "--rm", "--entrypoint", "odyssean", IMAGE, "sources", "list")
     assert sources.returncode == 0, sources.stderr[-2000:]
     assert "greenhouse" in sources.stdout

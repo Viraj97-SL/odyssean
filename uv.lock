@@ -135,84 +135,6 @@ wheels = [
 ]
 
 [[package]]
-name = "atalanta"
-version = "0.0.1"
-source = { editable = "." }
-dependencies = [
-    { name = "alembic" },
-    { name = "ats-scrapers" },
-    { name = "datasketch" },
-    { name = "httpx" },
-    { name = "jinja2" },
-    { name = "matplotlib" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "rapidfuzz" },
-    { name = "sqlalchemy" },
-    { name = "typer" },
-]
-
-[package.optional-dependencies]
-llm-gemini = [
-    { name = "google-genai" },
-]
-postgres = [
-    { name = "pg8000" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "diff-cover" },
-    { name = "hypothesis" },
-    { name = "mypy" },
-    { name = "pip-audit" },
-    { name = "pre-commit" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
-    { name = "pytest-socket" },
-    { name = "pyyaml" },
-    { name = "respx" },
-    { name = "ruff" },
-    { name = "types-pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.20,<2" },
-    { name = "ats-scrapers", specifier = "==0.4.0" },
-    { name = "datasketch", specifier = ">=2.0,<3" },
-    { name = "google-genai", marker = "extra == 'llm-gemini'", specifier = ">=3.9,<4" },
-    { name = "httpx", specifier = ">=0.29,<1" },
-    { name = "jinja2", specifier = ">=3.1.6,<4" },
-    { name = "matplotlib", specifier = ">=3.11,<4" },
-    { name = "pg8000", marker = "extra == 'postgres'", specifier = ">=1.31,<2" },
-    { name = "pydantic", specifier = ">=2.14,<3" },
-    { name = "pydantic-settings", specifier = ">=2.16,<3" },
-    { name = "rapidfuzz", specifier = ">=3.14.7" },
-    { name = "sqlalchemy", specifier = ">=2.1,<3" },
-    { name = "typer", specifier = ">=0.29,<1" },
-]
-provides-extras = ["postgres", "llm-gemini", "llm-openai"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "diff-cover", specifier = ">=12.0" },
-    { name = "hypothesis", specifier = ">=6.173" },
-    { name = "mypy", specifier = ">=2.4" },
-    { name = "pip-audit", specifier = ">=2.10" },
-    { name = "pre-commit", specifier = ">=4.7" },
-    { name = "pytest", specifier = ">=9.2" },
-    { name = "pytest-asyncio", specifier = ">=1.5" },
-    { name = "pytest-cov", specifier = ">=7.1" },
-    { name = "pytest-socket", specifier = ">=0.8" },
-    { name = "pyyaml", specifier = ">=6" },
-    { name = "respx", specifier = ">=0.23" },
-    { name = "ruff", specifier = ">=0.17" },
-    { name = "types-pyyaml" },
-]
-
-[[package]]
 name = "ats-scrapers"
 version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1840,6 +1762,84 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/99/3a/ab02c902cb380d0b950eccda4f0b67ac4f66ba490c98756d38adc4b3ccb5/numpy-2.5.5-cp315-cp315t-win32.whl", hash = "sha256:b5d08742de581c9eb61102768ccca125a2982913de399611b56981a07278de74", size = 6344124, upload-time = "2026-11-15T21:32:22.058Z" },
     { url = "https://files.pythonhosted.org/packages/fd/49/b04b1f12231e6fbcf26fd5e7949f629530e11c46a6fcd91923f61b017243/numpy-2.5.5-cp315-cp315t-win_amd64.whl", hash = "sha256:410eab02c6718cb42d06ccbb8604659f3522d2ce06ae70cacd5042092659f5af", size = 12898288, upload-time = "2026-11-15T21:32:23.871Z" },
     { url = "https://files.pythonhosted.org/packages/36/7b/935a5896b0bd441c6dd6da81f39bc5ebf8d5da891b7dcff768e1e1c088b5/numpy-2.5.5-cp315-cp315t-win_arm64.whl", hash = "sha256:b6ecbc1ff292c6799067d8064a4dd35cd25ba9d1a24aa41dd635d701691a49b5", size = 10891314, upload-time = "2026-11-15T21:32:26.357Z" },
+]
+
+[[package]]
+name = "odyssean"
+version = "0.0.1"
+source = { editable = "." }
+dependencies = [
+    { name = "alembic" },
+    { name = "ats-scrapers" },
+    { name = "datasketch" },
+    { name = "httpx" },
+    { name = "jinja2" },
+    { name = "matplotlib" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "rapidfuzz" },
+    { name = "sqlalchemy" },
+    { name = "typer" },
+]
+
+[package.optional-dependencies]
+llm-gemini = [
+    { name = "google-genai" },
+]
+postgres = [
+    { name = "pg8000" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "diff-cover" },
+    { name = "hypothesis" },
+    { name = "mypy" },
+    { name = "pip-audit" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "pytest-socket" },
+    { name = "pyyaml" },
+    { name = "respx" },
+    { name = "ruff" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.20,<2" },
+    { name = "ats-scrapers", specifier = "==0.4.0" },
+    { name = "datasketch", specifier = ">=2.0,<3" },
+    { name = "google-genai", marker = "extra == 'llm-gemini'", specifier = ">=3.9,<4" },
+    { name = "httpx", specifier = ">=0.29,<1" },
+    { name = "jinja2", specifier = ">=3.1.6,<4" },
+    { name = "matplotlib", specifier = ">=3.11,<4" },
+    { name = "pg8000", marker = "extra == 'postgres'", specifier = ">=1.31,<2" },
+    { name = "pydantic", specifier = ">=2.14,<3" },
+    { name = "pydantic-settings", specifier = ">=2.16,<3" },
+    { name = "rapidfuzz", specifier = ">=3.14.7" },
+    { name = "sqlalchemy", specifier = ">=2.1,<3" },
+    { name = "typer", specifier = ">=0.29,<1" },
+]
+provides-extras = ["postgres", "llm-gemini", "llm-openai"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "diff-cover", specifier = ">=12.0" },
+    { name = "hypothesis", specifier = ">=6.173" },
+    { name = "mypy", specifier = ">=2.4" },
+    { name = "pip-audit", specifier = ">=2.10" },
+    { name = "pre-commit", specifier = ">=4.7" },
+    { name = "pytest", specifier = ">=9.2" },
+    { name = "pytest-asyncio", specifier = ">=1.5" },
+    { name = "pytest-cov", specifier = ">=7.1" },
+    { name = "pytest-socket", specifier = ">=0.8" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "respx", specifier = ">=0.23" },
+    { name = "ruff", specifier = ">=0.17" },
+    { name = "types-pyyaml" },
 ]
 
 [[package]]

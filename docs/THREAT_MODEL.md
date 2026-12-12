@@ -8,7 +8,7 @@ Status values in tables: **Open** = control not yet designed or built; **Planned
 
 ## 1. Scope and deployment model
 
-Atalanta is a self-hosted, Apache-2.0 toolkit. There are two deployment shapes with different risk profiles.
+Odyssean is a self-hosted, Apache-2.0 toolkit. There are two deployment shapes with different risk profiles.
 
 | Shape | Who runs it | Data it touches | Main exposure |
 |---|---|---|---|
@@ -133,13 +133,13 @@ Each row has a concrete scenario. IDs (T-nn) are referenced from the specs and t
 | T-28 | TB3 | CV parser vulnerability gives code execution (malicious PDF or DOCX) | Prefer memory-safe parsing paths and maintained parsers; subprocess isolation; Docker image runs as non-root with a read-only filesystem for the snapshot job | Planned [M5] |
 | T-29 | TB7 | A dependency with a copyleft licence (AGPL/GPL) is pulled in, creating a legal rather than technical privilege problem | Licence check in CI (deny AGPL/GPL and CC BY-NC data); the PLAN must justify every dependency | Planned [M0] |
 | T-30 | TB7/TB1 | The `ats-scrapers` dependency (young, commercial backer) ships a compromised release, drags in stealth tooling through its `scrapers`/`all` extras (cloakbrowser, httpcloak), reads `ATS_SCRAPERS_PROXY` from the environment, or fetches from hosts or at rates we did not approve | Pinned exact version with hash in the lockfile; base install only (CI check fails if `cloakbrowser`, `httpcloak` or `playwright` are installed by it); our adapter passes `proxy=""` and a transport that routes every request through the shared HTTP client (declared hosts, rate limit, identifying User-Agent, size and time limits); the library never escalates to TLS impersonation when a transport is supplied; our own recorded-fixture contract tests; swap triggers in ADR-0003 | Done [T29, T30-T32]: pin and lockfile hashes, stealth guard in CI (`tests/unit/connectors/test_ats_bridge.py::test_no_stealth_extras_installed`, `test_stealth_check_detects_banned_packages`, `tests/unit/test_ci_workflow.py::test_stealth_tooling_guard_runs_on_full_and_base_installs`), `proxy=""` and shared-client bridge (`test_env_proxy_ignored`, `test_requests_use_shared_client`, `test_undeclared_host_blocked`), recorded-fixture contract tests (`tests/unit/connectors/test_greenhouse.py`, `test_lever.py`, `test_ashby.py`); swap triggers stay in ADR-0003 |
-| T-52 | TB6/A6/A7 | The email transport leaks or abuses the maintainer's credentials or recipients: an SMTP password or Resend key in logs, results or the run report; a failure message that echoes server text or addresses; header injection through the subject or recipients; an accidental live send from a test, a dry run or a mistyped command; an attachment that is not a plain PNG | `atalanta.delivery`: dry-run is the default and a live send needs `--confirm`; secrets are `SecretStr` and redacted in `config show`; recipients are masked in logs and results; a failed send records only the exception class or HTTP status, never server text; subject and recipients are checked for header injection; attachments must be PNG with a plain filename and under 5 MB; a live send with missing or half-set credentials raises `ConfigurationError`; STARTTLS or SSL by default (`none` is for local test servers); the rendered email and LinkedIn text pass the PII scan before anything is written (`snapshot.validate`, check `pii`); the real transport is never reached in CI (`pytest-socket`, respx) | Done [T65-T68]: `tests/unit/delivery/test_email_send.py` (`test_defaults_are_dry_run`, `test_dry_run_sends_nothing_and_records_result`, `test_recipients_are_masked_in_result_and_logs`, `test_smtp_failure_is_recorded_without_leaking_secrets`, `test_resend_http_error_is_recorded_without_body_or_key`, `test_live_send_with_incomplete_config_raises`, `test_secrets_are_redacted_in_settings_display`, `test_outgoing_email_rejects_bad_input`, `test_attachment_must_be_png_and_safe_filename`); `tests/unit/snapshot/test_validation_gate.py` (PII check). Residual: SPF, DKIM and DMARC on the sending domain are an operator task (T-02) |
+| T-52 | TB6/A6/A7 | The email transport leaks or abuses the maintainer's credentials or recipients: an SMTP password or Resend key in logs, results or the run report; a failure message that echoes server text or addresses; header injection through the subject or recipients; an accidental live send from a test, a dry run or a mistyped command; an attachment that is not a plain PNG | `odyssean.delivery`: dry-run is the default and a live send needs `--confirm`; secrets are `SecretStr` and redacted in `config show`; recipients are masked in logs and results; a failed send records only the exception class or HTTP status, never server text; subject and recipients are checked for header injection; attachments must be PNG with a plain filename and under 5 MB; a live send with missing or half-set credentials raises `ConfigurationError`; STARTTLS or SSL by default (`none` is for local test servers); the rendered email and LinkedIn text pass the PII scan before anything is written (`snapshot.validate`, check `pii`); the real transport is never reached in CI (`pytest-socket`, respx) | Done [T65-T68]: `tests/unit/delivery/test_email_send.py` (`test_defaults_are_dry_run`, `test_dry_run_sends_nothing_and_records_result`, `test_recipients_are_masked_in_result_and_logs`, `test_smtp_failure_is_recorded_without_leaking_secrets`, `test_resend_http_error_is_recorded_without_body_or_key`, `test_live_send_with_incomplete_config_raises`, `test_secrets_are_redacted_in_settings_display`, `test_outgoing_email_rejects_bad_input`, `test_attachment_must_be_png_and_safe_filename`); `tests/unit/snapshot/test_validation_gate.py` (PII check). Residual: SPF, DKIM and DMARC on the sending domain are an operator task (T-02) |
 
 ## 6. OWASP Top 10 for LLM Applications (2025) checklist
 
-Tailored to Atalanta. "Where it applies" names the concrete stage.
+Tailored to Odyssean. "Where it applies" names the concrete stage.
 
-| # | Risk | Where it applies in Atalanta | Controls | Status |
+| # | Risk | Where it applies in Odyssean | Controls | Status |
 |---|---|---|---|---|
 | LLM01 | Prompt injection | Job descriptions and company pages (indirect injection) enter enrichment, matching, explanation and form-answer prompts. CVs can also contain instructions | Treat all postings, pages and CVs as untrusted data; delimit and label untrusted blocks; instruction hierarchy in the system prompt; structured output only; no tools on enrichment and matching LLM calls; red-team set (section 8 of TEST_STRATEGY) gating merges; injection-marker detector that flags and drops suspicious postings from LLM stages | Planned [M3, M5] |
 | LLM02 | Sensitive information disclosure | CV PII sent to providers; keys in prompts; the model repeating CV content in an explanation sent to a shared channel | Local-first CV processing; explicit opt-in before a CV reaches a hosted LLM; redaction before outbound calls; recall-weighted PII eval; log scrubbing; the snapshot never uses CV data | Planned [M5] |
@@ -154,7 +154,7 @@ Tailored to Atalanta. "Where it applies" names the concrete stage.
 
 ## 7. Responsible use and abuse
 
-Atalanta is built to help one person find and apply to roles, and to publish aggregate statistics. It must be hard to turn into a spam cannon, a personal-data harvester or a discrimination engine. These are product risks, not only security risks, and they get explicit design controls.
+Odyssean is built to help one person find and apply to roles, and to publish aggregate statistics. It must be hard to turn into a spam cannon, a personal-data harvester or a discrimination engine. These are product risks, not only security risks, and they get explicit design controls.
 
 ### 7.1 Mass auto-apply misuse
 
@@ -195,7 +195,7 @@ Atalanta is built to help one person find and apply to roles, and to publish agg
   - Name-swap (counterfactual) fairness probes: swap names across gender and ethnicity signals on identical CVs; the score delta must stay within a tolerance (provisional, see TEST_STRATEGY). Probes run in CI on the synthetic set and gate merges.
   - No protected-characteristic features; photo, age, date of birth and marital status are dropped at parse time.
   - Matching uses skills, experience and role evidence, with explanations that cite those.
-  - Document limitations: this is a personal tool, not an employer screening tool; using Atalanta to screen candidates is out of scope and discouraged in the docs.
+  - Document limitations: this is a personal tool, not an employer screening tool; using Odyssean to screen candidates is out of scope and discouraged in the docs.
 - Status: Planned [M5].
 
 ### 7.5 Maintainer-side abuse and brand risk

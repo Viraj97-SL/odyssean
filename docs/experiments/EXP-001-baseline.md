@@ -30,11 +30,11 @@ All three sets are the synthetic sanity subsets under `docs/evals/*/sanity/` (la
 Silver sets v0 (stages normalise, dedup, attributes, skills; 150, 400, 200, 200 items) were NOT frozen for this run. See "Silver status" below.
 
 ## Metrics and decision rule (fixed before running)
-The 12 FR-34 metrics of `atalanta metrics baseline`. Thresholds in TEST_STRATEGY section 5 are provisional until this baseline exists; this experiment sets no pass/fail rule, it records numbers. A finding counts when it is reproducible from the committed sanity items. Claims "vs silver labels" need a frozen silver set and are not made here.
+The 12 FR-34 metrics of `odyssean metrics baseline`. Thresholds in TEST_STRATEGY section 5 are provisional until this baseline exists; this experiment sets no pass/fail rule, it records numbers. A finding counts when it is reproducible from the committed sanity items. Claims "vs silver labels" need a frozen silver set and are not made here.
 
 ## Method / reproduction command (seed, config, versions)
 ```
-uv run atalanta metrics baseline --golden docs/evals --seed 0 --out <dir>
+uv run odyssean metrics baseline --golden docs/evals --seed 0 --out <dir>
 ```
 Seed 0. Code commit `d8f6680` plus the T76/T77 branch (the T76 changes do not touch any rule), `uv.lock` sha256 prefix `9557228239d8718c`, Python 3.13.9, Windows 11. Config hash `f10295792f3203c751b760700a2fb3aa8f70530b95f029a3f879d57701a11adf`, enrichment version `rules-1`. The command was run twice into two folders and the report fingerprints were identical (timing metrics are flagged volatile and left out of the fingerprint).
 
@@ -59,7 +59,7 @@ Detail: dedup precision 0.75, recall 1.0, B-cubed precision 0.917, unique-count 
 ### Silver status (T76) and the key problem
 The silver sets could not be frozen in this run. The only LLM key available is the maintainer's Gemini key in the legacy project `.env`. The Gemini API rejected it on the first call (`400 API_KEY_INVALID`, "API key not valid"), also when the line was read with CR characters stripped and with the expected `AIza` prefix and 39-character length. So no label was bought, no spend occurred (USD 0.00), and no kappa or PABAK exists. Nothing in this document is "vs silver labels".
 
-What is ready for a rerun with a valid key: `python -m atalanta.metrics.silver_run --stage <dedup|attributes|skills|normalise> --max-usd N`, with rubrics v1, seeded synthetic inputs (150 normalise, 400 dedup pairs, 200 attributes and 200 skills postings), per-task agreement, and the rule that a stage is frozen only if every task reaches kappa 0.6. The labellers are gemini-2.5-flash (family `gemini`) and gemma-3-27b-it (family `gemma`, an open-weights family served by the same API), adjudicator gemini-2.5-pro. Caveat to carry into every silver result: both labellers come from one vendor and the adjudicator shares a family with one labeller, so correlated errors are possible and kappa overstates independence. Model ids and Gemma availability on the key must be checked first (the key could not list models).
+What is ready for a rerun with a valid key: `python -m odyssean.metrics.silver_run --stage <dedup|attributes|skills|normalise> --max-usd N`, with rubrics v1, seeded synthetic inputs (150 normalise, 400 dedup pairs, 200 attributes and 200 skills postings), per-task agreement, and the rule that a stage is frozen only if every task reaches kappa 0.6. The labellers are gemini-2.5-flash (family `gemini`) and gemma-3-27b-it (family `gemma`, an open-weights family served by the same API), adjudicator gemini-2.5-pro. Caveat to carry into every silver result: both labellers come from one vendor and the adjudicator shares a family with one labeller, so correlated errors are possible and kappa overstates independence. Model ids and Gemma availability on the key must be checked first (the key could not list models).
 
 ## Analysis (incl. failure cases)
 1. Dedup over-merges the same role in a different city (precision 0.75). All four `same_role_other_city` pairs (`dedup-sanity-017` to `-020`) are merged: the shingles are built from company plus the first 200 description characters, and for a posting of this shape only the city name differs inside those 200 characters, (T74 reading: the 0.85 Jaccard threshold tolerates that small a difference). Three of the four duplicate rules and the other two distinct rules behave. Real-world cost: two real openings in two cities would collapse into one job and understate counts per city. Recorded as a negative result, not fixed here.
@@ -71,7 +71,7 @@ What is ready for a rerun with a valid key: `python -m atalanta.metrics.silver_r
 Keep the baseline as is. Do not set final thresholds from sanity numbers. Carry findings 1 and 2 forward as the first candidates for EXP-002 (dedup shingle scope or city feature) and an enrichment-version bump (mask the employer name before skill extraction). Do not mark this experiment Done until the silver sets are frozen and the baseline is rerun against them.
 
 ## Follow-ups
-- Maintainer: supply a working Gemini key (or confirm which of the two models run on it), then run `silver_run` per stage with a spend cap (about USD 5 total) and rerun `atalanta metrics baseline` against the frozen sets; update this file and set Status to Done.
+- Maintainer: supply a working Gemini key (or confirm which of the two models run on it), then run `silver_run` per stage with a spend cap (about USD 5 total) and rerun `odyssean metrics baseline` against the frozen sets; update this file and set Status to Done.
 - Also run the sanity-accuracy pass for both labellers (`--sanity-answers`), and decide a sanity floor in the manifest (a follow-up from T75).
 - Add a canary history file under `docs/evals/acquire/` once the connectors run for real, so stage 2 stops being `no data`.
 - Open question 1: pricing constants in `silver_run.PRICES` are assumed list prices, to be re-checked before the spend cap is trusted.

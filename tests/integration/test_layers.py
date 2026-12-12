@@ -9,10 +9,10 @@ from pydantic import SecretStr
 from sqlalchemy import Engine, func, insert, inspect, select, text, update
 from sqlalchemy.exc import IntegrityError, ProgrammingError, StatementError
 
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import create_db_engine, resolve_database_url
-from atalanta.storage.layers import Layer, clear_layer
-from atalanta.storage.tables import (
+from odyssean.config.settings import Settings
+from odyssean.storage.engine import create_db_engine, resolve_database_url
+from odyssean.storage.layers import Layer, clear_layer
+from odyssean.storage.tables import (
     employer,
     job,
     job_enrichment,
@@ -208,7 +208,7 @@ def test_default_database_is_sqlite_under_data_dir(tmp_path: Path) -> None:
     engine = create_db_engine(settings)
     with engine.connect() as conn:
         assert conn.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
-    assert (tmp_path / "nested" / "data" / "atalanta.db").exists()
+    assert (tmp_path / "nested" / "data" / "odyssean.db").exists()
 
 
 def test_explicit_database_url_wins(tmp_path: Path) -> None:

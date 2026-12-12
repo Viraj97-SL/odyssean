@@ -10,7 +10,7 @@ So the markup here (`li.search-result`, `p.employer`, `p.location`, `p.salary`,
 `p.closing-date`, `rel="next"`) is an assumption modelled on the fields R-03 lists for the
 service (title, employer, location, salary, closing date) and on GOV.UK Design System lists. It is
 **not verified against the live site**. A maintainer must check the selectors in
-`src/atalanta/connectors/dwp.py` against a real results page (`atalanta sources check dwp_work_hub`)
+`src/odyssean/connectors/dwp.py` against a real results page (`odyssean sources check dwp_work_hub`)
 before relying on this connector; until then it is expected to report `SourceUnavailable` (403) or
 `ParseError` (layout not recognised), never wrong data.
 

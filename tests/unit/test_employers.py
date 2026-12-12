@@ -10,16 +10,16 @@ from pydantic import ValidationError
 from sqlalchemy import Engine
 from typer.testing import CliRunner
 
-from atalanta.cli import app
-from atalanta.domain.employer import (
+from odyssean.cli import app
+from odyssean.domain.employer import (
     ATS_VENDORS,
     SLUG_PATTERN,
     Employer,
     make_employer_id,
 )
-from atalanta.pii.strip import strip_pii
-from atalanta.seed import EXTERNAL_SEEDS, seed_path, selected_external_seeds
-from atalanta.storage.employers import (
+from odyssean.pii.strip import strip_pii
+from odyssean.seed import EXTERNAL_SEEDS, seed_path, selected_external_seeds
+from odyssean.storage.employers import (
     MAX_IMPORT_BYTES,
     EmployerImportError,
     active_boards,
@@ -27,7 +27,7 @@ from atalanta.storage.employers import (
     import_csv,
     list_employers,
 )
-from atalanta.storage.tables import metadata
+from odyssean.storage.tables import metadata
 
 HEADER = "name,ats_vendor,board_slug,companies_house_number,active\n"
 
@@ -172,10 +172,10 @@ runner = CliRunner()
 
 @pytest.fixture
 def _cli_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
 
 
 @pytest.mark.usefixtures("_cli_env")

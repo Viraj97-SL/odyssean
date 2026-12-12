@@ -5,10 +5,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from atalanta.dedup.agency import AGENCY_ALIASES, is_agency
-from atalanta.dedup.exact import exact_merges
-from atalanta.dedup.models import Candidate
-from atalanta.normalise.company import normalise_company
+from odyssean.dedup.agency import AGENCY_ALIASES, is_agency
+from odyssean.dedup.exact import exact_merges
+from odyssean.dedup.models import Candidate
+from odyssean.normalise.company import normalise_company
 
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 

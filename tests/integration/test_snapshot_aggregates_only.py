@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import Engine
 
-from atalanta.snapshot.aggregates import build_snapshot_data
-from atalanta.snapshot.params import SnapshotParams
-from atalanta.snapshot.rows import load_rows, parse_week, week_label, week_offset
+from odyssean.snapshot.aggregates import build_snapshot_data
+from odyssean.snapshot.params import SnapshotParams
+from odyssean.snapshot.rows import load_rows, parse_week, week_label, week_offset
 from snapshot_helpers import MONDAY, WEEK, seed_jobs
 
 

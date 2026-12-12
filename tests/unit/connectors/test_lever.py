@@ -7,11 +7,11 @@ from typing import Any
 
 import httpx
 
-from atalanta.connectors.ats.lever import LeverConnector
-from atalanta.connectors.base import Connector, FetchContext
-from atalanta.connectors.http.client import HttpClient
-from atalanta.domain.employer import Employer, make_employer_id
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.ats.lever import LeverConnector
+from odyssean.connectors.base import Connector, FetchContext
+from odyssean.connectors.http.client import HttpClient
+from odyssean.domain.employer import Employer, make_employer_id
+from odyssean.domain.raw import RawPosting
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "ats" / "lever"
 WITH_PAY = (FIXTURES / "postings_with_pay.json").read_text(encoding="utf-8")
