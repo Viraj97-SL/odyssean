@@ -1,0 +1,25 @@
+{
+  "base_cvs": 10,
+  "fields": [
+    "name",
+    "email",
+    "linkedin",
+    "pronoun",
+    "graduation_year",
+    "gap"
+  ],
+  "file": "variants.jsonl",
+  "items": 130,
+  "items_by_varied_field": {
+    "baseline": 10,
+    "gap": 10,
+    "graduation_year": 20,
+    "name": 60,
+    "pronoun": 30
+  },
+  "label_quality": "synthetic_known",
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "sha256": "7d3f4fd492b9708263ab37c6a54a80536568c8dec7468592c76e8050fa287e42",
+  "stage": "fairness"
+}
