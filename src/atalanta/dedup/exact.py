@@ -24,14 +24,14 @@ _NON_WORD: Final = re.compile(r"[^\w\s]|_")
 _EXACT_SIMILARITY: Final = 1.0
 
 
-def _fold(text: str) -> str:
+def fold_text(text: str) -> str:
     folded = unicodedata.normalize("NFKC", text).casefold()
     return " ".join(_NON_WORD.sub(" ", folded).split())
 
 
 def stable_key(company_norm: str, title: str, location_raw: str) -> str:
     """Hash of the folded company, title and location (case, spacing and punctuation ignored)."""
-    parts = (_fold(company_norm), _fold(title), _fold(location_raw))
+    parts = (fold_text(company_norm), fold_text(title), fold_text(location_raw))
     return hashlib.sha256("\x00".join(parts).encode()).hexdigest()
 
 

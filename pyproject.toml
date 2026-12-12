@@ -78,6 +78,10 @@ files = ["src", "tests", "scripts"]
 mypy_path = "scripts"
 plugins = ["pydantic.mypy"]
 
+[[tool.mypy.overrides]]
+module = ["datasketch", "datasketch.*"]
+ignore_missing_imports = true  # datasketch ships no type stubs or py.typed marker
+
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
