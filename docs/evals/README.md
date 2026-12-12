@@ -40,3 +40,9 @@ no real posting text that has not been stripped.
 `labellers` (at least two, with different `model_id` and `family`, each with `prompt_sha256`),
 `adjudicator`, `kappa`, `pabak`, `dropped_low_confidence`. A set is not frozen while `kappa` is
 below 0.6. Never tune prompts or thresholds on the `held_out` split.
+
+## Sanity subsets
+
+`python -m atalanta.metrics.sanity` regenerates the synthetic sanity files (`attributes/`,
+`skills/` and `dedup/`) from structured specs; `--check` fails if the committed files differ. Each
+stage folder's README says what its items and labels are.
