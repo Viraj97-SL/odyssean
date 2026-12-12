@@ -149,6 +149,7 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 - [x] T07 domain models (`RawPosting`, `Job` v1, enums) and typed connector errors
 - [x] T60 small-cell suppression (one-dimensional breakdowns; cross-tabs are not covered, see section 12 item 7)
 - [x] T08 Typer CLI skeleton (all section 8.3 commands, exit codes, dry-run send, `config show`, `--min-cell` via `resolve_min_cell`)
+- [x] T10 `SourcePolicy`, `Publication`, `SourceTier`, `RateLimit` with validation and 92-day staleness helper
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.
