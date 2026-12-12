@@ -27,8 +27,8 @@ from odyssean.storage.tables import metadata, sponsor
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "sponsor_register"
 CSV_URL = (
-    "https://assets.publishing.service.gov.uk/media/6b1bbe9432c9f5eec411ede7/"
-    "SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-11.csv"
+    "https://assets.publishing.service.gov.uk/media/0123456789abcdef01234567/"
+    "SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-01.csv"
 )
 T0 = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 WINDOW = timedelta(days=7)
@@ -108,14 +108,12 @@ def test_parse_register_trims_and_normalises() -> None:
     rows = parse_register((FIXTURES / "register_sample.csv").read_bytes())
     assert len(rows) == 20
     by_name = {r.org_name: r for r in rows}
-    emerge = by_name["Emerge Management & Communications Limited"]
-    assert (emerge.town_city, emerge.county) == ("London", "Westminster")
-    assert emerge.org_name_norm == "emerge management and communications"
-    assert by_name["MODE AGENCE LTD"].type_rating == "Temporary Worker (A rating)"
-    assert "Global Business" in str(by_name["Lemas Real Estate UK Ltd 15362523"].route)
-    assert (
-        by_name["MASS COMPLETE PROPERTY SOLUTIONS LTD"].town_city == "Hertfordshire, United Kingdom"
-    )
+    brindle = by_name["Brindle Management & Communications Limited"]
+    assert (brindle.town_city, brindle.county) == ("London", "Westminster")
+    assert brindle.org_name_norm == "brindle management and communications"
+    assert by_name["STUDIO VERMEER LTD"].type_rating == "Temporary Worker (A rating)"
+    assert "Global Business" in str(by_name["Orchard Lane Estates UK Ltd 10000001"].route)
+    assert by_name["BRAMBLE PROPERTY SOLUTIONS LTD"].town_city == "Hertfordshire, United Kingdom"
 
 
 def test_parse_register_rejects_a_changed_layout() -> None:

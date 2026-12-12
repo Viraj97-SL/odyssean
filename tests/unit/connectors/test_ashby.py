@@ -1,4 +1,4 @@
-"""FR-6, AC-6: the Ashby connector against recorded boards (with and without compensation)."""
+"""FR-6, AC-6: the Ashby connector against synthetic boards (with and without compensation)."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -56,8 +56,8 @@ async def test_compensation_range_is_preserved() -> None:
     postings, _ = await _fetch(WITH_PAY)
     assert len(postings) == 3
     remote, onsite = postings[1], postings[2]
-    assert (remote.salary_min, remote.salary_max) == (Decimal(95000), Decimal(130000))
-    assert (onsite.salary_min, onsite.salary_max) == (Decimal(71000), Decimal(98000))
+    assert (remote.salary_min, remote.salary_max) == (Decimal(88000), Decimal(121000))
+    assert (onsite.salary_min, onsite.salary_max) == (Decimal(66000), Decimal(92000))
     assert onsite.salary_currency == "GBP"
     assert onsite.salary_period_raw == "YEAR"
 
@@ -73,8 +73,8 @@ async def test_other_fields_map() -> None:
     first = postings[0]
     assert first.source == "ashby"
     assert first.company_name == "Acme"
-    assert first.title == "Customer Experience Associate - London"
-    assert str(first.source_url).startswith("https://jobs.ashbyhq.com/")
+    assert first.title == "Client Support Associate - London"
+    assert str(first.source_url).startswith("https://jobs.ashby.test/")
     assert first.location_raw == "London, UK"
     assert first.employment_type_raw == "FULL_TIME"
     assert first.posted_at_raw is not None

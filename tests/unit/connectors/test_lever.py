@@ -1,4 +1,4 @@
-"""FR-6, AC-6: the Lever connector against recorded postings (with and without pay)."""
+"""FR-6, AC-6: the Lever connector against synthetic postings (with and without pay)."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -60,14 +60,14 @@ async def test_structured_salary_is_preserved() -> None:
     postings, _ = await _fetch(WITH_PAY)
     eur, usd, unpaid = postings
     assert (eur.salary_min, eur.salary_max, eur.salary_currency) == (
-        Decimal(90000),
-        Decimal(160000),
+        Decimal(84000),
+        Decimal(132000),
         "EUR",
     )
     assert eur.salary_period_raw == "YEAR"
     assert (usd.salary_min, usd.salary_max, usd.salary_currency) == (
-        Decimal(247000),
-        Decimal(315000),
+        Decimal(231000),
+        Decimal(289000),
         "USD",
     )
     assert (unpaid.salary_min, unpaid.salary_max, unpaid.salary_currency) == (None, None, None)
@@ -84,19 +84,19 @@ async def test_other_fields_map_and_payload_is_small() -> None:
     assert first.source == "lever"
     assert first.company_name == "Acme"
     assert first.source_job_id
-    assert first.title == "Research Engineer (f/m/d)"
-    assert str(first.source_url).startswith("https://jobs.lever.co/")
+    assert first.title == "Applied ML Engineer (f/m/d)"
+    assert str(first.source_url).startswith("https://jobs.lever.test/")
     assert first.location_raw == "Bochum"
     assert first.employment_type_raw == "Employee / Full-Time"
     assert first.posted_at_raw is not None
     assert first.description
     assert first.payload["department"] == "Product Development"
-    assert first.payload["team"] == "Data & Agentic"
+    assert first.payload["team"] == "Applied Research"
     assert "categories" not in first.payload  # the library's raw blob is not stored
 
 
 async def test_london_fixture_hybrid_and_onsite_without_pay() -> None:
-    postings, _ = await _fetch(LONDON, slug="palantir")
+    postings, _ = await _fetch(LONDON, slug="marlowe")
     assert len(postings) == 2
     assert {p.workplace_type_raw for p in postings} <= {"hybrid", "onsite"}
     assert all(p.salary_min is None for p in postings)

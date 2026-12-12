@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<workzag-jobs>
+
+<position>
+    <id>7100201</id>
+    <subcompany>Northwind Robotics GmbH</subcompany>
+    <office>Berlin</office>
+    <additionalOffices>
+        <office>Munich</office>
+    </additionalOffices>
+    <department>Field Operations</department>
+    <name>(Junior) Field Service Engineer - Warehouse Robotics (d/f/m)</name>
+    <jobDescriptions></jobDescriptions>
+    <employmentType>permanent</employmentType>
+    <seniority>experienced</seniority>
+    <schedule>full-time</schedule>
+    <occupation>general_and_other_sales_and_business_development</occupation>
+    <occupationCategory>sales_and_business_development</occupationCategory>
+    <createdAt>2026-12-03T10:48:56+00:00</createdAt>
+    <applyUrl>https://northwind.jobs.personio.de/job/7100201</applyUrl>
+</position>
+
+</workzag-jobs>

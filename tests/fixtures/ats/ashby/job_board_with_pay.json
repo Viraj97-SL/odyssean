@@ -1,0 +1,235 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000d1",
+      "title": "Client Support Associate - London",
+      "department": "Client Support",
+      "team": "Support Frontline",
+      "employmentType": "FullTime",
+      "location": "London, UK",
+      "shouldDisplayCompensationOnJobPostings": true,
+      "secondaryLocations": [],
+      "publishedAt": "2026-12-07T17:09:03.535+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "England",
+          "addressCountry": "United Kingdom",
+          "addressLocality": "London"
+        }
+      },
+      "jobUrl": "https://jobs.ashby.test/halyard/00000000-0000-4000-8000-0000000000d1",
+      "applyUrl": "https://jobs.ashby.test/halyard/00000000-0000-4000-8000-0000000000d1/application",
+      "descriptionHtml": "<h1><strong>About Halyard Payments</strong></h1><p style=\"min-height:1.5em\">Halyard Payments is an invented finance-software company. All text here was written for a test fixture and describes no real business. The posting continues with a description of the team, the day-to-day work and what we would hope you bring to a fictional role in our London office.</p>",
+      "descriptionPlain": "ABOUT HALYARD PAYMENTS\n\nHalyard Payments is an invented finance-software company. All text here was written for a test fixture and describes no real business. The posting continues with a description of the team, the day-to-day work and what we would hope you bring to a fictional role in our London office.",
+      "compensation": {
+        "compensationTierSummary": "£41K · £47K · Offers Equity · Pay is hourly and reviewed after six months.",
+        "scrapeableCompensationSalarySummary": "£41K - £47K",
+        "compensationTiers": [
+          {
+            "id": "00000000-0000-4000-8000-0000000000e1",
+            "tierSummary": "£41K · £47K · Offers Equity · Pay is hourly and reviewed after six months.",
+            "title": null,
+            "additionalInformation": "Pay is hourly and reviewed after six months.",
+            "components": [
+              {
+                "id": "00000000-0000-4000-8000-0000000000e1-0",
+                "summary": "Offers Equity",
+                "compensationType": "EquityPercentage",
+                "interval": "NONE",
+                "currencyCode": null,
+                "minValue": null,
+                "maxValue": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-0000000000e1-1",
+                "summary": "£41K · £47K",
+                "compensationType": "Salary",
+                "interval": "1 YEAR",
+                "currencyCode": "GBP",
+                "minValue": 41000,
+                "maxValue": 47000
+              }
+            ]
+          }
+        ],
+        "summaryComponents": [
+          {
+            "compensationType": "EquityPercentage",
+            "interval": "NONE",
+            "currencyCode": null,
+            "minValue": null,
+            "maxValue": null
+          },
+          {
+            "compensationType": "Salary",
+            "interval": "1 YEAR",
+            "currencyCode": "GBP",
+            "minValue": 41000,
+            "maxValue": 47000
+          }
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000d2",
+      "title": "Merchant Onboarding Lead, UK",
+      "department": "Compliance",
+      "team": "Onboarding Operations",
+      "employmentType": "FullTime",
+      "location": "London, UK",
+      "shouldDisplayCompensationOnJobPostings": true,
+      "secondaryLocations": [
+        {
+          "location": "Remote (UK)",
+          "address": {
+            "postalAddress": {
+              "addressRegion": "Greater London",
+              "addressCountry": "United Kingdom",
+              "addressLocality": "London"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-10-26T16:41:43.709+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "England",
+          "addressCountry": "United Kingdom",
+          "addressLocality": "London"
+        }
+      },
+      "jobUrl": "https://jobs.ashby.test/halyard/00000000-0000-4000-8000-0000000000d2",
+      "applyUrl": "https://jobs.ashby.test/halyard/00000000-0000-4000-8000-0000000000d2/application",
+      "descriptionHtml": "<h1><strong>About Halyard Payments</strong></h1><p style=\"min-height:1.5em\">Halyard Payments is an invented finance-software company. All text here was written for a test fixture and describes no real business. The posting continues with a description of the team, the day-to-day work and what we would hope you bring to a fictional role in our London office.</p>",
+      "descriptionPlain": "ABOUT HALYARD PAYMENTS\n\nHalyard Payments is an invented finance-software company. All text here was written for a test fixture and describes no real business. The posting continues with a description of the team, the day-to-day work and what we would hope you bring to a fictional role in our London office.",
+      "compensation": {
+        "compensationTierSummary": "£88K · £121K · Offers Equity",
+        "scrapeableCompensationSalarySummary": "£88K - £121K",
+        "compensationTiers": [
+          {
+            "id": "00000000-0000-4000-8000-0000000000e2",
+            "tierSummary": "£88K · £121K · Offers Equity",
+            "title": "London, UK",
+            "additionalInformation": null,
+            "components": [
+              {
+                "id": "00000000-0000-4000-8000-0000000000e2-0",
+                "summary": "Offers Equity",
+                "compensationType": "EquityCashValue",
+                "interval": "1 YEAR",
+                "currencyCode": "GBP",
+                "minValue": null,
+                "maxValue": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-0000000000e2-1",
+                "summary": "Target Base Salary £88K · £121K",
+                "compensationType": "Salary",
+                "interval": "1 YEAR",
+                "currencyCode": "GBP",
+                "minValue": 88000,
+                "maxValue": 121000
+              }
+            ]
+          }
+        ],
+        "summaryComponents": [
+          {
+            "compensationType": "EquityCashValue",
+            "interval": "1 YEAR",
+            "currencyCode": "GBP",
+            "minValue": null,
+            "maxValue": null
+          },
+          {
+            "compensationType": "Salary",
+            "interval": "1 YEAR",
+            "currencyCode": "GBP",
+            "minValue": 88000,
+            "maxValue": 121000
+          }
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000d3",
+      "title": "Senior Motion Designer, Campaigns ",
+      "department": "Marketing",
+      "team": "Brand",
+      "employmentType": "FullTime",
+      "location": "London, UK",
+      "shouldDisplayCompensationOnJobPostings": true,
+      "secondaryLocations": [],
+      "publishedAt": "2026-12-04T22:32:07.329+00:00",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "OnSite",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "England",
+          "addressCountry": "United Kingdom",
+          "addressLocality": "London"
+        }
+      },
+      "jobUrl": "https://jobs.ashby.test/halyard/00000000-0000-4000-8000-0000000000d3",
+      "applyUrl": "https://jobs.ashby.test/halyard/00000000-0000-4000-8000-0000000000d3/application",
+      "descriptionHtml": "<h1><strong>About Halyard Payments</strong></h1><p style=\"min-height:1.5em\">Halyard Payments is an invented finance-software company. All text here was written for a test fixture and describes no real business. The posting continues with a description of the team, the day-to-day work and what we would hope you bring to a fictional role in our London office.</p>",
+      "descriptionPlain": "ABOUT HALYARD PAYMENTS\n\nHalyard Payments is an invented finance-software company. All text here was written for a test fixture and describes no real business. The posting continues with a description of the team, the day-to-day work and what we would hope you bring to a fictional role in our London office.",
+      "compensation": {
+        "compensationTierSummary": "£66K · £92K · Offers Equity",
+        "scrapeableCompensationSalarySummary": "£66K - £92K",
+        "compensationTiers": [
+          {
+            "id": "00000000-0000-4000-8000-0000000000e3",
+            "tierSummary": "£66K · £92K · Offers Equity",
+            "title": "London",
+            "additionalInformation": null,
+            "components": [
+              {
+                "id": "00000000-0000-4000-8000-0000000000e3-0",
+                "summary": "Target Base Salary £66K · £92K",
+                "compensationType": "Salary",
+                "interval": "1 YEAR",
+                "currencyCode": "GBP",
+                "minValue": 66000,
+                "maxValue": 92000
+              },
+              {
+                "id": "00000000-0000-4000-8000-0000000000e3-1",
+                "summary": "Offers Equity",
+                "compensationType": "EquityCashValue",
+                "interval": "1 YEAR",
+                "currencyCode": "GBP",
+                "minValue": null,
+                "maxValue": null
+              }
+            ]
+          }
+        ],
+        "summaryComponents": [
+          {
+            "compensationType": "Salary",
+            "interval": "1 YEAR",
+            "currencyCode": "GBP",
+            "minValue": 66000,
+            "maxValue": 92000
+          },
+          {
+            "compensationType": "EquityCashValue",
+            "interval": "1 YEAR",
+            "currencyCode": "GBP",
+            "minValue": null,
+            "maxValue": null
+          }
+        ]
+      }
+    }
+  ]
+}

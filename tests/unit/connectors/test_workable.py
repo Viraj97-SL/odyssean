@@ -1,4 +1,4 @@
-"""FR-7, AC-7, FR-14, T-25: the Workable connector, replayed from recorded fixtures."""
+"""FR-7, AC-7, FR-14, T-25: the Workable connector, replayed from synthetic fixtures."""
 
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -18,10 +18,10 @@ PAYLOAD = (FIXTURE / "widget_account.json").read_text(encoding="utf-8")
 Handler = Callable[[httpx.Request], httpx.Response]
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 EMPLOYER = Employer(
-    employer_id=make_employer_id("Hugging Face", "workable", "huggingface"),
-    name="Hugging Face",
+    employer_id=make_employer_id("Tidewater Learning", "workable", "tidewater"),
+    name="Tidewater Learning",
     ats_vendor="workable",
-    board_slug="huggingface",
+    board_slug="tidewater",
 )
 
 
@@ -62,13 +62,13 @@ async def test_parses_title_location_department_and_url() -> None:
     assert len(postings) == 3
     first = postings[0]
     assert first.source == "workable"
-    assert first.source_job_id == "81B46579FE"
-    assert first.title == "Open-Source Machine Learning Engineer - EMEA Remote"
-    assert first.company_name == "Hugging Face"
+    assert first.source_job_id == "5A1C0DE2B7"
+    assert first.title == "Learning Analytics Engineer - EMEA Remote"
+    assert first.company_name == "Tidewater Learning"
     assert first.location_raw == "Paris, Île-de-France, France"
-    assert first.payload["department"] == "Open Source"
-    assert first.source_url == "https://apply.workable.com/j/81B46579FE"
-    assert first.apply_url == "https://apply.workable.com/j/81B46579FE/apply"
+    assert first.payload["department"] == "Platform"
+    assert first.source_url == "https://apply.workable.test/j/5A1C0DE2B7"
+    assert first.apply_url == "https://apply.workable.test/j/5A1C0DE2B7/apply"
     assert first.workplace_type_raw == "remote"
     assert first.employment_type_raw == "Full-time"
     assert first.description
@@ -77,7 +77,7 @@ async def test_parses_title_location_department_and_url() -> None:
     assert first.salary_currency is None
     assert ctx.stats.complete is True
     assert [(u.host, u.path) for u in requested] == [
-        ("apply.workable.com", "/api/v1/widget/accounts/huggingface")
+        ("apply.workable.com", "/api/v1/widget/accounts/tidewater")
     ]
     assert requested[0].params["details"] == "true"
 
@@ -86,12 +86,12 @@ async def test_country_only_postings_keep_the_country_and_never_invent_a_city() 
     """Postings with an empty city (hidden or country-only) yield just what the board gave."""
     postings = await _collect(_ctx(lambda r: httpx.Response(200, text=PAYLOAD)))
     by_id = {p.source_job_id: p for p in postings}
-    assert by_id["0BD8C06DB3"].location_raw == "United States"
-    assert by_id["0BD8C06DB3"].title == "Wild Card"
+    assert by_id["7D20B8A9F4"].location_raw == "United States"
+    assert by_id["7D20B8A9F4"].title == "Open Application"
 
 
 async def test_unknown_account_is_skipped_and_marks_the_fetch_incomplete() -> None:
     ctx = _ctx(lambda r: httpx.Response(404, text="Not Found"))
     assert await _collect(ctx) == []
     assert ctx.stats.complete is False
-    assert ctx.stats.incomplete_reasons == ["board not found: workable/huggingface"]
+    assert ctx.stats.incomplete_reasons == ["board not found: workable/tidewater"]
