@@ -57,6 +57,7 @@ class SourcePolicy(BaseModel):
     requires_credentials: list[str] = Field(default_factory=list)  # env var names
     checks_robots_txt: bool  # true for HTML/RSS sources
     personal_use_only: bool = False
+    uk_focused: bool = False  # postings are UK roles, so pay without a currency is read as GBP
     notes: str = ""
 
     @field_validator("tos_reviewed_on")
