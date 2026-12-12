@@ -69,6 +69,12 @@ def _extract_docx(payload: dict[str, Any]) -> dict[str, Any]:
     return extract_docx_job(payload)
 
 
+def _extract_pdf(payload: dict[str, Any]) -> dict[str, Any]:
+    from odyssean.cv.extract_pdf import extract_pdf_job  # needs the `cv` extra: import lazily
+
+    return extract_pdf_job(payload)
+
+
 JOBS: Final[dict[str, Job]] = {
     "echo": _echo,
     "heartbeat": _heartbeat,
@@ -79,4 +85,5 @@ JOBS: Final[dict[str, Job]] = {
     "allocate": _allocate,
     "spawn_grandchild": _spawn_grandchild,
     "extract_docx": _extract_docx,
+    "extract_pdf": _extract_pdf,
 }

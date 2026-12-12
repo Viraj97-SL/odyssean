@@ -101,3 +101,7 @@ class CVActiveContent(CVValidationError):
 
 class DoclingUnavailable(CVParseError):
     """python-docx could not read the file and the Docling environment is not installed."""
+
+
+class NoExtractableText(CVParseError):
+    """The file has no text layer (an image-only scan); OCR is out of scope (FR-2)."""
