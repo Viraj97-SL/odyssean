@@ -9,10 +9,11 @@
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "This product uses the ESCO classification of the European Commission (ESCO v1.2.1, English labels). ESCO is made available under the CC BY 4.0 licence.",
-      "modification_notice": "Extract of 157 skills matching AI, ML, data and software search terms, reduced to URI, English preferred and alternative labels and skill type. The European Commission has not approved, endorsed or tested these modifications.",
+      "modification_notice": "Extract of 157 skills matching AI, ML, data and software search terms, reduced to URI, English preferred and alternative labels and skill type; esco_relations.csv adds the skill-to-skill relations (broader, narrower, essential and optional) of those skills as returned by the ESCO web service. The European Commission has not approved, endorsed or tested these modifications.",
       "notes": "Licence and attribution wording taken from the ESCO terms as the maintainer understands them; the ESCO legal pages could not be read during T41 (the site rate-limited the request), so the maintainer should confirm the wording before the first public release.",
       "files": {
-        "esco_skills.csv": {"sha256": "9f162e15f7bde8686cdcba3223952fbae1226509bd3c46374a88967bfd91ce57", "rows": 157}
+        "esco_skills.csv": {"sha256": "9f162e15f7bde8686cdcba3223952fbae1226509bd3c46374a88967bfd91ce57", "rows": 157},
+        "esco_relations.csv": {"sha256": "1328139d2773ffee6d5f30285f7c32782d439a79df38c18e972cdb339784d7a4", "rows": 485}
       }
     },
     {

@@ -44,6 +44,11 @@ ESCO_QUERIES: Final = (
     "ICT system architecture", "software architecture", "web development", "mathematics",
     "research methodology", "scientific research", "project management", "stakeholder",
 )  # fmt: skip
+ESCO_RESOURCE_API: Final = "https://ec.europa.eu/esco/api/resource/skill"
+ESCO_RELATION_KEYS: Final = (
+    "broaderSkill", "narrowerSkill", "hasEssentialSkill", "hasOptionalSkill",
+    "isEssentialForSkill", "isOptionalForSkill",
+)  # fmt: skip
 ESCO_PAGE_SIZE: Final = 50
 ESCO_LANGUAGE: Final = "en"
 
@@ -155,6 +160,38 @@ def fetch_esco(client: httpx.Client, queries: Sequence[str]) -> list[dict[str, s
     return merge_esco(hits)
 
 
+def relation_rows(resource: dict[str, object]) -> list[dict[str, str]]:
+    """Skill-to-skill links of one ESCO skill resource (C43), unique and sorted for stable diffs."""
+    links = resource.get("_links")
+    if not isinstance(links, dict):
+        return []
+    found: dict[tuple[str, str], dict[str, str]] = {}
+    for key in ESCO_RELATION_KEYS:
+        targets = links.get(key)
+        for target in targets if isinstance(targets, list) else []:
+            if isinstance(target, dict) and "uri" in target:
+                row = {
+                    "source_uri": str(resource["uri"]),
+                    "relation": key,
+                    "target_uri": str(target["uri"]),
+                    "target_label": str(target.get("title", "")),
+                }
+                found[(key, row["target_uri"])] = row
+    return [found[k] for k in sorted(found)]
+
+
+def fetch_esco_relations(client: httpx.Client, uris: Iterable[str]) -> list[dict[str, str]]:
+    """One resource request per skill in the extract, one request per second."""
+    rows: list[dict[str, str]] = []
+    for uri in uris:
+        params = {"uri": uri, "language": ESCO_LANGUAGE, "selectedVersion": ESCO_VERSION}
+        response = client.get(ESCO_RESOURCE_API, params=params)
+        response.raise_for_status()
+        rows.extend(relation_rows(response.json()))
+        time.sleep(PAUSE_SECONDS)
+    return rows
+
+
 def write_csv(path: Path, rows: list[dict[str, str]]) -> str:
     """Write rows with LF endings and return the file's SHA-256."""
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -164,12 +201,32 @@ def write_csv(path: Path, rows: list[dict[str, str]]) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_relations_only(out: Path, headers: dict[str, str]) -> int:
+    """Fetch relations for the bundled ESCO skills and print the manifest entry."""
+    with (out / "esco_skills.csv").open(encoding="utf-8", newline="") as handle:
+        uris = [row["uri"] for row in csv.DictReader(handle)]
+    with httpx.Client(headers=headers, timeout=60, follow_redirects=True) as client:
+        rows = fetch_esco_relations(client, uris)
+    digest = write_csv(out / "esco_relations.csv", rows)
+    entry = {"esco_relations.csv": {"sha256": digest, "rows": len(rows)}}
+    sys.stdout.write(json.dumps(entry, indent=2) + "\n")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
     parser.add_argument("--out", type=Path, default=DATA_DIR)
-    out: Path = parser.parse_args(argv).out
+    parser.add_argument(
+        "--relations-only",
+        action="store_true",
+        help="fetch only esco_relations.csv for the skills already in esco_skills.csv",
+    )
+    args = parser.parse_args(argv)
+    out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     headers = {"User-Agent": USER_AGENT}
+    if args.relations_only:
+        return write_relations_only(out, headers)
     with httpx.Client(headers=headers, timeout=60, follow_redirects=True) as client:
         esco = fetch_esco(client, ESCO_QUERIES)
         occupations = build_onet_occupations(
