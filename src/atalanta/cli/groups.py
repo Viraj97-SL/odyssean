@@ -31,10 +31,7 @@ from atalanta.storage.migrate import upgrade_to_head
 SNAPSHOT_DIRNAME = "snapshots"
 REFERENCE_DIRNAME = "reference"
 
-SourceId = Annotated[str, typer.Argument(help="Source id, for example `adzuna`.")]
-
 db_app = typer.Typer(help="Create or upgrade the database schema.", no_args_is_help=True)
-sources_app = typer.Typer(help="List, enable, disable and check sources.", no_args_is_help=True)
 employers_app = typer.Typer(help="Manage the employer registry.", no_args_is_help=True)
 dedup_app = typer.Typer(help="Inspect duplicate merges.", no_args_is_help=True)
 metrics_app = typer.Typer(help="Baseline metrics harness.", no_args_is_help=True)
@@ -71,32 +68,6 @@ def db_init() -> None:
 def db_migrate() -> None:
     """Upgrade the schema to the latest migration (idempotent; snapshots SQLite first)."""
     _migrate()
-
-
-@sources_app.command("list")
-def sources_list() -> None:
-    """Show tier, enabled state, ToS review age, rate limit and publication policy."""
-    not_implemented("sources list", "T57")
-
-
-@sources_app.command("enable")
-def sources_enable(source_id: SourceId) -> None:
-    """Enable an opt-in source (refuses `avoid`-tier sources)."""
-    not_implemented("sources enable", "T57")
-
-
-@sources_app.command("disable")
-def sources_disable(source_id: SourceId) -> None:
-    """Disable a source."""
-    not_implemented("sources disable", "T57")
-
-
-@sources_app.command("check")
-def sources_check(
-    source_id: Annotated[str | None, typer.Argument(help="Source id; all if omitted.")] = None,
-) -> None:
-    """Fetch a tiny sample and report health (nothing is stored)."""
-    not_implemented("sources check", "T57")
 
 
 @contextmanager
@@ -205,12 +176,6 @@ def metrics_baseline(
 ) -> None:
     """Run the baseline harness (FR-34)."""
     not_implemented("metrics baseline", "T75")
-
-
-@report_app.command("last")
-def report_last() -> None:
-    """Print the latest run report."""
-    not_implemented("report last", "T28")
 
 
 def _echo_ons_status() -> None:

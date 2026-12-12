@@ -72,7 +72,7 @@ def test_send_confirm_is_not_implemented_yet() -> None:
 
 def test_unimplemented_command_exits_one() -> None:
     """Skeleton commands fail with exit 1 and a message, never a silent success."""
-    result = runner.invoke(app, ["ingest"])
+    result = runner.invoke(app, ["metrics", "baseline"])
     assert result.exit_code == EXIT_HARD_FAILURE
     assert "not implemented" in result.output.lower()
 

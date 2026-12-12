@@ -19,7 +19,7 @@ from typing import Final, Protocol
 from sqlalchemy import Connection
 
 from atalanta.connectors.base import Connector, FetchContext, FetchStats
-from atalanta.connectors.http.client import HttpClient
+from atalanta.connectors.http.client import HttpClient, SourceClient
 from atalanta.domain.employer import Employer
 from atalanta.domain.errors import ConnectorError, PolicyViolation
 from atalanta.domain.raw import RawPosting
@@ -118,6 +118,19 @@ def declared_hosts(connector: Connector) -> frozenset[str]:
     return frozenset(str(h).lower() for h in getattr(connector, "allowed_hosts", None) or ())
 
 
+def _hosts_for_run(connector: Connector, employers: tuple[Employer, ...]) -> frozenset[str] | None:
+    """Hosts for this run; None when the connector declares none (refused, T-25).
+
+    A connector whose hosts depend on the employer registry (Personio tenants) offers
+    `hosts_for(employers)`; with no employers that is an empty set, which is allowed (nothing to
+    fetch) and leaves the client unable to reach any host.
+    """
+    hosts_for = getattr(connector, "hosts_for", None)
+    if callable(hosts_for):
+        return frozenset(str(h).lower() for h in hosts_for(employers))
+    return declared_hosts(connector) or None
+
+
 def _error_result(
     source_id: str, exc: Exception, stats: FetchStats, postings: int, started: float
 ) -> SourceResult:
@@ -143,6 +156,29 @@ async def _collect(connector: Connector, ctx: FetchContext, into: list[RawPostin
         into.append(posting)
 
 
+def _client_for(
+    connector: Connector, http: HttpClient, hosts: frozenset[str], employers: tuple[Employer, ...]
+) -> SourceClient:
+    """The connector's own client when it builds one (it may raise the body cap), else a bound one.
+
+    The client is cached per source, so the first caller wins: building it here keeps the
+    connector's settings (the sponsor register's larger body cap) for the reference refresh.
+    """
+    policy = connector.policy
+    build = getattr(connector, "build_client", None)
+    if callable(build):
+        client: SourceClient = (
+            build(http, employers) if hasattr(connector, "hosts_for") else build(http)
+        )
+        return client
+    return http.for_source(
+        policy.source_id,
+        policy.rate_limit,
+        allowed_hosts=hosts,
+        checks_robots_txt=policy.checks_robots_txt,
+    )
+
+
 async def fetch_source(
     connector: Connector,
     http: HttpClient,
@@ -156,17 +192,12 @@ async def fetch_source(
     policy = connector.policy
     source_id = policy.source_id
     started = time.monotonic()
-    hosts = declared_hosts(connector)
-    if not hosts:
+    hosts = _hosts_for_run(connector, employers)
+    if hosts is None:
         error = PolicyViolation("connector declares no allowed_hosts (T-25)", source=source_id)
         logger.error("source refused: no declared hosts", extra={"source": source_id})
         return _error_result(source_id, error, FetchStats(), 0, started), []
-    client = http.for_source(
-        source_id,
-        policy.rate_limit,
-        allowed_hosts=hosts,
-        checks_robots_txt=policy.checks_robots_txt,
-    )
+    client = _client_for(connector, http, hosts, employers)
     ctx = FetchContext(
         http=client, run_id=run_id, employers=employers, max_postings=max_postings, now=now
     )
