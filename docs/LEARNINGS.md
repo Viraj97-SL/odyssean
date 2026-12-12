@@ -1,12 +1,76 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-12: pin the weekly image with a numeric USER and check it without a Docker daemon
+- Context: T78, Dockerfile for the weekly job on a Windows dev machine
+- What happened: the Docker client is installed but no daemon runs, so the image could not be built locally; `uvx hadolint-py` installs the binary as `hadolint.exe`; hadolint DL3066 wants a numeric USER
+- Root cause: local tooling cannot run the build, and Windows names the binary differently
+- Lesson: lint the Dockerfile with hadolint and structural tests locally; run the real build in CI (`pytest -m docker`); use a numeric USER (uid 10001)
+- Action taken: CI `docker` job added (not yet run on GitHub)
+- Tags: #docker #ci #windows
+
+## 2026-12-12: an API key can be rejected on the first call; test the pipeline with fakes until it is proven
+- Context: T76, freezing silver golden sets with the legacy project's Gemini key
+- What happened: the first call returned `400 API_KEY_INVALID`; the value had the usual shape and carriage returns were already stripped, so it looks revoked or rotated; the same session found `test_unimplemented_command_exits_one` stale (it fails on the base commit too)
+- Root cause: the key is rejected by the API, not by our code; a stub-exit test breaks when its stub is implemented
+- Lesson: validate a provider key with a cheap call (model listing) before building on it; build and test labelling with fake models; freeze only after a live run; when a stub is implemented, move its exit test to a command that is still a stub
+- Action taken: frozen sets not created; blocked on a maintainer key; the stale test is not changed
+- Tags: #llm #eval #testing
+
+## 2026-12-12: a naive synthetic load can merge almost everything
+- Context: T79, 100k-job perf load for NFR-1
+- What happened: the first generator repeated company, role and city combinations, so dedup merged 99% of jobs and the run was discarded
+- Root cause: the synthetic data contained far more real duplicates than the planted ones
+- Lesson: check the merge rate of a synthetic load before timing it; plant duplicates deliberately (here every tenth repeats the one before) and assert the merged count exactly (10,000)
+- Action taken: generator rewritten; 100k run recorded in PLAN section 12 item 81
+- Tags: #perf #dedup
+
+## 2026-12-12: the employer name leaks into skills, and the dedup signature misses location
+- Context: T74, baseline metrics harness on the sanity subsets
+- What happened: postings say "X is hiring" and the skills extractor reads the employer name ("Snowflake Analytics Ltd" yields Snowflake); dedup merged same-role postings in different cities (pair precision 0.75, 4 of 4 false merges) because shingles cover company plus the first 200 description characters
+- Root cause: enrichment text includes the employer name; the shingle window does not include location
+- Lesson: mask the employer name before skill extraction and test location in the dedup signature (EXP-001 to decide); keep a leak counter in the harness
+- Action taken: the harness reports skills F1 as extracted and with the name removed, plus `skills_employer_leak_count`; no code change yet
+- Tags: #enrichment #dedup #metrics
+
+## 2026-12-12: matplotlib keeps out-of-range tick labels, and batch charts need no pyplot
+- Context: T64 and T66, snapshot charts and validation
+- What happened: tick labels for ticks outside the axis limits are never drawn but still report as visible, so a naive overlap check flags false collisions; building `Figure` without pyplot and rendering with `FigureCanvasAgg` works headless with no global state
+- Root cause: matplotlib keeps layout objects that are not rendered
+- Lesson: exclude out-of-range ticks before an overlap check; build figures without pyplot for batch output
+- Action taken: check excludes out-of-range ticks; `test_real_charts_pass_the_gate` runs on real charts
+- Tags: #charts #matplotlib
+
+## 2026-12-12: one Jinja environment for HTML and text
+- Context: T65, email and LinkedIn templates
+- What happened: an autoescaping environment for HTML also escapes the plain-text version, so `&` shows as `&amp;`
+- Root cause: escaping is an environment setting, not a template setting
+- Lesson: use separate HTML (autoescape on) and text (autoescape off) environments; use `StrictUndefined` so a missing variable fails the build instead of rendering blank
+- Action taken: both environments in the snapshot renderer
+- Tags: #email #jinja2
+
+## 2026-12-12: per-tenant hosts come from the employer list, not a fixed allowlist
+- Context: T57, CLI wiring of the runner and Personio
+- What happened: Personio tenants are `<slug>.jobs.personio.de`, so no fixed host list works; the runner refused the connector for lacking `allowed_hosts`; CLI tests needed the same fake web
+- Root cause: the host set depends on configured employers
+- Lesson: let a connector derive its hosts from the employers (`hosts_for`); reuse `tests/web_fixtures.py::RecordedWeb` (fake clock) for CLI tests instead of the network; `make_http_client` is the test seam
+- Action taken: additive runner change; tests in `test_cli_pipeline.py`
+- Tags: #connectors #testing
+
+## 2026-12-12: raw rows double as the per-run seen record, so raw retention must outlast the run cadence
+- Context: T47, job lifecycle
+- What happened: `raw_posting` is written per sighting, so the previous run's rows show what was seen; with retention shorter than the run cadence the previous run disappears and large drops stay held back
+- Root cause: a stage uses raw rows as history
+- Lesson: keep raw retention longer than the run cadence when a stage reads raw history; holding back is the safe failure
+- Action taken: noted as a follow-up; large drops fail safe
+- Tags: #lifecycle #storage
+
 ## 2026-12-12: registry credential check does not see keys that live only in .env
 - Context: T40, opt-in Adzuna and Reed connectors
 - What happened: the registry reports `needs_credentials` for a key set only in `.env`, because the registry reads `os.environ` while `Settings` also reads `.env`
 - Root cause: two configuration readers with different sources
 - Lesson: pass the merged environment (settings plus `.env`) to the registry, and test the case where a key is only in `.env`
-- Action taken: none yet; T57 (CLI) must build the environment from settings
+- Action taken: done in T57; `wiring.credential_environ` merges the `.env` values into the registry environment
 - Tags: #config #connectors
 
 ## 2026-12-12: a feed can return empty descriptions when the language parameter is missing

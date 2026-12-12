@@ -1,0 +1,196 @@
+"""FR-32, FR-38, FR-40, FR-41, FR-42 (T68): `snapshot build|send` and `run --weekly` end to end."""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pytest
+import respx
+from sqlalchemy import select
+from typer.testing import CliRunner
+
+from atalanta.cli import app, wiring
+from atalanta.config.settings import Settings
+from atalanta.storage.engine import create_db_engine
+from atalanta.storage.tables import run
+from conftest import FakeTime
+from snapshot_helpers import TODAY, WEEK, seed_jobs
+from web_fixtures import RecordedWeb
+
+runner = CliRunner()
+SNAPSHOTS = "snapshots"
+
+
+@pytest.fixture
+def home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+        monkeypatch.delenv(key)
+    monkeypatch.chdir(tmp_path)
+    data = tmp_path / "data"
+    monkeypatch.setenv("ATALANTA_DATA_DIR", str(data))
+    monkeypatch.setenv("ATALANTA_SNAPSHOT_USE", "noncommercial")
+    monkeypatch.setattr(wiring, "today", lambda: TODAY)
+    assert runner.invoke(app, ["db", "init"]).exit_code == 0
+    return data
+
+
+def _engine(data: Path) -> Any:
+    return create_db_engine(Settings(_env_file=None, data_dir=data))
+
+
+def _jobs(count: int, source: str, **extra: Any) -> list[dict[str, Any]]:
+    return [{"source": source, "salary_min": 60_000, "salary_max": 70_000, **extra}] * count
+
+
+def _seed(data: Path, jobs: list[dict[str, Any]]) -> None:
+    engine = _engine(data)
+    try:
+        seed_jobs(engine, [{**j, "job_id": f"j{i}"} for i, j in enumerate(jobs)])
+    finally:
+        engine.dispose()
+
+
+def _healthy(data: Path) -> None:
+    _seed(data, _jobs(150, "greenhouse") + _jobs(100, "adzuna", role_family="data_scientist"))
+
+
+def test_forced_source_exits_3_and_writes_nothing(home: Path) -> None:
+    """AC-40: naming a never-publish source with --sources exits 3 and writes nothing."""
+    _healthy(home)
+    result = runner.invoke(app, ["snapshot", "build", "--week", WEEK, "--sources", "linkedin"])
+    assert result.exit_code == 3
+    assert "linkedin" in result.output
+    assert not (home / SNAPSHOTS).exists()
+
+
+def test_build_writes_email_charts_linkedin_and_manifest(home: Path) -> None:
+    """AC-41: HTML and text email, PNGs, LinkedIn text and the manifest."""
+    _healthy(home)
+    result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
+    assert result.exit_code == 0, result.output
+    out = home / SNAPSHOTS / WEEK
+    for name in ("email.html", "email.txt", "linkedin.txt", "subject.txt", "manifest.json"):
+        assert (out / name).is_file()
+    assert len(list((out / "charts").glob("*_portrait.png"))) >= 5
+    assert len(list((out / "charts").glob("*_landscape.png"))) >= 5
+    assert json.loads((out / "manifest.json").read_text(encoding="utf-8"))["use"] == "noncommercial"
+    assert len((out / "linkedin.txt").read_text(encoding="utf-8")) <= 3000
+    assert "Westwatch" in (out / "email.txt").read_text(encoding="utf-8")
+
+
+def test_unset_use_excludes_noncommercial_sources(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-40: with `use` unset, Adzuna rows are left out and the floor is judged without them."""
+    monkeypatch.delenv("ATALANTA_SNAPSHOT_USE")
+    _seed(home, _jobs(250, "greenhouse") + _jobs(100, "adzuna"))
+    assert runner.invoke(app, ["snapshot", "build", "--week", WEEK]).exit_code == 0
+    manifest = json.loads((home / SNAPSHOTS / WEEK / "manifest.json").read_text(encoding="utf-8"))
+    adzuna = next(s for s in manifest["sources"] if s["source_id"] == "adzuna")
+    assert adzuna["included"] is False
+
+
+def test_low_sample_below_floor_refuses_and_writes_nothing(home: Path) -> None:
+    """SPEC-001 section 10: fewer postings than the floor (default 200) is not published."""
+    _seed(home, _jobs(120, "greenhouse"))
+    result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
+    assert result.exit_code == 3
+    assert "floor" in result.output
+    assert not (home / SNAPSHOTS).exists()
+
+
+def test_validation_failure_exits_3_and_leaves_no_files(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-42: a failing check stops the build with exit 3 and no output directory."""
+    _healthy(home)
+    monkeypatch.setenv("ATALANTA_SNAPSHOT_LINKEDIN_CHAR_LIMIT", "500")
+    result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
+    assert result.exit_code == 3
+    assert not (home / SNAPSHOTS).exists()
+
+
+def test_salary_divergence_fails_the_build(home: Path) -> None:
+    """AC-42: this week's median far from the rolling median stops publication."""
+    this_week = _jobs(150, "greenhouse", salary_min=100_000, salary_max=100_000)
+    earlier = _jobs(400, "greenhouse", salary_min=50_000, salary_max=50_000, weeks_back=2)
+    _seed(home, this_week + earlier + _jobs(100, "adzuna", salary_min=100_000, salary_max=100_000))
+    result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
+    assert result.exit_code == 3
+    assert "salary_divergence" in result.output
+    assert not (home / SNAPSHOTS).exists()
+
+
+def test_out_outside_data_dir_is_dry_run_without_confirm(home: Path, tmp_path: Path) -> None:
+    """FR-32: writing outside the data directory is dry-run unless --confirm."""
+    _healthy(home)
+    target = tmp_path / "elsewhere"
+    result = runner.invoke(app, ["snapshot", "build", "--week", WEEK, "--out", str(target)])
+    assert result.exit_code == 0
+    assert "dry-run" in result.output
+    assert not target.exists()
+    confirmed = ["snapshot", "build", "--week", WEEK, "--out", str(target), "--confirm"]
+    assert runner.invoke(app, confirmed).exit_code == 0
+    assert (target / "email.html").is_file()
+
+
+def test_bad_week_is_a_usage_error(home: Path) -> None:
+    assert runner.invoke(app, ["snapshot", "build", "--week", "2026-50"]).exit_code == 2
+
+
+def test_send_is_dry_run_unless_confirmed_and_records_the_result(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-41: dry-run prints a masked recipient and sends nothing; --confirm sends and the
+    SendResult lands in the run report."""
+    _healthy(home)
+    assert runner.invoke(app, ["snapshot", "build", "--week", WEEK]).exit_code == 0
+    monkeypatch.setenv("ATALANTA_EMAIL_RECIPIENTS", "reader@example.org")
+    monkeypatch.setenv("ATALANTA_EMAIL_TRANSPORT", "resend")
+    monkeypatch.setenv("ATALANTA_EMAIL_SENDER", "weekly@example.org")
+    monkeypatch.setenv("ATALANTA_EMAIL_RESEND_API_KEY", "re_test_key")
+    engine = _engine(home)
+    with engine.begin() as conn:
+        conn.execute(
+            run.insert().values(
+                run_id="r1",
+                started_at=__import__("datetime").datetime(
+                    2026, 12, 12, tzinfo=__import__("datetime").UTC
+                ),
+                status="ok",
+                report={"run_id": "r1"},
+            )
+        )
+    dry = runner.invoke(app, ["snapshot", "send"])
+    assert dry.exit_code == 0
+    assert "r***@e***.org" in dry.output
+    assert "reader@example.org" not in dry.output
+    with respx.mock() as mock:
+        route = mock.post("https://api.resend.com/emails").respond(200, json={"id": "m1"})
+        live = runner.invoke(app, ["snapshot", "send", "--confirm"])
+    assert live.exit_code == 0, live.output
+    assert route.called
+    with engine.connect() as conn:
+        report = conn.execute(select(run.c.report).where(run.c.run_id == "r1")).scalar_one()
+    engine.dispose()
+    assert report["snapshot_send"]["status"] == "sent"
+    assert report["snapshot_send"]["recipients_masked"] == ["r***@e***.org"]
+    assert "reader@example.org" not in json.dumps(report)
+
+
+def test_run_weekly_builds_the_snapshot_and_dry_runs_the_send(
+    home: Path, monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime
+) -> None:
+    """run --weekly: pipeline, then snapshot; the floor applies to the fixture-sized week."""
+    monkeypatch.setattr(wiring, "make_http_client", lambda _s: RecordedWeb().client(fake_time))
+    monkeypatch.setattr(wiring, "today", lambda: date(2026, 12, 12))
+    employer = ["employers", "add", "Anthropic", "--vendor", "greenhouse", "--slug", "anthropic"]
+    assert runner.invoke(app, employer).exit_code == 0
+    result = runner.invoke(app, ["run", "--weekly"])
+    assert result.exit_code == 3  # fixture web has a handful of postings: under the floor
+    assert "floor" in result.output
+    assert not (home / SNAPSHOTS).exists()

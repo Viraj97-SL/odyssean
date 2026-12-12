@@ -121,3 +121,11 @@ def test_apply_safety_job_gates_the_apply_extra(workflow: dict[str, Any]) -> Non
         "tests/e2e/apply",
     ):
         assert needle in text, needle
+
+
+def test_docker_job_lints_and_builds_the_weekly_image(workflow: dict[str, Any]) -> None:
+    """T78: CI builds and runs the image (the `docker` marker is excluded from the main job)."""
+    steps = workflow["jobs"]["docker"]["steps"]
+    commands = " ".join(step.get("run", "") for step in steps)
+    assert "hadolint" in commands
+    assert "-m docker" in commands

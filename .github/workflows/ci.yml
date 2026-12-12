@@ -106,6 +106,23 @@ jobs:
       - name: Import the package
         run: uv run --no-sync python -c "import atalanta; print(atalanta.__version__)"
 
+  docker:
+    name: weekly image builds and runs (T78)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --all-extras
+      - name: Lint the Dockerfile
+        run: uvx --from hadolint-py hadolint Dockerfile
+      - name: Build the image and run it as non-root with no keys
+        run: uv run pytest -q -m docker --no-cov tests/e2e/test_docker_weekly_dry_run.py
+
   postgres:
     name: storage tests on PostgreSQL
     runs-on: ubuntu-latest
