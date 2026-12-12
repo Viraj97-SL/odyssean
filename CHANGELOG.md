@@ -1,0 +1,15 @@
+# Changelog
+Format: Keep a Changelog. Versioning: SemVer.
+
+## [Unreleased]
+### Added
+- Project constitution (CLAUDE.md), spec/ADR/experiment templates, research reports.
+- ADR-0002 (snapshot source publication policy) and ADR-0003 (ATS connector library: adopt `ats-scrapers` 0.4.0 behind our `Connector` interface, with verification evidence), both Accepted.
+- PLAN-001 for SPEC-001: 83 ordered tasks with requirement IDs, tests, dependencies and parallel waves; new-dependency table, risks, rollback and threat-model impact.
+- THREAT_MODEL entries T-30 (ATS library supply chain), T-31 (silver-label false confidence) and T-32 (provider terms drift).
+### Changed
+- Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
+- ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).
+### Fixed
+### Security
+### Removed

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local data (never commit real jobs DBs or personal files)
+data/local/
+*.db
+*.db-*
+*.sqlite3
+outputs/
+user_data/
+**/cv/*.pdf
+**/cv/*.docx
+**/cv/*.tex
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

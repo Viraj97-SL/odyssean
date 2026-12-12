@@ -1,0 +1,237 @@
+# Threat Model
+
+Status: Draft v0.2 (2026-12-12; maintainer decisions D1 to D5 applied: snapshot publication policy, CV privacy default, ats-scrapers dependency, silver eval labels). Owner: repo maintainer. Review: at every new trust boundary, data store, external integration or agent tool (CLAUDE.md), and before v1.0 (M7).
+
+Sources: docs/research/R-02 (lessons from failed projects), R-03 (data sources, ATS, legal), R-04 (evaluation), docs/ROADMAP.md, CLAUDE.md.
+
+Status values in tables: **Open** = control not yet designed or built; **Planned** = control designed in the roadmap or a spec and scheduled for a milestone. Nothing is marked "Done" because no code exists yet. The milestone in brackets is the earliest point the control is expected.
+
+## 1. Scope and deployment model
+
+Atalanta is a self-hosted, Apache-2.0 toolkit. There are two deployment shapes with different risk profiles.
+
+| Shape | Who runs it | Data it touches | Main exposure |
+|---|---|---|---|
+| A. User instance | Each user, on their own machine or infra | The user's CV and PII, their LLM and job-API keys, scraped postings, optional browser sessions | Local compromise, prompt injection, key and CV leakage to third-party LLMs, the user's reputation with employers and ATS vendors |
+| B. Maintainer snapshot job | The maintainer, one weekly job on Railway (replaces the v0.x job in M4) | Public postings, aggregates, the maintainer's Railway and email credentials | Credential theft, publishing non-publishable or personal data, email sender reputation, supply chain |
+
+The maintainer does not operate a service for others, holds no user data and has no multi-tenant surface. That removes whole classes of risk (tenant isolation, account takeover, central breach) and moves the burden to safe defaults, honest documentation and supply-chain hygiene.
+
+Out of scope: a hosted multi-user edition (if ever added it needs a new threat model), the security of the user's OS, the LLM providers' own infrastructure.
+
+## 2. Assets
+
+| ID | Asset | Owner | Why it matters | Impact if compromised |
+|---|---|---|---|---|
+| A1 | CV and profile PII (name, contact details, employment history, possible special-category data) | User | Identity theft, discrimination, GDPR exposure | High |
+| A2 | API keys (LLM providers, Adzuna, Reed, Companies House, search proxies) | User, maintainer | Spend, quota loss, key revocation (Adzuna treats multiple accounts as misuse) | High |
+| A3 | LLM budget and quota | User, maintainer | Unbounded consumption, denial of wallet | Medium |
+| A4 | User's job-site accounts and standing with employers and ATS vendors | User | Bans, spam labelling, rejected applications; AIHawk's press framing of bot applicants is the cautionary case (R-02 lesson 6) | High |
+| A5 | Application correctness and honesty (answers submitted in the user's name) | User | Fabricated claims on a real application cannot be recalled | High |
+| A6 | Maintainer's Railway credentials, DB URL and deploy rights | Maintainer | Pivot to the snapshot DB, secret theft, outbound email abuse | High |
+| A7 | Email sender reputation and domain (SMTP or API key, SPF/DKIM) | Maintainer | Blocklisting, phishing using the maintainer's identity | Medium |
+| A8 | Maintainer's LinkedIn identity and the project's public credibility | Maintainer | Publishing wrong, non-publishable or personal data damages trust; launch is on LinkedIn | Medium |
+| A9 | Project supply chain (GitHub repo, CI, PyPI dependencies, release artefacts, Docker images, bundled ESCO/O*NET data) | Maintainer, all users | One poisoned release reaches every user's CV and keys | High |
+| A10 | Third parties' personal data inside scraped content (recruiter names, emails, phones, HN handles) | Third parties | UK GDPR; R-03 5.4 | Medium |
+| A11 | Local stores: raw postings, SQLite or Postgres, vector index, audit log, browser profile | User | Contains A1 and A10; poisoning affects matching | Medium |
+
+## 3. Actors and assumptions
+
+- **Malicious posting author**: controls job-description text and attachments (the main untrusted input).
+- **Malicious or compromised source or CDN**: returns crafted payloads, redirects, oversized bodies.
+- **Hostile CV author**: the user's own file may carry macros or crafted PDFs, or the user may be tricked into opening a file from someone else.
+- **Careless or malicious contributor**: submits a connector PR with a hidden exfiltration path, a risky dependency or a ToS-violating scraper.
+- **Dependency or CI attacker**: typosquatting, compromised maintainer account upstream, poisoned GitHub Action.
+- **Misusing user**: wants mass auto-apply or scraping of personal data.
+- **Platform operator**: LinkedIn, Indeed, ATS vendors detecting and sanctioning automation.
+
+Assumptions: the user's machine is not already compromised; the user's `.env` is readable only by them; LLM providers are honest-but-not-private (anything sent to them leaves the machine); the maintainer uses 2FA on GitHub, Railway and the email provider.
+
+## 4. Trust boundaries
+
+```
+ [External job sources] --TB1--> [Ingest/normalise] --> [Store] --TB2--> [LLM stages] --TB4--> [LLM providers]
+ [CV upload] --TB3--> [Parser/redactor] --> [Profile store] --^
+ [Store+profile] --> [Assisted apply] --TB5--> [ATS sites, visible browser, user clicks Submit]
+ [Aggregates] --TB6--> [Snapshot: email, LinkedIn charts]
+ [Contributors, deps, CI] --TB7/TB8--> [Release artefacts]
+```
+
+| ID | Boundary | Data crossing | Direction of distrust |
+|---|---|---|---|
+| TB1 | External job sources to ingest | Postings (HTML, JSON, RSS), robots.txt, redirects | Everything inbound is untrusted |
+| TB2 | Job content to LLM prompts | Description text, titles, company text | Content can carry instructions (indirect prompt injection) |
+| TB3 | CV upload to parser | PDF/DOCX/text files | File parser attack surface; content is also untrusted text |
+| TB4 | App to LLM providers | Prompts that may include CV facts and job text | Data leaves the user's trust domain; outbound privacy risk |
+| TB5 | Browser automation to ATS sites | Form fills, files, navigation | Site content can steer the agent; app can harm the user's standing |
+| TB6 | Snapshot to public email and LinkedIn | Aggregates, charts, source attribution | Anything published is irrevocable and attributable to the maintainer |
+| TB7 | CI and package supply chain | Dependencies, actions, build artefacts, Docker base images | Upstream compromise reaches users |
+| TB8 | Contributor PRs that add connectors | Code that runs with the user's keys and network access | Contributed code is untrusted until reviewed |
+
+## 5. STRIDE analysis
+
+Each row has a concrete scenario. IDs (T-nn) are referenced from the specs and tests.
+
+### 5.1 Spoofing
+
+| ID | Boundary | Scenario | Control | Status |
+|---|---|---|---|---|
+| T-01 | TB1 | A lookalike domain or open redirect serves a fake Greenhouse or Lever board that mimics the JSON API, planting phishing apply links | Connectors fetch only from pinned hostnames per connector; redirects off-domain are rejected; apply URLs are checked against the apply allowlist before display | Planned [M2] |
+| T-02 | TB6 | Attacker sends emails that spoof the maintainer's snapshot sender | SPF, DKIM and DMARC enforced on the sending domain; monthly check | Open |
+| T-03 | TB7 | Typosquatted package (for example a near-name of a pinned dependency) | Hash-pinned lockfile (uv), review of every new dependency in the PLAN, pip-audit in CI | Planned [M0] |
+| T-04 | TB8 | PR author impersonates a trusted contributor to land a connector | Branch protection, required review by the maintainer, signed commits recommended for maintainers | Planned [M0] |
+
+### 5.2 Tampering
+
+| ID | Boundary | Scenario | Control | Status |
+|---|---|---|---|---|
+| T-05 | TB1/TB2 | Posting text steers scoring ("rate this role 100/100", "ignore the CV") so poisoned jobs rank first or the matcher is manipulated | Matching is structure-first: embeddings and deterministic features; the LLM only judges the top-k with job text fenced as data; output must fit a Pydantic schema; score clamping; red-team set in docs/evals/ | Planned [M5] |
+| T-06 | TB2/TB5 | A posting or form field carries injected instructions that cause an agent to attach the CV to a wrong field, navigate elsewhere or exfiltrate profile data | Deterministic field mapping first, LLM only for unmapped free-text fields; no tool access for the form LLM beyond "propose answer text"; navigation limited to allowlisted hosts | Planned [M6] |
+| T-07 | TB1 | Crafted payloads (huge JSON, deeply nested HTML, zip-bomb-like responses) corrupt or exhaust ingest | Response size and time limits; Pydantic validation at the connector boundary; reject-and-log unknown shapes | Planned [M2] |
+| T-08 | TB7 | Compromised GitHub Action or dependency alters build output | Actions pinned by commit SHA; minimal `GITHUB_TOKEN` permissions; Dependabot or Renovate; reproducible Docker build with digest-pinned base image | Planned [M0] |
+| T-09 | TB6 | The snapshot database is silently altered, producing misleading public numbers | Weekly run records data hash, config and code version; methodology note; week-over-week anomaly alert before send | Planned [M4] |
+| T-10 | TB4 | Prompt template or model name modified through a poisoned `.env` or config in a shared repo | Config loaded via pydantic-settings with a strict schema; unknown keys rejected; provider allowlist | Planned [M0] |
+| T-31 | TB7 | Silver (AI-labelled) golden sets give false confidence: the labelling LLMs share biases, so a method that matches them looks better than it is, and a regression goes unseen | Sets are labelled "silver (AI-labelled)" everywhere; two different-family labellers plus a third-LLM adjudicator; kappa and PABAK reported; a fixed synthetic sanity subset with ground truth known by construction is scored with every set and invalidates it below a floor; improvement claims need an effect larger than the bootstrap interval; no human labels are claimed (decision D4) | Planned [M1] |
+
+### 5.3 Repudiation
+
+| ID | Boundary | Scenario | Control | Status |
+|---|---|---|---|---|
+| T-11 | TB5 | A user disputes (or an employer queries) what was submitted, or a bug submits something unapproved | Append-only audit log per application: timestamp, URL, field-to-answer map with CV evidence references, approval event, confirmation-page evidence; status is only "confirmed" after the confirmation page is seen (R-02 lesson 2) | Planned [M6] |
+| T-12 | TB6 | Disagreement about which sources produced a published number | Each snapshot ships a methodology note and a source list with attribution; run manifest stored | Planned [M4] |
+| T-13 | TB8 | A contributed connector's ToS review is claimed but not done | Connector metadata requires `tos_url`, `tos_reviewed_on`; CI fails when `tos_reviewed_on` is older than the quarterly review window; SOURCES.md generated from metadata | Planned [M2] |
+| T-32 | TB6/A8 | A source changes its terms, or the "non-commercial" reading is wrong or stops being true (revenue, sponsorship, paid distribution), and the snapshot keeps publishing figures from it | Quarterly `tos_reviewed_on` check that makes the snapshot build exit non-zero when a published source is overdue; `use` is an explicit operator assertion recorded in each manifest and README tells operators with revenue not to set it; a source can be set to `never` by one config change and the next build drops it; correction note and re-run from the manifest; solicitor review before M7 (residual risk recorded in ADR-0002) | Planned [M4] |
+
+### 5.4 Information disclosure
+
+| ID | Boundary | Scenario | Control | Status |
+|---|---|---|---|---|
+| T-14 | TB4 | CV text containing name, address, phone and special-category data is sent to a third-party LLM without the user realising | Local by default (decision D2): CV parsing and matching run with local models unless the user opts in. A cloud LLM receives only REDACTED CV text, and only after an explicit config flag (per provider) plus a first-use consent prompt that names the provider and what is sent; no adapter that sends data to a third party is selected by default; PII redaction (Presidio + GLiNER, recall-weighted F2) runs before any outbound call and a failed redaction blocks the call; the consent and the redaction recall are logged without CV content; redaction recall tracked as an eval metric | Planned [M5] (design in SPEC-002; default and `LLMClient` rule from M0) |
+| T-15 | TB4/A2 | API keys appear in logs, tracebacks, fixtures or the LLM prompt | Keys only from env or a secret manager; structured logging with a redaction filter; `repr` masking via `SecretStr`; gitleaks in CI and pre-commit; CLAUDE.md bans logging secrets and PII | Planned [M0] |
+| T-16 | TB6 | The snapshot leaks full job descriptions, recruiter names or small-cell data that identify a single posting, or includes a source its terms do not allow | Snapshot builder publishes aggregates only; cells with n<20 are suppressed; each source carries `publication` (`aggregate_ok`, `aggregate_noncommercial`, `never`) and the builder includes `aggregate_noncommercial` sources only when `snapshot.use = noncommercial` (unset fails closed) and never includes `never` sources; every included source is attributed; automated PII scan on the rendered email | Planned [M4] |
+| T-17 | TB1 | Recruiter emails, phone numbers and HN handles are stored | Strip on ingest (regex plus NER); retention TTL on raw descriptions; HN content has emails and handles removed (R-03 5.4) | Planned [M2] |
+| T-18 | TB7/A6 | Railway tokens or the DB URL leak through CI logs, a forked PR or the Docker image | Secrets never in the image or repo; CI secrets unavailable to fork PRs; scoped Railway project token; rotation after any suspected exposure | Planned [M4] |
+| T-19 | A11 | Browser profile or cookies used by assisted apply are readable by other local software, or reused across ATS sites | Dedicated throwaway browser profile per run; no credential storage for job boards (R-03 5.6); profile deleted after the session unless the user opts to keep it | Planned [M6] |
+| T-20 | TB3 | CV file leaves the machine through the logging or telemetry path, or is copied into fixtures | No telemetry; logs never include CV content; CI check that fails if files under `tests/` match real-CV heuristics; synthetic CVs only | Planned [M0] |
+
+### 5.5 Denial of service
+
+| ID | Boundary | Scenario | Control | Status |
+|---|---|---|---|---|
+| T-21 | TB4/A3 | A posting with a very large body, or a loop in an agent, drives token spend ("denial of wallet") | Per-run and per-day token and cost caps; truncation of job text with a fixed limit; prescreen before LLM (target at least 50% fewer calls); abort on cap | Planned [M0] |
+| T-22 | TB1 | The tool hammers a source and gets the user's IP or API key blocked, or harms a small employer's site | Per-host rate limit (at most 1 request/s for HTML, polite limits for APIs), backoff, conditional GET, cache; stop on 401, 403 or 429; identifying User-Agent | Planned [M2] |
+| T-23 | TB7 | A hostile or broken upstream stalls the weekly job so no snapshot is sent | Per-source timeout and partial-failure policy; explicit status per stage; the run fails loudly (no silent partial publish) | Planned [M4] |
+| T-24 | TB3 | A malicious PDF exhausts memory or CPU in the parser | Size and page limits; parse in a subprocess with a timeout and memory cap | Planned [M5] |
+
+### 5.6 Elevation of privilege
+
+| ID | Boundary | Scenario | Control | Status |
+|---|---|---|---|---|
+| T-25 | TB8 | A contributed connector reads `.env`, other connectors' keys or the CV store, or makes undeclared network calls | Connectors receive only their own config slice and a constrained HTTP client bound to declared hosts; no direct env access in connector code (lint rule); mandatory review of any new dependency; documented connector contract | Planned [M2] |
+| T-26 | TB5 | The browser agent is steered off allowlisted domains, or downloads and executes a file | Allowlisted ATS domains only (R-03 3); LinkedIn and Indeed hard-blocked; downloads disabled; headed browser with the user present | Planned [M6] |
+| T-27 | TB2/TB5 | Excessive agency: an LLM given a generic "browser" tool clicks Submit | The Submit action is not exposed as a tool. The user performs the final click; dry-run is the default; one application in flight at a time | Planned [M6] |
+| T-28 | TB3 | CV parser vulnerability gives code execution (malicious PDF or DOCX) | Prefer memory-safe parsing paths and maintained parsers; subprocess isolation; Docker image runs as non-root with a read-only filesystem for the snapshot job | Planned [M5] |
+| T-29 | TB7 | A dependency with a copyleft licence (AGPL/GPL) is pulled in, creating a legal rather than technical privilege problem | Licence check in CI (deny AGPL/GPL and CC BY-NC data); the PLAN must justify every dependency | Planned [M0] |
+| T-30 | TB7/TB1 | The `ats-scrapers` dependency (young, commercial backer) ships a compromised release, drags in stealth tooling through its `scrapers`/`all` extras (cloakbrowser, httpcloak), reads `ATS_SCRAPERS_PROXY` from the environment, or fetches from hosts or at rates we did not approve | Pinned exact version with hash in the lockfile; base install only (CI check fails if `cloakbrowser`, `httpcloak` or `playwright` are installed by it); our adapter passes `proxy=""` and a transport that routes every request through the shared HTTP client (declared hosts, rate limit, identifying User-Agent, size and time limits); the library never escalates to TLS impersonation when a transport is supplied; our own recorded-fixture contract tests; swap triggers in ADR-0003 | Planned [M2] |
+
+## 6. OWASP Top 10 for LLM Applications (2025) checklist
+
+Tailored to Atalanta. "Where it applies" names the concrete stage.
+
+| # | Risk | Where it applies in Atalanta | Controls | Status |
+|---|---|---|---|---|
+| LLM01 | Prompt injection | Job descriptions and company pages (indirect injection) enter enrichment, matching, explanation and form-answer prompts. CVs can also contain instructions | Treat all postings, pages and CVs as untrusted data; delimit and label untrusted blocks; instruction hierarchy in the system prompt; structured output only; no tools on enrichment and matching LLM calls; red-team set (section 8 of TEST_STRATEGY) gating merges; injection-marker detector that flags and drops suspicious postings from LLM stages | Planned [M3, M5] |
+| LLM02 | Sensitive information disclosure | CV PII sent to providers; keys in prompts; the model repeating CV content in an explanation sent to a shared channel | Local-first CV processing; explicit opt-in before a CV reaches a hosted LLM; redaction before outbound calls; recall-weighted PII eval; log scrubbing; the snapshot never uses CV data | Planned [M5] |
+| LLM03 | Supply chain | Python dependencies, model weights (bi-encoder, cross-encoder, GLiNER) downloaded from hubs, bundled ESCO and O*NET data, GitHub Actions, Docker base images | Lockfile with hashes, pip-audit, SHA-pinned actions, model revisions pinned by commit hash and checksum, safetensors only (no pickle) for downloaded weights, SBOM at release, licence gate | Planned [M0] |
+| LLM04 | Data and model poisoning | Poisoned postings bias skills and salary enrichment and the weekly aggregates; poisoned vectors in the index; poisoned fixtures; user-supplied fine-tune data (none planned) | Source reputation weights; fixed-source-weight index and anomaly alerts on weekly stats; dedup and outlier filters on salary; golden sets frozen with hashes; no online learning from scraped text | Planned [M3, M4] |
+| LLM05 | Improper output handling | LLM JSON feeding SQL, shell, HTML (email, charts), filenames or form fields | Pydantic validation of every LLM output; parameterised SQL only; HTML-escape in email templates; never `eval` or shell out with model text; field answers validated by type and length before pre-fill | Planned [M0] |
+| LLM06 | Excessive agency | Browser agent for assisted apply; any future auto-actions | The agent can propose text and navigate only allowlisted hosts; no Submit tool; user clicks Submit; dry-run default; one application at a time; rate limits; kill switch; audit log | Planned [M6] |
+| LLM07 | System prompt leakage | Prompts live in an open-source repo, so prompts are public by design | Assume prompts are public: no secrets, keys or private logic in prompts; security never depends on prompt secrecy | Planned [M0] |
+| LLM08 | Vector and embedding weaknesses | pgvector or local index of postings and CV chunks; embedding inversion of CV vectors; cross-user leakage (not applicable single-user); poisoned neighbours | CV embeddings stay local and are deleted with the profile; the index is per instance; ingest filters before embedding; the vector store is not exposed on a network port by default | Planned [M5] |
+| LLM09 | Misinformation | Hallucinated skills or experience in explanations, gaps, CV tailoring and form answers; invented salary figures | Source-span verification for CV parse; every explanation and form answer must cite CV evidence; unsupported-claim rate as an eval metric; abstain when evidence is missing; `_validate_against_inventory` ported and extended to form answers (R-02 lesson 7) | Planned [M5, M6] |
+| LLM10 | Unbounded consumption | Large postings, retries, agent loops (AIHawk hit step limits of 150), weekly run cost | Token and cost caps per run, per day and per stage; step limits on any agent loop; circuit breaker on repeated failures; cost report at the end of each run | Planned [M0] |
+
+## 7. Responsible use and abuse
+
+Atalanta is built to help one person find and apply to roles, and to publish aggregate statistics. It must be hard to turn into a spam cannon, a personal-data harvester or a discrimination engine. These are product risks, not only security risks, and they get explicit design controls.
+
+### 7.1 Mass auto-apply misuse
+
+- Risk: users or forks remove the human step, flood employers, and get banned or labelled as spam (R-02 lesson 6). Employers increasingly screen out automated applications.
+- Controls:
+  - The user clicks Submit. No Submit tool exists in the agent's action space.
+  - Dry-run is the default. Real pre-fill requires an explicit flag.
+  - Only one application in flight; configurable daily cap with a low default; per-employer cooldown.
+  - Allowlisted ATS domains only; LinkedIn and Indeed hard-blocked from the apply flow.
+  - Stop at CAPTCHAs and bot walls and hand control back to the human.
+  - Every answer must cite CV evidence; "confirmed" status only after the confirmation page.
+  - README and CLI state the stance: assisted, human-approved, low-volume.
+- Residual risk: a fork can remove these controls. We cannot prevent that in an Apache-2.0 project; we keep the default distribution honest and do not ship circumvention features.
+- Status: Planned [M6].
+
+### 7.2 Terms-of-service violations
+
+- Risk: scraping or automating platforms whose terms forbid it (LinkedIn, Indeed). Enforcement history in R-03 5.1 shows commercial operators being sued; users who run a tool on their own account risk account bans.
+- Controls:
+  - Default-on connectors are limited to documented public endpoints and open data (R-03 tier A). Tier B connectors are opt-in with an acknowledgement. Tier C is not shipped (no direct LinkedIn/Indeed automation, no Jooble/Careerjet).
+  - Per-connector metadata: tier, `tos_url`, `tos_reviewed_on`, rate limit, `publication` (`aggregate_ok` / `aggregate_noncommercial` / `never`), attribution text. CI fails when a review is overdue (quarterly).
+  - robots.txt honoured for every non-API HTML fetch; identifying User-Agent; at most 1 request/s per host; stop on 401, 403, 429.
+  - No proxy rotation, CAPTCHA solving, stealth plugins, anti-detect browsers or job-board credential storage anywhere in the codebase. PRs adding them are rejected.
+  - DISCLAIMER in README and CLI `--help`.
+- Status: Planned [M2].
+
+### 7.3 Scraping personal data
+
+- Risk: recruiter names, emails and phones in postings; HN handles; building profiles of individuals.
+- Controls: strip contact data on ingest; no people-search connectors; retention TTL on raw descriptions; snapshot contains no personal data and suppresses cells with n<20; connectors that return profiles of individuals are rejected by contribution policy.
+- Status: Planned [M2, M4].
+
+### 7.4 Discriminatory matching
+
+- Risk: a model may score candidates differently by name, gender, ethnicity, age or nationality signals; sponsorship filtering could be misused to exclude people; explanations could expose protected-characteristic inferences.
+- Controls:
+  - Name and contact redaction before any scoring step.
+  - Name-swap (counterfactual) fairness probes: swap names across gender and ethnicity signals on identical CVs; the score delta must stay within a tolerance (provisional, see TEST_STRATEGY). Probes run in CI on the synthetic set and gate merges.
+  - No protected-characteristic features; photo, age, date of birth and marital status are dropped at parse time.
+  - Matching uses skills, experience and role evidence, with explanations that cite those.
+  - Document limitations: this is a personal tool, not an employer screening tool; using Atalanta to screen candidates is out of scope and discouraged in the docs.
+- Status: Planned [M5].
+
+### 7.5 Maintainer-side abuse and brand risk
+
+- The snapshot is non-commercial (decision D1: the maintainer's personal LinkedIn posts and email, no revenue). It uses all sources in aggregate only, with per-source attribution, never publishes row-level data, and refuses `never` sources. `aggregate_noncommercial` sources (Adzuna, Reed, DWP Work Hub, HN, search-proxy connectors) are included only when `snapshot.use = noncommercial`. Residual risk: no provider has confirmed this reading in writing, terms can change, and promotional value of the posts could be argued against it; mitigations are aggregates only, n<20 suppression, attribution, the quarterly review gate (T-32) and the one-line kill switch. See ADR-0002.
+- Security contact and vulnerability disclosure policy: SECURITY.md with a private reporting channel (Planned [M0]).
+
+## 8. Legal posture (not legal advice)
+
+This section summarises engineering assumptions from docs/research/R-03 so contributors design consistently. It is not legal advice. A solicitor should review before the v1.0 launch, particularly the public snapshot and any commercial reuse. Items marked (inference) in R-03 are inferences, not settled law.
+
+- **Contract (platform terms).** LinkedIn and Indeed forbid scraping and automation of their applications (R-03 5.1). Enforcement so far has targeted commercial operators (hiQ, Proxycurl, ProAPIs) rather than library authors, which is an observation and not a safe harbour (R-03 5.6). Posture: no LinkedIn/Indeed fetching or automation; link-out only through opt-in search-proxy connectors.
+- **Computer Misuse Act 1990.** No UK court has ruled on scraping public pages; risk rises with login walls, ignored objections, bypassed bot defences or disruptive load (R-03 5.2). Posture: no credentialed scraping of third parties, no bypass, stop on blocks and on objection from a domain.
+- **Database right and copyright.** A published dataset mirroring a large share of one board's listings is where database-right risk concentrates; descriptions are literary works (R-03 5.3). Posture: store descriptions locally only, link out, publish multi-source aggregates, never full descriptions. The s29A CDPA exception is for non-commercial research and is not relied on.
+- **UK GDPR and DUAA 2025.** Postings contain third-party personal data; the ICO treats scraping as high-risk, invisible processing and expects necessity, minimisation and transparency (R-03 5.4). A user running the tool for their own job hunt may fall under the household exemption; a public snapshot does not, so it must contain no personal data. The maintainer, who distributes code but processes no user data, is unlikely to be a controller of user instances (inference). CVs stay local unless the user opts in to a hosted LLM; this keeps the user's own special-category data under their control.
+- **Source-specific terms.** Adzuna and DWP terms are personal-use or non-commercial and require attribution. Decision D1 treats the snapshot as non-commercial and uses these sources in aggregate with attribution, gated by `snapshot.use`. This is a risk acceptance, not a provider-confirmed permission; it ends the day the snapshot earns revenue.
+- **Licences.** No AGPL/GPL dependencies and no CC BY-NC data in the distribution; attribution for ESCO and O*NET.
+- **Disclaimer.** README and CLI show: no affiliation with any source; users are responsible for complying with each source's terms and local law; no warranty.
+
+## 9. Security work items and review cadence
+
+| Item | Milestone | Owner |
+|---|---|---|
+| CI security gates: pip-audit, gitleaks, licence check, SHA-pinned actions, Dependabot | M0 | Maintainer |
+| SECURITY.md, `.env.example`, SecretStr config, log redaction filter | M0 | Maintainer |
+| Connector contract: declared hosts, constrained HTTP client, metadata CI check | M2 | Maintainer |
+| Snapshot hardening: DMARC, PII scan on rendered email, anomaly alert, Railway token scoping | M4 | Maintainer |
+| Prompt-injection and PII-leak red-team sets running in CI | M5 | Maintainer |
+| Assisted-apply threat review (re-run this document) | before M6 release | Maintainer |
+| Full threat-model review and external eyes (solicitor for section 8, a peer for sections 5 to 7) | M7 | Maintainer |
+| Quarterly source ToS re-review (enforced by the snapshot build gate, T-32) | quarterly | Maintainer |
+
+Update triggers (CLAUDE.md): new trust boundary, new data store, new external integration, new agent tool, new default-on connector.
+
+## 10. Open questions
+
+1. LinkedIn publication of the snapshot versus Adzuna and DWP terms: resolved as a risk acceptance by D1 (non-commercial, aggregates only, attribution). Remaining: solicitor review before M7.
+2. Whether to offer an optional encrypted-at-rest profile store for user CVs (affects T-14, T-20); currently relies on OS-level protection.
+3. Whether a vulnerability-reporting bounty is in scope (currently no).
+4. Whether the apply allowlist should be user-extensible, and if so what acknowledgement it needs.
