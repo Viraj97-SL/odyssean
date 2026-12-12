@@ -17,16 +17,19 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import AsyncIterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, ValidationError
 
+from atalanta.connectors.base import FetchContext
 from atalanta.connectors.fetching import get_ok, json_body
 from atalanta.connectors.http.client import HttpClient, SourceClient
 from atalanta.domain.errors import ParseError, RateLimited, SourceUnavailable
 from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
+from atalanta.domain.raw import RawPosting
 
 SOURCE_ID: Final = "ons_vacancies"
 SERIES_ID: Final = "AP2Y"
@@ -169,3 +172,19 @@ def build_ons_client(shared: HttpClient) -> SourceClient:
     return shared.for_source(
         ONS_POLICY.source_id, ONS_POLICY.rate_limit, allowed_hosts=ONS_ALLOWED_HOSTS
     )
+
+
+class OnsVacanciesConnector:
+    """Registry entry for the ONS series; like the sponsor register it yields no postings.
+
+    The runner calls `fetch_ons_series` with `<data_dir>/reference` when this source is enabled.
+    """
+
+    policy = ONS_POLICY
+    allowed_hosts: frozenset[str] = ONS_ALLOWED_HOSTS
+
+    async def fetch(self, ctx: FetchContext) -> AsyncIterator[RawPosting]:
+        """Reference sources contribute no postings."""
+        postings: tuple[RawPosting, ...] = ()
+        for posting in postings:
+            yield posting

@@ -16,6 +16,7 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Final
 
 from sqlalchemy import Engine
@@ -27,6 +28,7 @@ from atalanta.domain.employer import Employer
 from atalanta.domain.errors import PolicyViolation
 from atalanta.domain.raw import RawPosting
 from atalanta.llm.accounting import UsageReport
+from atalanta.pipeline.reference import refresh_reference
 from atalanta.pipeline.report import RunReport, build_report
 from atalanta.pipeline.stage import (
     NormaliseStage,
@@ -63,6 +65,7 @@ class RunConfig:
     max_concurrent_sources: int = DEFAULT_MAX_CONCURRENT_SOURCES
     max_postings: int | None = None
     lease: timedelta = DEFAULT_LEASE
+    reference_dir: Path | None = None  # `<data_dir>/reference`; None skips reference refresh
     now: Callable[[], datetime] = _utc_now
 
 
@@ -194,7 +197,14 @@ async def run_pipeline(
             registry, http, to_run, run_id=run_id, employers=employers, config=config
         )
         handle.heartbeat()
-        results = [r for r, _ in fetched] + [
+        refreshed = (
+            await refresh_reference(
+                handle, registry, http, to_run, reference_dir=config.reference_dir, now=config.now
+            )
+            if config.reference_dir is not None
+            else {}
+        )
+        results = [refreshed.get(r.source_id, r) for r, _ in fetched] + [
             SourceResult(s, SourceStatus.SKIPPED, reason=_skip_reason(registry, s)) for s in skipped
         ]
         results.sort(key=lambda r: r.source_id)

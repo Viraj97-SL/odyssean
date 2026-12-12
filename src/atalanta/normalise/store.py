@@ -133,3 +133,33 @@ def normalise_postings(
     """Strip, normalise and store each posting; PII never reaches a write (FR-15)."""
     results = (normalise_posting(p, description_max_chars=description_max_chars) for p in postings)
     return store_normalised(conn, run_id, results, raw_retention_days=raw_retention_days)
+
+
+def rebuild_clean_from_raw(conn: Connection, *, description_max_chars: int) -> NormaliseCounts:
+    """Re-normalise every retained raw posting into an empty clean layer, offline (FR-30).
+
+    Raw rows are read oldest first, so `first_seen_at` is the earliest fetch and repeat sightings
+    move `last_seen_at` forward, as in a live run. Rejects are not rewritten (they are raw-layer).
+    Postings whose raw rows were deleted by retention are gone from the rebuilt layer.
+    """
+    counts = NormaliseCounts()
+    rows = conn.execute(
+        select(raw_posting.c.id, raw_posting.c.payload).order_by(
+            raw_posting.c.fetched_at, raw_posting.c.id
+        )
+    ).all()
+    for raw_id, payload in rows:
+        counts.received += 1
+        result = normalise_posting(
+            RawPosting.model_validate(payload), description_max_chars=description_max_chars
+        )
+        posting = result.posting
+        if result.job is None:
+            counts.rejected_postings += 1
+        elif _is_known(conn, posting.source, posting.source_job_id):
+            record_sighting(conn, posting.source, posting.source_job_id, posting.fetched_at)
+            counts.existing += 1
+        else:
+            conn.execute(insert(job_table).values(**_job_values(result.job, int(raw_id))))
+            counts.normalised += 1
+    return counts
