@@ -63,7 +63,26 @@ STACKS: Final = (
     "Python, scikit-learn and pandas",
     "Python, LangChain and RAG",
 )
-COMPANY_COUNT: Final = 600
+DOMAINS: Final = (
+    "fraud detection",
+    "demand forecasting",
+    "search ranking",
+    "medical imaging",
+    "recommendation",
+    "speech recognition",
+    "credit risk",
+    "route planning",
+    "document understanding",
+    "energy trading",
+    "customer support",
+    "drug discovery",
+    "computer vision for retail",
+    "supply chain",
+    "ad bidding",
+    "legal review",
+)
+TEAMS: Final = ("platform", "applied research", "product", "data foundations", "growth")
+COMPANY_COUNT: Final = 5_000
 
 
 class StageSeconds(BaseModel):
@@ -104,11 +123,13 @@ def synthetic_rows(count: int) -> Iterator[dict[str, Any]]:
     for n in range(count):
         base = n - 1 if n % REPOST_EVERY == REPOST_EVERY - 1 else n
         company = f"Company {base % COMPANY_COUNT:04d} Ltd"
-        role = f"{LEVELS[base % len(LEVELS)]}{ROLES[base % len(ROLES)]}"
-        city = CITIES[base % len(CITIES)]
-        stack = STACKS[base % len(STACKS)]
+        role = f"{LEVELS[base // 7 % len(LEVELS)]}{ROLES[base // 3 % len(ROLES)]}"
+        city = CITIES[base // 5 % len(CITIES)]
+        stack = STACKS[base // 11 % len(STACKS)]
+        domain, team = DOMAINS[base // 13 % len(DOMAINS)], TEAMS[base // 17 % len(TEAMS)]
         description = (
-            f"{company} is hiring a {role} in {city}. Reference {base}. Our stack is {stack}. "
+            f"{company} is hiring a {role} in {city} for {domain} on the {team} team. "
+            f"Our stack is {stack}. Reference {base}. "
             "You will design, build and run models in production with a small team, work with "
             "stakeholders on requirements, and own the quality of what ships. "
             f"Salary £{40 + base % 8 * 5},000 to £{60 + base % 8 * 5},000 per year. Hybrid working."

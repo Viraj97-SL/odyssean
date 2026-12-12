@@ -51,7 +51,8 @@ def test_measure_load_smoke() -> None:
     report = measure_load(SMOKE_JOBS, clock=_ticking_clock())
     assert report.jobs_loaded == SMOKE_JOBS
     assert report.jobs_clean == SMOKE_JOBS  # dedup marks, it does not delete
-    assert report.merged >= SMOKE_JOBS // 10 - 1
+    reposts = SMOKE_JOBS // 10
+    assert reposts - 1 <= report.merged <= reposts + reposts // 2  # reposts, few false merges
     assert report.reprocess_seconds == pytest.approx(report.stage_seconds.total)
     assert report.within_budget
     assert report.query_p95_ms is not None
