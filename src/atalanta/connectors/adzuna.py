@@ -30,6 +30,7 @@ MAX_PAGES: Final = 3
 POLICY: Final = SourcePolicy(
     source_id=SOURCE_ID,
     display_name="Adzuna",
+    uk_focused=True,
     tier=SourceTier.OPT_IN,
     tos_url="https://developer.adzuna.com/docs/terms_of_service",
     tos_reviewed_on=date(2026, 12, 12),

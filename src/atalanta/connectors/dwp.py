@@ -49,6 +49,7 @@ _NO_SALARY: Final = re.compile(r"^(?:not specified|not disclosed|none|n/a)\b", r
 DWP_POLICY: Final = SourcePolicy(
     source_id=SOURCE_ID,
     display_name="DWP Work Hub",
+    uk_focused=True,
     tier=SourceTier.OPT_IN,
     tos_url="https://www.jobs.service.gov.uk/terms-of-use",
     tos_reviewed_on=date(2026, 12, 12),

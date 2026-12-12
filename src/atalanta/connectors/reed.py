@@ -32,6 +32,7 @@ REED_DATE_FORMAT: Final = "%d/%m/%Y"
 POLICY: Final = SourcePolicy(
     source_id=SOURCE_ID,
     display_name="Reed",
+    uk_focused=True,
     tier=SourceTier.OPT_IN,
     tos_url="https://www.reed.co.uk/developers/jobseeker",
     tos_reviewed_on=date(2026, 12, 12),

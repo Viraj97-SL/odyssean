@@ -145,3 +145,7 @@ class SourceRegistry:
         """Names of required environment variables that are unset or blank for this source."""
         policy = self.policy(source_id)
         return [n for n in policy.requires_credentials if not self._environ.get(n, "").strip()]
+
+    def uk_focused_ids(self) -> frozenset[str]:
+        """Sources whose policy says their postings are UK roles (read by salary enrichment)."""
+        return frozenset(sid for sid, policy in self._policies.items() if policy.uk_focused)
