@@ -77,8 +77,8 @@ Any choice of method, model, source or threshold that affects quality is decided
 - Commit secrets or personal data, disable lint/type rules inline without a justification comment, weaken tests, push directly to main, add dependencies silently, submit a job application without human approval, or report a check as passing without evidence.
 
 ## Commands
-- Install: uv sync
-- Test: uv run pytest -q --cov
-- Lint/type: uv run ruff check . && uv run ruff format --check . && uv run mypy src
-- Security: uv run pip-audit && gitleaks detect
-- Run locally: uv run atalanta --help (CLI to be defined in SPEC-001)
+- Install: uv sync --all-extras
+- Test: uv run --all-extras pytest -q --cov
+- Lint/type: uv run --all-extras ruff check . && uv run --all-extras ruff format --check . && uv run --all-extras mypy src
+- Security: uv run --all-extras pip-audit && gitleaks detect
+- Run locally: uv run --all-extras atalanta --help (CLI to be defined in SPEC-001)
