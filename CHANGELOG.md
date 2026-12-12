@@ -51,8 +51,22 @@ Format: Keep a Changelog. Versioning: SemVer.
 - ONS vacancy series (AP2Y, UK vacancies in thousands) fetched at most weekly and cached with OGL attribution; `atalanta reference status` shows its release and attribution once fetched [SPEC-001 T42].
 - Synthetic sanity subsets for the attributes, skills and dedup stages, generated from structured specs with ground truth known by construction, plus a drift check [SPEC-001 T70].
 - Cohen's kappa and PABAK for labeller agreement, and a golden-set manifest writer that records model ids, prompt hashes, kappa, PABAK and the file hash and refuses to rewrite a frozen set [SPEC-001 T71].
+- Async pipeline runner: per-source fan-out with failure isolation, bounded concurrency, one transaction per stage, and run-lock heartbeat [SPEC-001 T27].
+- Run report (JSON stored on the run, plus a human summary that lists failed, degraded and skipped sources first) and a configurable exit-code policy [SPEC-001 T28].
+- Greenhouse public job boards are fetched by a default-on connector (structured workplace type from the board's "Location Type" metadata) [SPEC-001 T30].
+- Lever public job boards are fetched by a default-on connector that keeps `salaryRange` and `workplaceType` as structured values [SPEC-001 T31].
+- Ashby public job boards are fetched by a default-on connector that keeps compensation, `isRemote` and `workplaceType` as structured values [SPEC-001 T32].
+- Added a default-on SmartRecruiters connector (public postings API, listing plus detail) [SPEC-001 T33].
+- Added a default-on Workable connector (public careers-widget endpoint) [SPEC-001 T34].
+- Added a default-on Personio connector that reads the public XML feed in English [SPEC-001 T35].
+- Added opt-in Adzuna and Reed connectors (your own keys via `ATALANTA_SOURCES_*`; skipped without keys; `aggregate_noncommercial` with attribution), querying all AI/ML role families [SPEC-001 T40].
+- Repeat sightings of a posting now update `last_seen_at` instead of being ignored; exact dedup key (company, title, location) added [SPEC-001 T43].
+- Fuzzy duplicate detection (MinHash LSH, company plus the first 200 description characters, title excluded); parameters are `ATALANTA_DEDUP_NUM_PERM`, `_SHINGLE_SIZE`, `_THRESHOLD`, `_DESCRIPTION_PREFIX_CHARS` [SPEC-001 T44].
+- `atalanta dedup explain <job_id>` shows the merge rule, similarity and cluster members; every merge is recorded in the new `dedup_merge` table (migration 0003); dedup can be re-run from the clean layer offline (`atalanta.dedup.audit.run_dedup`) [SPEC-001 T45].
+- Recruitment agencies are recognised from a built-in alias list (`atalanta.dedup.agency.is_agency`); agency postings are never merged with another company's [SPEC-001 T46].
 
 ### Changed
+- DWP Work Hub connector is now opt-in instead of default on: its identifying User-Agent received HTTP 403, and clients are not disguised. Re-enable as default once access and selectors are verified [SPEC-001 T38].
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).
 ### Fixed

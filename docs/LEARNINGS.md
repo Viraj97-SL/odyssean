@@ -1,6 +1,46 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-12: registry credential check does not see keys that live only in .env
+- Context: T40, opt-in Adzuna and Reed connectors
+- What happened: the registry reports `needs_credentials` for a key set only in `.env`, because the registry reads `os.environ` while `Settings` also reads `.env`
+- Root cause: two configuration readers with different sources
+- Lesson: pass the merged environment (settings plus `.env`) to the registry, and test the case where a key is only in `.env`
+- Action taken: none yet; T57 (CLI) must build the environment from settings
+- Tags: #config #connectors
+
+## 2026-12-12: a feed can return empty descriptions when the language parameter is missing
+- Context: T35, recording the Personio XML feed fixture
+- What happened: without `language`, the recorded tenant returned empty `<jobDescriptions>` (44 KB against 570 KB), so omitting the parameter loses descriptions, not only the language
+- Root cause: the feed's content depends on a request parameter that its output never states
+- Lesson: request the language explicitly and record it; let enrichment language detection decide the real language, since a German tenant can still answer in German
+- Action taken: the connector sends `language=en` and stores `payload["language_requested"]="en"`
+- Tags: #connectors #personio #data
+
+## 2026-12-12: ats-scrapers hides detail-fetch errors, including policy violations
+- Context: T33, SmartRecruiters, where the listing has no description and each posting needs a detail GET
+- What happened: the library swallows `ScraperError` (including our `BridgeError`) on per-posting detail fetches, so a 404, rate limit or PolicyViolation yields a posting with no description rather than a failed fetch
+- Root cause: the library treats detail fetches as optional
+- Lesson: acceptable for description bodies, but it also hides a PolicyViolation on that path, so test that path separately
+- Action taken: accepted and noted; extends the T29 entry above
+- Tags: #connectors #ats-scrapers
+
+## 2026-12-12: structured workplace type must win over the remote flag
+- Context: T30 (Greenhouse) and T32 (Ashby), mapping vendor fields onto `RawPosting`
+- What happened: `workplace_type_raw` falls back to `remote` when only `is_remote` is set, but Ashby can report `workplaceType` Hybrid with `isRemote` true; `work_model` reads only `workplace_type_raw`
+- Root cause: two vendor fields can disagree, and the fallback applies only when the structured value is missing
+- Lesson: prefer the structured workplace type; use the remote flag only when it is absent; `isRemote: false` carries no information and is not sent
+- Action taken: `mapping.job_fields` (shared by the ATS connectors) implements this; T31 and T32 reuse it
+- Tags: #connectors #ats #work-model
+
+## 2026-12-12: Workable redirects and empty 200 responses
+- Context: T34, Workable connector
+- What happened: `www.workable.com/api/accounts/{sub}` redirects to the widget host; many unknown slugs answer 200 with a tiny empty body instead of 404 (`trustpilot`, `monzo`); hidden widget places are dropped, so a location may be country-only or missing
+- Root cause: vendor behaviour differs from what its API suggests
+- Lesson: on sources with a host allowlist, never follow redirects; treat a 200 with an empty body as an empty board, not a found one
+- Action taken: the connector calls `apply.workable.com` directly; the base marks such boards incomplete
+- Tags: #connectors #workable
+
 ## 2026-12-12: CI can only be validated structurally before the first push
 - Context: T03, writing the GitHub Actions workflow with no remote
 - What happened: nothing can execute the workflow locally. Floating tags (`@v4`) are not acceptable for supply-chain reasons (T-29), and several actions had newer majors than remembered.
