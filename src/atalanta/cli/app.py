@@ -5,6 +5,8 @@ from __future__ import annotations
 import typer
 
 from atalanta.cli import groups, pipeline, snapshot
+from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
+from atalanta.config.settings import load_settings
 
 app = typer.Typer(
     name="atalanta",
@@ -12,6 +14,18 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+
+
+@app.callback()
+def main() -> None:
+    """Refuse to run while the CV tailoring flag is on: it is a stub in this version (FR-36)."""
+    if load_settings().features.cv_tailoring:
+        typer.echo(
+            "error: features.cv_tailoring is not implemented in this version; unset it.",
+            err=True,
+        )
+        raise typer.Exit(EXIT_HARD_FAILURE)
+
 
 app.add_typer(groups.db_app, name="db")
 app.add_typer(groups.sources_app, name="sources")
