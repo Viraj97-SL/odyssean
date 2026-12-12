@@ -18,7 +18,7 @@ Behaviour:
   other plain 4xx) allows everything; one that cannot be read (5xx, 401/403, transport failure)
   blocks the fetch with the usual `SourceUnavailable`, per RFC 9309's "do not crawl".
 - Responses are buffered with a size cap (checked on the decoded bytes, so a decompression bomb
-  fails too; `ParseError`) and a total time limit per attempt (T-07).
+  fails too; `ResponseTooLarge`, a `ParseError`) and a total time limit per attempt (T-07).
 - Successful responses with an `ETag` or `Last-Modified` are cached; the next request revalidates
   with `If-None-Match` / `If-Modified-Since` and a `304` serves the stored body (`ResponseCache`).
   Requests carrying `Authorization` are never cached.
@@ -44,7 +44,7 @@ from odyssean import __version__
 from odyssean.connectors.http.breaker import CircuitBreaker
 from odyssean.connectors.http.cache import CacheEntry, ResponseCache
 from odyssean.connectors.http.ratelimit import Clock, RequestPacer, Sleep
-from odyssean.domain.errors import ParseError, PolicyViolation, RateLimited, SourceUnavailable
+from odyssean.domain.errors import PolicyViolation, RateLimited, ResponseTooLarge, SourceUnavailable
 from odyssean.domain.policy import RateLimit
 
 logger = logging.getLogger("odyssean.http")
@@ -159,12 +159,12 @@ class HttpClient:
         limit = self.max_response_bytes if max_bytes is None else max_bytes
         declared = response.headers.get("Content-Length", "")
         if declared.isdigit() and int(declared) > limit:
-            raise ParseError(f"response larger than {limit} bytes: {_safe(request)}")
+            raise ResponseTooLarge(f"response larger than {limit} bytes: {_safe(request)}")
         body = bytearray()
         async for chunk in response.aiter_bytes():
             body.extend(chunk)
             if len(body) > limit:
-                raise ParseError(f"response larger than {limit} bytes: {_safe(request)}")
+                raise ResponseTooLarge(f"response larger than {limit} bytes: {_safe(request)}")
         headers = [
             (k, v) for k, v in response.headers.multi_items() if k.lower() not in _FRAMING_HEADERS
         ]

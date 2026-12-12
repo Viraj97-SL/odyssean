@@ -8,7 +8,9 @@ its vendor, maps failures to typed errors, and keeps the completeness flag hones
 - an empty board is suspicious (a wrong slug looks the same) so it marks the fetch incomplete and
   jobs are not closed on it (SPEC-001 section 9);
 - a 404 board is skipped and marks the fetch incomplete, so one wrong slug does not fail the
-  whole source; any other typed error propagates for the runner's per-source isolation;
+  whole source; likewise a board whose response exceeds the size cap (`ResponseTooLarge`),
+  which is skipped and flagged so lifecycle never closes jobs on it; any other typed error
+  propagates for the runner's per-source isolation;
 - hitting `max_postings` marks the fetch incomplete;
 - the library hides failed per-posting detail requests (even a `PolicyViolation`) as a posting
   without a description, so the bridge counts them and the fetch is marked incomplete with the
@@ -31,7 +33,7 @@ from odyssean.connectors.ats.bridge import fetch_board_jobs, make_scraper, swall
 from odyssean.connectors.base import FetchContext
 from odyssean.connectors.http.client import HttpClient, SourceClient
 from odyssean.domain.employer import Employer
-from odyssean.domain.errors import BoardNotFound
+from odyssean.domain.errors import BoardNotFound, ResponseTooLarge
 from odyssean.domain.policy import SourcePolicy
 from odyssean.domain.raw import RawPosting
 
@@ -93,6 +95,9 @@ class AtsConnector(ABC):
             jobs = await fetch_board_jobs(scraper, source=self.policy.source_id)
         except BoardNotFound:
             ctx.stats.mark_incomplete(f"board not found: {self.vendor}/{slug}")
+            return []
+        except ResponseTooLarge:
+            ctx.stats.mark_incomplete(f"response too large, board skipped: {self.vendor}/{slug}")
             return []
         ctx.stats.pages_fetched += 1
         self._flag_hidden_failures(ctx, scraper, slug)

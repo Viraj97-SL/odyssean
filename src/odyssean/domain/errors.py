@@ -44,6 +44,15 @@ class ParseError(ConnectorError):
     """The source responded but the payload could not be parsed into postings."""
 
 
+class ResponseTooLarge(ParseError):
+    """One response exceeded the body size cap.
+
+    A `ParseError`, kept apart so a connector that fetches many independent resources (one
+    employer board each) can skip the oversize one and mark the fetch incomplete instead of
+    failing the whole source.
+    """
+
+
 class RegistrationError(OdysseanError):
     """A connector or policy was refused by the registry (invalid policy, avoid tier, duplicate)."""
 
