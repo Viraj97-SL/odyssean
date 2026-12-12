@@ -1,0 +1,102 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Odette Marsh"
+    },
+    {
+      "type": "email",
+      "value": "odette.marsh@example.com"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900314"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ27 1XX"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 50 55 64 B"
+    },
+    {
+      "type": "address",
+      "value": "62 Fictional Close"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-odette-marsh"
+    }
+  ],
+  "column_boundary_x": 297.6377952755906,
+  "education": [
+    {
+      "degree": "MEng Electronic Engineering",
+      "end_year": 2016,
+      "institution": "Royal Academy of Invention",
+      "start_year": 2012
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "62 Fictional Close",
+    "email": "odette.marsh@example.com",
+    "linkedin": "https://www.linkedin.com/in/synthetic-odette-marsh",
+    "name": "Odette Marsh",
+    "phone": "07700 900314",
+    "postcode": "ZZ27 1XX"
+  },
+  "persona_id": "persona-ai-senior-v1",
+  "protected": {
+    "dob": "29 July 1984",
+    "marital_status": "Civil partnership",
+    "nationality": "Polish",
+    "referees": [
+      {
+        "email": "eden.imaginary@example.net",
+        "name": "Eden Imaginary",
+        "phone": "020 7946 0220"
+      },
+      {
+        "email": "finley.notional@example.net",
+        "name": "Finley Notional",
+        "phone": "020 7946 0221"
+      }
+    ]
+  },
+  "roles": [
+    {
+      "bullets": [
+        "Led a team of four delivering a RAG assistant built with LangChain.",
+        "Cut answer latency by 40 percent through caching and retrieval tuning."
+      ],
+      "employer": "Adventure Works Ltd",
+      "end": null,
+      "start": "2020-03",
+      "title": "Senior AI Engineer"
+    },
+    {
+      "bullets": [
+        "Deployed TensorFlow and OpenCV inspection models to factory lines.",
+        "Introduced PyTorch for new research prototypes."
+      ],
+      "employer": "Litware Ltd",
+      "end": "2020-02",
+      "start": "2016-10",
+      "title": "Machine Learning Engineer"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "LangChain",
+    "Retrieval-augmented generation",
+    "TensorFlow",
+    "OpenCV"
+  ],
+  "summary": "Senior AI engineer who ships retrieval-augmented generation systems and leads small teams, with a background in computer vision.",
+  "synthetic": true,
+  "template": "two_column"
+}

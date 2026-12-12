@@ -1,0 +1,31 @@
+{
+  "package": "htmx.org",
+  "version": "2.0.11",
+  "license": "0BSD",
+  "source": "https://registry.npmjs.org/htmx.org/-/htmx.org-2.0.11.tgz",
+  "npm_integrity": "sha512-Thx/WtpeOQqSrqBCw/A1cwGJGg4UrVa3+sW0GmrM3p4gJgO89ecH4qtbnyzDDWFvBTqjnIMCgELTNt636dtamA==",
+  "npm_shasum": "a85363c4c5af94cd634df04c4b83d06dd0e91aa7",
+  "fetched_on": "2026-12-12",
+  "verification": "tarball sha512 matched the registry's dist.integrity before extraction; files are copied unmodified",
+  "files": [
+    {
+      "file": "htmx.min.js",
+      "sha256": "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717",
+      "integrity": "sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg",
+      "bytes": 52182,
+      "origin": "package/dist/htmx.min.js"
+    },
+    {
+      "file": "htmx.LICENSE",
+      "sha256": "d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38",
+      "integrity": "sha384-hU3SbIwDRi3Fq5qi+gLVwm7zNVOKB3ddD795kmN4Dg7C86VuGoDrWKa/TPGW6BWA",
+      "bytes": 642,
+      "origin": "package/LICENSE"
+    }
+  ],
+  "usage_notes": [
+    "Served only from /static/vendor/; never from a CDN (FR-31, T-03).",
+    "The CSP allows no inline style and no eval, so pages must carry <meta name=\"htmx-config\" content='{\"includeIndicatorStyles\":false,\"allowEval\":false}'> (see templates/index.html).",
+    "To update: fetch the new npm tarball, check its integrity against the registry, replace both files, regenerate this manifest and the hashes, and bump the version test."
+  ]
+}

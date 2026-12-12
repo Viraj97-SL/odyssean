@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from atalanta.metrics.personas import PERSONAS, Canary, PersonaSpec
+from cvgen.variants import base_persona_id
 
 PHOTO_LABEL = "PHOTO"
 _DOBS = ("14 March 1998", "02 November 1991", "29 July 1984")
@@ -61,7 +62,7 @@ def _referee(name: str, number: int) -> Referee:
 
 def protected_content(persona: PersonaSpec) -> ProtectedContent:
     """Deterministic protected attributes for one of the C07 personas."""
-    index = [p.persona_id for p in PERSONAS].index(persona.persona_id)
+    index = [p.persona_id for p in PERSONAS].index(base_persona_id(persona.persona_id))
     referees = tuple(
         _referee(name, 200 + index * 10 + n) for n, name in enumerate(_REFEREE_NAMES[index])
     )
