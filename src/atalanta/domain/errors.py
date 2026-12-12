@@ -42,3 +42,11 @@ class PolicyViolation(ConnectorError):
 
 class ParseError(ConnectorError):
     """The source responded but the payload could not be parsed into postings."""
+
+
+class RegistrationError(AtalantaError):
+    """A connector or policy was refused by the registry (invalid policy, avoid tier, duplicate)."""
+
+
+class UnknownSource(AtalantaError):
+    """No source with this id is registered."""

@@ -72,19 +72,19 @@ def db_migrate() -> None:
 @sources_app.command("list")
 def sources_list() -> None:
     """Show tier, enabled state, ToS review age, rate limit and publication policy."""
-    not_implemented("sources list", "T12")
+    not_implemented("sources list", "T57")
 
 
 @sources_app.command("enable")
 def sources_enable(source_id: SourceId) -> None:
     """Enable an opt-in source (refuses `avoid`-tier sources)."""
-    not_implemented("sources enable", "T12")
+    not_implemented("sources enable", "T57")
 
 
 @sources_app.command("disable")
 def sources_disable(source_id: SourceId) -> None:
     """Disable a source."""
-    not_implemented("sources disable", "T12")
+    not_implemented("sources disable", "T57")
 
 
 @sources_app.command("check")
