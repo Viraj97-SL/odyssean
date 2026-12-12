@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import typer
 
-from atalanta.cli import groups, pipeline, snapshot
+from atalanta.cli import apply_doctor, groups, pipeline, snapshot
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
 from atalanta.config.settings import load_settings
 
@@ -39,3 +39,4 @@ app.add_typer(groups.metrics_app, name="metrics")
 app.add_typer(groups.report_app, name="report")
 app.add_typer(groups.reference_app, name="reference")
 app.add_typer(snapshot.config_app, name="config")
+app.add_typer(apply_doctor.apply_app, name="apply")
