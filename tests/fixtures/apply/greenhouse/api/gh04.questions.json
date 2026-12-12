@@ -1,0 +1,42 @@
+{
+  "id": 4000004,
+  "title": "Data Scientist - Contoso Labs",
+  "location": {"name": "London, UK"},
+  "questions": [
+    {"required": true, "label": "First Name", "fields": [{"name": "first_name", "type": "input_text", "values": []}]},
+    {"required": true, "label": "Last Name", "fields": [{"name": "last_name", "type": "input_text", "values": []}]},
+    {"required": true, "label": "Email", "fields": [{"name": "email", "type": "input_text", "values": []}]},
+    {"required": false, "label": "Phone", "fields": [{"name": "phone", "type": "input_text", "values": []}]},
+    {"required": true, "label": "Resume/CV", "fields": [{"name": "resume", "type": "input_file", "values": []}]},
+    {"required": true, "label": "Which areas interest you?", "fields": [
+      {"name": "question_9001", "type": "multi_value_multi_select", "values": [
+        {"label": "Machine learning", "value": 1},
+        {"label": "Data engineering", "value": 2},
+        {"label": "Research", "value": 3}
+      ]}
+    ]},
+    {"required": true, "label": "Why do you want to work here?", "fields": [{"name": "question_9002", "type": "textarea", "values": []}]},
+    {"required": false, "label": "Referral code", "fields": [{"name": "question_9003", "type": "input_hidden", "values": []}]}
+  ],
+  "location_questions": [
+    {"required": false, "label": "Current location", "fields": [{"name": "location", "type": "input_text", "values": []}]}
+  ],
+  "compliance": [
+    {"type": "eeoc", "description": "<p>Equal opportunity statement.</p>", "questions": [
+      {"required": false, "label": "Veteran Status", "fields": [
+        {"name": "veteran_status", "type": "multi_value_single_select", "values": [
+          {"label": "I am not a protected veteran", "value": 1},
+          {"label": "I decline to self-identify", "value": 3}
+        ]}
+      ]}
+    ]}
+  ],
+  "demographic_questions": {
+    "header": "Voluntary survey",
+    "description": "<p>Optional.</p>",
+    "questions": [
+      {"id": 77, "label": "Gender", "required": false, "type": "multi_value_single_select",
+       "answer_options": [{"id": 1, "label": "Woman", "free_form": false}, {"id": 2, "label": "Man", "free_form": false}, {"id": 3, "label": "Decline to answer", "free_form": false}]}
+    ]
+  }
+}
