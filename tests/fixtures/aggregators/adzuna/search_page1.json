@@ -1,0 +1,48 @@
+{
+  "__SYNTHETIC__": "hand-built from the documented response format; not a recorded response",
+  "count": 3,
+  "mean": 62500.0,
+  "results": [
+    {
+      "id": "9000001",
+      "title": "Senior Machine Learning Engineer",
+      "description": "Build and ship ranking models for a synthetic example company. Python, PyTorch, hybrid working in London...",
+      "created": "2026-12-09T08:15:00Z",
+      "redirect_url": "https://www.adzuna.co.uk/jobs/land/ad/9000001?se=SYNTHETIC",
+      "company": {"__CLASS__": "Adzuna::API::Response::Company", "display_name": "Example Analytics Ltd"},
+      "location": {"__CLASS__": "Adzuna::API::Response::Location", "display_name": "London, South East England", "area": ["UK", "South East England", "London"]},
+      "category": {"__CLASS__": "Adzuna::API::Response::Category", "label": "IT Jobs", "tag": "it-jobs"},
+      "salary_min": 70000.0,
+      "salary_max": 90000.0,
+      "salary_is_predicted": "0",
+      "contract_type": "permanent",
+      "contract_time": "full_time",
+      "latitude": 51.5,
+      "longitude": -0.12
+    },
+    {
+      "id": "9000002",
+      "title": "Data Scientist",
+      "description": "Experimentation and forecasting for a synthetic retailer...",
+      "created": "2026-12-10T10:00:00Z",
+      "redirect_url": "https://www.adzuna.co.uk/jobs/land/ad/9000002?se=SYNTHETIC",
+      "company": {"display_name": "Sample Retail plc"},
+      "location": {"display_name": "Manchester, Greater Manchester", "area": ["UK", "North West England", "Manchester"]},
+      "category": {"label": "IT Jobs", "tag": "it-jobs"},
+      "salary_min": 55000.0,
+      "salary_max": 55000.0,
+      "salary_is_predicted": "1",
+      "contract_time": "full_time"
+    },
+    {
+      "id": "9000003",
+      "title": "Research Scientist, Machine Learning",
+      "description": "Publish and prototype in a synthetic lab...",
+      "created": "2026-12-11T09:30:00Z",
+      "redirect_url": "https://www.adzuna.co.uk/jobs/land/ad/9000003?se=SYNTHETIC",
+      "company": {"display_name": "Placeholder Labs"},
+      "location": {"display_name": "Cambridge, Cambridgeshire"},
+      "category": {"label": "Scientific & QA Jobs", "tag": "scientific-qa-jobs"}
+    }
+  ]
+}

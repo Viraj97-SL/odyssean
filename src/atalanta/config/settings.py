@@ -75,6 +75,16 @@ class LLMSettings(BaseModel):
     max_calls_per_run: int = Field(default=100, ge=0)
 
 
+class SourcesSettings(BaseModel):
+    """Your own API keys for the opt-in keyed sources (FR-13). Unset means the source is skipped."""
+
+    model_config = ConfigDict(frozen=True)
+
+    adzuna_app_id: SecretStr | None = None
+    adzuna_app_key: SecretStr | None = None
+    reed_api_key: SecretStr | None = None
+
+
 class Settings(BaseSettings):
     """Effective configuration, read from `ATALANTA_*` environment variables or `.env`."""
 
@@ -98,6 +108,7 @@ class Settings(BaseSettings):
     salary: SalarySettings = SalarySettings()
     dedup: DedupSettings = DedupSettings()
     llm: LLMSettings = LLMSettings()
+    sources: SourcesSettings = SourcesSettings()
 
 
 def env_var_names(settings_cls: type[BaseSettings]) -> list[str]:
