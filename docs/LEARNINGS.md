@@ -1,6 +1,14 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-12: CI can only be validated structurally before the first push
+- Context: T03, writing the GitHub Actions workflow with no remote
+- What happened: nothing can execute the workflow locally. Floating tags (`@v4`) are not acceptable for supply-chain reasons (T-29), and several actions had newer majors than remembered.
+- Root cause: action versions drift quickly; annotated tags need a second API call to reach the commit SHA
+- Lesson: resolve tags with `gh api repos/<o>/<r>/releases/latest` then `git/ref/tags/<tag>` (and `git/tags/<sha>` when the type is `tag`); validate with `uvx --from actionlint-py actionlint.exe` plus a pytest that asserts jobs, steps and SHA pins
+- Action taken: `tests/unit/test_ci_workflow.py`, plan section 12 item 6
+- Tags: #ci #supply-chain
+
 ## 2026-12-12: pre-commit hooks on Windows (gitleaks, mypy, ruff alias)
 - Context: T02, running `pre-commit run --all-files` on a Windows dev machine
 - What happened: the gitleaks hook is `language: golang`; pre-commit downloaded a Go toolchain and compiled it, which worked but took about 10 minutes on first run (cached afterwards). The upstream `ruff` hook id is a legacy alias for `ruff-check`. The `mirrors-mypy` hook runs in an isolated env without pydantic, so strict mypy would fail on the pydantic plugin.

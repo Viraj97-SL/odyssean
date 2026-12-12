@@ -142,6 +142,7 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 ### Progress
 - [x] T01 scaffold package and tool config
 - [x] T02 pre-commit with real revs
+- [x] T03 GitHub Actions CI (workflow validated by test and actionlint; not yet run on GitHub, see section 12 item 6)
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.
@@ -240,3 +241,4 @@ Update `docs/THREAT_MODEL.md` when each of these lands (T80 closes the loop): ne
 3. `publication` values for The Muse, JobSpy, Lightcast and Companies House are my inference from the D1 decision and R-03, not maintainer decisions; confirm in T12.
 4. SPEC-001 open questions 2, 4, 5, 6, 7, 8 and 9 stay open and block nothing before the task that needs them: question 5 (ONS licence) before T42; 6 (name) before the first public push; 7 (seed list size) before T39; 8 (hard-fail policy) before T28; 9 (shadow recipients) before T81.
 5. The maintainer provides Railway, SMTP/Resend and labelling keys at T76 and T81; none are stored in the repo.
+6. T03: the CI workflow has not run on GitHub yet (nothing is pushed). It is checked by `tests/unit/test_ci_workflow.py` and `actionlint` only. Actions are pinned by commit SHA at the latest release tags resolved on 2026-12-12 (checkout v7.0.1, setup-uv v10.4.2, gitleaks-action v3.0.0); re-resolve and bump quarterly. `gitleaks-action` may need a `GITLEAKS_LICENSE` secret if the repo moves to an organisation. The `postgres` service-container job is added in T18, and the Docker build job with T-Docker work later.

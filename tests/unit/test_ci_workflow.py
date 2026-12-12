@@ -1,0 +1,76 @@
+"""NFR-2, NFR-6, NFR-7: the CI workflow has the required jobs, steps and hardening."""
+
+import re
+from pathlib import Path
+from typing import Any, cast
+
+import pytest
+import yaml
+
+WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yml"
+SHA_PIN = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}(\s+#.*)?$")
+
+
+@pytest.fixture(scope="module")
+def workflow() -> dict[str, Any]:
+    loaded = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert isinstance(loaded, dict)
+    return loaded
+
+
+def _run_text(job: dict[str, Any]) -> str:
+    return "\n".join(str(step.get("run", "")) for step in job["steps"])
+
+
+def test_workflow_parses_and_triggers(workflow: dict[str, Any]) -> None:
+    triggers = cast("dict[Any, Any]", workflow)[True]  # YAML 1.1: `on` is True
+    assert "pull_request" in triggers
+    assert "push" in triggers
+
+
+def test_minimal_token_permissions(workflow: dict[str, Any]) -> None:
+    """T-29: default token is read-only."""
+    assert workflow["permissions"] == {"contents": "read"}
+
+
+def test_matrix_covers_three_oses_on_python_312(workflow: dict[str, Any]) -> None:
+    matrix = workflow["jobs"]["test"]["strategy"]["matrix"]
+    assert set(matrix["os"]) == {"ubuntu-latest", "windows-latest", "macos-latest"}
+    assert matrix["python-version"] == ["3.12"]
+
+
+def test_required_quality_steps_present(workflow: dict[str, Any]) -> None:
+    text = _run_text(workflow["jobs"]["test"])
+    for needle in (
+        "ruff check",
+        "ruff format --check",
+        "mypy",
+        "pytest",
+        "--cov",
+        "pip-audit",
+        "licence_gate",
+        "diff-cover",
+    ):
+        assert needle in text, needle
+
+
+def test_gitleaks_job_present(workflow: dict[str, Any]) -> None:
+    uses = [step.get("uses", "") for step in workflow["jobs"]["secrets"]["steps"]]
+    assert any(u.startswith("gitleaks/gitleaks-action@") for u in uses)
+
+
+def test_base_install_only_job(workflow: dict[str, Any]) -> None:
+    """NFR-6: the base install works with no extras and no dev group."""
+    text = _run_text(workflow["jobs"]["base-install"])
+    assert "--no-dev" in text
+    assert "--all-extras" not in text
+    assert "import atalanta" in text
+
+
+def test_every_action_pinned_by_sha(workflow: dict[str, Any]) -> None:
+    """T-29: third-party actions are pinned to a full commit SHA."""
+    for name, job in workflow["jobs"].items():
+        for step in job["steps"]:
+            uses = step.get("uses")
+            if uses:
+                assert SHA_PIN.match(uses), f"{name}: {uses}"
