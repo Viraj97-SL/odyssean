@@ -1,0 +1,11 @@
+[project]
+name = "atalanta-docling-env"
+version = "0.0.0"
+description = "Isolated environment for the optional Docling layout fallback (ADR-0004 not involved; see PLAN-002 C01)."
+requires-python = ">=3.12"
+dependencies = [
+    "docling-slim[convert-core,format-pdf,format-pdf-docling,format-docx,models-local]==2.158.0",
+]
+
+[tool.uv]
+package = false

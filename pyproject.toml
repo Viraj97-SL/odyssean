@@ -26,6 +26,22 @@ llm-gemini = [
     "google-genai>=3.9,<4",
 ]
 llm-openai = []
+cv = [
+    "pdfplumber>=0.11.11,<0.12",
+    "python-docx>=1.2,<2",
+    "presidio-analyzer>=2.2.366,<3",
+    "gliner>=0.2.30,<0.3",
+]
+ml = [
+    "sentence-transformers>=6.3,<7",
+    "bm25s>=0.3.17,<0.4",
+]
+ui = [
+    "fastapi>=0.168,<1",
+    "uvicorn>=0.56,<1",
+    "jinja2>=3.1.6,<4",
+    "python-multipart>=0.0.34,<1",
+]
 
 [project.scripts]
 atalanta = "atalanta.cli:app"
@@ -87,12 +103,13 @@ ignore_missing_imports = true  # datasketch ships no type stubs or py.typed mark
 minversion = "9.0"
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=atalanta --cov-report=term-missing --cov-fail-under=80"
+addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=atalanta --cov-report=term-missing --cov-fail-under=80 -m 'not slow'"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "threat(id): ties a test to a THREAT_MODEL control (for example T-16)",
     "postgres: needs a PostgreSQL service container",
+    "slow: needs a real model download or heavy extras; excluded from the default run",
 ]
 
 [tool.coverage.run]
