@@ -7,7 +7,10 @@ import httpx
 import pytest
 
 from atalanta.apply.http import make_apply_http_client
+from atalanta.apply.models import FormSchema
 from atalanta.apply.readonly import SubmitApiForbidden
+from atalanta.apply.schema.dom_snapshot import Kind as DomKind
+from atalanta.apply.schema.dom_snapshot import LogicalField
 from atalanta.apply.schema.greenhouse_api import (
     JobClosed,
     fetch_greenhouse_schema,
@@ -15,6 +18,7 @@ from atalanta.apply.schema.greenhouse_api import (
     parse_questions,
     questions_url,
 )
+from atalanta.apply.schema.merge import SCHEMA_MISMATCH, merge_schemas
 from atalanta.connectors.http.client import SourceClient
 from atalanta.domain.errors import ParseError, PolicyViolation, SourceUnavailable
 
@@ -135,3 +139,134 @@ async def test_apply_http_client_refuses_writes_and_credentials() -> None:
     keyed = greenhouse_source_client(shared)
     with pytest.raises(SubmitApiForbidden):
         await keyed.get(url, headers={"Authorization": "Basic x"})
+
+
+# ---------------------------------------------------------------- A29: API versus DOM merge
+def _dom(
+    name: str,
+    label: str,
+    kind: DomKind = "text",
+    *,
+    required: bool = False,
+    options: tuple[str, ...] = (),
+    visible: bool = True,
+) -> LogicalField:
+    return LogicalField(
+        name=name,
+        label=label,
+        kind=kind,
+        required=required,
+        options=options,
+        visible=visible,
+        reasons=(),
+        element_indexes=(0,),
+    )
+
+
+def _api_gh01() -> FormSchema:
+    return parse_questions(_fixture("gh01.questions.json"))
+
+
+def _gh01_dom() -> list[LogicalField]:
+    return [
+        _dom("job_application[first_name]", "First Name", required=True),
+        _dom("job_application[last_name]", "Last Name", required=True),
+        _dom("job_application[email]", "Email", "email", required=True),
+        _dom("job_application[phone]", "Phone", "tel"),
+        _dom("job_application[resume]", "Resume/CV", "file", required=True),
+    ]
+
+
+def test_matching_api_and_dom_fields_merge_as_both_with_dom_ids() -> None:
+    """AC-10: API names map to `job_application[...]`; merged fields are fillable by DOM name."""
+    merged = merge_schemas("greenhouse", _gh01_dom(), api=_api_gh01())
+    by_id = {f.field_id: f for f in merged.fields}
+    first = by_id["job_application[first_name]"]
+    assert first.source == "both"
+    assert first.flags == []
+    assert by_id["job_application[resume]"].kind == "file"
+
+
+def test_dom_only_field_flagged_schema_mismatch() -> None:
+    """AC-10: a DOM field the API never listed is kept but flagged `schema_mismatch`."""
+    dom = [*_gh01_dom(), _dom("job_application[surprise]", "Surprise question")]
+    merged = merge_schemas("greenhouse", dom, api=_api_gh01())
+    surprise = next(f for f in merged.fields if f.field_id == "job_application[surprise]")
+    assert surprise.source == "dom"
+    assert SCHEMA_MISMATCH in surprise.flags
+
+
+def test_api_only_visible_field_flagged_but_api_hidden_field_is_not() -> None:
+    """AC-10: a visible API question missing from the page is flagged; a hidden one is expected."""
+    api = parse_questions(_fixture("gh04.questions.json"))
+    merged = merge_schemas("greenhouse", _gh01_dom(), api=api)
+    by_id = {f.field_id: f for f in merged.fields}
+    assert by_id["question_9002"].source == "api"
+    assert SCHEMA_MISMATCH in by_id["question_9002"].flags
+    assert SCHEMA_MISMATCH not in by_id["question_9003"].flags
+
+
+def test_unique_label_match_pairs_differently_named_fields() -> None:
+    """AC-10: unmatched fields with one identical label on each side are paired, not doubled."""
+    api = parse_questions(_fixture("gh04.questions.json"))
+    dom = [
+        _dom(
+            "job_application[areas][]",
+            "Which areas interest you?",
+            "multiselect",
+            required=True,
+            options=("Machine learning", "Data engineering", "Research"),
+        )
+    ]
+    merged = merge_schemas("greenhouse", dom, api=api)
+    areas = next(f for f in merged.fields if f.field_id == "job_application[areas][]")
+    assert areas.source == "both"
+    assert areas.flags == []
+    assert "question_9001" not in {f.field_id for f in merged.fields}
+
+
+def test_disagreement_on_kind_required_or_options_is_flagged() -> None:
+    """AC-10: matching names whose kind, required flag or options differ are flagged."""
+    api = parse_questions(_fixture("gh01.questions.json"))
+    dom = _gh01_dom()
+    dom[0] = _dom("job_application[first_name]", "First Name", "select")  # kind and required
+    merged = merge_schemas("greenhouse", dom, api=api)
+    first = next(f for f in merged.fields if f.field_id == "job_application[first_name]")
+    assert first.source == "both"
+    assert SCHEMA_MISMATCH in first.flags
+    assert first.required  # the stricter side wins
+
+
+def test_lever_and_ashby_are_dom_only_without_flags() -> None:
+    """FR-10: with no API schema every field is `dom` sourced and nothing is a mismatch."""
+    dom = [_dom("name", "Full name", required=True), _dom("urls[GitHub]", "GitHub URL", "url")]
+    for ats in ("lever", "ashby"):
+        merged = merge_schemas(ats, dom)
+        assert {f.source for f in merged.fields} == {"dom"}
+        assert all(f.flags == [] for f in merged.fields)
+
+
+def test_dom_kinds_are_normalised_and_unnamed_fields_get_stable_ids() -> None:
+    """FR-10: number becomes text, checkbox groups become multiselect, unnamed controls get ids."""
+    dom = [
+        _dom("years", "Years", "number"),
+        _dom("areas[]", "Areas", "checkbox_group"),
+        _dom("", "Unnamed", "text"),
+    ]
+    merged = merge_schemas("lever", dom)
+    kinds = {f.field_id: f.kind for f in merged.fields}
+    assert kinds["years"] == "text"
+    assert kinds["areas[]"] == "multiselect"
+    assert "#0" in kinds
+
+
+def test_duplicate_dom_names_do_not_crash_the_merge() -> None:
+    """Edge: a hostile page repeating one name yields unique field ids, never an exception."""
+    merged = merge_schemas("lever", [_dom("a", "A"), _dom("a", "A again")])
+    assert len({f.field_id for f in merged.fields}) == len(merged.fields) == 2
+
+
+def test_hidden_dom_field_stays_invisible_after_merge() -> None:
+    """FR-15: visibility from the DOM is kept so the fill layer can refuse hidden fields."""
+    merged = merge_schemas("lever", [_dom("trap", "Trap", visible=False)])
+    assert merged.fields[0].visible is False
