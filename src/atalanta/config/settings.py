@@ -38,6 +38,9 @@ class SnapshotSettings(BaseModel):
     # FR-40: no default, so the publication gate fails closed.
     use: Literal["noncommercial"] | None = None
     min_cell: int = Field(default=MIN_CELL_FLOOR, ge=MIN_CELL_FLOOR)  # FR-38
+    min_total: int = Field(default=200, ge=1)  # low-sample floor: fewer postings is not published
+    linkedin_char_limit: int = Field(default=3000, ge=500)  # FR-41; LinkedIn's post limit
+    salary_divergence_threshold: float = Field(default=0.25, gt=0, le=5)  # FR-42
 
 
 class SalarySettings(BaseModel):
@@ -154,6 +157,29 @@ class UISettings(BaseModel):
             raise ValueError("ui host must be a loopback address unless allow_non_loopback is set")
         return self
 
+class EmailSettings(BaseModel):
+    """Snapshot email delivery (FR-41). Dry-run by default: nothing is sent until switched off."""
+
+    model_config = ConfigDict(frozen=True)
+
+    transport: Literal["smtp", "resend"] = "smtp"
+    dry_run: bool = True
+    sender: str | None = None
+    recipients: str = ""  # comma-separated; masked in logs and reports
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    resend_api_key: SecretStr | None = None
+    resend_base_url: str = "https://api.resend.com"
+    timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+
+    @property
+    def recipient_list(self) -> list[str]:
+        """The configured recipients as a list, blanks dropped."""
+        return [item.strip() for item in self.recipients.split(",") if item.strip()]
+
 
 class Settings(BaseSettings):
     """Effective configuration, read from `ATALANTA_*` environment variables or `.env`."""
@@ -183,6 +209,8 @@ class Settings(BaseSettings):
     matching: MatchingSettings = MatchingSettings()
     cv: CVSettings = CVSettings()
     ui: UISettings = UISettings()
+
+    email: EmailSettings = EmailSettings()
 
 
 def env_var_names(settings_cls: type[BaseSettings]) -> list[str]:

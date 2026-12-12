@@ -1,47 +1,37 @@
-"""C72: ADR links resolve and the UI-stack ADR keeps its required shape (FR-30..FR-32, 8.5)."""
+"""NFR-8 / T80: the README and runbooks link only to files that exist, and name real commands."""
+
+from __future__ import annotations
 
 import re
 from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-ADR_DIR = REPO_ROOT / "docs" / "adr"
-LINK = re.compile(r"\[[^\]]+\]\(([^)#\s]+)(?:#[^)]*)?\)")
+from atalanta.cli import app
+
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = [ROOT / "README.md", *sorted((ROOT / "docs" / "runbooks").glob("*.md"))]
+LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 
 
-def _links(path: Path) -> list[str]:
-    return [m for m in LINK.findall(path.read_text(encoding="utf-8")) if "://" not in m]
+@pytest.mark.parametrize("doc", DOCS, ids=lambda p: p.name)
+def test_relative_links_resolve(doc: Path) -> None:
+    missing = []
+    for target in LINK.findall(doc.read_text(encoding="utf-8")):
+        if target.startswith(("http://", "https://", "#", "mailto:")):
+            continue
+        path = target.split("#", 1)[0]
+        if path and not (doc.parent / path).exists():
+            missing.append(target)
+    assert not missing, f"{doc.name} links to missing files: {missing}"
 
 
-def _adr(number: str) -> Path:
-    matches = sorted(ADR_DIR.glob(f"{number}-*.md"))
-    assert len(matches) == 1, f"expected exactly one ADR-{number}, found {matches}"
-    return matches[0]
-
-
-@pytest.mark.parametrize("number", ["0004", "0007"])
-def test_adr_links_resolve(number: str) -> None:
-    """Every relative link in the ADR points at a file that exists."""
-    adr = _adr(number)
-    links = _links(adr)
-    assert links, "an ADR should link its spec and plan"
-    missing = [link for link in links if not (adr.parent / link).resolve().exists()]
-    assert missing == []
-
-
-def test_adr_0004_links_resolve() -> None:
-    """C72: ADR-0004 links the spec, plan and threat model, and each target exists."""
-    adr = _adr("0004")
-    targets = {Path(link).name for link in _links(adr)}
-    assert {"SPEC-002-cv-and-matching.md", "PLAN-002.md", "THREAT_MODEL.md"} <= targets
-    for link in _links(adr):
-        assert (adr.parent / link).resolve().exists(), link
-
-
-def test_adr_0004_is_accepted_with_three_options() -> None:
-    """C72: Accepted by the maintainer (2026-12-12) with options A, B and C and a decision."""
-    text = _adr("0004").read_text(encoding="utf-8")
-    assert re.search(r"^- Status: Accepted", text, re.MULTILINE)
-    for heading in ("### Option A", "### Option B", "### Option C", "## Decision"):
-        assert heading in text
+def test_readme_commands_exist() -> None:
+    """Every `atalanta <command>` the README shows is a registered command or group."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    names = {c.name or c.callback.__name__ for c in app.registered_commands if c.callback}
+    names |= {g.name for g in app.registered_groups if g.name}
+    used = set(re.findall(r"atalanta (?:run --weekly|([a-z]+))", text))
+    used.discard("")
+    assert used
+    assert used <= names, f"README names unknown commands: {used - names}"

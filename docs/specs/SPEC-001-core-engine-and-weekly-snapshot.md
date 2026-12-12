@@ -327,53 +327,53 @@ Exit codes: 0 success or degraded (configurable to fail), 1 hard failure, 2 usag
 ## 13. Traceability
 | Requirement | Acceptance criteria | Tests | Status |
 |---|---|---|---|
-| FR-1 | AC-1 | tests/unit/test_job_schema.py::test_job_from_each_connector_fixture | Planned |
-| FR-2 | AC-2 | tests/unit/test_normalise.py::test_invalid_records_go_to_rejects | Planned |
-| FR-3 | AC-3 | tests/unit/connectors/test_errors.py::test_503_raises_source_unavailable | Planned |
-| FR-4 | AC-4 | tests/unit/test_source_policy.py::test_registration_requires_valid_policy | Planned |
-| FR-5 | AC-5 | tests/unit/test_registry.py::test_avoid_tier_cannot_be_enabled; tests/unit/test_cli_sources.py::test_sources_list_tiers | Planned |
-| FR-6 | AC-6 | tests/unit/connectors/test_greenhouse.py, test_lever.py, test_ashby.py | Planned |
-| FR-7 | AC-7 | tests/unit/connectors/test_smartrecruiters.py, test_workable.py, test_personio.py | Planned |
-| FR-8 | AC-8 | tests/unit/test_employers.py::test_import_dedups_and_active_filter | Planned |
-| FR-9 | AC-9 | tests/unit/connectors/test_sponsor_register.py::test_cache_and_layout_change | Planned |
-| FR-10 | AC-10 | tests/unit/connectors/test_hn.py::test_emails_and_handles_stripped | Planned |
-| FR-11 | AC-11 | tests/unit/connectors/test_dwp.py::test_rate_and_publication_policy | Planned |
-| FR-12 | AC-12 | tests/unit/test_reference_data.py::test_attribution_present | Planned |
-| FR-13 | AC-13 | tests/unit/connectors/test_adzuna_reed.py::test_skipped_without_key | Planned |
-| FR-14 | AC-14 | tests/unit/test_http_client.py::test_retry_after_and_rate_limit; ::test_robots_disallow | Planned |
-| FR-15 | AC-15 | tests/unit/test_pii_strip.py (incl. hypothesis property tests); tests/integration/test_no_pii_in_storage.py | Planned |
-| FR-16 | AC-16 | tests/unit/test_normalise.py::test_html_cap_and_company_norm | Planned |
-| FR-17 | AC-17 | tests/integration/test_dedup_exact.py::test_repeat_sighting_updates_last_seen | Planned |
-| FR-18 | AC-18 | tests/unit/test_dedup_fuzzy.py::test_reworded_title_clusters; ::test_different_body_not_clustered | Planned |
-| FR-19 | AC-19 | tests/integration/test_dedup_explain.py | Planned |
-| FR-20 | AC-20 | tests/unit/test_agency_flag.py | Planned |
-| FR-21 | AC-21 | tests/unit/enrich/test_role_family.py | Planned |
-| FR-22 | AC-22 | tests/unit/enrich/test_seniority.py | Planned |
-| FR-23 | AC-23 | tests/unit/enrich/test_salary.py (incl. hypothesis) | Planned |
-| FR-24 | AC-24 | tests/unit/enrich/test_work_model.py::test_structured_beats_text | Planned |
-| FR-25 | AC-25 | tests/unit/enrich/test_sponsorship.py::test_register_join_independent_of_text | Planned |
-| FR-26 | AC-26 | tests/unit/enrich/test_skills.py | Planned |
-| FR-27 | AC-27 | tests/unit/enrich/test_provenance.py | Planned |
-| FR-28 | AC-28 | tests/integration/test_layers.py::test_rebuild_curated_identical | Planned |
-| FR-29 | AC-29 | tests/integration/test_storage_backends.py (SQLite, Postgres marker); tests/integration/test_migrations.py | Planned |
-| FR-30 | AC-30 | tests/integration/test_reprocess_offline.py | Planned |
-| FR-31 | AC-31 | tests/integration/test_lifecycle.py::test_partial_fetch_does_not_close | Planned |
-| FR-32 | AC-32 | tests/unit/test_cli.py::test_help_all_commands; ::test_send_defaults_to_dry_run | Planned |
-| FR-33 | AC-33 | tests/integration/test_run_report.py | Planned |
-| FR-34 | AC-34 | tests/eval/test_baseline_harness.py::test_all_metrics_and_determinism | Planned |
+| FR-1 | AC-1 | tests/unit/test_job_schema.py::test_job_from_each_connector_fixture | Implemented |
+| FR-2 | AC-2 | tests/unit/test_normalise.py::test_invalid_records_go_to_rejects | Implemented |
+| FR-3 | AC-3 | tests/unit/connectors/test_errors.py::test_503_raises_source_unavailable | Implemented |
+| FR-4 | AC-4 | tests/unit/test_source_policy.py::test_registration_requires_valid_policy | Implemented |
+| FR-5 | AC-5 | tests/unit/test_registry.py::test_avoid_tier_cannot_be_enabled; tests/unit/test_cli_sources.py::test_sources_list_tiers | Implemented |
+| FR-6 | AC-6 | tests/unit/connectors/test_greenhouse.py, test_lever.py, test_ashby.py | Implemented |
+| FR-7 | AC-7 | tests/unit/connectors/test_smartrecruiters.py, test_workable.py, test_personio.py | Implemented |
+| FR-8 | AC-8 | tests/unit/test_employers.py::test_import_dedups_and_active_filter | Implemented |
+| FR-9 | AC-9 | tests/unit/connectors/test_sponsor_register.py::test_cache_and_layout_change | Implemented |
+| FR-10 | AC-10 | tests/unit/connectors/test_hn.py::test_emails_and_handles_stripped | Implemented |
+| FR-11 | AC-11 | tests/unit/connectors/test_dwp.py::test_rate_and_publication_policy | Implemented |
+| FR-12 | AC-12 | tests/unit/test_reference_data.py::test_attribution_present | Implemented |
+| FR-13 | AC-13 | tests/unit/connectors/test_adzuna_reed.py::test_skipped_without_key | Implemented |
+| FR-14 | AC-14 | tests/unit/test_http_client.py::test_retry_after_and_rate_limit; ::test_robots_disallow | Implemented |
+| FR-15 | AC-15 | tests/unit/test_pii_strip.py (incl. hypothesis property tests); tests/integration/test_no_pii_in_storage.py | Implemented |
+| FR-16 | AC-16 | tests/unit/test_normalise.py::test_html_cap_and_company_norm | Implemented |
+| FR-17 | AC-17 | tests/integration/test_dedup_exact.py::test_repeat_sighting_updates_last_seen | Implemented |
+| FR-18 | AC-18 | tests/unit/test_dedup_fuzzy.py::test_reworded_title_clusters; ::test_different_body_not_clustered | Implemented |
+| FR-19 | AC-19 | tests/integration/test_dedup_explain.py | Implemented |
+| FR-20 | AC-20 | tests/unit/test_agency_flag.py | Implemented |
+| FR-21 | AC-21 | tests/unit/enrich/test_role_family.py | Implemented |
+| FR-22 | AC-22 | tests/unit/enrich/test_seniority.py | Implemented |
+| FR-23 | AC-23 | tests/unit/enrich/test_salary.py (incl. hypothesis) | Implemented |
+| FR-24 | AC-24 | tests/unit/enrich/test_work_model.py::test_structured_beats_text | Implemented |
+| FR-25 | AC-25 | tests/unit/enrich/test_sponsorship.py::test_register_join_independent_of_text | Implemented |
+| FR-26 | AC-26 | tests/unit/enrich/test_skills.py | Implemented |
+| FR-27 | AC-27 | tests/unit/enrich/test_provenance.py | Implemented |
+| FR-28 | AC-28 | tests/integration/test_layers.py::test_rebuild_curated_identical | Implemented |
+| FR-29 | AC-29 | tests/integration/test_storage_backends.py (SQLite, Postgres marker); tests/integration/test_migrations.py | Implemented |
+| FR-30 | AC-30 | tests/integration/test_reprocess_offline.py | Implemented |
+| FR-31 | AC-31 | tests/integration/test_lifecycle.py::test_partial_fetch_does_not_close | Implemented |
+| FR-32 | AC-32 | tests/unit/test_cli.py::test_help_all_commands; ::test_send_defaults_to_dry_run | Implemented |
+| FR-33 | AC-33 | tests/integration/test_run_report.py | Implemented |
+| FR-34 | AC-34 | tests/eval/test_baseline_harness.py::test_all_metrics_and_determinism | Implemented |
 | FR-35 | AC-35 | tests/eval/test_golden_set_hygiene.py; tests/eval/test_sanity_subsets_known_truth.py | Planned |
-| FR-36 | AC-36 | tests/unit/test_feature_flags.py::test_tailoring_not_imported_by_default | Planned |
-| FR-37 | AC-37 | tests/integration/test_snapshot_aggregates_only.py | Planned |
-| FR-38 | AC-38 | tests/unit/snapshot/test_suppression.py (incl. hypothesis complementary suppression) | Planned |
-| FR-39 | AC-39 | tests/unit/snapshot/test_attribution_methodology.py | Planned |
-| FR-40 | AC-40 | tests/unit/snapshot/test_publication_gate.py (incl. `use` unset fails closed) | Planned |
-| FR-41 | AC-41 | tests/integration/test_snapshot_outputs.py; tests/unit/test_email_send.py | Planned |
-| FR-42 | AC-42 | tests/unit/snapshot/test_validation_gate.py | Planned |
-| FR-43 | AC-43 | tests/integration/test_snapshot_manifest.py | Planned |
-| FR-44 | AC-44 | tests/unit/snapshot/test_per_source_series.py | Planned |
+| FR-36 | AC-36 | tests/unit/test_feature_flags.py::test_tailoring_not_imported_by_default | Implemented |
+| FR-37 | AC-37 | tests/integration/test_snapshot_aggregates_only.py | Implemented |
+| FR-38 | AC-38 | tests/unit/snapshot/test_suppression.py (incl. hypothesis complementary suppression) | Implemented |
+| FR-39 | AC-39 | tests/unit/snapshot/test_attribution_methodology.py | Implemented |
+| FR-40 | AC-40 | tests/unit/snapshot/test_publication_gate.py (incl. `use` unset fails closed) | Implemented |
+| FR-41 | AC-41 | tests/integration/test_snapshot_outputs.py; tests/unit/test_email_send.py | Implemented |
+| FR-42 | AC-42 | tests/unit/snapshot/test_validation_gate.py | Implemented |
+| FR-43 | AC-43 | tests/integration/test_snapshot_manifest.py | Implemented |
+| FR-44 | AC-44 | tests/unit/snapshot/test_per_source_series.py | Implemented |
 | FR-45 | AC-45 | tests/e2e/test_docker_weekly_dry_run.py | Planned |
-| FR-46 | AC-46 | tests/unit/test_settings.py::test_redaction; ::test_env_example_complete | Planned |
-| FR-47 | AC-47 | tests/unit/test_llm_protocol.py::test_noop_and_cost_cap | Planned |
+| FR-46 | AC-46 | tests/unit/test_settings.py::test_redaction; ::test_env_example_complete | Implemented |
+| FR-47 | AC-47 | tests/unit/test_llm_protocol.py::test_noop_and_cost_cap | Implemented |
 | NFR-1 | n/a | tests/eval/test_perf_budget.py (marker `perf`, report from EXP-001) | Planned |
 | NFR-2 | AC-15 | tests/integration/test_no_pii_in_storage.py; CI gitleaks and pip-audit; licence check | Planned |
 | NFR-3 | AC-3, AC-14, AC-31, AC-33 | tests/integration/test_failure_isolation.py::test_one_source_down | Planned |

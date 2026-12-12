@@ -119,13 +119,17 @@ class PersonioConnector:
             if e.active and e.ats_vendor == self.vendor and e.board_slug is not None
         ]
 
+    def hosts_for(self, employers: Iterable[Employer]) -> frozenset[str]:
+        """Tenant hosts of the active Personio employers (the runner reads this, T-25)."""
+        hosts = {self.host_for(str(e.board_slug)) for e in self._boards(employers)}
+        return frozenset(h for h in hosts if h)
+
     def build_client(self, shared: HttpClient, employers: Iterable[Employer] = ()) -> SourceClient:
         """The per-source client; hosts come from the employers, none given means none allowed."""
-        hosts = {self.host_for(str(e.board_slug)) for e in self._boards(employers)}
         return shared.for_source(
             self.policy.source_id,
             self.policy.rate_limit,
-            allowed_hosts=frozenset(h for h in hosts if h),
+            allowed_hosts=self.hosts_for(employers),
             checks_robots_txt=self.policy.checks_robots_txt,
         )
 

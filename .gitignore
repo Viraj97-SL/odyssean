@@ -34,3 +34,6 @@ Thumbs.db
 
 # Agent worktrees
 .claude/worktrees/
+
+# Labelling answer cache (T76)
+.atalanta-cache/

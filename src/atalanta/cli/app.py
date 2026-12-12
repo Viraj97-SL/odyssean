@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import typer
 
-from atalanta.cli import groups, pipeline, snapshot
+from atalanta.cli import groups, pipeline, snapshot, sources
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
 from atalanta.cli.gating import FeatureGatedGroup
 from atalanta.config.settings import load_settings
@@ -30,7 +30,7 @@ def main() -> None:
 
 
 app.add_typer(groups.db_app, name="db")
-app.add_typer(groups.sources_app, name="sources")
+app.add_typer(sources.sources_app, name="sources")
 app.add_typer(groups.employers_app, name="employers")
 app.command("ingest")(pipeline.ingest)
 app.command("process")(pipeline.process)
@@ -38,6 +38,7 @@ app.command("run")(pipeline.run)
 app.add_typer(groups.dedup_app, name="dedup")
 app.add_typer(snapshot.snapshot_app, name="snapshot")
 app.add_typer(groups.metrics_app, name="metrics")
+groups.report_app.command("last")(pipeline.report_last)
 app.add_typer(groups.report_app, name="report")
 app.add_typer(groups.reference_app, name="reference")
 app.add_typer(snapshot.config_app, name="config")

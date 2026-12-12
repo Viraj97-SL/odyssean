@@ -11,6 +11,8 @@ dependencies = [
     "ats-scrapers==0.4.0",
     "datasketch>=2.0,<3",
     "httpx>=0.29,<1",
+    "jinja2>=3.1.6,<4",
+    "matplotlib>=3.11,<4",
     "pydantic>=2.14,<3",
     "pydantic-settings>=2.16,<3",
     "rapidfuzz>=3.14.7",
@@ -120,13 +122,15 @@ ignore_missing_imports = true  # no py.typed marker; used only for the PDF page 
 minversion = "9.0"
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=atalanta --cov-report=term-missing --cov-fail-under=80 -m 'not slow'"
+addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=atalanta --cov-report=term-missing --cov-fail-under=80 -m \"not slow and not perf and not docker\""
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "threat(id): ties a test to a THREAT_MODEL control (for example T-16)",
     "postgres: needs a PostgreSQL service container",
     "slow: needs a real model download or heavy extras; excluded from the default run",
+    "perf: slow NFR-1 measurement on a synthetic 100k-job load; excluded from the default run",
+    "docker: builds and runs the weekly image; needs a Docker daemon, run by the CI docker job",
 ]
 
 [tool.coverage.run]

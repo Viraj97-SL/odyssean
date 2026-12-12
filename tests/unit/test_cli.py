@@ -4,9 +4,11 @@ import json
 import os
 
 import pytest
+import typer
 from typer.testing import CliRunner
 
 from atalanta.cli import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, app
+from atalanta.cli.stub import not_implemented
 
 COMMANDS: list[list[str]] = [
     ["db", "init"],
@@ -64,15 +66,25 @@ def test_send_defaults_to_dry_run() -> None:
     assert "--confirm" in result.output
 
 
-def test_send_confirm_is_not_implemented_yet() -> None:
-    """With --confirm the skeleton fails loudly rather than pretending to send (exit 1)."""
+def test_send_confirm_without_a_built_snapshot_fails() -> None:
+    """With --confirm and nothing built the command fails loudly (exit 1) rather than send."""
     result = runner.invoke(app, ["snapshot", "send", "--confirm"])
     assert result.exit_code == EXIT_HARD_FAILURE
 
 
 def test_unimplemented_command_exits_one() -> None:
-    """Skeleton commands fail with exit 1 and a message, never a silent success."""
-    result = runner.invoke(app, ["ingest"])
+    """Skeleton commands fail with exit 1 and a message, never a silent success.
+
+    Uses a throwaway app so the test does not depend on which real commands are
+    still stubs (they are implemented one by one).
+    """
+    stub_app = typer.Typer()
+
+    @stub_app.command()
+    def pending() -> None:
+        not_implemented("pending", "T00")
+
+    result = runner.invoke(stub_app, [])
     assert result.exit_code == EXIT_HARD_FAILURE
     assert "not implemented" in result.output.lower()
 
@@ -103,7 +115,7 @@ def test_min_cell_below_floor_is_policy_refusal() -> None:
 def test_min_cell_override_passes_validation() -> None:
     """FR-38: with the override flag the value is accepted and the override is recorded."""
     result = runner.invoke(app, ["snapshot", "build", "--min-cell", "10", "--override-min-cell"])
-    assert result.exit_code == EXIT_HARD_FAILURE  # validation passed; build not implemented
+    assert result.exit_code == EXIT_HARD_FAILURE  # validation passed; no database yet
     assert "min_cell=10" in result.output
     assert "override" in result.output.lower()
 

@@ -1,12 +1,12 @@
 # Atalanta
 
-> Named after Atalanta, the swift huntress of Greek myth. The weekly UK AI/ML job-market snapshot is published as **The Ravenry**.
+> Named after Atalanta, the swift huntress of Greek myth. The weekly UK AI/ML job-market snapshot is published as **Westwatch: UK AI/ML Jobs Weekly**.
 
 Atalanta is a self-hosted, open-source toolkit for finding UK/London AI/ML jobs. It collects postings from public, policy-checked sources, cleans and de-duplicates them, and matches them against your own CV with explanations of why each job fits and what is missing. It can pre-fill job application forms in a visible browser, but you always review and click Submit yourself. The maintainer also publishes a weekly UK AI/ML job-market snapshot built from the same pipeline. You run Atalanta on your own machine; nothing is hosted for you.
 
 ## Status
 
-**Pre-alpha, under active design.** No installable release exists yet. Interfaces, schemas and the stack are still being decided through specs, plans and experiments. See [docs/ROADMAP.md](docs/ROADMAP.md) for the stage map and milestones (M0 to M7).
+**Pre-alpha.** The core engine and the weekly snapshot work end to end and are what this README documents: policy-checked ingestion from public sources, cleaning, de-duplication, enrichment, a run report, and the weekly snapshot (charts, email, LinkedIn text). CV matching with explanations (M5) and assisted apply (M6) are designed but not built yet; see [docs/ROADMAP.md](docs/ROADMAP.md) for the stage map and milestones (M0 to M7). There is no packaged release: you install from a clone.
 
 ## Why it's different
 
@@ -38,16 +38,52 @@ flowchart LR
 
 ## Quick start
 
-> Coming in M0. The commands below are placeholders and will not work yet.
+You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer. No API keys are needed for the default sources.
 
 ```bash
 git clone <repo-url> atalanta
 cd atalanta
-uv sync                      # install pinned dependencies
-cp .env.example .env         # add the keys you want to use
-uv run atalanta --help       # CLI defined in SPEC-001
-uv run atalanta scout        # placeholder: first ingestion run
+uv sync                              # install pinned dependencies (add --extra postgres for PostgreSQL)
+cp .env.example .env                 # then edit; every setting is documented in the file
+uv run atalanta db migrate           # create the SQLite database under data/local
+uv run atalanta employers seed       # load the bundled starter list of public job boards
+uv run atalanta sources list         # tiers, what is enabled, terms-review age, rate limits
+uv run atalanta run                  # fetch, clean, de-duplicate and enrich
+uv run atalanta report last          # what the last run did, source by source
 ```
+
+`atalanta sources enable <id>` turns on an opt-in source (it also needs its key in `.env`), `sources disable <id>` turns one off and `sources check <id>` fetches a tiny sample to test a connector. Sources with terms that forbid automation (LinkedIn, Indeed and similar) cannot be enabled.
+
+### Build the weekly snapshot
+
+```bash
+uv run atalanta snapshot build                 # last complete ISO week -> data/local/snapshots/<week>/
+uv run atalanta snapshot send                  # dry run: shows what would be sent, sends nothing
+uv run atalanta snapshot send --confirm        # actually sends (needs ATALANTA_EMAIL_* in .env)
+```
+
+`snapshot build` writes the email (HTML and plain text), a LinkedIn post text, the chart PNGs at two sizes and a manifest listing the sources used. It refuses to write anything, and exits 3, when a source is not eligible for publication, the week has too few postings (`ATALANTA_SNAPSHOT_MIN_TOTAL`), or the validation gate fails. Cells under 20 postings are suppressed. Email defaults to dry-run: set `ATALANTA_EMAIL_RECIPIENTS` and the transport (SMTP or Resend) in `.env` and pass `--confirm` to send. `uv run atalanta run --weekly` does the run and the build in one go.
+
+![Sample snapshot: headline figures](docs/assets/sample-snapshot/charts/headline_portrait.png)
+![Sample snapshot: role family](docs/assets/sample-snapshot/charts/role_family_portrait.png)
+![Sample snapshot: salary](docs/assets/sample-snapshot/charts/salary_portrait.png)
+![Sample snapshot: weekly volume](docs/assets/sample-snapshot/charts/volume_portrait.png)
+
+The images above are generated from synthetic postings (`uv run python scripts/build_sample_snapshot.py`), not real job data. The full sample email is in [docs/assets/sample-snapshot](docs/assets/sample-snapshot).
+
+### Run it weekly in a container
+
+A slim, non-root Docker image runs the whole weekly job once and exits; schedule it with cron, a systemd timer or your host's scheduler.
+
+```bash
+docker compose -f docker-compose.example.yml run --rm weekly
+```
+
+Exit codes and settings are in [docs/runbooks/weekly-run.md](docs/runbooks/weekly-run.md). Maintainers also follow the [quarterly terms review](docs/runbooks/tos-review.md) that keeps each source's publication status valid.
+
+### Exit codes
+
+`0` success, `1` a failure (a stage or source failed, the database is not ready, a send failed), `2` a usage error, `3` a policy refusal where nothing is published.
 
 ## Configuration
 
