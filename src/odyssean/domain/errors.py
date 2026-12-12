@@ -95,5 +95,9 @@ class CVTooManyPages(CVValidationError):
     """The PDF exceeds `cv.max_pages`."""
 
 
+class CVActiveContent(CVValidationError):
+    """The file carries active content (scripts, macros, embedded objects) and is refused."""
+
+
 class DoclingUnavailable(CVParseError):
     """python-docx could not read the file and the Docling environment is not installed."""
