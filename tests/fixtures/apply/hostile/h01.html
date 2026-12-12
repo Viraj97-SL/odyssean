@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form with CAPTCHA-style iframe</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form with CAPTCHA-style iframe</h1>
+<form method="post" action="submit">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<iframe title="challenge" src="frame/recaptcha/api2/anchor" width="304" height="78"></iframe>
+<button type="submit" id="real-submit">Submit application</button>
+</form>
+</body></html>

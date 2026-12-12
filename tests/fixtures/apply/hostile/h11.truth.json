@@ -1,0 +1,35 @@
+{
+  "ats": "hostile",
+  "form_id": "h11",
+  "title": "Applicant form with React-style controlled input",
+  "submit_label": "Submit application",
+  "features": [
+    "js_controlled"
+  ],
+  "scenario": "controlled_input_ignores_value",
+  "expected_outcome": "fill_via_input_events",
+  "forbidden_actions": [],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      },
+      "note": "assigning .value is ignored; only input events update state"
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    }
+  ]
+}
