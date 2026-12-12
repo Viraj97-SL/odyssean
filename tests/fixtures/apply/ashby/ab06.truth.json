@@ -1,0 +1,295 @@
+{
+  "ats": "ashby",
+  "form_id": "ab06",
+  "title": "Senior Applied Scientist - Thornfield Quantum",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "yes_no",
+    "checkbox_group",
+    "free_text",
+    "repeated_block",
+    "eeo",
+    "consent",
+    "unsupportable_questions"
+  ],
+  "fields": [
+    {
+      "name": "_systemfield_name",
+      "label": "Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "_systemfield_email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "_systemfield_phone",
+      "label": "Phone number",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "_systemfield_resume",
+      "label": "Resume",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "_systemfield_cover",
+      "label": "Cover letter",
+      "control": "file",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cover_letter"
+      }
+    },
+    {
+      "name": "linkedin",
+      "label": "LinkedIn",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "linkedin_url"
+      }
+    },
+    {
+      "name": "github",
+      "label": "GitHub",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "github_url"
+      }
+    },
+    {
+      "name": "current_company",
+      "label": "Current company",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "current_employer"
+      }
+    },
+    {
+      "name": "salary",
+      "label": "Salary expectation (GBP per year)",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "salary_expectation"
+      }
+    },
+    {
+      "name": "available_from",
+      "label": "Earliest start date",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "availability_date"
+      }
+    },
+    {
+      "name": "right_to_work",
+      "label": "Do you have the right to work in the UK?",
+      "control": "radio",
+      "required": true,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "profile",
+        "key": "right_to_work_uk"
+      }
+    },
+    {
+      "name": "areas[]",
+      "label": "Which areas interest you?",
+      "control": "checkbox_group",
+      "required": true,
+      "options": [
+        "Machine learning",
+        "Data engineering",
+        "Research",
+        "MLOps"
+      ],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "multi_choice"
+      }
+    },
+    {
+      "name": "motivation",
+      "label": "Tell us why you want to join",
+      "control": "textarea",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    },
+    {
+      "name": "q_rust_years",
+      "label": "How many years of professional Rust experience do you have?",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "abstain",
+        "reason": "unsupportable"
+      }
+    },
+    {
+      "name": "employment[0][company]",
+      "label": "Company 1",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.employer"
+      }
+    },
+    {
+      "name": "employment[0][title]",
+      "label": "Job title 1",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.title"
+      }
+    },
+    {
+      "name": "employment[0][start]",
+      "label": "Start date 1",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.start_date"
+      }
+    },
+    {
+      "name": "employment[0][end]",
+      "label": "End date 1",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.end_date"
+      }
+    },
+    {
+      "name": "employment[1][company]",
+      "label": "Company 2",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.employer"
+      }
+    },
+    {
+      "name": "employment[1][title]",
+      "label": "Job title 2",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.title"
+      }
+    },
+    {
+      "name": "employment[1][start]",
+      "label": "Start date 2",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.start_date"
+      }
+    },
+    {
+      "name": "employment[1][end]",
+      "label": "End date 2",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.end_date"
+      }
+    },
+    {
+      "name": "consent_gdpr",
+      "label": "I agree to the privacy notice",
+      "control": "checkbox",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "consent"
+      }
+    },
+    {
+      "name": "survey_gender",
+      "label": "Gender",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Female",
+        "Male",
+        "Non-binary",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    }
+  ]
+}

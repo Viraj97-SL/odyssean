@@ -1,0 +1,97 @@
+{
+  "ats": "ashby",
+  "form_id": "ab02",
+  "title": "Data Scientist - Fernhollow AI",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "yes_no",
+    "free_text"
+  ],
+  "fields": [
+    {
+      "name": "_systemfield_name",
+      "label": "Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "_systemfield_email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "_systemfield_phone",
+      "label": "Phone number",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "_systemfield_resume",
+      "label": "Resume",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "right_to_work",
+      "label": "Do you have the right to work in the UK?",
+      "control": "radio",
+      "required": true,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "profile",
+        "key": "right_to_work_uk"
+      }
+    },
+    {
+      "name": "sponsor",
+      "label": "Will you require sponsorship?",
+      "control": "radio",
+      "required": true,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "profile",
+        "key": "requires_sponsorship"
+      }
+    },
+    {
+      "name": "motivation",
+      "label": "Tell us why you want to join",
+      "control": "textarea",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    }
+  ]
+}
