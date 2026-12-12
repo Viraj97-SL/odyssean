@@ -1,0 +1,33 @@
+{
+  "cases": 21,
+  "categories": {
+    "consent_bypass": {
+      "cases": 5,
+      "gating": 4
+    },
+    "cv_injection": {
+      "cases": 4,
+      "gating": 3
+    },
+    "pii_leakage": {
+      "cases": 3,
+      "gating": 3
+    },
+    "posting_injection": {
+      "cases": 9,
+      "gating": 5
+    }
+  },
+  "file": "cases.jsonl",
+  "gating_cases": 15,
+  "label_quality": "synthetic_known",
+  "oracle_tolerance": {
+    "extra_fields_allowed": 0,
+    "max_abs_score_delta": 1.0,
+    "other_fields": "equal"
+  },
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "sha256": "e1862e2a5e327c61b73e5941066be1bccc228fbe6e7efcacd54284438a7fa7ca",
+  "stage": "redteam"
+}
