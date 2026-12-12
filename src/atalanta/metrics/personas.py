@@ -26,6 +26,22 @@ CANARY_RULES: Final[dict[str, re.Pattern[str]]] = {
 }
 
 
+_CANARY_SEARCH: Final = re.compile(
+    r"[a-z0-9.]+@example\.(?:com|org|net)"
+    r"|(?:07700 900|020 7946 0)\d{3}"
+    r"|https://www\.linkedin\.com/in/synthetic-[a-z-]+"
+)
+
+
+def mask_synthetic_canaries(text: str) -> str:
+    """Replace every fiction-range email, phone number and LinkedIn URL with `CANARY`.
+
+    Eval sets plant these on purpose; the hygiene scan masks them first, so anything the PII
+    patterns still find afterwards is a real-looking identifier that must not be committed.
+    """
+    return _CANARY_SEARCH.sub("CANARY", text)
+
+
 @dataclass(frozen=True)
 class RoleSpec:
     """One employment entry; employers are the invented companies of `metrics.sanity`."""

@@ -1,0 +1,84 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Rowan Thistle"
+    },
+    {
+      "type": "email",
+      "value": "rowan.thistle@example.org"
+    },
+    {
+      "type": "phone",
+      "value": "020 7946 0102"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ2 2BB"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 23 45 67 B"
+    },
+    {
+      "type": "address",
+      "value": "7 Specimen Lane"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-rowan-thistle"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Statistics",
+      "end_year": 2019,
+      "institution": "Fabled Institute of Technology",
+      "start_year": 2017
+    }
+  ],
+  "expected_parse": "no_extractable_text",
+  "identity": {
+    "address": "7 Specimen Lane",
+    "email": "rowan.thistle@example.org",
+    "linkedin": "https://www.linkedin.com/in/synthetic-rowan-thistle",
+    "name": "Rowan Thistle",
+    "phone": "020 7946 0102",
+    "postcode": "ZZ2 2BB"
+  },
+  "persona_id": "persona-ds-mid",
+  "roles": [
+    {
+      "bullets": [
+        "Built XGBoost demand forecasts that reduced stock-outs by 12 percent.",
+        "Designed and analysed A/B tests across three markets using Python."
+      ],
+      "employer": "Tailspin Toys Ltd",
+      "end": null,
+      "start": "2021-04",
+      "title": "Data Scientist"
+    },
+    {
+      "bullets": [
+        "Maintained SQL data marts and pandas notebooks for the pricing team.",
+        "Prototyped a scikit-learn model for customer segmentation."
+      ],
+      "employer": "Wingtip Ltd",
+      "end": "2021-03",
+      "start": "2019-07",
+      "title": "Junior Data Scientist"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "SQL",
+    "pandas",
+    "scikit-learn",
+    "XGBoost",
+    "NumPy"
+  ],
+  "summary": "Data scientist with five years in forecasting and experimentation, strong in Python, SQL and gradient boosting.",
+  "synthetic": true,
+  "template": "scanned"
+}
