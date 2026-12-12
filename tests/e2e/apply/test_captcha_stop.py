@@ -23,11 +23,12 @@ from odyssean.apply.fill.botwall import (
     resume_after_block,
     stop_for_bot_wall,
 )
+from odyssean.apply.fill.engine import read_values
 from odyssean.apply.flow.handwritten import HandWrittenFlow
 from odyssean.apply.flow.machine import State
 from odyssean.apply.flow.protocol import NewApplication
 from odyssean.apply.guard import ActionGuard
-from odyssean.apply.schema.dom_snapshot import register_snapshot_script
+from odyssean.apply.schema.dom_snapshot import register_snapshot_script, take_snapshot
 from odyssean.apply.store.migrate import open_apply_store
 from odyssean.config.settings import Settings
 
@@ -102,10 +103,8 @@ def test_stops_and_resume_fills_only_empty(flow: Any, page: Any, server: MockAts
     stop_for_bot_wall(handwritten, APP, wall)
 
     page.fill('[name="name"]', "Typed by the user")  # the user's own typing, after the check
-    # The harness reads the values itself; A39 adds the guarded value reader.
-    values = page.eval_on_selector_all(
-        "input[name], textarea[name]", "els => Object.fromEntries(els.map(e => [e.name, e.value]))"
-    )
+    guard = _guard()
+    values = read_values(page, guard, take_snapshot(page, guard))
     with pytest.raises(ResumeRefused):
         resume_after_block(
             handwritten, APP, ALLOW, monitor, "https://evil.example/apply", ["name"], values
