@@ -1,4 +1,4 @@
-"""Turn a built snapshot into files: floor, validate, then write atomically (FR-41, FR-42, T68).
+"""Turn a built snapshot into files: check, validate, then write atomically (FR-41, FR-42, T68).
 
 Nothing is written unless every check passes. Files go to a temporary sibling directory that is
 renamed into place at the end, so a failure at any point leaves no partial output.
@@ -14,9 +14,9 @@ from typing import Final
 from odyssean.domain.errors import OdysseanError
 from odyssean.snapshot.attribution import SnapshotNotes
 from odyssean.snapshot.charts import Chart, build_charts, render_png
-from odyssean.snapshot.manifest import SnapshotManifest
 from odyssean.snapshot.models import SnapshotData
 from odyssean.snapshot.render import LINKEDIN_FILENAME, RenderedSnapshot, render_snapshot
+from odyssean.snapshot.summary import build_sections
 from odyssean.snapshot.validate import require_valid
 
 CHARTS_DIRNAME: Final = "charts"
@@ -27,8 +27,8 @@ MANIFEST_FILENAME: Final = "manifest.json"
 ENCODING: Final = "utf-8"
 
 
-class LowSampleError(OdysseanError):
-    """Too few postings to publish a weekly snapshot (exit code 3)."""
+class NothingToPublishError(OdysseanError):
+    """No section of the snapshot has a figure that clears the cell rule (exit code 3)."""
 
     exit_code = 3
 
@@ -45,17 +45,12 @@ class Published:
     files: tuple[str, ...]
 
 
-def included_total(manifest: SnapshotManifest) -> int:
-    """Canonical postings of the sources that went into the snapshot."""
-    return sum(s.rows for s in manifest.sources if s.included)
-
-
-def require_sample_floor(manifest: SnapshotManifest, floor: int) -> None:
-    total = included_total(manifest)
-    if total < floor:
-        raise LowSampleError(
-            f"only {total} postings from the permitted sources in {manifest.week}; the "
-            f"low-sample floor is {floor} (ODYSSEAN_SNAPSHOT_MIN_TOTAL). Nothing was written."
+def require_publishable(data: SnapshotData) -> None:
+    """Refuse only when nothing clears the cell rule: no open-role total and no section."""
+    if data.n_postings is None and not build_sections(data):
+        raise NothingToPublishError(
+            f"no section of the {data.week} snapshot has {data.min_cell} or more postings "
+            "behind it (ODYSSEAN_SNAPSHOT_MIN_CELL). Nothing was written."
         )
 
 
@@ -94,6 +89,7 @@ def publish(
     manifest_json: str | None = None,
 ) -> Published:
     """Render and validate everything, then write `out_dir` in one step."""
+    require_publishable(data)
     charts = build_charts(data, notes)
     rendered = render_snapshot(data, notes, limits.linkedin_chars)
     require_valid(data, charts, _texts(rendered), limits.salary_divergence_threshold)

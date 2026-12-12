@@ -85,7 +85,7 @@ def test_build_writes_email_charts_linkedin_and_manifest(home: Path) -> None:
 def test_unset_use_excludes_noncommercial_sources(
     home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """AC-40: with `use` unset, Adzuna rows are left out and the floor is judged without them."""
+    """AC-40: with `use` unset, Adzuna rows are left out of the snapshot."""
     monkeypatch.delenv("ODYSSEAN_SNAPSHOT_USE")
     _seed(home, _jobs(250, "greenhouse") + _jobs(100, "adzuna"))
     assert runner.invoke(app, ["snapshot", "build", "--week", WEEK]).exit_code == 0
@@ -94,13 +94,36 @@ def test_unset_use_excludes_noncommercial_sources(
     assert adzuna["included"] is False
 
 
-def test_low_sample_below_floor_refuses_and_writes_nothing(home: Path) -> None:
-    """SPEC-001 section 10: fewer postings than the floor (default 200) is not published."""
+def test_small_week_publishes_the_sections_that_clear(home: Path) -> None:
+    """ADR-0008: no fixed total floor (this week of 120 used to be refused under 200); the
+    cell rule still hides what is under 20, and the email names the sections left out."""
     _seed(home, _jobs(120, "greenhouse"))
     result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
+    assert result.exit_code == 0, result.output
+    text = (home / SNAPSHOTS / WEEK / "email.txt").read_text(encoding="utf-8")
+    assert "120 open UK AI and ML roles" in text
+    assert "Not shown this week" in text
+
+
+def test_nothing_clearing_the_cell_rule_refuses_and_writes_nothing(home: Path) -> None:
+    """ADR-0008: refused (exit 3) only when no section clears the cell rule."""
+    _seed(home, _jobs(12, "greenhouse"))
+    result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
     assert result.exit_code == 3
-    assert "floor" in result.output
+    assert "no section" in result.output
     assert not (home / SNAPSHOTS).exists()
+
+
+def test_min_total_is_ignored_with_a_warning(
+    home: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """ADR-0008: the retired floor setting neither blocks a build nor goes unnoticed."""
+    monkeypatch.setenv("ODYSSEAN_SNAPSHOT_MIN_TOTAL", "5000")
+    _seed(home, _jobs(120, "greenhouse"))
+    with caplog.at_level("WARNING", logger="odyssean.config"):
+        result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
+    assert result.exit_code == 0, result.output
+    assert "ODYSSEAN_SNAPSHOT_MIN_TOTAL is deprecated" in caplog.text
 
 
 def test_validation_failure_exits_3_and_leaves_no_files(
@@ -185,12 +208,12 @@ def test_send_is_dry_run_unless_confirmed_and_records_the_result(
 def test_run_weekly_builds_the_snapshot_and_dry_runs_the_send(
     home: Path, monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime
 ) -> None:
-    """run --weekly: pipeline, then snapshot; the floor applies to the fixture-sized week."""
+    """run --weekly: pipeline, then snapshot; the fixture web is too small for any section."""
     monkeypatch.setattr(wiring, "make_http_client", lambda _s: RecordedWeb().client(fake_time))
     monkeypatch.setattr(wiring, "today", lambda: date(2026, 12, 12))
     employer = ["employers", "add", "Anthropic", "--vendor", "greenhouse", "--slug", "anthropic"]
     assert runner.invoke(app, employer).exit_code == 0
     result = runner.invoke(app, ["run", "--weekly"])
-    assert result.exit_code == 3  # fixture web has a handful of postings: under the floor
-    assert "floor" in result.output
+    assert result.exit_code == 3  # fixture web has a handful of postings: no section clears
+    assert "no section" in result.output
     assert not (home / SNAPSHOTS).exists()

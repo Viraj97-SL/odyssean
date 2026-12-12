@@ -2,6 +2,10 @@
 
 Only the columns the aggregates need are read: never `description_text`, titles, URLs or ids
 (FR-37). `PostingRow` is internal to the build and is never serialised.
+
+The base population is open roles (ADR-0008): a canonical posting yields one row for every ISO
+week of the window in which it was live, so a row's `week_offset` is the week it is open in,
+and `is_new` marks the week it first appeared.
 """
 
 from __future__ import annotations
@@ -12,11 +16,12 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 
-from sqlalchemy import Connection, func, select
+from sqlalchemy import ColumnElement, Connection, and_, func, or_, select
 
 from odyssean.storage.tables import job, job_enrichment
 
 _ISO_WEEK: Final = re.compile(r"^(\d{4})-W(\d{2})$")
+OPEN_GRACE: Final = timedelta(days=7)  # an unclosed posting stays live this long after last seen
 LONDON: Final = "London"
 REST_OF_UK: Final = "Rest of UK"
 NOT_UK: Final = "Outside UK or unknown"
@@ -59,7 +64,9 @@ class PostingRow:
     salary_gbp: float | None  # midpoint of the annual range
     licensed_sponsor: bool | None
     offers_sponsorship: bool | None
-    week_offset: int
+    week_offset: int  # the ISO week this row is open in (0 = the report week)
+    is_new: bool = True  # the posting first appeared in this week
+    posting_index: int | None = None  # same value on every week of one posting; internal only
 
 
 def location_group(city: str | None, region: str | None, country: str | None) -> str:
@@ -80,16 +87,54 @@ def _skill_labels(raw: object) -> frozenset[str]:
     return frozenset(label for label in labels if isinstance(label, str))
 
 
-def _utc(day: date, *, end: bool = False) -> datetime:
-    return datetime(day.year, day.month, day.day, tzinfo=UTC) + timedelta(days=1 if end else 0)
+def _utc(day: date) -> datetime:
+    return datetime(day.year, day.month, day.day, tzinfo=UTC)
+
+
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
+def open_week_offsets(
+    first_seen: datetime,
+    last_seen: datetime,
+    closed_at: datetime | None,
+    *,
+    current_monday: date,
+    weeks: int,
+) -> list[int]:
+    """Week offsets (oldest first) in which a posting was live at any point.
+
+    Live from `first_seen` until `closed_at`; a posting never closed (search-window sources
+    cannot close jobs, and a partial fetch closes nothing) is taken to be live until
+    `OPEN_GRACE` after it was last seen. A week counts when the posting was first seen before
+    the week ended and not closed before it started.
+    """
+    first, last = _aware(first_seen), _aware(last_seen)
+    end = _aware(closed_at) if closed_at is not None else last + OPEN_GRACE
+    offsets = []
+    for offset in range(weeks - 1, -1, -1):
+        monday = current_monday - timedelta(weeks=offset)
+        if first < _utc(monday + timedelta(days=7)) and end >= _utc(monday):
+            offsets.append(offset)
+    return offsets
+
+
+def _possibly_open_since(monday: date) -> ColumnElement[bool]:
+    """Coarse SQL pre-filter; `open_week_offsets` decides exactly."""
+    return or_(
+        job.c.closed_at >= _utc(monday),
+        and_(job.c.closed_at.is_(None), job.c.last_seen_at >= _utc(monday) - OPEN_GRACE),
+    )
 
 
 def load_rows(
     conn: Connection, *, current_monday: date, weeks: int, sources: Collection[str]
 ) -> list[PostingRow]:
-    """Canonical postings from `weeks` weeks ending with the current one, for `sources` only.
+    """Open-role rows for `weeks` weeks ending with the current one, for `sources` only.
 
-    A posting belongs to the week of `posted_at`, or of `first_seen_at` when it has none.
+    A posting contributes one row per week it was open (see `open_week_offsets`). It is new in
+    the week of `posted_at` (or of `first_seen_at` when it has none) if it was open that week.
     """
     start = current_monday - timedelta(weeks=weeks - 1)
     stamp = func.coalesce(job.c.posted_at, job.c.first_seen_at)
@@ -111,21 +156,34 @@ def load_rows(
             job_enrichment.c.offers_sponsorship,
             job_enrichment.c.is_agency,
             stamp.label("stamp"),
+            job.c.first_seen_at,
+            job.c.last_seen_at,
+            job.c.closed_at,
         )
         .select_from(job.join(job_enrichment, job_enrichment.c.job_id == job.c.job_id))
         .where(
             job.c.is_canonical.is_(True),
             job.c.source.in_(sorted(sources)),
-            stamp >= _utc(start),
-            stamp < _utc(current_monday + timedelta(days=7)),
+            job.c.first_seen_at < _utc(current_monday + timedelta(days=7)),
+            _possibly_open_since(start),
         )
         .order_by(job.c.job_id)
     )
-    return [_to_row(r, current_monday) for r in conn.execute(query)]
+    rows: list[PostingRow] = []
+    for index, r in enumerate(conn.execute(query)):
+        rows.extend(_expand(r, index, current_monday, weeks))
+    return rows
 
 
-def _to_row(r: Any, current_monday: date) -> PostingRow:
-    stamp: datetime = r.stamp
+def _expand(r: Any, index: int, current_monday: date, weeks: int) -> list[PostingRow]:
+    offsets = open_week_offsets(
+        r.first_seen_at, r.last_seen_at, r.closed_at, current_monday=current_monday, weeks=weeks
+    )
+    born = week_offset(current_monday, _aware(r.stamp).date())
+    return [_to_row(r, offset, offset == born, index) for offset in offsets]
+
+
+def _to_row(r: Any, offset: int, is_new: bool, index: int) -> PostingRow:
     return PostingRow(
         source=r.source,
         company_norm=r.company_norm,
@@ -139,21 +197,25 @@ def _to_row(r: Any, current_monday: date) -> PostingRow:
         salary_gbp=salary_midpoint(r.salary_annual_gbp_min, r.salary_annual_gbp_max),
         licensed_sponsor=r.employer_is_licensed_sponsor,
         offers_sponsorship=r.offers_sponsorship,
-        week_offset=week_offset(current_monday, stamp.date()),
+        week_offset=offset,
+        is_new=is_new,
+        posting_index=index,
     )
 
 
 def count_rows_by_source(conn: Connection, *, current_monday: date) -> dict[str, int]:
-    """Canonical postings per source in the report week, for every source in the database."""
-    stamp = func.coalesce(job.c.posted_at, job.c.first_seen_at)
+    """Open canonical postings per source in the report week, for every source in the database."""
     query = (
-        select(job.c.source, func.count())
+        select(job.c.source, job.c.first_seen_at, job.c.last_seen_at, job.c.closed_at)
         .select_from(job.join(job_enrichment, job_enrichment.c.job_id == job.c.job_id))
         .where(
             job.c.is_canonical.is_(True),
-            stamp >= _utc(current_monday),
-            stamp < _utc(current_monday + timedelta(days=7)),
+            job.c.first_seen_at < _utc(current_monday + timedelta(days=7)),
+            _possibly_open_since(current_monday),
         )
-        .group_by(job.c.source)
     )
-    return {source: int(n) for source, n in conn.execute(query)}
+    counts: dict[str, int] = {}
+    for source, first, last, closed in conn.execute(query):
+        if open_week_offsets(first, last, closed, current_monday=current_monday, weeks=1):
+            counts[source] = counts.get(source, 0) + 1
+    return counts

@@ -4,6 +4,8 @@ Charts, the email and the LinkedIn text are built on this model and nothing else
 counts, shares, intervals and the "suppressed" marker; never a job id, description text or any
 row-level data. Fields are documented in docs/plans/notes/T59.md.
 
+The base population is open roles in the ISO week (ADR-0008); `n_new` is the secondary figure.
+
 Conventions: shares are fractions in 0..1; `delta_*_pp` are percentage points (share difference
 times 100) against the previous ISO week; a value hidden by FR-38 is `None` with
 `suppressed=True`.
@@ -18,7 +20,7 @@ from pydantic import BaseModel, ConfigDict
 
 from odyssean.snapshot.stats import TrendResult
 
-SNAPSHOT_SCHEMA_VERSION = 1
+SNAPSHOT_SCHEMA_VERSION = 2  # 2: the base population is open roles (ADR-0008)
 Direction = Literal["rising", "cooling"]
 
 
@@ -145,8 +147,10 @@ class SnapshotData(_Frozen):
     week: str
     week_start: date
     week_end: date  # inclusive Sunday; also the data cut-off
-    n_postings: int | None  # None when suppressed
-    n_postings_prev_week: int | None
+    n_postings: int | None  # open roles in the week; None when suppressed (ADR-0008)
+    n_postings_prev_week: int | None  # open roles the week before
+    n_new: int | None = None  # postings that first appeared in the week; None when suppressed
+    n_new_prev_week: int | None = None
     min_cell: int
     min_cell_override: bool
     role_family: Breakdown

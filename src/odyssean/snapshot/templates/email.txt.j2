@@ -6,6 +6,9 @@ Charts are attached as PNG files at LinkedIn sizes.
 {{ section.title }}
 {% for line in section.lines %}- {{ line }}
 {% endfor %}{% endfor %}
+{% if withheld %}
+Not shown this week, because every figure was under the minimum of postings: {{ withheld | join(", ") }}.
+{% endif %}
 Method
 {{ methodology }}
 {% if noncommercial %}

@@ -35,16 +35,23 @@ def gbp(value: float) -> str:
     return f"£{value:,.0f}"
 
 
+def _change(now: int, before: int | None, phrase: str) -> str:
+    if not before:
+        return ""
+    return f", {(now - before) / before * PCT:+.0f}% {phrase} (n={before:,})"
+
+
 def headline(data: SnapshotData) -> str:
+    """Open roles in the week first, new postings second; each under the cell rule."""
     span = f"{data.week_start:%d %b} to {data.week_end:%d %b %Y}"
     if data.n_postings is None:
-        return f"Week {data.week} ({span}): too few postings to report a total."
-    text = f"{data.n_postings:,} new UK AI and ML job postings in week {data.week} ({span})"
-    before = data.n_postings_prev_week
-    if before:
-        change = (data.n_postings - before) / before * PCT
-        return f"{text}, {change:+.0f}% on the week before (n={before:,})."
-    return f"{text}."
+        return f"Week {data.week} ({span}): too few open roles to report a total."
+    text = f"{data.n_postings:,} open UK AI and ML roles in week {data.week} ({span})"
+    text += _change(data.n_postings, data.n_postings_prev_week, "on the week before") + "."
+    if data.n_new is not None:
+        text += f" {data.n_new:,} new this week"
+        text += _change(data.n_new, data.n_new_prev_week, "vs last week") + "."
+    return text
 
 
 def _breakdown_lines(breakdown: Breakdown, limit: int = TOP_LINES) -> tuple[str, ...]:
@@ -130,8 +137,12 @@ def _trends(data: SnapshotData) -> tuple[str, ...]:
     return tuple(lines)
 
 
-def build_sections(data: SnapshotData) -> list[Section]:
-    """Sections in the order a reader wants them; empty sections are dropped."""
+def _is_withheld(line: str) -> bool:
+    return line.endswith(f": {SUPPRESSED}")
+
+
+def _all_sections(data: SnapshotData) -> list[Section]:
+    """Every section with lines, in the order a reader wants them (suppressed lines included)."""
     sections = [
         Section("pay", "Pay", _pay(data)),
         Section("roles", "Which roles are hiring", _breakdown_lines(data.role_family)),
@@ -145,3 +156,13 @@ def build_sections(data: SnapshotData) -> list[Section]:
         Section("trends", "Trends", _trends(data)),
     ]
     return [s for s in sections if s.lines]
+
+
+def build_sections(data: SnapshotData) -> list[Section]:
+    """Sections with at least one published figure; the rest are left out (ADR-0008)."""
+    return [s for s in _all_sections(data) if not all(_is_withheld(x) for x in s.lines)]
+
+
+def withheld_titles(data: SnapshotData) -> list[str]:
+    """Titles of sections left out because every figure in them is under the cell rule."""
+    return [s.title for s in _all_sections(data) if all(_is_withheld(x) for x in s.lines)]

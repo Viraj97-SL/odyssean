@@ -1,56 +1,56 @@
 Westwatch · UK AI/ML Jobs Weekly
 
-258 new UK AI and ML job postings in week 2026-W50 (07 Dec to 13 Dec 2026), +2% on the week before (n=254).
+258 open UK AI and ML roles in week 2026-W50 (07 Dec to 13 Dec 2026), +0% on the week before (n=257). 61 new this week, -19% vs last week (n=75).
 
 Pay
-- All roles: median £76,000, 95% interval £73,000 to £78,000; middle half £67,750 to £82,000 (n=164 with pay)
-- AI engineer: median £81,000, 95% interval £78,000 to £85,000; middle half £75,750 to £87,250 (n=44 with pay)
-- Data scientist: median £63,000, 95% interval £61,000 to £68,025; middle half £58,000 to £71,000 (n=47 with pay)
-- ML engineer: median £79,000, 95% interval £77,000 to £82,000; middle half £72,000 to £86,000 (n=53 with pay)
-- MLOps: median £76,000, 95% interval £68,500 to £80,000; middle half £67,750 to £80,250 (n=20 with pay)
+- All roles: median £77,000, 95% interval £74,000 to £78,000; middle half £68,000 to £85,000 (n=161 with pay)
+- AI engineer: median £86,500, 95% interval £80,500 to £89,000; middle half £80,000 to £92,750 (n=32 with pay)
+- Data scientist: median £66,500, 95% interval £62,000 to £72,000; middle half £59,750 to £74,250 (n=36 with pay)
+- ML engineer: median £80,000, 95% interval £77,500 to £82,500; middle half £74,000 to £86,000 (n=56 with pay)
+- MLOps: median £71,000, 95% interval £66,000 to £75,000; middle half £63,000 to £76,000 (n=37 with pay)
 
 Which roles are hiring
-- AI engineer: 26% (n=66)
-- Data scientist: 28% (n=72)
-- ML engineer: 31% (n=81)
-- MLOps: 15% (n=39)
+- AI engineer: 21% (n=55)
+- Data scientist: 23% (n=59)
+- ML engineer: 33% (n=86)
+- MLOps: 22% (n=58)
 
 Skills employers ask for
-- AWS: 26% (n=66)
-- LLMs: 22% (n=57)
-- PyTorch: 41% (n=105)
-- Python: 82% (n=211)
-- SQL: 47% (n=121)
+- AWS: 28% (n=73)
+- LLMs: 21% (n=55)
+- PyTorch: 38% (n=99)
+- Python: 76% (n=196)
+- SQL: 42% (n=108)
 
 Skills on the move
-- SQL: up 9.9 pp, within sampling noise
-- Python: up 4.2 pp, within sampling noise
-- AWS: down 3.6 pp, within sampling noise
-- LLMs: down 3.5 pp, within sampling noise
-- PyTorch: down 2.2 pp, within sampling noise
+- PyTorch: up 1.4 pp, within sampling noise
+- SQL: up 1.4 pp, within sampling noise
+- LLMs: down 7.1 pp, within sampling noise
+- Python: down 2.2 pp, within sampling noise
+- AWS: down 1.7 pp, within sampling noise
 
 Location
-- London: 58% (n=149)
-- Rest of UK: 42% (n=109)
+- London: 58% (n=150)
+- Rest of UK: 42% (n=108)
 
 Work model
-- hybrid: 58% (n=150)
-- onsite: 17% (n=45)
-- remote: 24% (n=63)
+- hybrid: 51% (n=132)
+- onsite: 22% (n=57)
+- remote: 27% (n=69)
 
 Seniority
-- junior: 22% (n=57)
-- mid: 41% (n=106)
-- senior: 37% (n=95)
+- junior: 17% (n=45)
+- mid: 39% (n=100)
+- senior: 44% (n=113)
 
 Visa sponsorship
-- Licensed sponsors: 24% of postings with a known employer (n=258)
-- Sponsorship offered: 17% of postings that state a position (n=133)
+- Licensed sponsors: 26% of postings with a known employer (n=258)
+- Sponsorship offered: 11% of postings that state a position (n=132)
 
 By source
-- Sample ATS feed: 66% of postings (n=170), median pay £75,000
-- Sample job board: 34% of postings (n=88), median pay £77,000
+- Sample ATS feed: 71% of postings (n=183), median pay £76,000
+- Sample job board: 29% of postings (n=75), median pay £77,000
 
-Westwatch counts new UK AI and ML job postings from 07 Dec to 13 Dec 2026 (ISO week 2026-W50). Source mix: Sample ATS feed 66%, Sample job board 34%. Duplicate postings, within and across sources, are merged before counting, so each role is counted once. Any figure based on fewer than 20 postings is shown as suppressed, and a second figure is hidden where it would let the first be worked out from a total. Pay figures need at least 20 postings with a stated salary and are annual GBP. Shares carry 95% Wilson intervals and medians a bootstrap interval. Trends are tested only with six or more weeks of data, and are compared with an index that holds the source mix fixed, because a change in sources can move a raw figure.
+Westwatch counts open UK AI and ML roles in the week from 07 Dec to 13 Dec 2026 (ISO week 2026-W50): postings that were live at any point in the week, meaning first seen by us on or before its last day and not closed before its first day (a posting that is not seen again stays open for a week). A posting is counted as new in the week it was first published (its posted date, or the day we first saw it when it has none), and new postings are a secondary figure. Week-on-week changes compare open roles with open roles and new with new. Source mix: Sample ATS feed 71%, Sample job board 29%. Duplicate postings, within and across sources, are merged before counting, so each role is counted once. Any figure based on fewer than 20 postings is shown as suppressed, and a second figure is hidden where it would let the first be worked out from a total. Pay figures need at least 20 postings with a stated salary and are annual GBP. Shares carry 95% Wilson intervals and medians a bootstrap interval. Trends are tested only with six or more weeks of data, and are compared with an index that holds the source mix fixed, because a change in sources can move a raw figure.
 
 Sources: Synthetic sample data, not real job postings

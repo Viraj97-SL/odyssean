@@ -26,7 +26,7 @@ from odyssean.domain.raw import RawPosting
 SOURCE_ID: Final = "reed"
 SEARCH_URL: Final = "https://www.reed.co.uk/api/1.0/search"
 PAGE_SIZE: Final = 100  # Reed's maximum resultsToTake
-MAX_PAGES: Final = 2
+MAX_PAGES: Final = 3
 REED_DATE_FORMAT: Final = "%d/%m/%Y"
 
 POLICY: Final = SourcePolicy(
