@@ -1,7 +1,7 @@
 # SPEC-002: CV upload, privacy-preserving parsing, matching, explanations and local UI
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Approved (2026-12-12) |
 | Owner | Repo maintainer |
 | Created / Updated | 2026-12-12 / 2026-12-12 |
 | Related | SPEC-001 (Job schema, FR-26 skills, FR-35 golden sets, FR-36 tailoring flag); SPEC-003 (consumes CandidateProfile); ADR-0001 (storage, `LLMClient`, `ml` extra); proposed ADR-0004 (local UI stack, see 8.5); proposed ADR for the vector store (decided by EXP-004); EXP-003, EXP-004, EXP-005, EXP-009, EXP-010, EXP-011, EXP-012, EXP-016; THREAT_MODEL T-05, T-14, T-15, T-20, T-24, T-28, T-31 and the proposed additions at the end of that file; research R-04 (Stages 3 and 4); ROADMAP M5 |

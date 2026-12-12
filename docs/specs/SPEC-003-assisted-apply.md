@@ -1,7 +1,7 @@
 # SPEC-003: Assisted apply (visible-browser pre-fill on allowlisted ATS forms)
 | Field | Value |
 |---|---|
-| Status | Draft |
+| Status | Approved (2026-12-12) |
 | Owner | Repo maintainer |
 | Created / Updated | 2026-12-12 / 2026-12-12 |
 | Related | SPEC-001 (shared HTTP client FR-14, `Job.apply_url`); SPEC-002 (`CandidateProfile`, `SourceSpan`, `RedactionGate`, consent FR-8 to FR-10, local UI); ADR-0001 (LangGraph optional for apply, deferred to EXP-017); proposed ADR-0005 (apply orchestration, after EXP-017); EXP-013 (mapping plus fallback), EXP-017 (orchestration), EXP-016 (silver labels); THREAT_MODEL T-06, T-11, T-19, T-26, T-27, section 7.1 and the proposed additions at the end of that file; research R-02 (lessons 2 to 5, 7), R-03 section 3, R-04 Stage 5; ROADMAP M6 |
