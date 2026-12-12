@@ -6,7 +6,9 @@ from typing import Annotated
 
 import typer
 
+from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
 from atalanta.cli.stub import not_implemented
+from atalanta.reference.loader import ReferenceDataError, load_manifest, verify_integrity
 
 SourceId = Annotated[str, typer.Argument(help="Source id, for example `adzuna`.")]
 
@@ -101,4 +103,15 @@ def report_last() -> None:
 @reference_app.command("status")
 def reference_status() -> None:
     """Show ESCO, O*NET and ONS versions and attribution."""
-    not_implemented("reference status", "T42")
+    try:
+        verify_integrity()
+        datasets = load_manifest().datasets
+    except ReferenceDataError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE) from exc
+    for dataset in datasets:
+        typer.echo(f"{dataset.title}: version {dataset.version}, {dataset.licence}")
+        typer.echo(f"  source: {dataset.source_url} (retrieved {dataset.retrieved_on})")
+        typer.echo(f"  {dataset.attribution}")
+        typer.echo(f"  {dataset.modification_notice}")
+    typer.echo("ONS vacancy series: not fetched yet (planned in T42).")

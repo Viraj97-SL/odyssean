@@ -1,0 +1,35 @@
+{
+  "datasets": [
+    {
+      "name": "esco",
+      "title": "ESCO skills (extract)",
+      "version": "v1.2.1",
+      "source_url": "https://ec.europa.eu/esco/api/search?type=skill&language=en&selectedVersion=v1.2.1",
+      "retrieved_on": "2026-12-12",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "This product uses the ESCO classification of the European Commission (ESCO v1.2.1, English labels). ESCO is made available under the CC BY 4.0 licence.",
+      "modification_notice": "Extract of 157 skills matching AI, ML, data and software search terms, reduced to URI, English preferred and alternative labels and skill type. The European Commission has not approved, endorsed or tested these modifications.",
+      "notes": "Licence and attribution wording taken from the ESCO terms as the maintainer understands them; the ESCO legal pages could not be read during T41 (the site rate-limited the request), so the maintainer should confirm the wording before the first public release.",
+      "files": {
+        "esco_skills.csv": {"sha256": "9f162e15f7bde8686cdcba3223952fbae1226509bd3c46374a88967bfd91ce57", "rows": 157}
+      }
+    },
+    {
+      "name": "onet",
+      "title": "O*NET 31.0 Database (extract)",
+      "version": "31.0",
+      "source_url": "https://www.onetcenter.org/database.html",
+      "retrieved_on": "2026-12-12",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "This product includes information from the O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET(R) is a trademark of USDOL/ETA.",
+      "modification_notice": "Atalanta has modified this information: occupations are limited to SOC 15-xxxx and 11-3021, descriptions are dropped, and technology examples are aggregated per example. USDOL/ETA has not approved, endorsed, or tested these modifications.",
+      "notes": "Attribution text follows the wording O*NET Center publishes on its database page.",
+      "files": {
+        "onet_occupations.csv": {"sha256": "d36060fe7bd6682385dd64ba05147e8e0b099436d9e8b5dab8a55125b63394c8", "rows": 39},
+        "onet_software.csv": {"sha256": "600b4a90d9c2d93d57c4e7dfce61b5e7cda0530c12d21f6552e25bbc7432e98a", "rows": 1578}
+      }
+    }
+  ]
+}
