@@ -25,7 +25,7 @@ SOURCE_ID: Final = "adzuna"
 SEARCH_URL: Final = "https://api.adzuna.com/v1/api/jobs/gb/search"
 MAX_DAYS_OLD: Final = 14
 PAGE_SIZE: Final = 50  # Adzuna's maximum results_per_page
-MAX_PAGES: Final = 3
+MAX_PAGES: Final = 4
 
 POLICY: Final = SourcePolicy(
     source_id=SOURCE_ID,
