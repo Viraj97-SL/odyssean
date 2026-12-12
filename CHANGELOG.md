@@ -17,6 +17,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - Snapshot small-cell suppression (n<20, complementary suppression, recorded override for lower thresholds, minimum sample for medians/percentiles) [SPEC-001 T60].
 - `atalanta` CLI skeleton with every command from SPEC-001 8.3 (`--help` works for all; unimplemented commands exit 1), exit codes 0/1/2/3, `snapshot send` dry-run by default, `config show` with secrets redacted, `snapshot build --min-cell` with a recorded override below 20 [SPEC-001 T08].
 - `SourcePolicy` model (tier, ToS URL and review date, rate limit, publication class, attribution) that rejects future review dates and empty attribution, plus a 92-day staleness check [SPEC-001 T10].
+- Shared async HTTP client: identifying User-Agent, per-source rate limit and daily quota, retries with exponential backoff and jitter, `Retry-After`, circuit breaker; query strings are never logged [SPEC-001 T13].
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).

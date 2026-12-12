@@ -90,7 +90,7 @@ def test_source_id_must_be_snake_case(source_id: str) -> None:
 def test_policy_is_frozen() -> None:
     policy = SourcePolicy(**_fields())
     with pytest.raises(ValidationError):
-        policy.attribution = "changed"
+        policy.attribution = "changed"  # type: ignore[misc]  # runtime check of frozen
 
 
 def test_stale_tos_review_warns() -> None:
