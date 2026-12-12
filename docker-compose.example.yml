@@ -1,0 +1,26 @@
+# Example for self-hosters. Copy to docker-compose.yml, copy .env.example to .env, then run
+#   docker compose run --rm weekly
+# from cron, systemd timers or any other scheduler. The container runs once and exits; its exit
+# code is the result (see docs/runbooks/weekly-run.md).
+services:
+  weekly:
+    build: .
+    # image: ghcr.io/<your-account>/atalanta:latest   # if you publish your own image
+    env_file: .env
+    environment:
+      ATALANTA_DATA_DIR: /data
+      # Prepare the email but do not send it. Set to "true" once a dry run looks right.
+      ATALANTA_WEEKLY_SEND: "false"
+    volumes:
+      - atalanta-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+volumes:
+  atalanta-data:

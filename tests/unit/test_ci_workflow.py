@@ -91,3 +91,11 @@ def test_postgres_service_container_job(workflow: dict[str, Any]) -> None:
     assert "uv sync --all-extras" in run_text
     assert "-m postgres" in run_text
     assert "password" not in str(job).lower()  # no credentials in the workflow (gitleaks, T-18)
+
+
+def test_docker_job_lints_and_builds_the_weekly_image(workflow: dict[str, Any]) -> None:
+    """T78: CI builds and runs the image (the `docker` marker is excluded from the main job)."""
+    steps = workflow["jobs"]["docker"]["steps"]
+    commands = " ".join(step.get("run", "") for step in steps)
+    assert "hadolint" in commands
+    assert "-m docker" in commands
