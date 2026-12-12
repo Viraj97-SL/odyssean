@@ -8,6 +8,7 @@ from typing import Final
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from atalanta.config.settings import UISettings
@@ -15,6 +16,7 @@ from atalanta.ui.csrf import CsrfSigner
 from atalanta.ui.security import HostGuard, SecurityHeaders, allowed_hosts, csrf_protect
 
 TEMPLATES_DIR: Final = Path(__file__).parent / "templates"
+STATIC_DIR: Final = Path(__file__).parent / "static"
 
 
 def create_app(settings: UISettings, *, extra_hosts: Iterable[str] = ()) -> FastAPI:
@@ -39,6 +41,7 @@ def create_app(settings: UISettings, *, extra_hosts: Iterable[str] = ()) -> Fast
     def index(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(request, "index.html", {})
 
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")  # no CDN (FR-31)
     app.add_middleware(HostGuard, hosts=hosts, port=settings.port)
     app.add_middleware(SecurityHeaders)
     return app
