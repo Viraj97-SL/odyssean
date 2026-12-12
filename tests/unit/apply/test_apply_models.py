@@ -76,7 +76,7 @@ def test_form_schema_rejects_duplicate_field_ids() -> None:
 
 
 def test_field_plan_status_invariants() -> None:
-    """FR-18, FR-20: ready needs a value, refused and needs_user a reason, an LLM value citations."""
+    """FR-18, FR-20: ready needs a value, refused and needs_user a reason, LLM values citations."""
     FieldPlan(field_id="a", status="ready", value="v", origin="profile", rule_id="r1")
     with pytest.raises(ValidationError):
         FieldPlan(field_id="a", status="ready", value=None, origin="profile")
