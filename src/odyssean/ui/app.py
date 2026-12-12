@@ -11,16 +11,24 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from odyssean.config.settings import UISettings
+from odyssean.config.settings import CVSettings, UISettings
 from odyssean.ui.csrf import CsrfSigner
 from odyssean.ui.security import HostGuard, SecurityHeaders, allowed_hosts, csrf_protect
+from odyssean.ui.uploads import UploadLimit, upload_router
 
 TEMPLATES_DIR: Final = Path(__file__).parent / "templates"
 STATIC_DIR: Final = Path(__file__).parent / "static"
 
 
-def create_app(settings: UISettings, *, extra_hosts: Iterable[str] = ()) -> FastAPI:
-    """Build the app. Middleware order: security headers outermost, then the Host check."""
+def create_app(
+    settings: UISettings,
+    *,
+    extra_hosts: Iterable[str] = (),
+    cv_limits: CVSettings | None = None,
+) -> FastAPI:
+    """Build the app. Middleware order: security headers outermost, then the Host check, then
+    the upload size limit (which must run before the CSRF dependency reads any form)."""
+    limits = cv_limits or CVSettings()
     app = FastAPI(
         title="Odyssean",
         docs_url=None,
@@ -41,7 +49,9 @@ def create_app(settings: UISettings, *, extra_hosts: Iterable[str] = ()) -> Fast
     def index(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(request, "index.html", {})
 
+    app.include_router(upload_router(limits))
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")  # no CDN (FR-31)
+    app.add_middleware(UploadLimit, limits=limits)
     app.add_middleware(HostGuard, hosts=hosts, port=settings.port)
     app.add_middleware(SecurityHeaders)
     return app
