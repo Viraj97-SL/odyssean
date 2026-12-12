@@ -35,10 +35,14 @@ def test_aggregates_reconcile_and_exclude_duplicates(seeded: Engine) -> None:
     with seeded.connect() as conn:
         rows = load_rows(conn, current_monday=MONDAY, weeks=12, sources={"greenhouse", "adzuna"})
     data = build_snapshot_data(rows, SnapshotParams(week=WEEK))
-    assert data.n_postings == 55
+    # ADR-0008: the base is open roles. The 22 postings seen on 2 Dec are still live this week
+    # (last seen 2 Dec, never closed, stale only after 7 days), so they count in both weeks.
+    assert data.n_postings == 77  # was 55 (new postings)
     assert data.n_postings_prev_week == 22
-    assert data.role_family.total == 55
-    assert {c.label: c.n for c in data.location.cells} == {"London": 30, "Rest of UK": 25}
+    assert data.n_new == 55  # the old headline figure, now secondary
+    assert data.n_new_prev_week == 22
+    assert data.role_family.total == 77  # was 55
+    assert {c.label: c.n for c in data.location.cells} == {"London": 52, "Rest of UK": 25}
 
 
 def test_outputs_contain_no_descriptions_or_job_ids(seeded: Engine) -> None:

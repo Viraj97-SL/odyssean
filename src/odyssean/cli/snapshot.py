@@ -19,7 +19,7 @@ from odyssean.delivery import SendResult
 from odyssean.domain.errors import ConfigurationError
 from odyssean.pipeline.report import record_send_result
 from odyssean.snapshot.gate import PublicationRefusedError
-from odyssean.snapshot.publish import LowSampleError
+from odyssean.snapshot.publish import NothingToPublishError
 from odyssean.snapshot.render import LinkedInTooLongError
 from odyssean.snapshot.rows import parse_week
 from odyssean.snapshot.suppression import MinCell, MinCellError, resolve_min_cell
@@ -52,13 +52,13 @@ def _fail(message: str, code: int) -> typer.Exit:
 
 @contextmanager
 def refusals_exit_with_their_code() -> Iterator[None]:
-    """Map publication, validation and low-sample refusals to exit 3 (nothing was written)."""
+    """Map publication, validation and nothing-to-publish refusals to exit 3."""
     try:
         yield
     except (
         PublicationRefusedError,
         ValidationFailedError,
-        LowSampleError,
+        NothingToPublishError,
         LinkedInTooLongError,
     ) as exc:
         raise _fail(str(exc), exc.exit_code) from exc

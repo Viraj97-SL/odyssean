@@ -94,8 +94,14 @@ def _methodology_text(data: SnapshotData, mix: tuple[SourceMixEntry, ...]) -> st
         else ""
     )
     return (
-        f"{BRAND} counts new UK AI and ML job postings from {start} to {end} "
-        f"(ISO week {data.week}). Source mix: {_mix_text(mix)}. "
+        f"{BRAND} counts open UK AI and ML roles in the week from {start} to {end} "
+        f"(ISO week {data.week}): postings that were live at any point in the week, meaning "
+        "first seen by us on or before its last day and not closed before its first day (a "
+        "posting that is not seen again stays open for a week). "
+        "A posting is counted as new in the week it was first published (its posted date, or "
+        "the day we first saw it when it has none), and new postings are a secondary figure. "
+        "Week-on-week changes compare open roles with open roles and new with new. "
+        f"Source mix: {_mix_text(mix)}. "
         "Duplicate postings, within and across sources, are merged before counting, so each "
         "role is counted once. "
         f"Any figure based on fewer than {n} postings is shown as {SUPPRESSED}, and a second "

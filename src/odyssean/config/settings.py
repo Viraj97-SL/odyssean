@@ -7,15 +7,17 @@ Nested settings use a single underscore, so `snapshot.use` is `ODYSSEAN_SNAPSHOT
 from __future__ import annotations
 
 import json
+import logging
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_PREFIX = "ODYSSEAN_"
 REDACTED = "***"
+logger = logging.getLogger("odyssean.config")
 MIN_CELL_FLOOR = 20  # FR-38: lowering below this needs the recorded CLI override
 
 
@@ -35,9 +37,20 @@ class SnapshotSettings(BaseModel):
     # FR-40: no default, so the publication gate fails closed.
     use: Literal["noncommercial"] | None = None
     min_cell: int = Field(default=MIN_CELL_FLOOR, ge=MIN_CELL_FLOOR)  # FR-38
-    min_total: int = Field(default=200, ge=1)  # low-sample floor: fewer postings is not published
     linkedin_char_limit: int = Field(default=3000, ge=500)  # FR-41; LinkedIn's post limit
     salary_divergence_threshold: float = Field(default=0.25, gt=0, le=5)  # FR-42
+
+    @model_validator(mode="before")
+    @classmethod
+    def _ignore_retired_min_total(cls, values: Any) -> Any:
+        """ODYSSEAN_SNAPSHOT_MIN_TOTAL was retired by ADR-0008: warn and ignore it."""
+        if isinstance(values, dict) and "min_total" in values:
+            logger.warning(
+                "ODYSSEAN_SNAPSHOT_MIN_TOTAL is deprecated and ignored (ADR-0008): the weekly "
+                "snapshot no longer has a fixed total floor; ODYSSEAN_SNAPSHOT_MIN_CELL applies."
+            )
+            return {k: v for k, v in values.items() if k != "min_total"}
+        return values
 
 
 class SalarySettings(BaseModel):

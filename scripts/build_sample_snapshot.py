@@ -31,6 +31,7 @@ WORK = (("hybrid", 0.55), ("remote", 0.25), ("onsite", 0.2))
 SKILLS = (("Python", 0.8), ("PyTorch", 0.4), ("SQL", 0.45), ("AWS", 0.3), ("LLMs", 0.25))
 BASE_PAY = {"ml_engineer": 78_000, "data_scientist": 65_000, "ai_engineer": 82_000, "mlops": 72_000}
 SOURCES = (("sample_ats", 0.7), ("sample_board", 0.3))
+NEW_SHARE = 0.3  # share of each week's open roles that first appeared that week
 SAMPLE_ATTRIBUTION = "Synthetic sample data, not real job postings"
 OUT_DEFAULT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "sample-snapshot"
 KEEP_CHARTS = ("headline_portrait", "role_family_portrait", "salary_portrait", "volume_portrait")
@@ -62,6 +63,7 @@ def _rows(rng: random.Random) -> list[PostingRow]:
                     licensed_sponsor=rng.random() < 0.25,
                     offers_sponsorship=rng.random() < 0.15 if rng.random() < 0.5 else None,
                     week_offset=offset,
+                    is_new=rng.random() < NEW_SHARE,
                 )
             )
     return rows
