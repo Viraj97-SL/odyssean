@@ -102,7 +102,7 @@ async def test_fetch_yields_deduplicated_postings(fake_time: FakeTime) -> None:
 
 async def test_rate_and_publication_policy(fake_time: FakeTime) -> None:
     """AC-11: no faster than the declared rate; aggregate_noncommercial with attribution."""
-    assert DWP_POLICY.tier is SourceTier.DEFAULT_ON
+    assert DWP_POLICY.tier is SourceTier.OPT_IN
     assert DWP_POLICY.publication is Publication.AGGREGATE_NONCOMMERCIAL
     assert DWP_POLICY.attribution.strip() != ""
     assert "DWP" in DWP_POLICY.attribution or "Department for Work and Pensions" in (
