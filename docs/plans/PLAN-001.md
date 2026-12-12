@@ -163,6 +163,7 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 - [x] T50 salary extraction (structured first, then text patterns; originals kept; `salary_source`; period cues and plausibility ported from the v0.x parser)
 - [x] T52 work model (structured Lever/Ashby values beat text; text rules for title, location and description opening; conflict recorded for provenance)
 - [x] T09 feature flag `features.cv_tailoring` (off by default; any command exits 1 with "not implemented in this version" when true)
+- [x] T11 `Connector` protocol, `FetchContext` (run id, employer slice, cap, stamping `posting()` helper) and `FetchStats` (completeness flag for FR-31); `Employer` model added early in `domain/employer.py` for T20
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.

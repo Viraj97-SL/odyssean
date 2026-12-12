@@ -30,6 +30,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - Salary extraction from structured fields then free text (ranges, k suffix, day and hour rates, up-to and from forms, bonus amounts ignored), recording currency, period and `salary_source` [SPEC-001 T50].
 - Work-model derivation (remote, hybrid, onsite, unknown): structured vendor fields win over text rules, and a disagreement is kept in provenance [SPEC-001 T52].
 - `features.cv_tailoring` flag: off by default, and exits 1 with "not implemented in this version" when set [SPEC-001 T09].
+- `Connector` protocol, `FetchContext` and `FetchStats` for connector authors [SPEC-001 T11].
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).
