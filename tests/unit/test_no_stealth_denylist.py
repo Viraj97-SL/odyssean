@@ -91,7 +91,7 @@ def test_fails_on_injected_names_and_passes_clean_tree_snippets(
     snippet: str, in_apply: bool
 ) -> None:
     """FR-7: each injected construct is reported."""
-    assert _module().source_problems("src/atalanta/x.py", snippet + "\n", in_apply=in_apply)
+    assert _module().source_problems("src/odyssean/x.py", snippet + "\n", in_apply=in_apply)
 
 
 @pytest.mark.parametrize(
@@ -104,26 +104,26 @@ def test_fails_on_injected_names_and_passes_clean_tree_snippets(
     ],
 )
 def test_clean_snippets_pass(snippet: str) -> None:
-    assert _module().source_problems("src/atalanta/apply/x.py", snippet + "\n", in_apply=True) == []
+    assert _module().source_problems("src/odyssean/apply/x.py", snippet + "\n", in_apply=True) == []
 
 
 def test_apply_only_rules_do_not_flag_http_connectors() -> None:
     """The identifying User-Agent of the HTTP client is legitimate outside the apply package."""
-    code = "client = httpx.Client(headers={'User-Agent': 'atalanta'}, proxy='')\n"
-    assert _module().source_problems("src/atalanta/connectors/x.py", code, in_apply=False) == []
+    code = "client = httpx.Client(headers={'User-Agent': 'odyssean'}, proxy='')\n"
+    assert _module().source_problems("src/odyssean/connectors/x.py", code, in_apply=False) == []
 
 
 def test_syntax_error_is_reported_not_skipped() -> None:
-    assert _module().source_problems("src/atalanta/x.py", "def (:\n", in_apply=False)
+    assert _module().source_problems("src/odyssean/x.py", "def (:\n", in_apply=False)
 
 
 def test_fails_on_injected_names_and_passes_clean_tree(tmp_path: Path) -> None:
     """AC-7: the real tree is clean; an injected file makes the tree scan fail."""
     module = _module()
     assert module.tree_problems(ROOT) == []
-    (tmp_path / "src" / "atalanta" / "apply").mkdir(parents=True)
+    (tmp_path / "src" / "odyssean" / "apply").mkdir(parents=True)
     (tmp_path / "scripts").mkdir()
-    bad = tmp_path / "src" / "atalanta" / "apply" / "evil.py"
+    bad = tmp_path / "src" / "odyssean" / "apply" / "evil.py"
     bad.write_text("ctx.add_init_script('x')\n", encoding="utf-8")
     problems = module.tree_problems(tmp_path)
     assert any("evil.py" in p for p in problems)

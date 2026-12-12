@@ -6,13 +6,13 @@ from pathlib import Path
 import httpx
 import pytest
 
-from atalanta.connectors.base import FetchContext
-from atalanta.connectors.dwp import DWP_POLICY, DwpConnector, parse_results
-from atalanta.connectors.http.client import HttpClient
-from atalanta.domain.errors import ParseError, PolicyViolation, SourceUnavailable
-from atalanta.domain.policy import Publication, SourceTier
-from atalanta.domain.raw import RawPosting
 from conftest import FakeTime
+from odyssean.connectors.base import FetchContext
+from odyssean.connectors.dwp import DWP_POLICY, DwpConnector, parse_results
+from odyssean.connectors.http.client import HttpClient
+from odyssean.domain.errors import ParseError, PolicyViolation, SourceUnavailable
+from odyssean.domain.policy import Publication, SourceTier
+from odyssean.domain.raw import RawPosting
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "dwp"
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)

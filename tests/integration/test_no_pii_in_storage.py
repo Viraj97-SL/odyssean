@@ -5,9 +5,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import Engine, insert, select
 
-from atalanta.domain.raw import RawPosting
-from atalanta.pii.posting import strip_raw_posting
-from atalanta.storage.tables import metadata, raw_posting, run
+from odyssean.domain.raw import RawPosting
+from odyssean.pii.posting import strip_raw_posting
+from odyssean.storage.tables import metadata, raw_posting, run
 
 NOW = datetime(2026, 12, 12, 9, 30, tzinfo=UTC)
 PLANTED = [

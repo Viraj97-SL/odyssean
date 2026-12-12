@@ -8,10 +8,10 @@ from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import Engine, create_engine, insert, inspect, select
 
-from atalanta.apply.store.migrate import APPLY_MIGRATIONS_DIR, upgrade_apply_store
-from atalanta.apply.store.tables import applications, metadata
-from atalanta.storage import tables as jobs_tables
-from atalanta.storage.migrate import current_revision, head_revision, upgrade_to_head
+from odyssean.apply.store.migrate import APPLY_MIGRATIONS_DIR, upgrade_apply_store
+from odyssean.apply.store.tables import applications, metadata
+from odyssean.storage import tables as jobs_tables
+from odyssean.storage.migrate import current_revision, head_revision, upgrade_to_head
 
 APPLY_TABLES = {"applications", "application_events", "audit_log", "ack"}
 

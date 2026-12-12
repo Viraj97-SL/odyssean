@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-from atalanta.apply.allowlist import Allowlist
-from atalanta.apply.guard import Action, ActionDenied, ActionGuard
-from atalanta.apply.schema.dom_snapshot import (
+from odyssean.apply.allowlist import Allowlist
+from odyssean.apply.guard import Action, ActionDenied, ActionGuard
+from odyssean.apply.schema.dom_snapshot import (
     SNAPSHOT_SCRIPT,
     SNAPSHOT_SCRIPT_ID,
     SnapshotError,

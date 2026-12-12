@@ -6,11 +6,11 @@ from datetime import UTC, date, datetime
 import httpx
 import pytest
 
-from atalanta.connectors.base import Connector, FetchContext, FetchStats
-from atalanta.connectors.http.client import HttpClient
-from atalanta.domain.employer import Employer
-from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.base import Connector, FetchContext, FetchStats
+from odyssean.connectors.http.client import HttpClient
+from odyssean.domain.employer import Employer
+from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
+from odyssean.domain.raw import RawPosting
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 POLICY = SourcePolicy(

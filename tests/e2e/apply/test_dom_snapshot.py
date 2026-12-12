@@ -11,16 +11,16 @@ from typing import Any
 
 import pytest
 
-from atalanta.apply.allowlist import Allowlist
-from atalanta.apply.guard import ActionGuard
-from atalanta.apply.launch import build_launch_spec
-from atalanta.apply.profile_dir import ProfileFactory
-from atalanta.apply.schema.dom_snapshot import (
+from mock_ats import MockAtsServer
+from odyssean.apply.allowlist import Allowlist
+from odyssean.apply.guard import ActionGuard
+from odyssean.apply.launch import build_launch_spec
+from odyssean.apply.profile_dir import ProfileFactory
+from odyssean.apply.schema.dom_snapshot import (
     DomSnapshot,
     register_snapshot_script,
     take_snapshot,
 )
-from mock_ats import MockAtsServer
 
 playwright_api = pytest.importorskip("playwright.sync_api")
 

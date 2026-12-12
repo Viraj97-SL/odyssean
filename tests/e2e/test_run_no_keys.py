@@ -13,11 +13,11 @@ import pytest
 from sqlalchemy import func, select
 from typer.testing import CliRunner
 
-from atalanta.cli import app, wiring
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import create_db_engine
-from atalanta.storage.tables import job, job_enrichment, source_status
 from conftest import FakeTime
+from odyssean.cli import app, wiring
+from odyssean.config.settings import Settings
+from odyssean.storage.engine import create_db_engine
+from odyssean.storage.tables import job, job_enrichment, source_status
 from web_fixtures import RecordedWeb
 
 runner = CliRunner()
@@ -29,10 +29,10 @@ SETUP = [
 
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime, tmp_path: Path) -> RecordedWeb:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)  # no keys of any kind
     monkeypatch.chdir(tmp_path)  # no .env either
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
     recorded = RecordedWeb()
     monkeypatch.setattr(wiring, "make_http_client", lambda _s: recorded.client(fake_time))
     for command in SETUP:
@@ -61,7 +61,7 @@ def test_llm_calls_zero(web: RecordedWeb, tmp_path: Path, monkeypatch: pytest.Mo
     real_import = importlib.import_module
 
     def guarded(name: str, package: str | None = None) -> Any:
-        assert not name.startswith("atalanta.llm.adapters"), f"adapter loaded: {name}"
+        assert not name.startswith("odyssean.llm.adapters"), f"adapter loaded: {name}"
         return real_import(name, package)
 
     monkeypatch.setattr(importlib, "import_module", guarded)
@@ -100,7 +100,7 @@ def test_enabled_keyed_source_without_a_key_is_skipped_without_a_request(
     assert runner.invoke(app, ["run"]).exit_code == 0
     adzuna = next(s for s in _report()["sources"] if s["source_id"] == "adzuna")
     assert adzuna["status"] == "skipped"
-    assert "ATALANTA_SOURCES_ADZUNA_APP_ID" in adzuna["reason"]
+    assert "ODYSSEAN_SOURCES_ADZUNA_APP_ID" in adzuna["reason"]
     assert not any("adzuna" in url for url in web.requests)
 
 

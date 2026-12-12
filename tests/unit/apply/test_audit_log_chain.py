@@ -11,15 +11,15 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from sqlalchemy import Engine, create_engine, select, text, update
 
-from atalanta.apply.audit import (
+from odyssean.apply.audit import (
     EVENT_TYPES,
     GENESIS_HASH,
     AuditLog,
     restrict_to_owner,
     value_hash,
 )
-from atalanta.apply.store.migrate import upgrade_apply_store
-from atalanta.apply.store.tables import applications, audit_log
+from odyssean.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.store.tables import applications, audit_log
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 APP = "app-1"
@@ -183,9 +183,9 @@ def test_canaries_absent_from_structured_logs(tmp_path: Path) -> None:
     import io
     import logging
 
-    from atalanta.apply.flow.machine import State, StateMachine
-    from atalanta.apply.telemetry import ApplyCounters, format_status
-    from atalanta.config.logging import ROOT_LOGGER, configure_logging
+    from odyssean.apply.flow.machine import State, StateMachine
+    from odyssean.apply.telemetry import ApplyCounters, format_status
+    from odyssean.config.logging import ROOT_LOGGER, configure_logging
 
     engine = _engine(tmp_path, "canary.db")
     with engine.begin() as conn:
@@ -223,7 +223,7 @@ def test_canaries_absent_from_structured_logs(tmp_path: Path) -> None:
 
 def test_log_fields_reject_free_text() -> None:
     """NFR-4: only whitelisted keys with token-shaped values can reach a structured log."""
-    from atalanta.apply.telemetry import safe_log_fields
+    from odyssean.apply.telemetry import safe_log_fields
 
     assert safe_log_fields(application_id="app-1", to_state="filling") == {
         "application_id": "app-1",

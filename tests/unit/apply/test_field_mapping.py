@@ -7,15 +7,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.apply.mapping.assign import (
+from mock_ats.truth import load_truth
+from odyssean.apply.mapping.assign import (
     REASON_AMBIGUOUS,
     REASON_NO_RULE,
     assign,
     optimal_assignment,
 )
-from atalanta.apply.mapping.rules import FieldEvidence, map_fields
-from atalanta.apply.models import FieldKind
-from mock_ats.truth import load_truth
+from odyssean.apply.mapping.rules import FieldEvidence, map_fields
+from odyssean.apply.models import FieldKind
 
 SCORE = st.floats(min_value=0.0, max_value=1.0, allow_nan=False)
 

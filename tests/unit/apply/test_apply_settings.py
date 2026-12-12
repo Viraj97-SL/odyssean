@@ -5,16 +5,16 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from atalanta.apply.settings import (
+from odyssean.apply.settings import (
     FLOOR_HOSTS,
     ApplySettings,
     load_apply_settings,
 )
-from atalanta.config.settings import Settings
+from odyssean.config.settings import Settings
 
 
 def _write(tmp_path: Path, body: str) -> Path:
-    path = tmp_path / "atalanta.toml"
+    path = tmp_path / "odyssean.toml"
     path.write_text(body, encoding="utf-8")
     return path
 
@@ -97,8 +97,8 @@ def test_caps_not_overridable_by_env_or_flag(
 ) -> None:
     """FR-8: environment variables never change caps; the loader has no override parameter."""
     for name in ("DAILY_CAP", "APPLY_DAILY_CAP", "EMPLOYER_COOLDOWN_DAYS", "APPLY_ALLOWLIST"):
-        monkeypatch.setenv(f"ATALANTA_{name}", "99")
-    monkeypatch.setenv("ATALANTA_APPLY_NAV_MIN_INTERVAL_S", "0")
+        monkeypatch.setenv(f"ODYSSEAN_{name}", "99")
+    monkeypatch.setenv("ODYSSEAN_APPLY_NAV_MIN_INTERVAL_S", "0")
     s = load_apply_settings(tmp_path / "missing.toml")
     assert (s.daily_cap, s.employer_cooldown_days, s.nav_min_interval_s) == (5, 7, 1)
     assert s.allowlist == FLOOR_HOSTS

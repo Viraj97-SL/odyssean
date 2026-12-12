@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from atalanta.apply.models import FieldPlan, ProfileFieldCitation, UserAssertedCitation
-from atalanta.apply.review_pack import edit_value, reject_value, render_json, render_text
+from odyssean.apply.models import FieldPlan, ProfileFieldCitation, UserAssertedCitation
+from odyssean.apply.review_pack import edit_value, reject_value, render_json, render_text
 
 PLANS = [
     FieldPlan(field_id="email", status="ready", value="a@b.c", origin="profile", rule_id="email"),

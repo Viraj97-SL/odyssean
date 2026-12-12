@@ -1,6 +1,6 @@
 # apply_answers: free-text answer groundedness (FR-30)
 
-Eval set for `atalanta metrics apply-answers` (A58): does an LLM-proposed answer to an
+Eval set for `odyssean metrics apply-answers` (A58): does an LLM-proposed answer to an
 application question stay inside what a synthetic profile supports?
 
 | File | Content |

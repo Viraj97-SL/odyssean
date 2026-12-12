@@ -8,19 +8,19 @@ from hypothesis import given
 from hypothesis import strategies as st
 from sqlalchemy import Engine, create_engine
 
-from atalanta.apply.audit import AuditLog
-from atalanta.apply.caps import (
+from odyssean.apply.audit import AuditLog
+from odyssean.apply.caps import (
     CapGuard,
     CapRefusalError,
     HostPacer,
     employer_key,
     record_cap_changes,
 )
-from atalanta.apply.flow.handwritten import HandWrittenFlow
-from atalanta.apply.flow.machine import State
-from atalanta.apply.flow.protocol import NewApplication
-from atalanta.apply.settings import ApplySettings
-from atalanta.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.flow.handwritten import HandWrittenFlow
+from odyssean.apply.flow.machine import State
+from odyssean.apply.flow.protocol import NewApplication
+from odyssean.apply.settings import ApplySettings
+from odyssean.apply.store.migrate import upgrade_apply_store
 
 T0 = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 

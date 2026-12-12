@@ -6,9 +6,9 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, func, insert, select
 
-from atalanta.domain.raw import RawPosting
-from atalanta.normalise import store
-from atalanta.storage.tables import job, metadata, run
+from odyssean.domain.raw import RawPosting
+from odyssean.normalise import store
+from odyssean.storage.tables import job, metadata, run
 
 FIRST = datetime(2026, 12, 5, 9, 0, tzinfo=UTC)
 SECOND = FIRST + timedelta(days=7)

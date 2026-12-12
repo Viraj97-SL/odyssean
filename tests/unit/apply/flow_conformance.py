@@ -10,10 +10,10 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import Engine, select
 
-from atalanta.apply.audit import AuditLog
-from atalanta.apply.flow.machine import IllegalTransitionError, State
-from atalanta.apply.flow.protocol import ApplyFlow, NewApplication
-from atalanta.apply.store.tables import applications
+from odyssean.apply.audit import AuditLog
+from odyssean.apply.flow.machine import IllegalTransitionError, State
+from odyssean.apply.flow.protocol import ApplyFlow, NewApplication
+from odyssean.apply.store.tables import applications
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 APP = NewApplication("app-1", "job-1", "Northwind Analytics", "greenhouse", "greenhouse")

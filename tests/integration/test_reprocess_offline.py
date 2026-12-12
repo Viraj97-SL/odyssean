@@ -7,11 +7,11 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, func, insert, select
 
-from atalanta.config.settings import Settings
-from atalanta.domain.raw import RawPosting
-from atalanta.normalise.store import normalise_postings
-from atalanta.pipeline.stages import build_stages, process_offline
-from atalanta.storage.tables import dedup_merge, job, job_enrichment, metadata, raw_posting, run
+from odyssean.config.settings import Settings
+from odyssean.domain.raw import RawPosting
+from odyssean.normalise.store import normalise_postings
+from odyssean.pipeline.stages import build_stages, process_offline
+from odyssean.storage.tables import dedup_merge, job, job_enrichment, metadata, raw_posting, run
 
 NOW = datetime(2026, 12, 12, 9, 30, tzinfo=UTC)
 SETTINGS = Settings(_env_file=None)

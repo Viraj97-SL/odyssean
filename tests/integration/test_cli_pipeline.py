@@ -7,11 +7,11 @@ import pytest
 from sqlalchemy import func, select
 from typer.testing import CliRunner
 
-from atalanta.cli import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, app, wiring
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import create_db_engine
-from atalanta.storage.tables import job, job_enrichment, raw_posting, run, sponsor
 from conftest import FakeTime
+from odyssean.cli import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, app, wiring
+from odyssean.config.settings import Settings
+from odyssean.storage.engine import create_db_engine
+from odyssean.storage.tables import job, job_enrichment, raw_posting, run, sponsor
 from web_fixtures import RecordedWeb
 
 runner = CliRunner()
@@ -21,10 +21,10 @@ PERSONIO = ["employers", "add", "Beispiel", "--vendor", "personio", "--slug", "b
 
 @pytest.fixture(autouse=True)
 def _home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
 
 
 def _serve(monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime, web: RecordedWeb) -> None:

@@ -5,15 +5,15 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import Engine, insert, select
 
-from atalanta.config.settings import SalarySettings
-from atalanta.connectors.registry import SourceRegistry
-from atalanta.connectors.sponsor_register import SponsorRow, replace_register
-from atalanta.domain.raw import RawPosting
-from atalanta.enrich.job import ENRICHMENT_VERSION, EnrichContext, EnrichInput, enrich_job
-from atalanta.enrich.sponsorship import SponsorIndex
-from atalanta.enrich.stage import enrich_pending
-from atalanta.normalise.store import normalise_postings
-from atalanta.storage.tables import job_enrichment, metadata, run
+from odyssean.config.settings import SalarySettings
+from odyssean.connectors.registry import SourceRegistry
+from odyssean.connectors.sponsor_register import SponsorRow, replace_register
+from odyssean.domain.raw import RawPosting
+from odyssean.enrich.job import ENRICHMENT_VERSION, EnrichContext, EnrichInput, enrich_job
+from odyssean.enrich.sponsorship import SponsorIndex
+from odyssean.enrich.stage import enrich_pending
+from odyssean.normalise.store import normalise_postings
+from odyssean.storage.tables import job_enrichment, metadata, run
 from pipeline_fakes import NOW, make_policy
 
 ENRICHED_FIELDS = {

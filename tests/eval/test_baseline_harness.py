@@ -12,11 +12,11 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.config.settings import SalarySettings
-from atalanta.enrich.job import EnrichContext, EnrichInput, enrich_job
-from atalanta.enrich.sponsorship import SponsorIndex
-from atalanta.metrics import functions as fn
-from atalanta.metrics.baseline import (
+from odyssean.config.settings import SalarySettings
+from odyssean.enrich.job import EnrichContext, EnrichInput, enrich_job
+from odyssean.enrich.sponsorship import SponsorIndex
+from odyssean.metrics import functions as fn
+from odyssean.metrics.baseline import (
     METRIC_IDS,
     BaselineReport,
     render_markdown,
@@ -34,7 +34,7 @@ def _ticking_clock() -> Callable[[], float]:
 
 def _run(seed: int = 0) -> BaselineReport:
     return run_baseline(
-        EVALS, seed=seed, command="atalanta metrics baseline", clock=_ticking_clock()
+        EVALS, seed=seed, command="odyssean metrics baseline", clock=_ticking_clock()
     )
 
 
@@ -159,7 +159,7 @@ def test_report_pins_inputs_and_says_vs_silver_labels(tmp_path: Path) -> None:
     """FR-34: seed, config hash, command and dataset snapshot ids are pinned in the report."""
     report = _run(seed=5)
     pinned = report.pinned
-    assert (pinned.seed, pinned.command) == (5, "atalanta metrics baseline")
+    assert (pinned.seed, pinned.command) == (5, "odyssean metrics baseline")
     assert len(pinned.config_hash) == 64
     assert pinned.datasets
     assert all(d.snapshot_id.startswith("sha256:") for d in pinned.datasets)
@@ -270,7 +270,7 @@ def test_malformed_canary_history_is_no_data(tmp_path: Path) -> None:
 
 def test_sanity_accuracy_per_labeller() -> None:
     """TEST_STRATEGY 5.2 step 5: accuracy against known truth, an unanswered item counts wrong."""
-    from atalanta.metrics.sanity_accuracy import accuracy_by_labeller
+    from odyssean.metrics.sanity_accuracy import accuracy_by_labeller
 
     truth = {"attributes.seniority": {"i1": "junior", "i2": "senior", "i3": "lead_plus"}}
     answers = {
@@ -289,8 +289,8 @@ def test_sanity_accuracy_per_labeller() -> None:
 
 def test_sanity_truth_covers_only_single_label_tasks() -> None:
     """FR-35: tasks are single-label questions; skills and salary are not labeller tasks."""
-    from atalanta.metrics.datasets import load_sets
-    from atalanta.metrics.sanity_accuracy import truth_by_task
+    from odyssean.metrics.datasets import load_sets
+    from odyssean.metrics.sanity_accuracy import truth_by_task
 
     truth = truth_by_task([s for s in load_sets(EVALS).sets if s.kind == "sanity"])
     assert {"attributes.seniority", "attributes.work_model", "dedup.is_duplicate"} <= set(truth)
@@ -300,12 +300,12 @@ def test_sanity_truth_covers_only_single_label_tasks() -> None:
 
 async def test_collect_answers_uses_validated_labels_and_stops_at_the_cap(tmp_path: Path) -> None:
     """TEST_STRATEGY 5.2: answers go through the labelling prompt, schema and budget caps."""
-    from atalanta.llm.accounting import BudgetedLLM, LLMBudget
-    from atalanta.llm.protocol import LLMResponse
-    from atalanta.metrics.agreement import ModelSpec
-    from atalanta.metrics.labelling import LabelCache, LabelItem, Participant
-    from atalanta.metrics.labelling_prompts import LabelTask
-    from atalanta.metrics.sanity_accuracy import collect_answers
+    from odyssean.llm.accounting import BudgetedLLM, LLMBudget
+    from odyssean.llm.protocol import LLMResponse
+    from odyssean.metrics.agreement import ModelSpec
+    from odyssean.metrics.labelling import LabelCache, LabelItem, Participant
+    from odyssean.metrics.labelling_prompts import LabelTask
+    from odyssean.metrics.sanity_accuracy import collect_answers
 
     class Scripted:
         name, enabled = "scripted", True
@@ -331,7 +331,7 @@ async def test_collect_answers_uses_validated_labels_and_stops_at_the_cap(tmp_pa
 
 def test_answers_file_must_have_the_documented_shape(tmp_path: Path) -> None:
     """FR-34: a malformed answers file is refused with a clear error."""
-    from atalanta.metrics.sanity_accuracy import AnswersFileError, load_answers
+    from odyssean.metrics.sanity_accuracy import AnswersFileError, load_answers
 
     bad = tmp_path / "a.json"
     bad.write_text('{"task": ["not", "a", "mapping"]}', encoding="utf-8")

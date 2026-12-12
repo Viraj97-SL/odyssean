@@ -2,9 +2,9 @@
 
 import pytest
 
-from atalanta.snapshot.aggregates import build_snapshot_data
-from atalanta.snapshot.params import SnapshotParams
-from atalanta.snapshot.rows import PostingRow
+from odyssean.snapshot.aggregates import build_snapshot_data
+from odyssean.snapshot.params import SnapshotParams
+from odyssean.snapshot.rows import PostingRow
 from snapshot_helpers import WEEK, many, posting_row
 
 PARAMS = SnapshotParams(week=WEEK, source_names={"greenhouse": "Greenhouse", "adzuna": "Adzuna"})

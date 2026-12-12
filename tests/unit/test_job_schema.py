@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from atalanta.domain.job import (
+from odyssean.domain.job import (
     SCHEMA_VERSION,
     EmploymentType,
     Job,
@@ -18,7 +18,7 @@ from atalanta.domain.job import (
     Skill,
     WorkModel,
 )
-from atalanta.domain.raw import RawPosting
+from odyssean.domain.raw import RawPosting
 
 NOW = datetime(2026, 12, 1, 9, 30, tzinfo=UTC)
 

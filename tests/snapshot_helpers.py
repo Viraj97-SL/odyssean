@@ -8,8 +8,8 @@ from typing import Any
 
 from sqlalchemy import Engine, insert
 
-from atalanta.snapshot.rows import PostingRow
-from atalanta.storage.tables import job, job_enrichment, metadata
+from odyssean.snapshot.rows import PostingRow
+from odyssean.storage.tables import job, job_enrichment, metadata
 
 WEEK = "2026-W50"  # Monday 2026-12-07
 MONDAY = date(2026, 12, 7)
@@ -93,7 +93,7 @@ def seed_jobs(engine: Engine, jobs: Iterable[dict[str, Any]]) -> None:
 
 def source_policy(source_id: str, publication: str = "aggregate_ok", **extra: Any) -> Any:
     """A valid `SourcePolicy` for gate tests (reviewed recently unless overridden)."""
-    from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
+    from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
 
     fields: dict[str, Any] = {
         "source_id": source_id,

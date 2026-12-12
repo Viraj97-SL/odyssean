@@ -11,8 +11,8 @@ from hypothesis import HealthCheck, settings
 from pydantic import SecretStr
 from sqlalchemy import Engine, event, text
 
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import create_db_engine
+from odyssean.config.settings import Settings
+from odyssean.storage.engine import create_db_engine
 
 settings.register_profile("default", max_examples=100, deadline=None)
 settings.register_profile(
@@ -20,7 +20,7 @@ settings.register_profile(
 )
 settings.load_profile("default")
 
-POSTGRES_URL_ENV = "ATALANTA_TEST_POSTGRES_URL"
+POSTGRES_URL_ENV = "ODYSSEAN_TEST_POSTGRES_URL"
 BACKENDS = ["sqlite", pytest.param("postgres", marks=pytest.mark.postgres)]
 
 
@@ -52,7 +52,7 @@ def _postgres_engine(url: str) -> Iterator[Engine]:
 def db_engine(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Engine]:
     """An empty database (no tables) on SQLite, and on PostgreSQL when a test server is given.
 
-    Set ATALANTA_TEST_POSTGRES_URL (for example postgresql://user:pass@localhost:5432/db) to run
+    Set ODYSSEAN_TEST_POSTGRES_URL (for example postgresql://user:pass@localhost:5432/db) to run
     the PostgreSQL leg; without it those tests are skipped, not passed (T18, FR-29, AC-29).
     """
     if request.param == "sqlite":

@@ -4,9 +4,9 @@ import dataclasses
 
 import pytest
 
-from atalanta.apply.allowlist import Allowlist
-from atalanta.apply.hosts import FLOOR_HOSTS
-from atalanta.apply.launch import (
+from odyssean.apply.allowlist import Allowlist
+from odyssean.apply.hosts import FLOOR_HOSTS
+from odyssean.apply.launch import (
     ALLOWED_ARGS,
     ALLOWED_KWARGS,
     LaunchRefused,

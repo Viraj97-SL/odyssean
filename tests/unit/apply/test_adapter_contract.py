@@ -5,16 +5,16 @@ from typing import ClassVar
 
 import pytest
 
-from atalanta.apply.adapters.base import (
+from odyssean.apply.adapters.base import (
     AdapterError,
     BaseAdapter,
     check_adapter_contract,
 )
-from atalanta.apply.adapters.registry import AdapterRegistry, default_registry
-from atalanta.apply.hosts import FLOOR_HOSTS
-from atalanta.apply.mapping.rules import Rule
-from atalanta.apply.models import AtsName
-from atalanta.apply.settings import ApplySettings
+from odyssean.apply.adapters.registry import AdapterRegistry, default_registry
+from odyssean.apply.hosts import FLOOR_HOSTS
+from odyssean.apply.mapping.rules import Rule
+from odyssean.apply.models import AtsName
+from odyssean.apply.settings import ApplySettings
 
 FIXTURE_ROOT = Path(__file__).resolve().parents[2] / "fixtures" / "apply"
 

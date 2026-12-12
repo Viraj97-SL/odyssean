@@ -6,15 +6,15 @@ from pathlib import Path
 import pytest
 from sqlalchemy import Engine, create_engine
 
-from atalanta.apply.ack import (
+from odyssean.apply.ack import (
     NOTICE_TEXT,
     NOTICE_VERSION,
     AckStore,
     ApplyRefusedError,
     gate_apply_command,
 )
-from atalanta.apply.store.migrate import upgrade_apply_store
-from atalanta.config.settings import FeatureSettings
+from odyssean.apply.store.migrate import upgrade_apply_store
+from odyssean.config.settings import FeatureSettings
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 

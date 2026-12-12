@@ -7,7 +7,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.apply.schema.refusal import (
+from odyssean.apply.schema.refusal import (
     BANK,
     CREDENTIALS,
     NATIONAL_IDENTITY,

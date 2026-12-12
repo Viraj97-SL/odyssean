@@ -6,9 +6,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from atalanta.apply.readonly import ReadOnlyTransport, SubmitApiForbidden, check_request
+from odyssean.apply.readonly import ReadOnlyTransport, SubmitApiForbidden, check_request
 
-SRC = Path(__file__).resolve().parents[3] / "src" / "atalanta"
+SRC = Path(__file__).resolve().parents[3] / "src" / "odyssean"
 APPLY = SRC / "apply"
 WRITE_VERBS = {"post", "put", "patch", "delete"}
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -56,12 +56,12 @@ INJECTED = [
 @pytest.mark.parametrize("code", INJECTED)
 def test_scan_flags_each_injected_submit_path(code: str) -> None:
     """FR-5: every way to POST or PUT or authenticate to an ATS is caught in the apply package."""
-    assert scan_source("src/atalanta/apply/x.py", code, in_apply=True)
+    assert scan_source("src/odyssean/apply/x.py", code, in_apply=True)
 
 
 def test_scan_allows_plain_get_of_public_data() -> None:
     code = "resp = client.get('https://boards-api.greenhouse.io/v1/boards/x/jobs')\n"
-    assert scan_source("src/atalanta/apply/x.py", code, in_apply=True) == []
+    assert scan_source("src/odyssean/apply/x.py", code, in_apply=True) == []
 
 
 def test_scan_real_tree_is_clean() -> None:
@@ -129,7 +129,7 @@ def test_get_of_public_job_data_passes_through() -> None:
 
 
 async def test_async_transport_denies_post() -> None:
-    from atalanta.apply.readonly import AsyncReadOnlyTransport
+    from odyssean.apply.readonly import AsyncReadOnlyTransport
 
     transport = AsyncReadOnlyTransport(httpx.MockTransport(lambda r: httpx.Response(200)))
     async with httpx.AsyncClient(transport=transport) as client:

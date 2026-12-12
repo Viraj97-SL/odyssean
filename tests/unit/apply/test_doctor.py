@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from atalanta.apply.doctor import (
+from odyssean.apply.doctor import (
     PIN_CADENCE_DAYS,
     BrowserFacts,
     collect_facts,
@@ -17,7 +17,7 @@ from atalanta.apply.doctor import (
     pinned_chromium,
     render,
 )
-from atalanta.cli.app import app
+from odyssean.cli.app import app
 
 NOW = datetime(2026, 12, 12, tzinfo=UTC)
 
@@ -118,7 +118,7 @@ def test_doctor_never_installs_or_updates(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 def test_cli_apply_doctor_exit_codes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """NFR-6: `atalanta apply doctor` prints the versions and exits 1 when the build is missing."""
+    """NFR-6: `odyssean apply doctor` prints the versions and exits 1 when the build is missing."""
     monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path))
     result = CliRunner().invoke(app, ["apply", "doctor"])
     assert result.exit_code == 1

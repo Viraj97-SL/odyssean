@@ -5,9 +5,9 @@ from typing import Literal
 
 import pytest
 
-from atalanta.apply.allowlist import Allowlist, classify_apply_url, host_of
-from atalanta.apply.hosts import FLOOR_HOSTS
-from atalanta.apply.navigation import NavigationGuard
+from odyssean.apply.allowlist import Allowlist, classify_apply_url, host_of
+from odyssean.apply.hosts import FLOOR_HOSTS
+from odyssean.apply.navigation import NavigationGuard
 
 ALLOW = Allowlist(FLOOR_HOSTS)
 

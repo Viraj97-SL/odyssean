@@ -13,8 +13,8 @@ def test_base_import_has_no_playwright_or_langgraph() -> None:
     """NFR-6: importing the package and the CLI loads neither playwright nor langgraph."""
     code = (
         "import sys\n"
-        "import atalanta\n"
-        "import atalanta.cli\n"
+        "import odyssean\n"
+        "import odyssean.cli\n"
         "bad = sorted(m for m in sys.modules if m.split('.')[0] in {'playwright', 'langgraph'})\n"
         "print(bad)\n"
         "sys.exit(1 if bad else 0)\n"

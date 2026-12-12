@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from atalanta.apply.profile_dir import (
+from odyssean.apply.profile_dir import (
     DENIED_PERMISSIONS,
     ProfileFactory,
     ProfileRefused,
@@ -17,7 +17,7 @@ from atalanta.apply.profile_dir import (
 CRASH_SCRIPT = """
 import os, sys
 from pathlib import Path
-from atalanta.apply.profile_dir import ProfileFactory
+from odyssean.apply.profile_dir import ProfileFactory
 profile = ProfileFactory(Path(sys.argv[1])).create("jobs.lever.co")
 (profile.path / "Default" / "Cookies").write_text("session=abc")
 print(profile.path, flush=True)
@@ -33,7 +33,7 @@ def test_profile_is_fresh_per_run_and_has_only_seed_files(tmp_path: Path) -> Non
         files = sorted(
             p.relative_to(one.path).as_posix() for p in one.path.rglob("*") if p.is_file()
         )
-        assert files == [".atalanta-profile", ".atalanta-profile.lock", "Default/Preferences"]
+        assert files == [".odyssean-profile", ".odyssean-profile.lock", "Default/Preferences"]
         assert not list((one.path).glob("**/Cookies*"))
         assert not list((one.path).glob("Extensions*"))
 
@@ -115,7 +115,7 @@ def test_sweep_ignores_foreign_directories(tmp_path: Path) -> None:
     (foreign / "keep.txt").write_text("precious")
     other = tmp_path / "documents"
     other.mkdir()
-    (other / ".atalanta-profile").write_text("")
+    (other / ".odyssean-profile").write_text("")
     ProfileFactory(tmp_path).sweep_stale()
     assert (foreign / "keep.txt").is_file()
     assert other.is_dir()
@@ -146,7 +146,7 @@ def test_profile_records_its_single_host(tmp_path: Path) -> None:
     with ProfileFactory(tmp_path).create("Jobs.Lever.co") as profile:
         assert profile.host == "jobs.lever.co"
         assert (
-            json.loads((profile.path / ".atalanta-profile").read_text())["host"] == "jobs.lever.co"
+            json.loads((profile.path / ".odyssean-profile").read_text())["host"] == "jobs.lever.co"
         )
         assert profile.permits_host("jobs.lever.co")
         assert not profile.permits_host("boards.greenhouse.io")

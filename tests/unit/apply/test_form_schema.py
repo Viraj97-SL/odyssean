@@ -6,21 +6,21 @@ from pathlib import Path
 import httpx
 import pytest
 
-from atalanta.apply.http import make_apply_http_client
-from atalanta.apply.models import FormSchema
-from atalanta.apply.readonly import SubmitApiForbidden
-from atalanta.apply.schema.dom_snapshot import Kind as DomKind
-from atalanta.apply.schema.dom_snapshot import LogicalField
-from atalanta.apply.schema.greenhouse_api import (
+from odyssean.apply.http import make_apply_http_client
+from odyssean.apply.models import FormSchema
+from odyssean.apply.readonly import SubmitApiForbidden
+from odyssean.apply.schema.dom_snapshot import Kind as DomKind
+from odyssean.apply.schema.dom_snapshot import LogicalField
+from odyssean.apply.schema.greenhouse_api import (
     JobClosed,
     fetch_greenhouse_schema,
     greenhouse_source_client,
     parse_questions,
     questions_url,
 )
-from atalanta.apply.schema.merge import SCHEMA_MISMATCH, merge_schemas
-from atalanta.connectors.http.client import SourceClient
-from atalanta.domain.errors import ParseError, PolicyViolation, SourceUnavailable
+from odyssean.apply.schema.merge import SCHEMA_MISMATCH, merge_schemas
+from odyssean.connectors.http.client import SourceClient
+from odyssean.domain.errors import ParseError, PolicyViolation, SourceUnavailable
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "apply" / "greenhouse" / "api"
 
@@ -55,7 +55,7 @@ async def test_greenhouse_questions_get_via_shared_client() -> None:
     assert request.url.host == "boards-api.greenhouse.io"
     assert request.url.path == "/v1/boards/northwind/jobs/4000001"
     assert request.url.params["questions"] == "true"
-    assert request.headers["user-agent"].startswith("atalanta/")
+    assert request.headers["user-agent"].startswith("odyssean/")
     assert [f.field_id for f in schema.fields][:3] == ["first_name", "last_name", "email"]
     assert {f.source for f in schema.fields} == {"api"}
 

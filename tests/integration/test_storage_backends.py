@@ -1,7 +1,7 @@
 """FR-29, NFR-6 (AC-29): one storage suite, two backends (SQLite always, PostgreSQL on request).
 
 The storage test modules take the parametrised `db_engine` fixture from `tests/conftest.py`, so
-every one of their tests runs on SQLite and, when ATALANTA_TEST_POSTGRES_URL is set, on a throwaway
+every one of their tests runs on SQLite and, when ODYSSEAN_TEST_POSTGRES_URL is set, on a throwaway
 schema of that PostgreSQL database. Without the variable the PostgreSQL legs are reported as
 skipped. CI sets it from a service container.
 """
@@ -13,10 +13,10 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import text
 
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import POSTGRES_DRIVER, create_db_engine
+from odyssean.config.settings import Settings
+from odyssean.storage.engine import POSTGRES_DRIVER, create_db_engine
 
-POSTGRES_URL_ENV = "ATALANTA_TEST_POSTGRES_URL"  # same name as tests/conftest.py
+POSTGRES_URL_ENV = "ODYSSEAN_TEST_POSTGRES_URL"  # same name as tests/conftest.py
 HERE = Path(__file__).resolve().parent
 SUITE_MODULES = (
     HERE / "test_layers.py",

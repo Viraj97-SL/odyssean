@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from atalanta.metrics.perf import (
+from odyssean.metrics.perf import (
     REFERENCE_BUDGET_SECONDS,
     REFERENCE_JOBS,
     SNAPSHOT_JOBS,
@@ -21,7 +21,7 @@ from atalanta.metrics.perf import (
     reprocess_budget_seconds,
     synthetic_rows,
 )
-from atalanta.metrics.replay import Clock
+from odyssean.metrics.replay import Clock
 
 SMOKE_JOBS = 300
 

@@ -15,12 +15,12 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
-from atalanta.snapshot.aggregates import build_snapshot_data
-from atalanta.snapshot.attribution import build_notes
-from atalanta.snapshot.params import SnapshotParams
-from atalanta.snapshot.publish import PublishLimits, publish
-from atalanta.snapshot.rows import PostingRow
+from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
+from odyssean.snapshot.aggregates import build_snapshot_data
+from odyssean.snapshot.attribution import build_notes
+from odyssean.snapshot.params import SnapshotParams
+from odyssean.snapshot.publish import PublishLimits, publish
+from odyssean.snapshot.rows import PostingRow
 
 WEEK = "2026-W50"
 SEED = 20261212

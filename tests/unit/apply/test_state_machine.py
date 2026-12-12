@@ -8,7 +8,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from sqlalchemy import Engine, create_engine, select, update
 
-from atalanta.apply.flow.machine import (
+from odyssean.apply.flow.machine import (
     RESUMABLE_STATES,
     TERMINAL_STATES,
     TRANSITIONS,
@@ -17,8 +17,8 @@ from atalanta.apply.flow.machine import (
     StateMachine,
     is_legal,
 )
-from atalanta.apply.store.migrate import upgrade_apply_store
-from atalanta.apply.store.tables import application_events, applications
+from odyssean.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.store.tables import application_events, applications
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 APP = "app-1"

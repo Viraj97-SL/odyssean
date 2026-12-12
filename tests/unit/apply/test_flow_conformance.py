@@ -7,10 +7,10 @@ import pytest
 from flow_conformance import FlowConformance
 from sqlalchemy import Engine, create_engine
 
-from atalanta.apply.audit import AuditLog
-from atalanta.apply.flow.handwritten import HandWrittenFlow
-from atalanta.apply.flow.protocol import ApplyFlow
-from atalanta.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.audit import AuditLog
+from odyssean.apply.flow.handwritten import HandWrittenFlow
+from odyssean.apply.flow.protocol import ApplyFlow
+from odyssean.apply.store.migrate import upgrade_apply_store
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 

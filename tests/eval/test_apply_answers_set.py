@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from atalanta.metrics.golden import GoldenItem, find_golden_sets, scan_directory
+from odyssean.metrics.golden import GoldenItem, find_golden_sets, scan_directory
 
 SET_DIR = Path(__file__).resolve().parents[2] / "docs" / "evals" / "apply_answers"
 MIN_QUESTIONS = 50

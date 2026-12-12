@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from atalanta.apply.allowlist import Allowlist
-from atalanta.apply.guard import (
+from odyssean.apply.allowlist import Allowlist
+from odyssean.apply.guard import (
     ALLOWED_VERBS,
     DEFAULT_SUBMIT_LABELS,
     Action,
@@ -15,7 +15,7 @@ from atalanta.apply.guard import (
     ElementInfo,
     ScriptRejected,
 )
-from atalanta.apply.hosts import FLOOR_HOSTS
+from odyssean.apply.hosts import FLOOR_HOSTS
 
 SPEC_VERBS = {
     "navigate",
@@ -27,7 +27,7 @@ SPEC_VERBS = {
     "upload_file",
     "scroll",
 }
-APPLY_SRC = Path(__file__).resolve().parents[3] / "src" / "atalanta" / "apply"
+APPLY_SRC = Path(__file__).resolve().parents[3] / "src" / "odyssean" / "apply"
 
 
 def guard(**kwargs: object) -> ActionGuard:

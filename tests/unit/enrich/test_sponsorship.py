@@ -3,15 +3,15 @@
 import pytest
 from sqlalchemy import Engine
 
-from atalanta.connectors.sponsor_register import SponsorRow, replace_register
-from atalanta.enrich.sponsorship import (
+from odyssean.connectors.sponsor_register import SponsorRow, replace_register
+from odyssean.enrich.sponsorship import (
     SponsorIndex,
     load_sponsor_index,
     match_sponsor,
     text_sponsorship,
 )
-from atalanta.normalise.company import normalise_company
-from atalanta.storage.tables import metadata
+from odyssean.normalise.company import normalise_company
+from odyssean.storage.tables import metadata
 from pipeline_fakes import NOW
 
 

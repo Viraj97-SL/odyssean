@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from atalanta.llm.accounting import BudgetedLLM, LLMBudget
-from atalanta.llm.protocol import LLMResponse
-from atalanta.metrics.golden import MANIFEST_NAME, GoldenItem, GoldenManifest
-from atalanta.metrics.labelling import LabelCache
-from atalanta.metrics.silver_inputs import pair_inputs, silver_postings
-from atalanta.metrics.silver_run import run_stage
-from atalanta.metrics.silver_stages import _salary
+from odyssean.llm.accounting import BudgetedLLM, LLMBudget
+from odyssean.llm.protocol import LLMResponse
+from odyssean.metrics.golden import MANIFEST_NAME, GoldenItem, GoldenManifest
+from odyssean.metrics.labelling import LabelCache
+from odyssean.metrics.silver_inputs import pair_inputs, silver_postings
+from odyssean.metrics.silver_run import run_stage
+from odyssean.metrics.silver_stages import _salary
 
 Responder = Callable[[str], str]
 

@@ -13,11 +13,11 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from atalanta.config.settings import LLMSettings
-from atalanta.llm.adapters import openai as openai_adapter
-from atalanta.llm.adapters.pricing import Pricing
-from atalanta.llm.factory import build_llm_client
-from atalanta.llm.protocol import (
+from odyssean.config.settings import LLMSettings
+from odyssean.llm.adapters import openai as openai_adapter
+from odyssean.llm.adapters.pricing import Pricing
+from odyssean.llm.factory import build_llm_client
+from odyssean.llm.protocol import (
     LLMClient,
     LLMProviderError,
     LLMResponseError,
@@ -156,7 +156,7 @@ def test_api_key_is_not_in_repr() -> None:
 
 def _gemini_module() -> Any:
     pytest.importorskip("google.genai")
-    from atalanta.llm.adapters import gemini
+    from odyssean.llm.adapters import gemini
 
     return gemini
 

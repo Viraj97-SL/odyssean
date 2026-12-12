@@ -4,7 +4,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.snapshot.suppression import (
+from odyssean.snapshot.suppression import (
     DEFAULT_MIN_CELL,
     SUPPRESSED,
     MinCellError,

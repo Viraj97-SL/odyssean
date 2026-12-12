@@ -9,5 +9,5 @@ by reading the item (`label_quality: synthetic_known`, `provenance: synthetic`).
 
 One posting per line: `input` has `title`, `company`, `location`, `description`; `labels` has `role_family`, `seniority`, `work_model`, `salary_min_gbp_year`, `salary_max_gbp_year` and `offers_sponsorship` (true, false or null for silent). Every combination is covered at least twice.
 
-Regenerate or check with `python -m atalanta.metrics.sanity [--check]`. The committed files must
+Regenerate or check with `python -m odyssean.metrics.sanity [--check]`. The committed files must
 equal the generator's output (`tests/eval/test_sanity_subsets_known_truth.py`).

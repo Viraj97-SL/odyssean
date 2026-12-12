@@ -6,12 +6,12 @@ from pathlib import Path
 
 import httpx
 
-from atalanta.connectors.ats.workable import WorkableConnector
-from atalanta.connectors.base import Connector, FetchContext
-from atalanta.connectors.http.client import HttpClient
-from atalanta.connectors.registry import SourceRegistry, SourceState
-from atalanta.domain.employer import Employer, make_employer_id
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.ats.workable import WorkableConnector
+from odyssean.connectors.base import Connector, FetchContext
+from odyssean.connectors.http.client import HttpClient
+from odyssean.connectors.registry import SourceRegistry, SourceState
+from odyssean.domain.employer import Employer, make_employer_id
+from odyssean.domain.raw import RawPosting
 
 FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "ats" / "workable"
 PAYLOAD = (FIXTURE / "widget_account.json").read_text(encoding="utf-8")

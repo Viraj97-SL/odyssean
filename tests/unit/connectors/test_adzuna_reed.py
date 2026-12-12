@@ -11,19 +11,19 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from atalanta.config.settings import Settings, redacted_config
-from atalanta.connectors.adzuna import AdzunaConnector
-from atalanta.connectors.base import FetchContext
-from atalanta.connectors.catalogue import default_registry
-from atalanta.connectors.http.client import HttpClient
-from atalanta.connectors.opt_in import register_opt_in_connectors
-from atalanta.connectors.reed import ReedConnector
-from atalanta.connectors.registry import SourceState
-from atalanta.connectors.search_api import ROLE_FAMILY_QUERIES, SearchApiConnector
-from atalanta.domain.errors import ParseError, PolicyViolation, SourceUnavailable
-from atalanta.domain.job import RoleFamily
-from atalanta.domain.policy import Publication, SourceTier
-from atalanta.domain.raw import RawPosting
+from odyssean.config.settings import Settings, redacted_config
+from odyssean.connectors.adzuna import AdzunaConnector
+from odyssean.connectors.base import FetchContext
+from odyssean.connectors.catalogue import default_registry
+from odyssean.connectors.http.client import HttpClient
+from odyssean.connectors.opt_in import register_opt_in_connectors
+from odyssean.connectors.reed import ReedConnector
+from odyssean.connectors.registry import SourceState
+from odyssean.connectors.search_api import ROLE_FAMILY_QUERIES, SearchApiConnector
+from odyssean.domain.errors import ParseError, PolicyViolation, SourceUnavailable
+from odyssean.domain.job import RoleFamily
+from odyssean.domain.policy import Publication, SourceTier
+from odyssean.domain.raw import RawPosting
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "aggregators"
 ADZUNA_PAGE = json.loads((FIXTURES / "adzuna" / "search_page1.json").read_text(encoding="utf-8"))
@@ -117,9 +117,9 @@ def test_registry_shows_needs_credentials_until_keys_are_set() -> None:
     keyless.enable("adzuna")
     assert keyless.state("adzuna") is SourceState.NEEDS_CREDENTIALS
     environ = {
-        "ATALANTA_SOURCES_ADZUNA_APP_ID": "a",
-        "ATALANTA_SOURCES_ADZUNA_APP_KEY": "b",
-        "ATALANTA_SOURCES_REED_API_KEY": "c",
+        "ODYSSEAN_SOURCES_ADZUNA_APP_ID": "a",
+        "ODYSSEAN_SOURCES_ADZUNA_APP_KEY": "b",
+        "ODYSSEAN_SOURCES_REED_API_KEY": "c",
     }
     keyed = default_registry(environ=environ, enabled=["adzuna", "reed"])
     register_opt_in_connectors(keyed, Settings(_env_file=None))

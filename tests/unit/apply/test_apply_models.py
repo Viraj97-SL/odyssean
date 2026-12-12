@@ -3,7 +3,7 @@
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from atalanta.apply.models import (
+from odyssean.apply.models import (
     SCHEMA_VERSION,
     ApplicationPlan,
     Citation,

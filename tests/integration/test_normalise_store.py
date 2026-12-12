@@ -6,9 +6,9 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, func, insert, select
 
-from atalanta.domain.raw import RawPosting
-from atalanta.normalise import store
-from atalanta.storage.tables import job, metadata, raw_posting, reject, run
+from odyssean.domain.raw import RawPosting
+from odyssean.normalise import store
+from odyssean.storage.tables import job, metadata, raw_posting, reject, run
 
 NOW = datetime(2026, 12, 12, 9, 30, tzinfo=UTC)
 PLANTED = ["jane.doe@talent.example", "07700 900123", "Jane Doe", "linkedin.com/in/jane-doe-1234"]
@@ -120,7 +120,7 @@ def test_nothing_is_written_if_the_strip_fails(
     engine: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """FR-15: a failing strip aborts before the first write; the transaction leaves no rows."""
-    from atalanta.normalise import pipeline
+    from odyssean.normalise import pipeline
 
     def boom(_: RawPosting) -> Any:
         raise RuntimeError("strip failed")

@@ -2,9 +2,9 @@
 
 import pytest
 
-from atalanta.domain.errors import (
-    AtalantaError,
+from odyssean.domain.errors import (
     ConnectorError,
+    OdysseanError,
     ParseError,
     PolicyViolation,
     RateLimited,
@@ -15,8 +15,8 @@ ALL_ERRORS = [SourceUnavailable, RateLimited, PolicyViolation, ParseError]
 
 
 def test_error_hierarchy() -> None:
-    """Every typed error is a ConnectorError and an AtalantaError; none is a bare Exception."""
-    assert issubclass(ConnectorError, AtalantaError)
+    """Every typed error is a ConnectorError and an OdysseanError; none is a bare Exception."""
+    assert issubclass(ConnectorError, OdysseanError)
     for error_type in ALL_ERRORS:
         assert issubclass(error_type, ConnectorError)
     assert len({*ALL_ERRORS}) == 4

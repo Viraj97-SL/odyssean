@@ -14,13 +14,13 @@ from typing import Any
 
 import pytest
 
-from atalanta.enrich.role_family import classify_role_family
-from atalanta.enrich.salary import extract_salary
-from atalanta.enrich.seniority import classify_seniority
-from atalanta.enrich.skills import extract_skills
-from atalanta.enrich.work_model import derive_work_model
-from atalanta.metrics.golden import GoldenItem, LabelQuality, Provenance, Split, scan_directory
-from atalanta.metrics.sanity import (
+from odyssean.enrich.role_family import classify_role_family
+from odyssean.enrich.salary import extract_salary
+from odyssean.enrich.seniority import classify_seniority
+from odyssean.enrich.skills import extract_skills
+from odyssean.enrich.work_model import derive_work_model
+from odyssean.metrics.golden import GoldenItem, LabelQuality, Provenance, Split, scan_directory
+from odyssean.metrics.sanity import (
     SANITY_FILES,
     attribute_items,
     differing_files,
@@ -29,7 +29,7 @@ from atalanta.metrics.sanity import (
     render_jsonl,
     write_all,
 )
-from atalanta.normalise.company import normalise_company
+from odyssean.normalise.company import normalise_company
 
 EVALS_DIR = Path(__file__).resolve().parents[2] / "docs" / "evals"
 MAX_ITEMS_PER_FILE = 30  # small enough to verify by hand

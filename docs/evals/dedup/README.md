@@ -9,5 +9,5 @@ by reading the item (`label_quality: synthetic_known`, `provenance: synthetic`).
 
 One pair per line: `input.a` and `input.b` are postings; `labels.is_duplicate` is true when both have the same employer, role, seniority and city (a repost, a company-suffix change, a cross-board copy) and false when exactly one of those differs; `labels.construction` names the rule used.
 
-Regenerate or check with `python -m atalanta.metrics.sanity [--check]`. The committed files must
+Regenerate or check with `python -m odyssean.metrics.sanity [--check]`. The committed files must
 equal the generator's output (`tests/eval/test_sanity_subsets_known_truth.py`).

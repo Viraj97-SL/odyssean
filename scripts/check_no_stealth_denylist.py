@@ -3,7 +3,7 @@
 Checks `uv.lock`, `pyproject.toml` and, by AST, the Python source under `src/` and `scripts/`.
 Strings in docstrings and comments are ignored; code identifiers, keyword arguments and string
 constants are not. Browser-launch rules (user agent, proxy, init scripts, custom executables)
-apply to `src/atalanta/apply/` only, because the HTTP client legitimately sets an identifying
+apply to `src/odyssean/apply/` only, because the HTTP client legitimately sets an identifying
 User-Agent. Stdlib only; this file is the one place the banned names may appear.
 """
 
@@ -18,7 +18,7 @@ from typing import Any, Final
 
 ROOT: Final = Path(__file__).resolve().parents[1]
 SELF: Final = Path(__file__).resolve()
-APPLY_DIR: Final = ("src", "atalanta", "apply")
+APPLY_DIR: Final = ("src", "odyssean", "apply")
 
 BANNED_PACKAGES: Final = frozenset(
     {

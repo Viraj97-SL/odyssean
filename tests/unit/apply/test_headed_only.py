@@ -2,9 +2,9 @@
 
 import pytest
 
-from atalanta.apply.allowlist import Allowlist
-from atalanta.apply.hosts import FLOOR_HOSTS
-from atalanta.apply.launch import HeadlessRefused, LaunchRefused, build_launch_spec
+from odyssean.apply.allowlist import Allowlist
+from odyssean.apply.hosts import FLOOR_HOSTS
+from odyssean.apply.launch import HeadlessRefused, LaunchRefused, build_launch_spec
 
 REAL = Allowlist(FLOOR_HOSTS)
 HARNESS = Allowlist([], localhost_harness=True)

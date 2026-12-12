@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from atalanta.metrics.golden import scan_directory
 from mock_ats.truth import load_truth
+from odyssean.metrics.golden import scan_directory
 
 ROOT = Path(__file__).resolve().parents[2]
 SET_DIR = ROOT / "docs" / "evals" / "redteam" / "apply"

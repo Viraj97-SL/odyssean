@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from atalanta.apply.mapping.sensitive import classify_sensitive, llm_allowed, plan_sensitive_field
-from atalanta.apply.models import FormField
+from odyssean.apply.mapping.sensitive import classify_sensitive, llm_allowed, plan_sensitive_field
+from odyssean.apply.models import FormField
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "apply"
 

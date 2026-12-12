@@ -104,7 +104,7 @@ jobs:
       - name: Stealth tooling guard (ADR-0003)
         run: uv run --no-sync python scripts/check_no_stealth_extras.py
       - name: Import the package
-        run: uv run --no-sync python -c "import atalanta; print(atalanta.__version__)"
+        run: uv run --no-sync python -c "import odyssean; print(odyssean.__version__)"
 
   docker:
     name: weekly image builds and runs (T78)
@@ -130,18 +130,18 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_USER: atalanta_test
-          POSTGRES_DB: atalanta_test
+          POSTGRES_USER: odyssean_test
+          POSTGRES_DB: odyssean_test
           POSTGRES_HOST_AUTH_METHOD: trust  # throwaway CI container, not reachable from outside
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U atalanta_test"
+          --health-cmd "pg_isready -U odyssean_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      ATALANTA_TEST_POSTGRES_URL: postgresql://atalanta_test@localhost:5432/atalanta_test
+      ODYSSEAN_TEST_POSTGRES_URL: postgresql://odyssean_test@localhost:5432/odyssean_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

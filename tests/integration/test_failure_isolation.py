@@ -4,10 +4,10 @@ import httpx
 import pytest
 from sqlalchemy import Engine, func, select
 
-from atalanta.pipeline.runner import RunConfig, run_pipeline
-from atalanta.pipeline.stage import NormaliseStage, SourceStatus
-from atalanta.storage.runs import RunStatus
-from atalanta.storage.tables import job, metadata, source_status
+from odyssean.pipeline.runner import RunConfig, run_pipeline
+from odyssean.pipeline.stage import NormaliseStage, SourceStatus
+from odyssean.storage.runs import RunStatus
+from odyssean.storage.tables import job, metadata, source_status
 from pipeline_fakes import NOW, FakeConnector, make_http, make_registry
 
 

@@ -8,11 +8,11 @@ from typing import Any
 
 import httpx
 
-from atalanta.connectors.base import FetchContext
-from atalanta.connectors.http.client import HttpClient
-from atalanta.connectors.registry import SourceRegistry
-from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.base import FetchContext
+from odyssean.connectors.http.client import HttpClient
+from odyssean.connectors.registry import SourceRegistry
+from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
+from odyssean.domain.raw import RawPosting
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 REVIEWED = date(2026, 12, 1)

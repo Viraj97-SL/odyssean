@@ -5,13 +5,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import Connection, Engine, func, insert, select
 
-from atalanta.storage.runs import (
+from odyssean.storage.runs import (
     RunAlreadyActiveError,
     RunStatus,
     record_source_result,
     run_session,
 )
-from atalanta.storage.tables import metadata, raw_posting, run, run_lock, source_status
+from odyssean.storage.tables import metadata, raw_posting, run, run_lock, source_status
 
 T0 = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 

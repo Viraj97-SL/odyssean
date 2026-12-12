@@ -5,11 +5,11 @@ import sys
 import pytest
 from pydantic import SecretStr
 
-from atalanta.config.settings import LLMSettings, Settings
-from atalanta.llm.accounting import BudgetedLLM, LLMBudget
-from atalanta.llm.factory import build_llm_client
-from atalanta.llm.null import NullLLM
-from atalanta.llm.protocol import LLMClient, LLMDisabledError, LLMResponse, LLMUnavailableError
+from odyssean.config.settings import LLMSettings, Settings
+from odyssean.llm.accounting import BudgetedLLM, LLMBudget
+from odyssean.llm.factory import build_llm_client
+from odyssean.llm.null import NullLLM
+from odyssean.llm.protocol import LLMClient, LLMDisabledError, LLMResponse, LLMUnavailableError
 
 
 class FakeLLM:
@@ -83,12 +83,12 @@ def test_budget_rejects_negative_values() -> None:
 
 def test_no_cloud_adapter_default(monkeypatch: pytest.MonkeyPatch) -> None:
     """FR-47/D2: default settings select the null client and import no adapter."""
-    for name in [m for m in sys.modules if m.startswith("atalanta.llm.adapters")]:
+    for name in [m for m in sys.modules if m.startswith("odyssean.llm.adapters")]:
         monkeypatch.delitem(sys.modules, name)  # other tests may have imported adapters already
     client = build_llm_client(Settings(_env_file=None).llm)
     assert isinstance(client, NullLLM)
     assert not client.enabled
-    assert not [m for m in sys.modules if m.startswith("atalanta.llm.adapters")]
+    assert not [m for m in sys.modules if m.startswith("odyssean.llm.adapters")]
 
 
 def test_cloud_provider_requires_a_key() -> None:
@@ -98,7 +98,7 @@ def test_cloud_provider_requires_a_key() -> None:
 
 def test_cloud_provider_without_adapter_is_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
     """Adapters ship as extras (T72); when one is missing the factory says so, never nulls."""
-    monkeypatch.setitem(sys.modules, "atalanta.llm.adapters.openai", None)  # import raises
+    monkeypatch.setitem(sys.modules, "odyssean.llm.adapters.openai", None)  # import raises
     with pytest.raises(LLMUnavailableError, match="adapter"):
         build_llm_client(LLMSettings(provider="openai", api_key=SecretStr("k")))
 
@@ -113,6 +113,6 @@ def test_factory_uses_installed_adapter(monkeypatch: pytest.MonkeyPatch) -> None
     import types
 
     fake_module = types.SimpleNamespace(build=lambda _settings: FakeLLM())
-    monkeypatch.setitem(sys.modules, "atalanta.llm.adapters.gemini", fake_module)
+    monkeypatch.setitem(sys.modules, "odyssean.llm.adapters.gemini", fake_module)
     client = build_llm_client(LLMSettings(provider="gemini", api_key=SecretStr("k")))
     assert client.name == "fake"

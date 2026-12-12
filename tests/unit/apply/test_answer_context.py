@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from atalanta.apply.answers.context import (
+from odyssean.apply.answers.context import (
     FENCE_CLOSE,
     FENCE_OPEN,
     MAX_JOB_EXCERPT_CHARS,

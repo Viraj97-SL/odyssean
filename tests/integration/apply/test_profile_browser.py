@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from atalanta.apply.allowlist import Allowlist
-from atalanta.apply.launch import build_launch_spec
-from atalanta.apply.profile_dir import ProfileFactory, blocked_content_settings
+from odyssean.apply.allowlist import Allowlist
+from odyssean.apply.launch import build_launch_spec
+from odyssean.apply.profile_dir import ProfileFactory, blocked_content_settings
 
 playwright_api = pytest.importorskip("playwright.sync_api")
 

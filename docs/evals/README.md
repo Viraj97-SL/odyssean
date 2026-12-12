@@ -1,7 +1,7 @@
 # Golden sets (docs/evals)
 
 Format for the evaluation sets read by the metrics harness (FR-35). The checks live in
-`src/atalanta/metrics/golden.py` and run in `tests/eval/test_golden_set_hygiene.py`.
+`src/odyssean/metrics/golden.py` and run in `tests/eval/test_golden_set_hygiene.py`.
 
 All sets here are **silver (AI-labelled)**: two different LLMs label independently and a third
 adjudicates (decision D4). Nothing is human-labelled, and reports say "vs silver labels". The
@@ -43,6 +43,6 @@ below 0.6. Never tune prompts or thresholds on the `held_out` split.
 
 ## Sanity subsets
 
-`python -m atalanta.metrics.sanity` regenerates the synthetic sanity files (`attributes/`,
+`python -m odyssean.metrics.sanity` regenerates the synthetic sanity files (`attributes/`,
 `skills/` and `dedup/`) from structured specs; `--check` fails if the committed files differ. Each
 stage folder's README says what its items and labels are.

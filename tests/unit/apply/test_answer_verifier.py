@@ -5,9 +5,9 @@ import string
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.apply.answers.context import AnswerContext, ContextSnippet
-from atalanta.apply.answers.verify import COMMON_WORDS, unsupported_claims, verify_answer
-from atalanta.apply.models import ProfileFieldCitation, ProposedAnswer
+from odyssean.apply.answers.context import AnswerContext, ContextSnippet
+from odyssean.apply.answers.verify import COMMON_WORDS, unsupported_claims, verify_answer
+from odyssean.apply.models import ProfileFieldCitation, ProposedAnswer
 
 CONTEXT = AnswerContext(
     (

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from atalanta.config.settings import (
+from odyssean.config.settings import (
     REDACTED,
     Settings,
     env_var_names,
@@ -22,7 +22,7 @@ SECRET = "s3cret-value-123"
 def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
     import os
 
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
 
 
@@ -42,11 +42,11 @@ def test_defaults_are_safe() -> None:
 
 
 def test_env_prefix_and_nested_names(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Nested keys use one underscore: ATALANTA_SNAPSHOT_USE, ATALANTA_LLM_MAX_CALLS_PER_RUN."""
-    monkeypatch.setenv("ATALANTA_SNAPSHOT_USE", "noncommercial")
-    monkeypatch.setenv("ATALANTA_LLM_MAX_CALLS_PER_RUN", "5")
-    monkeypatch.setenv("ATALANTA_DATA_DIR", "somewhere")
-    monkeypatch.setenv("ATALANTA_FEATURES_CV_TAILORING", "true")
+    """Nested keys use one underscore: ODYSSEAN_SNAPSHOT_USE, ODYSSEAN_LLM_MAX_CALLS_PER_RUN."""
+    monkeypatch.setenv("ODYSSEAN_SNAPSHOT_USE", "noncommercial")
+    monkeypatch.setenv("ODYSSEAN_LLM_MAX_CALLS_PER_RUN", "5")
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", "somewhere")
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_TAILORING", "true")
     s = _settings()
     assert s.snapshot.use == "noncommercial"
     assert s.llm.max_calls_per_run == 5
@@ -55,22 +55,22 @@ def test_env_prefix_and_nested_names(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_invalid_snapshot_use_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ATALANTA_SNAPSHOT_USE", "whatever")
+    monkeypatch.setenv("ODYSSEAN_SNAPSHOT_USE", "whatever")
     with pytest.raises(ValidationError):
         _settings()
 
 
 def test_min_cell_cannot_go_below_20_in_config(monkeypatch: pytest.MonkeyPatch) -> None:
     """FR-38: lowering below 20 needs the CLI override, never plain config."""
-    monkeypatch.setenv("ATALANTA_SNAPSHOT_MIN_CELL", "5")
+    monkeypatch.setenv("ODYSSEAN_SNAPSHOT_MIN_CELL", "5")
     with pytest.raises(ValidationError):
         _settings()
 
 
 def test_redaction(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-46: a secret value appears as *** in the effective config, never in clear."""
-    monkeypatch.setenv("ATALANTA_LLM_API_KEY", SECRET)
-    monkeypatch.setenv("ATALANTA_DATABASE_URL", f"postgresql://u:{SECRET}@h/db")
+    monkeypatch.setenv("ODYSSEAN_LLM_API_KEY", SECRET)
+    monkeypatch.setenv("ODYSSEAN_DATABASE_URL", f"postgresql://u:{SECRET}@h/db")
     s = _settings()
     dumped = redacted_config(s)
     assert dumped["llm"]["api_key"] == REDACTED
@@ -90,7 +90,7 @@ def test_env_example_complete() -> None:
     documented = {
         line.lstrip("# ").split("=", 1)[0].strip()
         for line in text.splitlines()
-        if line.lstrip("# ").startswith("ATALANTA_") and "=" in line
+        if line.lstrip("# ").startswith("ODYSSEAN_") and "=" in line
     }
     assert documented == set(env_var_names(Settings))
 
@@ -98,13 +98,13 @@ def test_env_example_complete() -> None:
 def test_env_example_has_no_real_secrets() -> None:
     for raw in ENV_EXAMPLE.read_text(encoding="utf-8").splitlines():
         line = raw.lstrip("# ")
-        if line.startswith("ATALANTA_") and ("KEY" in line or "PASSWORD" in line or "URL" in line):
+        if line.startswith("ODYSSEAN_") and ("KEY" in line or "PASSWORD" in line or "URL" in line):
             value = line.split("=", 1)[-1].strip()
             assert value == "" or "example" in value or "changeme" in value
 
 
 def test_load_settings_reads_process_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    from atalanta.config.settings import load_settings
+    from odyssean.config.settings import load_settings
 
-    monkeypatch.setenv("ATALANTA_LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv("ODYSSEAN_LOG_LEVEL", "DEBUG")
     assert load_settings().log_level == "DEBUG"

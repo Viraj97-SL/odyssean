@@ -15,9 +15,9 @@ import pytest
 import respx
 from pydantic import SecretStr, ValidationError
 
-from atalanta.config.settings import EmailSettings, Settings
-from atalanta.delivery import Attachment, OutgoingEmail, mask_address, send_email
-from atalanta.domain.errors import ConfigurationError
+from odyssean.config.settings import EmailSettings, Settings
+from odyssean.delivery import Attachment, OutgoingEmail, mask_address, send_email
+from odyssean.domain.errors import ConfigurationError
 
 PNG = b"\x89PNG\r\n\x1a\nfake-chart-bytes"
 RECIPIENT = "reader.one@example.org"
@@ -255,7 +255,7 @@ def test_dry_run_override_argument_wins() -> None:
 
 
 def test_secrets_are_redacted_in_settings_display() -> None:
-    from atalanta.config.settings import render_config
+    from odyssean.config.settings import render_config
 
     shown = render_config(Settings(_env_file=None, email=_smtp_config()))
     assert PASSWORD not in shown
