@@ -117,3 +117,20 @@ def split_sections(text: str) -> SplitResult:
         start, end = _trim(text, heading.body_start, stop)
         sections.append(Section(heading.kind, heading.text, start, end))
     return SplitResult(_trim(text, 0, first), tuple(sections), tuple(dropped))
+
+
+def referee_ranges(text: str) -> list[tuple[int, int]]:
+    """Character ranges (heading line start to the next heading or the end) of referee sections.
+
+    The redactor removes these whole: a referee's name and contact details are third-party data
+    (FR-8). Split and drop logic above uses the same headings, so the two always agree.
+    """
+    headings = _headings(text)
+    ranges: list[tuple[int, int]] = []
+    for index, heading in enumerate(headings):
+        if heading.kind != "referees":
+            continue
+        stop = headings[index + 1].line_start if index + 1 < len(headings) else len(text)
+        start, end = _trim(text, heading.line_start, stop)
+        ranges.append((start, end))
+    return ranges

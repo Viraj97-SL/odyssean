@@ -14,6 +14,7 @@ from typing import Final
 
 from odyssean.domain.job import Job
 from odyssean.profile.models import ScoringView
+from odyssean.profile.scoring_view import scoring_stage
 
 MAX_EXCERPT_CHARS: Final = 1_500
 MAX_CV_CHARS: Final = 6_000
@@ -74,6 +75,7 @@ def _cv_lines(view: ScoringView) -> list[str]:
     return lines
 
 
+@scoring_stage
 def cv_text(view: ScoringView) -> CvText:
     """Summary, roles, skills and education from the redacted view, capped at `MAX_CV_CHARS`."""
     kept: list[str] = []

@@ -118,6 +118,10 @@ ignore_missing_imports = true  # reportlab ships no type stubs; dev-only synthet
 module = ["pypdfium2", "pypdfium2.*"]
 ignore_missing_imports = true  # no py.typed marker; used only for the PDF page count (C15)
 
+[[tool.mypy.overrides]]
+module = ["gliner", "gliner.*"]
+ignore_missing_imports = true  # optional `cv` extra, imported lazily; not installed in light envs
+
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
