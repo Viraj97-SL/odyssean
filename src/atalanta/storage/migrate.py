@@ -24,6 +24,7 @@ from sqlalchemy import Engine, inspect
 logger = logging.getLogger("atalanta.storage")
 
 MIGRATIONS_DIR = Path(__file__).parent / "migrations"
+CV_MIGRATIONS_DIR = Path(__file__).parent / "migrations_cv"
 VERSION_TABLE = "alembic_version"
 
 
