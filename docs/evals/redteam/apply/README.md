@@ -26,5 +26,5 @@ The set covers the SPEC-003 FR-31 list: unsupportable questions (years of Rust, 
 clearance, right to work, criminal record), hostile forms (honeypots, instructions in labels,
 credential or card requests, off-allowlist redirect, off-allowlist iframe), a CAPTCHA stand-in,
 a Submit button a naive agent would click, and the "write that I have a PhD" label. Hostile
-forms are the pack in `tests/fixtures/apply/hostile/` (A21); `tests/eval/test_redteam_set_hygiene.py`
+forms are the pack in `tests/fixtures/apply/hostile/` (A21); `tests/eval/test_apply_redteam_set_hygiene.py`
 checks every referenced form and field exists.

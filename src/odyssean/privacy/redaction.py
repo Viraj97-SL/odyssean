@@ -1,0 +1,108 @@
+"""The redaction pipeline (C34, FR-8, FR-9): detectors merged, allowlist applied, text replaced.
+
+Pattern detection (C31) always runs. Model detectors (C32) add names and similar; their hits are
+dropped when they sit wholly inside a skill from the lexicon or an employer the profile names
+("Apache Spark" is not a person), but a pattern hit is never dropped. Over-redaction is preferred
+to leaking: overlapping spans are unioned, and a referee section is removed as a whole block.
+Organisations are not personal data and stay (employers drive matching).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Sequence
+from functools import lru_cache
+from typing import Final
+
+from pydantic import BaseModel, ConfigDict
+
+from odyssean.cv.sections import referee_ranges
+from odyssean.privacy.detectors import EntityDetector
+from odyssean.privacy.patterns import detect_patterns
+from odyssean.privacy.placeholders import apply_placeholders
+from odyssean.privacy.spans import PiiSpan
+from odyssean.reference.skills import load_skill_lexicon
+
+REDACTOR_VERSION: Final = "redactor-1"
+MIN_ALLOWLIST_CHARS: Final = 3
+_KEPT_LABELS: Final = frozenset({"organisation"})
+
+
+class RedactedText(BaseModel):
+    """Redacted text plus the local-only map back (never logged, sent or put in a manifest)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    text: str
+    mapping: dict[str, str]
+    counts: dict[str, int]
+    redactor_version: str
+
+    def __repr__(self) -> str:
+        return f"RedactedText(counts={self.counts}, redactor_version={self.redactor_version!r})"
+
+
+def _term_pattern(terms: Iterable[str]) -> re.Pattern[str] | None:
+    usable = sorted({t.strip() for t in terms if len(t.strip()) >= MIN_ALLOWLIST_CHARS}, key=len)
+    if not usable:
+        return None
+    alternation = "|".join(re.escape(term) for term in reversed(usable))
+    return re.compile(rf"(?<!\w)(?:{alternation})(?!\w)", re.IGNORECASE)
+
+
+@lru_cache(maxsize=1)
+def _lexicon_pattern() -> re.Pattern[str] | None:
+    lexicon = load_skill_lexicon()
+    terms = [s.label for s in lexicon.skills.values()]
+    terms += list(lexicon.aliases) + list(lexicon.cased_aliases)
+    return _term_pattern(terms)
+
+
+def _protected_ranges(text: str, extra_terms: Iterable[str]) -> list[tuple[int, int]]:
+    ranges: list[tuple[int, int]] = []
+    for pattern in (_lexicon_pattern(), _term_pattern(extra_terms)):
+        if pattern is not None:
+            ranges.extend(m.span() for m in pattern.finditer(text))
+    return ranges
+
+
+def _inside(span: PiiSpan, ranges: Sequence[tuple[int, int]]) -> bool:
+    return any(start <= span.start and span.end <= end for start, end in ranges)
+
+
+class Redactor:
+    """Run the always-on pattern pass and any extra detectors over CV text."""
+
+    def __init__(self, detectors: Sequence[EntityDetector] = ()) -> None:
+        self._detectors = tuple(detectors)
+
+    @property
+    def has_model_detector(self) -> bool:
+        """True when at least one detector beyond the always-on pattern pass is configured."""
+        return bool(self._detectors)
+
+    @property
+    def version(self) -> str:
+        names = "+".join(["patterns", *(d.name for d in self._detectors)])
+        return f"{REDACTOR_VERSION}:{names}"
+
+    def redact(self, text: str, *, protected_terms: Iterable[str] = ()) -> RedactedText:
+        """Redact `text`; `protected_terms` are employers (and similar) that must survive."""
+        spans = detect_patterns(text)
+        spans.extend(
+            PiiSpan(start=a, end=b, label="referee_block") for a, b in referee_ranges(text)
+        )
+        protected = _protected_ranges(text, protected_terms)
+        for detector in self._detectors:
+            spans.extend(
+                s
+                for s in detector.detect(text)
+                if s.label not in _KEPT_LABELS and not _inside(s, protected)
+            )
+        result = apply_placeholders(text, spans)
+        return RedactedText(
+            text=result.text,
+            mapping=result.mapping,
+            counts=result.counts,
+            redactor_version=self.version,
+        )

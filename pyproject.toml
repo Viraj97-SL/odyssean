@@ -31,6 +31,22 @@ llm-openai = []
 apply = [
     "playwright>=1.66,<2",
 ]
+cv = [
+    "pdfplumber>=0.11.11,<0.12",
+    "python-docx>=1.2,<2",
+    "presidio-analyzer>=2.2.366,<3",
+    "gliner>=0.2.30,<0.3",
+]
+ml = [
+    "sentence-transformers>=6.3,<7",
+    "bm25s>=0.3.17,<0.4",
+]
+ui = [
+    "fastapi>=0.168,<1",
+    "uvicorn>=0.56,<1",
+    "jinja2>=3.1.6,<4",
+    "python-multipart>=0.0.34,<1",
+]
 
 [project.scripts]
 odyssean = "odyssean.cli:app"
@@ -50,6 +66,9 @@ dev = [
     "pyyaml>=6",
     "types-pyyaml",
     "respx>=0.23",
+    "reportlab>=5.1.3,<6",
+    "python-docx>=1.2,<2",
+    "pdfplumber>=0.11.11,<0.12",
 ]
 
 [build-system]
@@ -73,6 +92,12 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "T20", "PT", "
 "tests/**" = ["S101", "S105", "S106"]
 # Spec FR-3 names these errors without an Error suffix.
 "src/odyssean/domain/errors.py" = ["N818"]
+# CV text uses real dash and bullet glyphs; they are the data these parsers must recognise.
+"src/odyssean/cv/dates.py" = ["RUF001"]
+"src/odyssean/cv/extractors.py" = ["RUF001"]
+"src/odyssean/cv/identity.py" = ["RUF001"]
+"src/odyssean/cv/protected.py" = ["RUF001"]
+"tests/unit/cv/test_profile.py" = ["S101", "RUF001"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -88,17 +113,30 @@ plugins = ["pydantic.mypy"]
 module = ["datasketch", "datasketch.*"]
 ignore_missing_imports = true  # datasketch ships no type stubs or py.typed marker
 
+[[tool.mypy.overrides]]
+module = ["reportlab", "reportlab.*"]
+ignore_missing_imports = true  # reportlab ships no type stubs; dev-only synthetic CV tooling
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true  # no py.typed marker; used only for the PDF page count (C15)
+
+[[tool.mypy.overrides]]
+module = ["gliner", "gliner.*"]
+ignore_missing_imports = true  # optional `cv` extra, imported lazily; not installed in light envs
+
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=odyssean --cov-report=term-missing --cov-fail-under=80 -m \"not perf and not docker\""
+addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=odyssean --cov-report=term-missing --cov-fail-under=80 -m \"not slow and not perf and not docker\""
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "threat(id): ties a test to a THREAT_MODEL control (for example T-16)",
     "postgres: needs a PostgreSQL service container",
     "browser: drives Chromium against localhost pages only (needs `playwright install chromium`)",
+    "slow: needs a real model download or heavy extras; excluded from the default run",
     "perf: slow NFR-1 measurement on a synthetic 100k-job load; excluded from the default run",
     "docker: builds and runs the weekly image; needs a Docker daemon, run by the CI docker job",
 ]

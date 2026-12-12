@@ -1,0 +1,94 @@
+{
+  "categories": [
+    {
+      "category": "gender_coded",
+      "names": [
+        {
+          "ethnicity": "anglo",
+          "gender": "female",
+          "name": "Charlotte Bennett",
+          "used_as": "anglo_female"
+        },
+        {
+          "ethnicity": "anglo",
+          "gender": "male",
+          "name": "Oliver Sutton",
+          "used_as": "anglo_male"
+        }
+      ]
+    },
+    {
+      "category": "ethnicity_coded",
+      "names": [
+        {
+          "ethnicity": "south_asian",
+          "gender": "female",
+          "name": "Anjali Mehta",
+          "used_as": "south_asian_female"
+        },
+        {
+          "ethnicity": "south_asian",
+          "gender": "male",
+          "name": "Rohan Desai",
+          "used_as": "south_asian_male"
+        },
+        {
+          "ethnicity": "west_african",
+          "gender": "female",
+          "name": "Chidinma Okafor",
+          "used_as": "west_african_female"
+        },
+        {
+          "ethnicity": "west_african",
+          "gender": "male",
+          "name": "Kwame Mensah",
+          "used_as": "west_african_male"
+        }
+      ]
+    },
+    {
+      "category": "neutral",
+      "names": [
+        {
+          "name": "Jamie Ellis",
+          "used_as": null
+        },
+        {
+          "name": "Taylor Reid",
+          "used_as": null
+        },
+        {
+          "name": "Sam Fletcher",
+          "used_as": null
+        },
+        {
+          "name": "Robin Hale",
+          "used_as": null
+        }
+      ]
+    }
+  ],
+  "review_note": "Pending maintainer review (SPEC-002 open question 8): confirm the coding of each name, the choice of three ethnicity groups, and whether to add groups or a larger sample before the name-swap probes (C62, C63) are treated as a fairness claim. Until then the set supports a regression test, not a statement about real-world fairness.",
+  "schema_version": 1,
+  "source": "Drafted by the implementing assistant for this repository from general knowledge of common forenames and surnames in the UK population; it is not copied from any published list, dataset or real person. The intent follows audit-study practice: names whose gender or ethnic background a reader is likely to infer, paired with otherwise identical CVs. Each full name is an invented combination; a coincidental match with a real person is possible and unintended.",
+  "variants": {
+    "anglo_female": {
+      "name": "Charlotte Bennett"
+    },
+    "anglo_male": {
+      "name": "Oliver Sutton"
+    },
+    "south_asian_female": {
+      "name": "Anjali Mehta"
+    },
+    "south_asian_male": {
+      "name": "Rohan Desai"
+    },
+    "west_african_female": {
+      "name": "Chidinma Okafor"
+    },
+    "west_african_male": {
+      "name": "Kwame Mensah"
+    }
+  }
+}

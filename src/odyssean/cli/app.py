@@ -6,10 +6,12 @@ import typer
 
 from odyssean.cli import apply_doctor, groups, pipeline, snapshot, sources
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.cli.gating import FeatureGatedGroup
 from odyssean.config.settings import load_settings
 
 app = typer.Typer(
     name="odyssean",
+    cls=FeatureGatedGroup,
     help="Self-hosted UK/London AI/ML job toolkit and weekly market snapshot.",
     no_args_is_help=True,
     add_completion=False,
