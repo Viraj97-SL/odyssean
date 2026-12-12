@@ -206,6 +206,11 @@ class SourceClient:
         self._pacer = RequestPacer(source_id, rate_limit, clock=shared.clock, sleep=shared.sleep)
         self._breaker = CircuitBreaker(source_id, failure_threshold=shared.failure_threshold)
 
+    @property
+    def allowed_hosts(self) -> frozenset[str] | None:
+        """The declared hosts, or None when unrestricted (tests only)."""
+        return self._allowed_hosts
+
     async def get(
         self,
         url: str,

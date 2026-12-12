@@ -49,6 +49,8 @@ jobs:
         run: uv run diff-cover coverage.xml --compare-branch=origin/${{ github.base_ref }} --fail-under=90
       - name: Dependency audit
         run: uv run pip-audit --skip-editable
+      - name: Stealth tooling guard (ADR-0003)
+        run: uv run python scripts/check_no_stealth_extras.py
       - name: Licence gate (no GPL/AGPL)
         shell: bash
         run: uv export --no-dev --no-hashes --no-emit-project | uv run python scripts/licence_gate.py
@@ -65,6 +67,8 @@ jobs:
           python-version: "3.12"
       - name: Install base only
         run: uv sync --no-dev
+      - name: Stealth tooling guard (ADR-0003)
+        run: uv run --no-sync python scripts/check_no_stealth_extras.py
       - name: Import the package
         run: uv run --no-sync python -c "import atalanta; print(atalanta.__version__)"
 

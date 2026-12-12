@@ -50,3 +50,14 @@ class RegistrationError(AtalantaError):
 
 class UnknownSource(AtalantaError):
     """No source with this id is registered."""
+
+
+class BoardNotFound(SourceUnavailable):
+    """One employer's public board answered 404 (wrong slug, or the board was taken down).
+
+    A `SourceUnavailable` with status 404, kept apart so a connector can skip that employer and
+    mark the fetch incomplete instead of failing the whole source.
+    """
+
+    def __init__(self, message: str, *, source: str | None = None) -> None:
+        super().__init__(message, source=source, status_code=404)

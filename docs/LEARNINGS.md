@@ -42,6 +42,14 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Lesson: Treat autogenerate output as a draft: use `sa.true()`/`sa.false()` and plain SQLAlchemy types in migrations, and keep a test that diffs the migrated schema against the table metadata so drift is caught
 - Tags: #alembic #postgres
 
+## 2026-12-12: ats-scrapers retries and swallows exceptions we route through it
+- Context: bridging the library onto our shared HTTP client (T29)
+- What happened: Any exception raised by a custom transport that is not a `ScraperError` is retried three times by the library's own loop (on top of our retries) and then wrapped; some of its helpers also swallow errors on purpose (HEAD page checks, the Greenhouse board-name lookup). `LeverScraper` does not even accept `transport` in its constructor.
+- Root cause: The library assumes it owns retries and treats everything outside its hierarchy as a network blip.
+- Lesson: Carry our typed errors inside a `ScraperError` subclass and map them back at the adapter boundary; set `transport` as an attribute; read each scraper's source for extra hosts and methods before declaring `allowed_hosts`.
+- Action taken: `BridgeError` and `map_error` in `connectors/ats/bridge.py`; GET-only bridge so unsupported calls fail closed.
+- Tags: #connectors #ats-scrapers
+
 ## Template
 ## YYYY-MM-DD: <short title>
 - Context:

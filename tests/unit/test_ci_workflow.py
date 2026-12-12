@@ -74,3 +74,9 @@ def test_every_action_pinned_by_sha(workflow: dict[str, Any]) -> None:
             uses = step.get("uses")
             if uses:
                 assert SHA_PIN.match(uses), f"{name}: {uses}"
+
+
+def test_stealth_tooling_guard_runs_on_full_and_base_installs(workflow: dict[str, Any]) -> None:
+    """ADR-0003 (3), T-30: CI fails if cloakbrowser or httpcloak could be installed."""
+    for job in ("test", "base-install"):
+        assert "check_no_stealth_extras.py" in _run_text(workflow["jobs"][job]), job
