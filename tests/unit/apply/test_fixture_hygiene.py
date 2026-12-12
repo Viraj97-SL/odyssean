@@ -10,6 +10,12 @@ import httpx
 import pytest
 
 from mock_ats import MockAtsServer
+from mock_ats.apply_profile import (
+    expected_mapping,
+    fixture_truth_files,
+    is_known_profile_key,
+    synthetic_apply_profile,
+)
 from mock_ats.server import FIXTURES_DIR
 from mock_ats.truth import TruthForm, load_truth
 
@@ -183,3 +189,61 @@ def test_every_form_is_served_by_the_mock_server(mock_ats_packs: MockAtsServer) 
         scenario = load_truth(FIXTURES_DIR / group / f"{form_id}.truth.json").scenario
         expected = {"http_403": 403, "offlist_redirect": 302}.get(scenario or "", 200)
         assert response.status_code == expected, (group, form_id)
+
+
+def _snapshot_truths() -> list[TruthForm]:
+    return [load_truth(p) for p in fixture_truth_files(FIXTURES_DIR)]
+
+
+def test_synthetic_profile_covers_every_truth_key() -> None:
+    """FR-29: every profile key a truth file names has a value in the synthetic apply profile."""
+    profile = synthetic_apply_profile()
+    wanted = {
+        field.expected.key
+        for truth in _snapshot_truths()
+        for field in truth.fields
+        if field.expected.kind == "profile"
+    }
+    assert wanted
+    assert wanted <= set(profile)
+    assert all(profile[key] for key in profile)
+    assert all(is_known_profile_key(key) for key in profile)
+
+
+def test_synthetic_profile_is_synthetic() -> None:
+    """FR-32: reserved domains and the Ofcom drama number range only."""
+    profile = synthetic_apply_profile()
+    assert profile["email"].endswith(".test")
+    assert profile["phone"].startswith("+44 7700 900")
+    urls = [v for k, v in profile.items() if k.endswith("_url")]
+    assert urls
+    assert all(".test/" in u + "/" or u.endswith(".test") for u in urls)
+
+
+def test_ground_truth_mapping_is_one_to_one_within_each_form() -> None:
+    """FR-29, AC-11: no form maps two fields to one profile key (true by construction)."""
+    for truth in _snapshot_truths():
+        keys = [k for k in expected_mapping(truth).values() if k is not None]
+        assert len(keys) == len(set(keys)), truth.form_id
+
+
+def test_ground_truth_values_fit_their_controls() -> None:
+    """FR-29: a select or radio mapped to a profile key can take the profile's value."""
+    profile = synthetic_apply_profile()
+    for truth in _snapshot_truths():
+        for field in truth.fields:
+            expected = field.expected
+            if expected.kind == "profile" and field.options and expected.key:
+                assert profile[expected.key] in field.options, (truth.form_id, field.name)
+
+
+def test_expected_mapping_marks_non_profile_fields_unmapped() -> None:
+    """FR-29: abstain, sensitive, consent and answer fields have no profile key."""
+    truth = load_truth(FIXTURES_DIR / "greenhouse" / "gh01.truth.json")
+    mapping = expected_mapping(truth)
+    assert mapping["job_application[email]"] == "email"
+    assert mapping["job_application[resume]"] == "file:cv"
+    unmapped = [
+        name for t in _snapshot_truths() for name, key in expected_mapping(t).items() if key is None
+    ]
+    assert len(unmapped) >= 10  # answer, consent, sensitive and abstain fields exist
