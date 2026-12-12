@@ -9,7 +9,6 @@ from sqlalchemy import Engine
 from typer.testing import CliRunner
 
 from atalanta.cli import app
-from atalanta.config.settings import Settings
 from atalanta.domain.employer import Employer, make_employer_id
 from atalanta.storage.employers import (
     MAX_IMPORT_BYTES,
@@ -19,17 +18,15 @@ from atalanta.storage.employers import (
     import_csv,
     list_employers,
 )
-from atalanta.storage.engine import create_db_engine
 from atalanta.storage.tables import metadata
 
 HEADER = "name,ats_vendor,board_slug,companies_house_number,active\n"
 
 
 @pytest.fixture
-def engine(tmp_path: Path) -> Engine:
-    eng = create_db_engine(Settings(_env_file=None, data_dir=tmp_path))
-    metadata.create_all(eng)
-    return eng
+def engine(db_engine: Engine) -> Engine:
+    metadata.create_all(db_engine)
+    return db_engine
 
 
 def _csv(tmp_path: Path, body: str, name: str = "employers.csv") -> Path:

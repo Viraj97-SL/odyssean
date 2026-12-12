@@ -1,15 +1,12 @@
 """FR-15, NFR-2 (AC-15): after the PII strip, nothing personal reaches any stored column."""
 
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 from sqlalchemy import Engine, insert, select
 
-from atalanta.config.settings import Settings
 from atalanta.domain.raw import RawPosting
 from atalanta.pii.posting import strip_raw_posting
-from atalanta.storage.engine import create_db_engine
 from atalanta.storage.tables import metadata, raw_posting, run
 
 NOW = datetime(2026, 12, 12, 9, 30, tzinfo=UTC)
@@ -26,10 +23,9 @@ PLANTED = [
 
 
 @pytest.fixture
-def engine(tmp_path: Path) -> Engine:
-    eng = create_db_engine(Settings(_env_file=None, data_dir=tmp_path))
-    metadata.create_all(eng)
-    return eng
+def engine(db_engine: Engine) -> Engine:
+    metadata.create_all(db_engine)
+    return db_engine
 
 
 def _postings() -> list[RawPosting]:

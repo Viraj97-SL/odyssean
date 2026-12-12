@@ -14,8 +14,6 @@ from sqlalchemy import Engine, insert, inspect, select, text
 from typer.testing import CliRunner
 
 from atalanta.cli import app
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import create_db_engine
 from atalanta.storage.migrate import (
     MIGRATIONS_DIR,
     current_revision,
@@ -29,8 +27,8 @@ TABLES = {"raw_posting", "job", "job_enrichment", "reject", "run", "employer", "
 
 
 @pytest.fixture
-def engine(tmp_path: Path) -> Engine:
-    return create_db_engine(Settings(_env_file=None, data_dir=tmp_path))
+def engine(db_engine: Engine) -> Engine:
+    return db_engine
 
 
 def test_empty_db_and_rerun_noop(engine: Engine, tmp_path: Path) -> None:
@@ -86,6 +84,9 @@ def test_snapshot_sqlite_is_a_consistent_copy(engine: Engine, tmp_path: Path) ->
             )
         )
     copy = snapshot_sqlite(engine, tmp_path / "snapshots", label="test")
+    if engine.dialect.name != "sqlite":  # PostgreSQL: the host's snapshot or pg_dump, not ours
+        assert copy is None
+        return
     assert copy is not None
     assert copy.parent == tmp_path / "snapshots"
     with closing(sqlite3.connect(copy)) as db:
@@ -115,6 +116,10 @@ def test_pending_migration_on_existing_data_takes_a_snapshot(
     )
     result = upgrade_to_head(engine, snapshot_dir=snapshots, script_location=scripts)
     assert (result.previous, result.current) == ("0002", "0003")
+    assert "note" in {c["name"] for c in inspect(engine).get_columns("run")}
+    if engine.dialect.name != "sqlite":  # PostgreSQL: the host's snapshot or pg_dump, not ours
+        assert result.snapshot is None
+        return
     assert result.snapshot is not None
     with closing(sqlite3.connect(result.snapshot)) as db:
         assert db.execute("SELECT run_id FROM run").fetchall() == [("r2",)]

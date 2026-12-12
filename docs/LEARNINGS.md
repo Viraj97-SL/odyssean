@@ -50,6 +50,14 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Action taken: `BridgeError` and `map_error` in `connectors/ats/bridge.py`; GET-only bridge so unsupported calls fail closed.
 - Tags: #connectors #ats-scrapers
 
+## 2026-12-12: pg8000 reports CHECK violations as ProgrammingError
+- Context: running the storage suite on PostgreSQL for the first time (T18)
+- What happened: 38 of 41 PostgreSQL tests passed unchanged, but a test expecting `IntegrityError` for a violated CHECK constraint failed: pg8000 maps only SQLSTATE 23505 (unique) to IntegrityError and everything else, including 23514 (check), to ProgrammingError.
+- Root cause: driver-specific exception mapping, not a database difference.
+- Lesson: assert on the constraint name and accept both classes in cross-backend tests; do not catch these classes in application code to mean "constraint violated".
+- Action taken: the test accepts both and matches on `pii_stripped`.
+- Tags: #postgres #testing
+
 ## Template
 ## YYYY-MM-DD: <short title>
 - Context:

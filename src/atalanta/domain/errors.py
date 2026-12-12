@@ -61,3 +61,7 @@ class BoardNotFound(SourceUnavailable):
 
     def __init__(self, message: str, *, source: str | None = None) -> None:
         super().__init__(message, source=source, status_code=404)
+
+
+class ConfigurationError(AtalantaError):
+    """The configuration cannot be used as given (for example a missing optional driver)."""

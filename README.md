@@ -56,6 +56,7 @@ Configuration is read from environment variables through pydantic-settings. Copy
 - **Bring your own keys.** Connectors that need an API key (for example Adzuna or Reed) stay off until you add the key and enable them.
 - **The LLM is optional.** Deterministic stages run without one. LLM-backed stages (fallback skill extraction, grounded answers, explanations) use the provider you configure, and a local-model option is planned.
 - **Cost caps.** Per-run token and cost limits are configurable.
+- **Database.** SQLite under the data directory by default. For PostgreSQL install the extra (`uv sync --extra postgres`) and set `ATALANTA_DATABASE_URL` to a `postgresql://` URL; the pure-Python `pg8000` driver is used.
 
 ## Data sources and responsible use
 
@@ -104,6 +105,8 @@ Atalanta uses a spec-driven workflow with maintainer approval gates:
 3. Implement one task at a time, test first.
 4. Show lint, type-check, test, and security-scan output before claiming a check passes.
 5. Update the CHANGELOG, README and spec status.
+
+To run the PostgreSQL leg of the storage tests locally, point `ATALANTA_TEST_POSTGRES_URL` at a scratch database you do not mind us creating (and dropping) a schema in; without it those tests are skipped and CI runs them against a service container.
 
 Choices that affect quality (methods, models, sources, thresholds) are decided by experiments written up in `docs/experiments/`, including negative results. Read [CLAUDE.md](CLAUDE.md) for the full project rules, the Definition of Done and the coding standards before opening a pull request. Commits follow Conventional Commits and reference the spec ID.
 

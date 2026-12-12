@@ -72,6 +72,37 @@ jobs:
       - name: Import the package
         run: uv run --no-sync python -c "import atalanta; print(atalanta.__version__)"
 
+  postgres:
+    name: storage tests on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: atalanta_test
+          POSTGRES_DB: atalanta_test
+          POSTGRES_HOST_AUTH_METHOD: trust  # throwaway CI container, not reachable from outside
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U atalanta_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ATALANTA_TEST_POSTGRES_URL: postgresql://atalanta_test@localhost:5432/atalanta_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --all-extras
+      - name: Storage suite on PostgreSQL
+        run: uv run pytest -q -m postgres --no-cov
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest

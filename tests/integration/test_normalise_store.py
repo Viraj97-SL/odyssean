@@ -1,16 +1,13 @@
 """FR-2, FR-15 (AC-2, AC-15): normaliser output in the raw, reject and clean tables."""
 
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 import pytest
 from sqlalchemy import Engine, func, insert, select
 
-from atalanta.config.settings import Settings
 from atalanta.domain.raw import RawPosting
 from atalanta.normalise import store
-from atalanta.storage.engine import create_db_engine
 from atalanta.storage.tables import job, metadata, raw_posting, reject, run
 
 NOW = datetime(2026, 12, 12, 9, 30, tzinfo=UTC)
@@ -23,12 +20,11 @@ BODY = (
 
 
 @pytest.fixture
-def engine(tmp_path: Path) -> Engine:
-    eng = create_db_engine(Settings(_env_file=None, data_dir=tmp_path))
-    metadata.create_all(eng)
-    with eng.begin() as conn:
+def engine(db_engine: Engine) -> Engine:
+    metadata.create_all(db_engine)
+    with db_engine.begin() as conn:
         conn.execute(insert(run).values(run_id="r1", started_at=NOW, status="running"))
-    return eng
+    return db_engine
 
 
 def _raw(source_job_id: str, **overrides: Any) -> RawPosting:

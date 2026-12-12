@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 from sqlalchemy import Engine, func, insert, inspect, select, text, update
-from sqlalchemy.exc import IntegrityError, StatementError
+from sqlalchemy.exc import IntegrityError, ProgrammingError, StatementError
 
 from atalanta.config.settings import Settings
 from atalanta.storage.engine import create_db_engine, resolve_database_url
@@ -38,10 +38,9 @@ EXPECTED_TABLES = {
 
 
 @pytest.fixture
-def engine(tmp_path: Path) -> Engine:
-    eng = create_db_engine(Settings(_env_file=None, data_dir=tmp_path))
-    metadata.create_all(eng)
-    return eng
+def engine(db_engine: Engine) -> Engine:
+    metadata.create_all(db_engine)
+    return db_engine
 
 
 def _populate(engine: Engine) -> None:
@@ -156,7 +155,11 @@ def test_job_is_unique_per_source_and_source_job_id(engine: Engine) -> None:
 def test_clean_rows_must_be_pii_stripped(engine: Engine) -> None:
     """NFR-2: the database itself refuses a row not marked PII-stripped."""
     _populate(engine)
-    with pytest.raises(IntegrityError), engine.begin() as conn:
+    # pg8000 reports a CHECK violation as ProgrammingError (only unique violations are Integrity)
+    with (
+        pytest.raises((IntegrityError, ProgrammingError), match="pii_stripped"),
+        engine.begin() as conn,
+    ):
         conn.execute(update(job).values(pii_stripped=False))
 
 

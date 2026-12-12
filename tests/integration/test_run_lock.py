@@ -1,13 +1,10 @@
 """NFR-3: one run at a time, a crash leaves the database consistent; run and source state."""
 
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
 from sqlalchemy import Connection, Engine, func, insert, select
 
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import create_db_engine
 from atalanta.storage.runs import (
     RunAlreadyActiveError,
     RunStatus,
@@ -20,10 +17,9 @@ T0 = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 
 
 @pytest.fixture
-def engine(tmp_path: Path) -> Engine:
-    eng = create_db_engine(Settings(_env_file=None, data_dir=tmp_path))
-    metadata.create_all(eng)
-    return eng
+def engine(db_engine: Engine) -> Engine:
+    metadata.create_all(db_engine)
+    return db_engine
 
 
 def _run_row(engine: Engine, run_id: str) -> dict[str, object]:

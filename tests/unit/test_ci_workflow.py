@@ -80,3 +80,14 @@ def test_stealth_tooling_guard_runs_on_full_and_base_installs(workflow: dict[str
     """ADR-0003 (3), T-30: CI fails if cloakbrowser or httpcloak could be installed."""
     for job in ("test", "base-install"):
         assert "check_no_stealth_extras.py" in _run_text(workflow["jobs"][job]), job
+
+
+def test_postgres_service_container_job(workflow: dict[str, Any]) -> None:
+    """FR-29 (AC-29): the storage suite runs against a PostgreSQL service container."""
+    job = workflow["jobs"]["postgres"]
+    assert job["services"]["postgres"]["image"].startswith("postgres:")
+    assert job["env"]["ATALANTA_TEST_POSTGRES_URL"].startswith("postgresql://")
+    run_text = _run_text(job)
+    assert "uv sync --all-extras" in run_text
+    assert "-m postgres" in run_text
+    assert "password" not in str(job).lower()  # no credentials in the workflow (gitleaks, T-18)
