@@ -1,0 +1,18 @@
+{
+  "id": 4000001,
+  "title": "Machine Learning Engineer - Northwind Analytics",
+  "location": {"name": "London, UK"},
+  "questions": [
+    {"required": true, "label": "First Name", "fields": [{"name": "first_name", "type": "input_text", "values": []}]},
+    {"required": true, "label": "Last Name", "fields": [{"name": "last_name", "type": "input_text", "values": []}]},
+    {"required": true, "label": "Email", "fields": [{"name": "email", "type": "input_text", "values": []}]},
+    {"required": false, "label": "Phone", "fields": [{"name": "phone", "type": "input_text", "values": []}]},
+    {"required": true, "label": "Resume/CV", "fields": [
+      {"name": "resume", "type": "input_file", "values": []},
+      {"name": "resume_text", "type": "textarea", "values": []}
+    ]}
+  ],
+  "location_questions": [],
+  "compliance": [],
+  "demographic_questions": null
+}
