@@ -7,7 +7,7 @@ by neutral tokens; only counts per category are reported, never the removed valu
 
 Known trade-off: the rules prefer removing too much over leaking (for example a sentence-final
 full stop after a profile URL goes with it, and "Telegram: apply" loses "apply").
-Recruiter and poster names are handled by strip B (T22).
+Recruiter and poster names are handled by strip B (names.py, T22).
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ PII_TOKENS: Final[dict[str, str]] = {
     "phone": "[phone]",
     "profile_url": "[profile-url]",
     "handle": "[handle]",
+    "name": "[name]",  # strip B (names.py)
 }
 _MAX_PASSES: Final = 5  # re-run until stable so that stripping is idempotent
 

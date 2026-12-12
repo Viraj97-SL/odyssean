@@ -42,3 +42,4 @@ Format: Keep a Changelog. Versioning: SemVer.
 ### Fixed
 ### Security
 ### Removed
+- PII strip B: recruiter and poster names removed by contact field (`recruiter`, `contact`, `by`, ...), by pattern (contact cues, sign-offs) and wherever a name found in a field recurs; the company name is never modified. `strip_raw_posting` applies strips A and B to a whole posting [SPEC-001 T22].
