@@ -1,12 +1,11 @@
 """Synthetic apply profile and ground-truth mappings for the mock ATS forms (A22, FR-29).
 
 Every value is invented: names are from a fixed pool of fictional people, contact data uses
-reserved domains and Ofcom's drama number range, employers are fictional. The profile covers
-every profile key the 20 snapshot truth files refer to, so the mapping harness (A57) and the fill
-tests (A39) can resolve "field -> key -> value" without touching real data.
-
-The SPEC-002 profile generator (C23) is not on this branch; this module is the stand-in with the
-same role and should be replaced by it when the lanes merge (see docs/plans/notes/A22.md).
+reserved domains and Ofcom's drama number range, employers are fictional. The person is a real
+SPEC-002 `CandidateProfile` flattened by `odyssean.apply.profile_keys`, so the harness exercises the
+same path production uses. A few keys the truth files name have no source in a `CandidateProfile`
+(city, country, GitHub and portfolio URLs, years of experience, availability, highest education
+level, field of study); `_FORM_ONLY` supplies those so that every truth key resolves to a value.
 """
 
 from __future__ import annotations
@@ -15,53 +14,88 @@ from pathlib import Path
 from typing import Final
 
 from mock_ats.truth import INDEXED_PROFILE_KEYS, SCALAR_PROFILE_KEYS, TruthForm
+from odyssean.apply.profile_keys import flatten_profile
+from odyssean.domain.job import Skill
+from odyssean.profile.models import (
+    CandidateProfile,
+    Education,
+    Identity,
+    ProfileSkill,
+    Role,
+    UserFacts,
+)
 
-_SCALARS: Final[dict[str, str]] = {
-    "first_name": "Morgan",
-    "last_name": "Ellery",
-    "full_name": "Morgan Ellery",
-    "email": "morgan.ellery@example.test",
-    "phone": "+44 7700 900123",
+# Keys a `CandidateProfile` cannot supply; present so every truth key has a value to type.
+_FORM_ONLY: Final[dict[str, str]] = {
     "city": "Manchester",
     "country": "United Kingdom",
-    "linkedin_url": "https://www.example.test/in/morgan-ellery",
     "github_url": "https://github.example.test/morgan-ellery",
     "portfolio_url": "https://morgan-ellery.example.test",
-    "current_employer": "Contoso Retail Ltd",
-    "current_title": "Machine Learning Engineer",
     "years_experience": "6",
-    "notice_period": "1 month",
-    "salary_expectation": "65000",
     "availability_date": "2027-02-01",
-    "right_to_work_uk": "Yes",
-    "requires_sponsorship": "No",
     "highest_education_level": "Master's degree",
+    "education.0.field": "Statistics",
 }
-_EMPLOYERS: Final = (
-    ("Contoso Retail Ltd", "Machine Learning Engineer", "2023-03-01", "2026-11-30"),
-    ("Fabrikam Manufacturing Ltd", "Data Scientist", "2020-06-01", "2023-02-28"),
-    ("Northwind Traders Ltd", "Junior Analyst", "2018-09-01", "2020-05-31"),
+_ROLES: Final = (
+    ("Contoso Retail Ltd", "Machine Learning Engineer", "2023-03", "2026-11"),
+    ("Fabrikam Manufacturing Ltd", "Data Scientist", "2020-06", "2023-02"),
+    ("Northwind Traders Ltd", "Junior Analyst", "2018-09", "2020-05"),
 )
-_SCHOOLS: Final = (("University of Exampleshire", "MSc", "Statistics", "2018"),)
 
-assert set(_SCALARS) == SCALAR_PROFILE_KEYS, "profile and truth vocabularies must agree"
+
+def synthetic_candidate_profile() -> CandidateProfile:
+    """The fictional person as a real SPEC-002 profile."""
+    roles = [
+        Role(
+            employer=employer,
+            title=title,
+            start=start,
+            end=end,
+            description=f"Worked as {title} at {employer}.",
+            provenance="user_edited",
+        )
+        for employer, title, start, end in _ROLES
+    ]
+    return CandidateProfile(
+        profile_id="synthetic-apply",
+        parse_method="synthetic",
+        source_file_hash="0" * 64,
+        identity=Identity(
+            name="Morgan Ellery",
+            email="morgan.ellery@example.test",
+            phone="+44 7700 900123",
+            linkedin="https://www.example.test/in/morgan-ellery",
+        ),
+        roles=roles,
+        education=[
+            Education(
+                institution="University of Exampleshire",
+                degree="MSc",
+                end_year=2018,
+                provenance="user_edited",
+            )
+        ],
+        skills=[
+            ProfileSkill(
+                skill=Skill(label="Python"),
+                method="user",
+                confidence=1.0,
+                strength="listed",
+                provenance="user_asserted",
+            )
+        ],
+        user_facts=UserFacts(
+            notice_period="1 month",
+            salary_expectation="65000",
+            right_to_work="Yes",
+            sponsorship="No",
+        ),
+    )
 
 
 def synthetic_apply_profile() -> dict[str, str]:
     """A flat key -> value profile covering every key the truth files may name."""
-    profile = dict(_SCALARS)
-    for i, (employer, title, start, end) in enumerate(_EMPLOYERS):
-        profile[f"work_history.{i}.employer"] = employer
-        profile[f"work_history.{i}.title"] = title
-        profile[f"work_history.{i}.start_date"] = start
-        profile[f"work_history.{i}.end_date"] = end
-        profile[f"work_history.{i}.summary"] = f"Worked as {title} at {employer}."
-    for i, (school, degree, field, year) in enumerate(_SCHOOLS):
-        profile[f"education.{i}.institution"] = school
-        profile[f"education.{i}.degree"] = degree
-        profile[f"education.{i}.field"] = field
-        profile[f"education.{i}.end_year"] = year
-    return profile
+    return {**flatten_profile(synthetic_candidate_profile()), **_FORM_ONLY}
 
 
 def expected_mapping(form: TruthForm) -> dict[str, str | None]:
