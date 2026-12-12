@@ -115,3 +115,30 @@ def strip_pii(text: str) -> StripResult:
             break
         text = stripped
     return StripResult(text=text, counts=counts)
+
+
+@dataclass(frozen=True)
+class PiiMatch:
+    """Where strip A would remove something: category and code-point offsets, end exclusive."""
+
+    category: str
+    start: int
+    end: int
+
+
+def find_pii(text: str) -> list[PiiMatch]:
+    """Locate emails, phones, profile URLs and handles in `text` without changing it (C31).
+
+    One pass over the original text; the span of a labelled handle excludes its label.
+    """
+    found: list[PiiMatch] = []
+    for category, pattern, _replacement in _RULES:
+        for match in pattern.finditer(text):
+            start = (
+                match.end(1)
+                if category == "handle" and match.re is _LABELLED_HANDLE
+                else match.start()
+            )
+            if match.end() > start:
+                found.append(PiiMatch(category, start, match.end()))
+    return found
