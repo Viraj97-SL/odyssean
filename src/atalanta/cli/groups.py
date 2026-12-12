@@ -14,6 +14,7 @@ from sqlalchemy.exc import OperationalError, ProgrammingError
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
 from atalanta.cli.stub import not_implemented
 from atalanta.config.settings import load_settings
+from atalanta.dedup.audit import explain, render_explanation
 from atalanta.domain.employer import ATS_VENDORS, Employer, make_employer_id
 from atalanta.reference.loader import ReferenceDataError, load_manifest, verify_integrity
 from atalanta.seed import seed_path
@@ -186,8 +187,13 @@ def employers_list(
 
 @dedup_app.command("explain")
 def dedup_explain(job_id: Annotated[str, typer.Argument(help="Job id.")]) -> None:
-    """Show the evidence behind a merge."""
-    not_implemented("dedup explain", "T47")
+    """Show the evidence behind a merge: rule, similarity and the cluster's member ids."""
+    with _employer_connection() as conn:
+        result = explain(conn, job_id)
+    if result is None:
+        typer.echo(f"error: job {job_id} not found.", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE)
+    typer.echo(render_explanation(result))
 
 
 @metrics_app.command("baseline")

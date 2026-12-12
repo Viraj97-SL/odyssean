@@ -9,6 +9,7 @@ license-files = ["LICENSE"]
 dependencies = [
     "alembic>=1.20,<2",
     "ats-scrapers==0.4.0",
+    "datasketch>=2.0,<3",
     "httpx>=0.29,<1",
     "pydantic>=2.14,<3",
     "pydantic-settings>=2.16,<3",
@@ -76,6 +77,10 @@ python_version = "3.12"
 files = ["src", "tests", "scripts"]
 mypy_path = "scripts"
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["datasketch", "datasketch.*"]
+ignore_missing_imports = true  # datasketch ships no type stubs or py.typed marker
 
 [tool.pytest.ini_options]
 minversion = "9.0"

@@ -3,8 +3,7 @@
 Only PII-stripped data reaches this module: `normalise_postings` strips before it normalises, and
 what is written is the stripped posting. A posting that fails validation never touches the `job`
 table; it gets one reject row per reason. A job whose `(source, source_job_id)` is already in the
-clean layer is counted as `existing` and left alone: exact de-duplication and the `last_seen_at`
-update are T43.
+clean layer is counted as `existing`; its `last_seen_at` moves forward (FR-17).
 """
 
 from __future__ import annotations
@@ -17,6 +16,7 @@ from typing import Any
 
 from sqlalchemy import Connection, insert, select
 
+from atalanta.dedup.exact import record_sighting
 from atalanta.domain.job import Job
 from atalanta.domain.raw import RawPosting
 from atalanta.normalise.pipeline import NormalisedPosting, normalise_posting
@@ -114,6 +114,7 @@ def store_normalised(
         if result.job is None:
             _write_rejects(conn, result, run_id, counts)
         elif _is_known(conn, posting.source, posting.source_job_id):
+            record_sighting(conn, posting.source, posting.source_job_id, posting.fetched_at)
             counts.existing += 1
         else:
             conn.execute(insert(job_table).values(**_job_values(result.job, raw_id)))

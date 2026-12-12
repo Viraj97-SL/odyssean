@@ -49,6 +49,17 @@ class SalarySettings(BaseModel):
     fx_to_gbp: dict[str, Decimal] = Field(default_factory=dict)
 
 
+class DedupSettings(BaseModel):
+    """Fuzzy de-duplication parameters (FR-18); defaults are the ported v0.x baseline."""
+
+    model_config = ConfigDict(frozen=True)
+
+    num_perm: int = Field(default=128, ge=16, le=1024)  # MinHash permutations
+    shingle_size: int = Field(default=4, ge=1, le=12)  # words per shingle
+    threshold: float = Field(default=0.85, gt=0, le=1)  # Jaccard similarity to merge
+    description_prefix_chars: int = Field(default=200, ge=20)  # description text compared
+
+
 class LLMSettings(BaseModel):
     """Optional LLM use. Default is no provider and zero calls (FR-47, NFR-5)."""
 
@@ -85,6 +96,7 @@ class Settings(BaseSettings):
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     salary: SalarySettings = SalarySettings()
+    dedup: DedupSettings = DedupSettings()
     llm: LLMSettings = LLMSettings()
 
 

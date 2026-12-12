@@ -107,15 +107,16 @@ def test_pending_migration_on_existing_data_takes_a_snapshot(
         )
     scripts = tmp_path / "scripts"
     shutil.copytree(MIGRATIONS_DIR, scripts, ignore=shutil.ignore_patterns("__pycache__"))
-    (scripts / "versions" / "0003_test.py").write_text(
-        'revision = "0003"\ndown_revision = "0002"\n'
+    head = head_revision()  # the test migration goes on top of whatever the real head is
+    (scripts / "versions" / "9999_test.py").write_text(
+        f'revision = "9999"\ndown_revision = "{head}"\n'
         "import sqlalchemy as sa\nfrom alembic import op\n"
         "def upgrade():\n    op.add_column('run', sa.Column('note', sa.Text()))\n"
         "def downgrade():\n    pass\n",
         encoding="utf-8",
     )
     result = upgrade_to_head(engine, snapshot_dir=snapshots, script_location=scripts)
-    assert (result.previous, result.current) == ("0002", "0003")
+    assert (result.previous, result.current) == (head, "9999")
     assert "note" in {c["name"] for c in inspect(engine).get_columns("run")}
     if engine.dialect.name != "sqlite":  # PostgreSQL: the host's snapshot or pg_dump, not ours
         assert result.snapshot is None
