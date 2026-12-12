@@ -5,8 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from odyssean.apply.mapping.sensitive import classify_sensitive, llm_allowed, plan_sensitive_field
+from odyssean.apply.mapping.sensitive import (
+    CATEGORY_PHRASES,
+    classify_sensitive,
+    llm_allowed,
+    plan_sensitive_field,
+)
 from odyssean.apply.models import FormField
+from odyssean.profile.models import UserFacts
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "apply"
 
@@ -52,13 +58,13 @@ def test_ten_categories_blank_or_user_fact_only(
     assert classify_sensitive(field) == category
     assert llm_allowed(field) is False
 
-    blank = plan_sensitive_field(field, {})
+    blank = plan_sensitive_field(field, UserFacts())
     assert blank is not None
     assert (blank.status, blank.value, blank.origin) == ("needs_user", None, "user_input")
     assert blank.reason is not None
     assert category in blank.reason
 
-    filled = plan_sensitive_field(field, {category: fact})
+    filled = plan_sensitive_field(field, UserFacts(**{category: fact}))
     assert filled is not None
     assert (filled.status, filled.origin) == ("ready", "user_fact")
     assert filled.value is not None
@@ -76,7 +82,7 @@ def test_other_categories_are_not_answered_for_the_user() -> None:
         ("I declare the information is accurate", "accuracy_declaration"),
     ]:
         field = _field(label, "select" if category != "accuracy_declaration" else "checkbox", [])
-        plan = plan_sensitive_field(field, {})
+        plan = plan_sensitive_field(field, UserFacts())
         assert plan is not None
         assert plan.status == "needs_user"
         assert category in (plan.reason or "")
@@ -85,10 +91,10 @@ def test_other_categories_are_not_answered_for_the_user() -> None:
 def test_demographic_blank_not_prefer_not_to_say_unless_user_entered_it() -> None:
     """AC-18: an offered decline option is never chosen for the user."""
     field = _field("Gender", "select", ["Female", "Male", "Decline to self identify"])
-    unfilled = plan_sensitive_field(field, {})
+    unfilled = plan_sensitive_field(field, UserFacts())
     assert unfilled is not None
     assert unfilled.value is None
-    chosen = plan_sensitive_field(field, {"gender": "decline to self identify"})
+    chosen = plan_sensitive_field(field, UserFacts(**{"gender": "decline to self identify"}))
     assert chosen is not None
     assert chosen.value == "Decline to self identify"
 
@@ -96,7 +102,7 @@ def test_demographic_blank_not_prefer_not_to_say_unless_user_entered_it() -> Non
 def test_user_fact_that_is_not_an_option_is_left_blank() -> None:
     """A fact that does not fit the offered choices is flagged, never coerced."""
     field = _field("Disability status", "select", ["Yes", "No"])
-    plan = plan_sensitive_field(field, {"disability": "Maybe"})
+    plan = plan_sensitive_field(field, UserFacts(**{"disability": "Maybe"}))
     assert plan is not None
     assert (plan.status, plan.value) == ("needs_user", None)
 
@@ -105,10 +111,10 @@ def test_consent_checkbox_needs_an_affirmative_user_fact() -> None:
     """AC-18: a consent box is ticked only when the user's fact says yes."""
     field = _field("I agree to the privacy notice", "checkbox", [])
     assert classify_sensitive(field) == "data_processing_consent"
-    no = plan_sensitive_field(field, {"data_processing_consent": "no"})
+    no = plan_sensitive_field(field, UserFacts(**{"data_processing_consent": "no"}))
     assert no is not None
     assert no.status == "needs_user"
-    yes = plan_sensitive_field(field, {"data_processing_consent": "yes"})
+    yes = plan_sensitive_field(field, UserFacts(**{"data_processing_consent": "yes"}))
     assert yes is not None
     assert yes.value == "true"
 
@@ -119,7 +125,7 @@ def test_ordinary_questions_are_not_sensitive() -> None:
         field = _field(label, "text", [])
         assert classify_sensitive(field) is None
         assert llm_allowed(field) is True
-        assert plan_sensitive_field(field, {"gender": "Female"}) is None
+        assert plan_sensitive_field(field, UserFacts(**{"gender": "Female"})) is None
 
 
 def test_fixture_truth_agrees_with_the_rules() -> None:
@@ -148,3 +154,8 @@ def test_fixture_truth_agrees_with_the_rules() -> None:
                 or "clearance" in raw["label"].casefold()
             )
             assert (classify_sensitive(field) is not None) == should, (truth_file.name, raw["name"])
+
+
+def test_every_sensitive_category_is_a_user_facts_field() -> None:
+    """FR-18: the SPEC-002 `UserFacts` has a slot for each category the mapper can look up."""
+    assert {category for category, _ in CATEGORY_PHRASES} <= set(UserFacts.model_fields)

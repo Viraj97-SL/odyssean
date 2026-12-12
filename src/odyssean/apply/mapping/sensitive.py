@@ -15,8 +15,9 @@ from __future__ import annotations
 
 from typing import Final
 
-from odyssean.apply.models import FieldPlan, FormField, UserAssertedCitation, UserFacts
+from odyssean.apply.models import FieldPlan, FormField, UserAssertedCitation
 from odyssean.apply.schema.refusal import normalise_label
+from odyssean.profile.models import UserFacts
 
 SENSITIVE_PREFIX: Final = "sensitive:"
 
@@ -149,7 +150,7 @@ def plan_sensitive_field(field: FormField, user_facts: UserFacts) -> FieldPlan |
     category = classify_sensitive(field)
     if category is None:
         return None
-    fact = user_facts.get(category)
+    fact: str | None = getattr(user_facts, category, None)
     if fact is None or not fact.strip():
         return _blank(field, category, f"{category}: no user fact entered; left blank")
     value = _resolve_value(field, fact)

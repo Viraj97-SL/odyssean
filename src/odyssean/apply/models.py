@@ -2,8 +2,7 @@
 
 Every model forbids extra keys and is frozen. `ProposedAnswer` is the only shape an LLM may
 return (FR-17): five fields, no tool calls. `SourceSpan` and `UserFacts` come from SPEC-002
-(C23), which is not on this branch; `SourceSpan` below is a minimal stand-in with the same role
-(a character range in a source document) and `UserFacts` is a plain mapping of approved keys.
+(`odyssean.profile.models`).
 """
 
 from __future__ import annotations
@@ -32,9 +31,6 @@ FieldStatus = Literal["ready", "needs_user", "refused", "unmapped"]
 Origin = Literal["profile", "user_fact", "llm_answer", "user_input"]
 AtsName = Literal["greenhouse", "lever", "ashby"]
 FieldSource = Literal["api", "dom", "both"]
-
-# Approved user-entered facts (FR-18): key to value. Never derived from the CV.
-UserFacts = dict[str, str]
 
 
 class _Strict(BaseModel):
