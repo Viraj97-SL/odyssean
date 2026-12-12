@@ -6,7 +6,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from atalanta.apply.answers.context import AnswerContext, ContextSnippet
-from atalanta.apply.answers.verify import unsupported_claims, verify_answer
+from atalanta.apply.answers.verify import COMMON_WORDS, unsupported_claims, verify_answer
 from atalanta.apply.schema.models import Citation, ProposedAnswer
 
 CONTEXT = AnswerContext(
@@ -90,6 +90,12 @@ def test_dates_and_months_must_be_cited() -> None:
     assert unsupported_claims("I joined Northwind in March 2019.", cited) == ["2019"]
 
 
+def test_month_name_is_a_claim_too() -> None:
+    """A date is a claim: a month the cited span does not contain is caught."""
+    assert unsupported_claims("I started in August.", "Worked at Northwind.") == ["August"]
+    assert unsupported_claims("I started in March.", "Worked from March 2021.") == []
+
+
 def test_employer_not_in_cited_span_is_caught() -> None:
     assert unsupported_claims("I worked at Globex.", "Worked at Northwind.") == ["Globex"]
 
@@ -99,7 +105,11 @@ def test_metric_formats_normalised() -> None:
     assert unsupported_claims("Latency fell by 35%.", "cut latency by 30%") == ["35%"]
 
 
-_ENTITY = st.text(alphabet=string.ascii_lowercase, min_size=6, max_size=12).map(str.capitalize)
+_ENTITY = (
+    st.text(alphabet=string.ascii_lowercase, min_size=6, max_size=12)
+    .map(str.capitalize)
+    .filter(lambda w: w.casefold() not in COMMON_WORDS)
+)
 
 
 @given(entity=_ENTITY)

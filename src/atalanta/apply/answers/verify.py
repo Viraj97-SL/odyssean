@@ -17,36 +17,8 @@ from atalanta.apply.schema.models import Citation, FieldPlan, ProposedAnswer
 
 _NUMBER: Final = re.compile(r"[£$€]?\d[\d,.]*\s*(?:%|k|m|bn|x)?(?![\w])", re.IGNORECASE)
 _WORD: Final = re.compile(r"[A-Za-z][A-Za-z0-9+#.'-]*[A-Za-z0-9+#]|[A-Za-z]")
-_MONTHS: Final = frozenset(
-    [
-        "january",
-        "february",
-        "march",
-        "april",
-        "may",
-        "june",
-        "july",
-        "august",
-        "september",
-        "october",
-        "november",
-        "december",
-        "jan",
-        "feb",
-        "mar",
-        "apr",
-        "jun",
-        "jul",
-        "aug",
-        "sep",
-        "sept",
-        "oct",
-        "nov",
-        "dec",
-    ]
-)
 # Words that may start a sentence or be capitalised without naming a claim-bearing entity.
-_COMMON: Final = frozenset(
+COMMON_WORDS: Final = frozenset(
     [
         "a",
         "about",
@@ -173,7 +145,7 @@ def _word_set(text: str) -> set[str]:
 
 def _is_entity(word: str, sentence_start: bool) -> bool:
     low = word.casefold().rstrip(".")
-    if low in _COMMON or low in _MONTHS:
+    if low in COMMON_WORDS:
         return False
     if any(c.isdigit() for c in word) or any(c in "+#" for c in word):
         return True
