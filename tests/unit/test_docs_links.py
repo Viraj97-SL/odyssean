@@ -39,9 +39,9 @@ def test_adr_0004_links_resolve() -> None:
         assert (adr.parent / link).resolve().exists(), link
 
 
-def test_adr_0004_is_proposed_with_three_options() -> None:
-    """C72: written as Proposed (maintainer decides) with options A, B and C and a decision."""
+def test_adr_0004_is_accepted_with_three_options() -> None:
+    """C72: Accepted by the maintainer (2026-12-12) with options A, B and C and a decision."""
     text = _adr("0004").read_text(encoding="utf-8")
-    assert re.search(r"^- Status: Proposed", text, re.MULTILINE)
+    assert re.search(r"^- Status: Accepted", text, re.MULTILINE)
     for heading in ("### Option A", "### Option B", "### Option C", "## Decision"):
         assert heading in text
