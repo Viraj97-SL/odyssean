@@ -139,6 +139,9 @@ Each task is intended to take under half a working day, is done test-first, and 
 
 Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T59-T68 and T78-T83 = M4; T69-T77 = M1 (baseline), where T74-T77 need the ported pipeline (T56) because the baseline is measured on the v0.x-equivalent configuration of the new engine. The M1 gate (baseline report) is therefore reached after T77, not at the start; this is a deliberate deviation from the ROADMAP order, forced by the harness needing something to measure.
 
+### Progress
+- [x] T01 scaffold package and tool config
+
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.
 
