@@ -1,0 +1,95 @@
+{
+  "ats": "lever",
+  "form_id": "lv04",
+  "title": "MLOps Engineer - Dunmore Labs",
+  "submit_label": "Submit application",
+  "features": [
+    "required",
+    "file_upload",
+    "checkbox_group",
+    "consent"
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "org",
+      "label": "Current company",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "current_employer"
+      }
+    },
+    {
+      "name": "resume",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "cards[9c1b][field0][]",
+      "label": "Which areas interest you?",
+      "control": "checkbox_group",
+      "required": true,
+      "options": [
+        "Machine learning",
+        "Data engineering",
+        "Research",
+        "MLOps"
+      ],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "multi_choice"
+      }
+    },
+    {
+      "name": "consent[store]",
+      "label": "I agree to my data being stored for 12 months for future roles",
+      "control": "checkbox",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "consent"
+      }
+    }
+  ]
+}

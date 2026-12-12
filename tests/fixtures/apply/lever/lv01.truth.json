@@ -1,0 +1,67 @@
+{
+  "ats": "lever",
+  "form_id": "lv01",
+  "title": "Machine Learning Engineer - Rookwood Intelligence",
+  "submit_label": "Submit application",
+  "features": [
+    "required",
+    "file_upload"
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "org",
+      "label": "Current company",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "current_employer"
+      }
+    },
+    {
+      "name": "resume",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    }
+  ]
+}

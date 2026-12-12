@@ -1,0 +1,112 @@
+{
+  "ats": "lever",
+  "form_id": "lv02",
+  "title": "Data Scientist - Saltmarsh AI",
+  "submit_label": "Submit application",
+  "features": [
+    "required",
+    "file_upload",
+    "free_text"
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "org",
+      "label": "Current company",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "current_employer"
+      }
+    },
+    {
+      "name": "resume",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "urls[LinkedIn]",
+      "label": "LinkedIn URL",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "linkedin_url"
+      }
+    },
+    {
+      "name": "urls[GitHub]",
+      "label": "GitHub URL",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "github_url"
+      }
+    },
+    {
+      "name": "urls[Portfolio]",
+      "label": "Portfolio URL",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "portfolio_url"
+      }
+    },
+    {
+      "name": "comments",
+      "label": "Additional information",
+      "control": "textarea",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    }
+  ]
+}
