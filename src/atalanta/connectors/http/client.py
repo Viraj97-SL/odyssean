@@ -13,6 +13,10 @@ Behaviour:
   to the connector, which knows what they mean.
 - Only hosts the connector declared may be contacted (`PolicyViolation`, T-25); redirects are
   returned to the connector, never followed.
+- Sources that declare `checks_robots_txt` (HTML/RSS) get robots.txt read once per host per run;
+  a disallowed path raises `PolicyViolation` and is never requested. A missing robots.txt (404 and
+  other plain 4xx) allows everything; one that cannot be read (5xx, 401/403, transport failure)
+  blocks the fetch with the usual `SourceUnavailable`, per RFC 9309's "do not crawl".
 - Responses are buffered with a size cap (checked on the decoded bytes, so a decompression bomb
   fails too; `ParseError`) and a total time limit per attempt (T-07).
 - Successful responses with an `ETag` or `Last-Modified` are cached; the next request revalidates
@@ -32,6 +36,7 @@ from email.utils import parsedate_to_datetime
 from types import TracebackType
 from typing import Final, Self
 from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
 
 import httpx
 
@@ -103,6 +108,7 @@ class HttpClient:
             timeout=timeout_seconds,
             follow_redirects=False,
         )
+        self.user_agent = user_agent
         self.max_attempts = max_attempts
         self.failure_threshold = failure_threshold
         self.backoff_base_seconds = backoff_base_seconds
@@ -121,6 +127,7 @@ class HttpClient:
         rate_limit: RateLimit,
         *,
         allowed_hosts: Iterable[str] | None = None,
+        checks_robots_txt: bool = False,
     ) -> SourceClient:
         """The per-source client; repeated calls return the same state.
 
@@ -129,7 +136,9 @@ class HttpClient:
         """
         if source_id not in self._sources:
             hosts = None if allowed_hosts is None else frozenset(h.lower() for h in allowed_hosts)
-            self._sources[source_id] = SourceClient(self, source_id, rate_limit, hosts)
+            self._sources[source_id] = SourceClient(
+                self, source_id, rate_limit, hosts, checks_robots_txt
+            )
         return self._sources[source_id]
 
     async def send(self, request: httpx.Request) -> httpx.Response:
@@ -187,10 +196,13 @@ class SourceClient:
         source_id: str,
         rate_limit: RateLimit,
         allowed_hosts: frozenset[str] | None = None,
+        checks_robots_txt: bool = False,
     ) -> None:
         self._shared = shared
         self.source_id = source_id
         self._allowed_hosts = allowed_hosts
+        self._checks_robots = checks_robots_txt
+        self._robots: dict[str, RobotFileParser] = {}
         self._pacer = RequestPacer(source_id, rate_limit, clock=shared.clock, sleep=shared.sleep)
         self._breaker = CircuitBreaker(source_id, failure_threshold=shared.failure_threshold)
 
@@ -203,6 +215,33 @@ class SourceClient:
     ) -> httpx.Response:
         """GET with pacing, retries and the circuit breaker; typed errors on failure."""
         self._check_host(url)
+        if self._checks_robots:
+            await self._check_robots(url)
+        return await self._fetch(url, params, headers)
+
+    async def _check_robots(self, url: str) -> None:
+        parts = urlsplit(url)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        if origin not in self._robots:
+            self._robots[origin] = await self._load_robots(origin)
+        if not self._robots[origin].can_fetch(self._shared.user_agent, url):
+            raise PolicyViolation(
+                f"robots.txt disallows {parts.netloc}{parts.path}", source=self.source_id
+            )
+
+    async def _load_robots(self, origin: str) -> RobotFileParser:
+        response = await self._fetch(f"{origin}/robots.txt", None, None)
+        parser = RobotFileParser()
+        if response.status_code == HTTP_OK:
+            parser.parse(response.text.splitlines())
+        else:  # 404 and other plain 4xx: no robots.txt, everything is allowed
+            parser.parse([])
+        parser.modified()  # without this can_fetch assumes nothing is allowed
+        return parser
+
+    async def _fetch(
+        self, url: str, params: dict[str, str] | None, headers: dict[str, str] | None
+    ) -> httpx.Response:
         self._breaker.check()
         request_headers = dict(headers or {})
         request = self._shared.build_request(url, params, request_headers)

@@ -492,3 +492,78 @@ async def test_redirect_to_other_host_is_not_followed(
         "fake_source", FAST, allowed_hosts=["boards.example.com"]
     )
     assert (await client.get(URL)).status_code == 302
+
+
+# --- T15: robots.txt for HTML/RSS sources -------------------------------------------------
+
+PAGE = "https://careers.example.com/jobs/ml-engineer"
+ROBOTS = "https://careers.example.com/robots.txt"
+
+
+def _html_client(router: respx.MockRouter, fake: FakeTime, *, checks: bool = True) -> SourceClient:
+    return _shared(router, fake).for_source("fake_html", FAST, checks_robots_txt=checks)
+
+
+async def test_robots_disallow(router: respx.MockRouter, fake: FakeTime) -> None:
+    """AC-14: a path disallowed by robots.txt is never fetched; PolicyViolation is raised."""
+    router.get(ROBOTS).respond(200, text="User-agent: *\nDisallow: /jobs/\n")
+    page = router.get(PAGE).respond(200)
+    client = _html_client(router, fake)
+    with pytest.raises(PolicyViolation, match=r"robots\.txt"):
+        await client.get(PAGE)
+    assert page.call_count == 0
+
+
+async def test_robots_allow_and_single_fetch_per_host(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    """FR-14: allowed paths are fetched; robots.txt is read once per host per run."""
+    robots = router.get(ROBOTS).respond(200, text="User-agent: *\nDisallow: /private/\n")
+    router.get(PAGE).respond(200)
+    client = _html_client(router, fake)
+    await client.get(PAGE)
+    await client.get(PAGE)
+    assert robots.call_count == 1
+
+
+async def test_robots_rule_for_our_agent_applies(router: respx.MockRouter, fake: FakeTime) -> None:
+    router.get(ROBOTS).respond(200, text="User-agent: atalanta\nDisallow: /\n")
+    page = router.get(PAGE).respond(200)
+    with pytest.raises(PolicyViolation):
+        await _html_client(router, fake).get(PAGE)
+    assert page.call_count == 0
+
+
+async def test_missing_robots_allows_everything(router: respx.MockRouter, fake: FakeTime) -> None:
+    router.get(ROBOTS).respond(404)
+    router.get(PAGE).respond(200)
+    assert (await _html_client(router, fake).get(PAGE)).status_code == 200
+
+
+async def test_unreachable_robots_blocks_the_fetch(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    """RFC 9309: when robots.txt cannot be read, do not crawl (typed as SourceUnavailable)."""
+    router.get(ROBOTS).respond(503)
+    page = router.get(PAGE).respond(200)
+    with pytest.raises(SourceUnavailable):
+        await _html_client(router, fake).get(PAGE)
+    assert page.call_count == 0
+
+
+async def test_api_sources_do_not_read_robots(router: respx.MockRouter, fake: FakeTime) -> None:
+    robots = router.get(ROBOTS).respond(200, text="User-agent: *\nDisallow: /\n")
+    router.get(PAGE).respond(200)
+    await _html_client(router, fake, checks=False).get(PAGE)
+    assert robots.call_count == 0
+
+
+async def test_robots_fetch_respects_declared_hosts(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    router.get(PAGE).respond(200)
+    client = _shared(router, fake).for_source(
+        "fake_html", FAST, checks_robots_txt=True, allowed_hosts=["other.example.com"]
+    )
+    with pytest.raises(PolicyViolation, match="not declared"):
+        await client.get(PAGE)
