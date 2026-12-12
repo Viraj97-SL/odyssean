@@ -105,3 +105,11 @@ class DoclingUnavailable(CVParseError):
 
 class NoExtractableText(CVParseError):
     """The file has no text layer (an image-only scan); OCR is out of scope (FR-2)."""
+
+
+class ProfileNotFound(OdysseanError):
+    """No stored profile (or no such item in it) for the requested CV."""
+
+
+class ProfileEditConflict(OdysseanError):
+    """A re-parse would replace user edits; it needs `confirm_overwrite` (FR-6)."""

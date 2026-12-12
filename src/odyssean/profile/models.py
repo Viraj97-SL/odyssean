@@ -165,6 +165,9 @@ class CandidateProfile(_Model):
     preferences: Preferences = Field(default_factory=Preferences)
     user_facts: UserFacts = Field(default_factory=UserFacts)
     parse_report: ParseReport = Field(default_factory=ParseReport)
+    # Keys of parsed items the user removed ("skill:sql"); a removal leaves nothing to tag, so
+    # this is what lets a re-parse notice that the profile was edited (FR-6, C29).
+    user_removed: list[str] = Field(default_factory=list)
 
 
 class ScoringSkill(_Model):
