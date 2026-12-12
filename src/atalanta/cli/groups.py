@@ -2,14 +2,26 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
 from typing import Annotated
 
 import typer
+from sqlalchemy import Connection
+from sqlalchemy.exc import OperationalError, ProgrammingError
 
-from atalanta.cli.exit_codes import EXIT_HARD_FAILURE
+from atalanta.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
 from atalanta.cli.stub import not_implemented
 from atalanta.config.settings import load_settings
+from atalanta.domain.employer import ATS_VENDORS, Employer, make_employer_id
 from atalanta.reference.loader import ReferenceDataError, load_manifest, verify_integrity
+from atalanta.storage.employers import (
+    EmployerImportError,
+    add_employer,
+    import_csv,
+    list_employers,
+)
 from atalanta.storage.engine import create_db_engine
 from atalanta.storage.migrate import upgrade_to_head
 
@@ -83,24 +95,82 @@ def sources_check(
     not_implemented("sources check", "T57")
 
 
+@contextmanager
+def _employer_connection() -> Iterator[Connection]:
+    """A transaction on the configured database; a missing schema is a clear exit 1."""
+    engine = create_db_engine(load_settings())
+    try:
+        with engine.begin() as conn:
+            yield conn
+    except (OperationalError, ProgrammingError) as exc:
+        typer.echo("error: the database is not ready; run `atalanta db migrate` first.", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE) from exc
+    finally:
+        engine.dispose()
+
+
 @employers_app.command("add")
-def employers_add() -> None:
-    """Add one employer."""
-    not_implemented("employers add", "T20")
+def employers_add(
+    name: Annotated[str, typer.Argument(help="Company name.")],
+    vendor: Annotated[
+        str | None, typer.Option("--vendor", help=f"ATS vendor: {', '.join(sorted(ATS_VENDORS))}.")
+    ] = None,
+    slug: Annotated[str | None, typer.Option("--slug", help="Public board slug.")] = None,
+    companies_house_number: Annotated[
+        str | None, typer.Option("--companies-house-number", help="Eight characters.")
+    ] = None,
+    inactive: Annotated[
+        bool, typer.Option("--inactive", help="Register but do not fetch.")
+    ] = False,
+) -> None:
+    """Add one employer (a no-op if it is already registered)."""
+    try:
+        employer = Employer(
+            employer_id=make_employer_id(name, vendor, slug),
+            name=name,
+            ats_vendor=vendor,
+            board_slug=slug,
+            companies_house_number=companies_house_number,
+            active=not inactive,
+        )
+    except ValueError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_USAGE) from exc
+    with _employer_connection() as conn:
+        added = add_employer(conn, employer)
+    typer.echo(f"added {employer.name}." if added else f"{employer.name} is already registered.")
 
 
 @employers_app.command("import")
 def employers_import(
-    csv_path: Annotated[str, typer.Argument(help="CSV file of employers.")],
+    csv_path: Annotated[Path, typer.Argument(help="CSV file of employers.")],
 ) -> None:
-    """Import employers from a CSV file."""
-    not_implemented("employers import", "T20")
+    """Import employers from a CSV file (name, ats_vendor, board_slug, ...)."""
+    try:
+        with _employer_connection() as conn:
+            report = import_csv(conn, csv_path)
+    except EmployerImportError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE) from exc
+    typer.echo(
+        f"{len(report.added)} added, {len(report.duplicates)} duplicate, "
+        f"{len(report.invalid)} invalid."
+    )
+    for problem in [*report.duplicates, *report.invalid]:
+        typer.echo(f"  row {problem.row} ({problem.name or 'no name'}): {problem.reason}")
 
 
 @employers_app.command("list")
-def employers_list() -> None:
+def employers_list(
+    active_only: Annotated[bool, typer.Option("--active-only", help="Hide inactive.")] = False,
+) -> None:
     """List employers."""
-    not_implemented("employers list", "T20")
+    with _employer_connection() as conn:
+        employers = list_employers(conn, active_only=active_only)
+    for e in employers:
+        board = f"{e.ats_vendor}/{e.board_slug}" if e.ats_vendor else "no board"
+        typer.echo(f"{e.name}\t{board}\t{'active' if e.active else 'inactive'}")
+    typer.echo(f"{len(employers)} employer(s).")
 
 
 @dedup_app.command("explain")
