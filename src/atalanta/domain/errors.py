@@ -65,3 +65,11 @@ class BoardNotFound(SourceUnavailable):
 
 class ConfigurationError(AtalantaError):
     """The configuration cannot be used as given (for example a missing optional driver)."""
+
+
+class CVParseError(AtalantaError):
+    """A CV file could not be parsed in the sandbox (crash, bad output, unknown job)."""
+
+
+class CVParseTimeout(CVParseError):
+    """The sandboxed parser exceeded its wall-time limit and was killed (FR-1, T-24)."""
