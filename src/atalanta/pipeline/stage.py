@@ -1,0 +1,192 @@
+"""Stage protocol and per-source fetch (NFR-3, T-25).
+
+A `Stage` does one step of the pipeline inside one database transaction supplied by the runner:
+it either commits all its writes or none. `fetch_source` fetches one connector's postings and
+turns every outcome, including failure, into a `SourceResult`; it never lets a connector's error
+escape, so one failing source cannot stop the others.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+from typing import Final, Protocol
+
+from sqlalchemy import Connection
+
+from atalanta.connectors.base import Connector, FetchContext, FetchStats
+from atalanta.connectors.http.client import HttpClient
+from atalanta.domain.employer import Employer
+from atalanta.domain.errors import ConnectorError, PolicyViolation
+from atalanta.domain.raw import RawPosting
+from atalanta.normalise.store import normalise_postings
+
+logger = logging.getLogger("atalanta.pipeline")
+
+UNEXPECTED_ERROR_REASON: Final = "unexpected error ({error_type}); see the logs"
+
+
+class SourceStatus(StrEnum):
+    OK = "ok"
+    DEGRADED = "degraded"  # fetched something but incomplete, or failed part way
+    FAILED = "failed"
+    SKIPPED = "skipped"
+
+
+@dataclass(frozen=True)
+class SourceResult:
+    """What happened to one source in one run (FR-33)."""
+
+    source_id: str
+    status: SourceStatus
+    reason: str | None = None
+    error_type: str | None = None
+    postings: int = 0
+    pages: int = 0
+    complete: bool = True
+    duration_seconds: float = 0.0
+
+
+@dataclass(frozen=True)
+class StageResult:
+    """The outcome of one stage; `counts` feeds the run report."""
+
+    name: str
+    status: str  # "ok" or "failed"
+    counts: Mapping[str, int]
+    duration_seconds: float = 0.0
+    error_type: str | None = None
+
+
+@dataclass(frozen=True)
+class StageContext:
+    """What a stage receives: the run id and the postings fetched, per source."""
+
+    run_id: str
+    postings: Mapping[str, Sequence[RawPosting]]
+    now: Callable[[], datetime]
+
+
+class Stage(Protocol):
+    """One pipeline step. `run` executes inside the runner's transaction for this stage."""
+
+    name: str
+
+    def run(self, conn: Connection, ctx: StageContext) -> dict[str, int]: ...
+
+
+class NormaliseSettings(Protocol):
+    @property
+    def description_max_chars(self) -> int: ...
+
+    @property
+    def raw_retention_days(self) -> int: ...
+
+
+class NormaliseStage:
+    """Strip PII, normalise and store every fetched posting (FR-1, FR-2, FR-15)."""
+
+    name = "normalise"
+
+    def __init__(self, settings: NormaliseSettings) -> None:
+        self._settings = settings
+
+    def run(self, conn: Connection, ctx: StageContext) -> dict[str, int]:
+        postings = (p for source in sorted(ctx.postings) for p in ctx.postings[source])
+        counts = normalise_postings(
+            conn,
+            ctx.run_id,
+            postings,
+            description_max_chars=self._settings.description_max_chars,
+            raw_retention_days=self._settings.raw_retention_days,
+        )
+        return {
+            "received": counts.received,
+            "normalised": counts.normalised,
+            "existing": counts.existing,
+            "rejected": counts.rejected_postings,
+        }
+
+
+def declared_hosts(connector: Connector) -> frozenset[str]:
+    """The hosts a connector declared (`allowed_hosts`); empty when it declared none (T-25)."""
+    return frozenset(str(h).lower() for h in getattr(connector, "allowed_hosts", None) or ())
+
+
+def _error_result(
+    source_id: str, exc: Exception, stats: FetchStats, postings: int, started: float
+) -> SourceResult:
+    if isinstance(exc, ConnectorError):
+        reason = f"{type(exc).__name__}: {exc.message}"
+    else:
+        reason = UNEXPECTED_ERROR_REASON.format(error_type=type(exc).__name__)
+    stats.mark_incomplete(reason)
+    return SourceResult(
+        source_id=source_id,
+        status=SourceStatus.DEGRADED if postings else SourceStatus.FAILED,
+        reason=reason,
+        error_type=type(exc).__name__,
+        postings=postings,
+        pages=stats.pages_fetched,
+        complete=False,
+        duration_seconds=time.monotonic() - started,
+    )
+
+
+async def _collect(connector: Connector, ctx: FetchContext, into: list[RawPosting]) -> None:
+    async for posting in connector.fetch(ctx):
+        into.append(posting)
+
+
+async def fetch_source(
+    connector: Connector,
+    http: HttpClient,
+    *,
+    run_id: str,
+    employers: tuple[Employer, ...],
+    max_postings: int | None,
+    now: Callable[[], datetime],
+) -> tuple[SourceResult, list[RawPosting]]:
+    """Fetch one source with a client bound to its declared hosts; never raises on a bad source."""
+    policy = connector.policy
+    source_id = policy.source_id
+    started = time.monotonic()
+    hosts = declared_hosts(connector)
+    if not hosts:
+        error = PolicyViolation("connector declares no allowed_hosts (T-25)", source=source_id)
+        logger.error("source refused: no declared hosts", extra={"source": source_id})
+        return _error_result(source_id, error, FetchStats(), 0, started), []
+    client = http.for_source(
+        source_id,
+        policy.rate_limit,
+        allowed_hosts=hosts,
+        checks_robots_txt=policy.checks_robots_txt,
+    )
+    ctx = FetchContext(
+        http=client, run_id=run_id, employers=employers, max_postings=max_postings, now=now
+    )
+    collected: list[RawPosting] = []
+    try:
+        await _collect(connector, ctx, collected)
+    except Exception as exc:  # noqa: BLE001 - isolation boundary: one source must not stop the run
+        logger.warning(
+            "source failed", extra={"source": source_id, "error_type": type(exc).__name__}
+        )
+        return _error_result(source_id, exc, ctx.stats, len(collected), started), collected
+    complete = ctx.stats.complete
+    return (
+        SourceResult(
+            source_id=source_id,
+            status=SourceStatus.OK if complete else SourceStatus.DEGRADED,
+            reason=None if complete else "; ".join(ctx.stats.incomplete_reasons),
+            postings=len(collected),
+            pages=ctx.stats.pages_fetched,
+            complete=complete,
+            duration_seconds=time.monotonic() - started,
+        ),
+        collected,
+    )
