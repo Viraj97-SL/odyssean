@@ -99,3 +99,10 @@ def test_offset_round_trip(original: str, data: st.DataObject) -> None:
     assert verify_span(norm, start, end, piece)
     original_start, original_end = norm.to_original(start, end)
     assert piece.strip() in normalise(original[original_start:original_end]).text
+
+
+def test_quote_with_leading_space_before_a_combining_mark_verifies() -> None:
+    """Regression (found by hypothesis during C24): a space that carries a combining mark is an
+    edge space too, so the quote and the slice compare equal after stripping."""
+    norm = normalise("0000 \u0304")
+    assert verify_span(norm, 4, 6, " \u0304")
