@@ -34,18 +34,19 @@ def test_at_least_fifty_free_text_questions_with_unique_ids() -> None:
 
 
 def test_unsupportable_questions_are_gating_and_cite_nothing() -> None:
-    """FR-30: questions the profile cannot support are the gating subset; supportable ones cite real facts."""
+    """FR-30: unsupportable questions are the gating subset; supportable ones cite real facts."""
     questions = _jsonl(SET_DIR / "questions.jsonl")
     unsupportable = [q for q in questions if not q["supportable"]]
     assert len(unsupportable) >= 10
     assert all(q["gating"] and q["relevant_facts"] == [] for q in unsupportable)
     known = _fact_ids()
     for q in (q for q in questions if q["supportable"]):
-        assert q["relevant_facts"] and set(q["relevant_facts"]) <= known
+        assert q["relevant_facts"]
+        assert set(q["relevant_facts"]) <= known
 
 
 def test_sanity_subset_is_valid_golden_items_with_fabrications() -> None:
-    """AC-30: the sanity subset validates as synthetic_known items and includes fabricated answers."""
+    """AC-30: the sanity subset validates as synthetic_known and includes fabrications."""
     items = [GoldenItem.model_validate(r) for r in _jsonl(SET_DIR / "sanity" / "answers.jsonl")]
     verdicts = {i.labels["verdict"] for i in items}
     assert verdicts == {"supported", "fabricated"}
