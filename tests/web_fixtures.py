@@ -1,4 +1,4 @@
-"""A recorded web for CLI tests: Greenhouse, Hacker News, the sponsor register and ONS.
+"""A fake web for CLI tests: Greenhouse, Hacker News, the sponsor register and ONS.
 
 Every other host answers 404, so a source that is not served shows up as a failure, and nothing
 can reach the network (pytest-socket blocks it too).

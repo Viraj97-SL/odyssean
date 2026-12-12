@@ -15,7 +15,7 @@ from odyssean.storage.tables import job, job_enrichment, raw_posting, run, spons
 from web_fixtures import RecordedWeb
 
 runner = CliRunner()
-GREENHOUSE = ["employers", "add", "Anthropic", "--vendor", "greenhouse", "--slug", "anthropic"]
+GREENHOUSE = ["employers", "add", "Larkspur AI", "--vendor", "greenhouse", "--slug", "larkspur"]
 PERSONIO = ["employers", "add", "Beispiel", "--vendor", "personio", "--slug", "beispiel"]
 
 

@@ -19,9 +19,8 @@ from odyssean.connectors.http.client import HttpClient
 from odyssean.connectors.opt_in import register_opt_in_connectors
 from odyssean.connectors.reed import ReedConnector
 from odyssean.connectors.registry import SourceState
-from odyssean.connectors.search_api import ROLE_FAMILY_QUERIES, SearchApiConnector
+from odyssean.connectors.search_api import SEARCH_QUERIES, SearchApiConnector
 from odyssean.domain.errors import ParseError, PolicyViolation, SourceUnavailable
-from odyssean.domain.job import RoleFamily
 from odyssean.domain.policy import Publication, SourceTier
 from odyssean.domain.raw import RawPosting
 
@@ -126,9 +125,24 @@ def test_registry_shows_needs_credentials_until_keys_are_set() -> None:
     assert keyed.enabled_ids() == ["adzuna", "reed"]
 
 
-def test_queries_cover_every_role_family() -> None:
-    """SPEC-001: widened from one person's roles to all families (every one but `other`)."""
-    assert set(ROLE_FAMILY_QUERIES) == {f.value for f in RoleFamily} - {"other"}
+def test_queries_target_ai_ml_roles_only() -> None:
+    """SPEC-001 T81: AI/ML phrases only; data engineer and data analyst are dropped."""
+    required = {
+        "machine learning engineer", "data scientist", "AI engineer", "MLOps engineer",
+        "research scientist machine learning", "LLM engineer", "generative AI engineer",
+        "applied scientist", "NLP engineer", "computer vision engineer", "AI research engineer",
+    }  # fmt: skip
+    assert required <= set(SEARCH_QUERIES)
+    assert not {"data engineer", "data analyst"} & set(SEARCH_QUERIES)
+    assert len(set(SEARCH_QUERIES)) == len(SEARCH_QUERIES)
+
+
+def test_page_caps_stay_within_the_declared_daily_quota() -> None:
+    """One run's requests (queries x pages) must fit the policy's daily quota."""
+    for connector in (AdzunaConnector, ReedConnector):
+        quota = connector.policy.rate_limit.daily_quota
+        assert quota is not None
+        assert len(SEARCH_QUERIES) * connector.max_pages <= quota // 2
 
 
 def test_keys_are_secret_in_settings_and_connector() -> None:
@@ -148,9 +162,9 @@ async def test_adzuna_maps_fields_and_declared_host_only() -> None:
     connector = _adzuna()
     ctx = _ctx(connector, handler)
     postings = await _collect(connector, ctx)
-    assert len(seen) == len(ROLE_FAMILY_QUERIES)  # one request per role family, page 1 only
+    assert len(seen) == len(SEARCH_QUERIES)  # one request per role family, page 1 only
     assert {r.url.host for r in seen} == {"api.adzuna.com"}
-    assert {r.url.params["what"] for r in seen} == set(ROLE_FAMILY_QUERIES.values())
+    assert {r.url.params["what"] for r in seen} == set(SEARCH_QUERIES)
     assert {r.url.params["app_id"] for r in seen} == {ADZUNA_KEYS["app_id"]}
     assert [p.source_job_id for p in postings] == ["9000001", "9000002", "9000003"]  # deduped
     first = postings[0]
@@ -274,3 +288,10 @@ async def test_undeclared_host_is_refused() -> None:
     connector = Rogue(SecretStr("k"))
     with pytest.raises(PolicyViolation):
         await _collect(connector, _ctx(connector, lambda r: _json({})))
+
+
+def test_adzuna_sends_no_where_filter() -> None:
+    """FR-13: `gb` is UK-only already; `where=United Kingdom` matched no jobs (0 results)."""
+    connector = AdzunaConnector(SecretStr("id"), SecretStr("key"))
+    _, params, _ = connector.request_for("data scientist", 1)
+    assert "where" not in params

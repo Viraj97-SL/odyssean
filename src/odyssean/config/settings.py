@@ -7,6 +7,7 @@ Nested settings use a single underscore, so `snapshot.use` is `ODYSSEAN_SNAPSHOT
 from __future__ import annotations
 
 import json
+import logging
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
@@ -16,6 +17,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_PREFIX = "ODYSSEAN_"
 REDACTED = "***"
+logger = logging.getLogger("odyssean.config")
 MIN_CELL_FLOOR = 20  # FR-38: lowering below this needs the recorded CLI override
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})  # FR-31
 DEFAULT_CV_MAX_BYTES = 5 * 1024 * 1024  # SPEC-002 8.4
@@ -39,9 +41,20 @@ class SnapshotSettings(BaseModel):
     # FR-40: no default, so the publication gate fails closed.
     use: Literal["noncommercial"] | None = None
     min_cell: int = Field(default=MIN_CELL_FLOOR, ge=MIN_CELL_FLOOR)  # FR-38
-    min_total: int = Field(default=200, ge=1)  # low-sample floor: fewer postings is not published
     linkedin_char_limit: int = Field(default=3000, ge=500)  # FR-41; LinkedIn's post limit
     salary_divergence_threshold: float = Field(default=0.25, gt=0, le=5)  # FR-42
+
+    @model_validator(mode="before")
+    @classmethod
+    def _ignore_retired_min_total(cls, values: Any) -> Any:
+        """ODYSSEAN_SNAPSHOT_MIN_TOTAL was retired by ADR-0008: warn and ignore it."""
+        if isinstance(values, dict) and "min_total" in values:
+            logger.warning(
+                "ODYSSEAN_SNAPSHOT_MIN_TOTAL is deprecated and ignored (ADR-0008): the weekly "
+                "snapshot no longer has a fixed total floor; ODYSSEAN_SNAPSHOT_MIN_CELL applies."
+            )
+            return {k: v for k, v in values.items() if k != "min_total"}
+        return values
 
 
 class SalarySettings(BaseModel):
@@ -65,6 +78,13 @@ class DedupSettings(BaseModel):
     shingle_size: int = Field(default=4, ge=1, le=12)  # words per shingle
     threshold: float = Field(default=0.85, gt=0, le=1)  # Jaccard similarity to merge
     description_prefix_chars: int = Field(default=200, ge=20)  # description text compared
+    # Boilerplate: a shingle found in postings with at least this many distinct titles of one
+    # company is company-wide text (an intro, an EEO statement), not a description of one role.
+    boilerplate_min_titles: int = Field(default=5, ge=2)
+    # Postings merge only if this share of the shorter title's words is found in the other.
+    title_min_overlap: float = Field(default=0.5, ge=0, le=1)
+    # The same rule for the location text: one role posted per city is not one duplicated posting.
+    location_min_overlap: float = Field(default=0.6, ge=0, le=1)
 
 
 class LLMSettings(BaseModel):

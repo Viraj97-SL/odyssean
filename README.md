@@ -62,7 +62,7 @@ uv run odyssean snapshot send                  # dry run: shows what would be se
 uv run odyssean snapshot send --confirm        # actually sends (needs ODYSSEAN_EMAIL_* in .env)
 ```
 
-`snapshot build` writes the email (HTML and plain text), a LinkedIn post text, the chart PNGs at two sizes and a manifest listing the sources used. It refuses to write anything, and exits 3, when a source is not eligible for publication, the week has too few postings (`ODYSSEAN_SNAPSHOT_MIN_TOTAL`), or the validation gate fails. Cells under 20 postings are suppressed. Email defaults to dry-run: set `ODYSSEAN_EMAIL_RECIPIENTS` and the transport (SMTP or Resend) in `.env` and pass `--confirm` to send. `uv run odyssean run --weekly` does the run and the build in one go.
+`snapshot build` writes the email (HTML and plain text), a LinkedIn post text, the chart PNGs at two sizes and a manifest listing the sources used. It refuses to write anything, and exits 3, when a source is not eligible for publication, no section has a figure that clears the cell rule, or the validation gate fails. The snapshot counts open roles in the week (postings live at any point in it), with new postings as a second figure. Figures from fewer than 20 postings are suppressed, and the sections that clear the rule are published (ADR-0008). Email defaults to dry-run: set `ODYSSEAN_EMAIL_RECIPIENTS` and the transport (SMTP or Resend) in `.env` and pass `--confirm` to send. `uv run odyssean run --weekly` does the run and the build in one go.
 
 ![Sample snapshot: headline figures](docs/assets/sample-snapshot/charts/headline_portrait.png)
 ![Sample snapshot: role family](docs/assets/sample-snapshot/charts/role_family_portrait.png)

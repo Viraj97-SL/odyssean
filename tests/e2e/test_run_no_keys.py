@@ -1,6 +1,6 @@
 """FR-47 (AC-47), FR-13 (AC-13), G1: a whole run on SQLite with no keys and zero LLM calls.
 
-The web is the committed, sanitised fixtures; nothing touches the network.
+The web is the committed synthetic fixtures; nothing touches the network.
 """
 
 import importlib
@@ -23,7 +23,7 @@ from web_fixtures import RecordedWeb
 runner = CliRunner()
 SETUP = [
     ["db", "init"],
-    ["employers", "add", "Anthropic", "--vendor", "greenhouse", "--slug", "anthropic"],
+    ["employers", "add", "Larkspur AI", "--vendor", "greenhouse", "--slug", "larkspur"],
 ]
 
 

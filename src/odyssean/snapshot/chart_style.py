@@ -135,7 +135,7 @@ class Frame:
         s, margin = self.s, MARGIN_PX * self.s
         n = f"{data.n_postings:,}" if data.n_postings is not None else f"under {data.min_cell}"
         counted = (
-            f"n = {n} postings, ISO week {data.week} "
+            f"n = {n} open roles, ISO week {data.week} "
             f"({data.week_start:%d %b} to {data.week_end:%d %b %Y}). "
             f"Figures under {data.min_cell} are suppressed."
         )

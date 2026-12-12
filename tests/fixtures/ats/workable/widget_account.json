@@ -1,0 +1,96 @@
+{
+  "name": "Tidewater Learning",
+  "description": "Tidewater Learning is an invented company used in test fixtures. We pretend to build tools that help teachers see how their classes are doing, and nothing here describes a real employer.",
+  "jobs": [
+    {
+      "title": "Learning Analytics Engineer - EMEA Remote",
+      "shortcode": "5A1C0DE2B7",
+      "code": "",
+      "employment_type": "Full-time",
+      "telecommuting": true,
+      "department": "Platform",
+      "url": "https://apply.workable.test/j/5A1C0DE2B7",
+      "shortlink": "https://apply.workable.test/j/5A1C0DE2B7",
+      "application_url": "https://apply.workable.test/j/5A1C0DE2B7/apply",
+      "published_on": "2026-05-29",
+      "created_at": "2026-05-29",
+      "country": "France",
+      "city": "Paris",
+      "state": "Île-de-France",
+      "education": "",
+      "experience": "",
+      "function": "Engineering",
+      "industry": "Education Technology",
+      "locations": [
+        {
+          "country": "France",
+          "countryCode": "FR",
+          "city": "Paris",
+          "region": "Île-de-France",
+          "hidden": false
+        }
+      ],
+      "description": "<p></p><p>Tidewater Learning is an invented education-technology company. This text was written for a test fixture and describes no real business. You would build data pipelines and dashboards for teachers, write tests, and help a small team keep the platform fast and understandable. Python and SQL are the main tools.</p>"
+    },
+    {
+      "title": "Senior Python Engineer, Classroom Tools - EMEA Remote",
+      "shortcode": "C3E9F46A10",
+      "code": "",
+      "employment_type": "Full-time",
+      "telecommuting": true,
+      "department": "Product",
+      "url": "https://apply.workable.test/j/C3E9F46A10",
+      "shortlink": "https://apply.workable.test/j/C3E9F46A10",
+      "application_url": "https://apply.workable.test/j/C3E9F46A10/apply",
+      "published_on": "2026-09-21",
+      "created_at": "2026-09-21",
+      "country": "France",
+      "city": "",
+      "state": "",
+      "education": "Master's Degree",
+      "experience": "Mid-Senior level",
+      "function": "",
+      "industry": "Education Technology",
+      "locations": [
+        {
+          "country": "France",
+          "countryCode": "FR",
+          "city": "",
+          "region": null,
+          "hidden": true
+        }
+      ],
+      "description": "<p>Tidewater Learning is an invented education-technology company. This text was written for a test fixture and describes no real business. You would own the services behind our fictional classroom tools, review designs with colleagues and mentor engineers earlier in their careers across several time zones.</p>"
+    },
+    {
+      "title": "Open Application",
+      "shortcode": "7D20B8A9F4",
+      "code": "",
+      "employment_type": "Full-time",
+      "telecommuting": true,
+      "department": "Open Application",
+      "url": "https://apply.workable.test/j/7D20B8A9F4",
+      "shortlink": "https://apply.workable.test/j/7D20B8A9F4",
+      "application_url": "https://apply.workable.test/j/7D20B8A9F4/apply",
+      "published_on": "2024-10-17",
+      "created_at": "2022-10-19",
+      "country": "United States",
+      "city": "",
+      "state": "",
+      "education": "Unspecified",
+      "experience": "",
+      "function": "",
+      "industry": "Education Technology",
+      "locations": [
+        {
+          "country": "United States",
+          "countryCode": "US",
+          "city": "",
+          "region": null,
+          "hidden": false
+        }
+      ],
+      "description": "<p>If you do not see a role that fits, tell us about yourself. This is an invented standing posting used only in a test fixture.</p>"
+    }
+  ]
+}

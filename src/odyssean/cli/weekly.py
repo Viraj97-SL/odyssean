@@ -21,7 +21,6 @@ from odyssean.snapshot.publish import (
     Published,
     PublishLimits,
     publish,
-    require_sample_floor,
 )
 from odyssean.snapshot.rows import week_label
 from odyssean.snapshot.send import find_snapshot_dir, load_email, snapshot_root
@@ -50,7 +49,7 @@ def build_snapshot(
     out_dir: Path,
     sources: Sequence[str] | None = None,
 ) -> Published:
-    """Gate, aggregate, apply the low-sample floor, validate and write; nothing on any refusal."""
+    """Gate, aggregate, validate and write; nothing on any refusal."""
     registry = wiring.load_registry(settings)
     ids = registry.source_ids()
     policies = [registry.policy(i) for i in ids if i not in REFERENCE_IDS]
@@ -65,7 +64,6 @@ def build_snapshot(
             requested=list(sources) if sources else None,
             reference_policies=reference,
         )
-    require_sample_floor(bundle.manifest, settings.snapshot.min_total)
     limits = PublishLimits(
         linkedin_chars=settings.snapshot.linkedin_char_limit,
         salary_divergence_threshold=settings.snapshot.salary_divergence_threshold,

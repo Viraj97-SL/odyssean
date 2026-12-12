@@ -179,6 +179,24 @@ def _companies(rows: Sequence[PostingRow], params: SnapshotParams) -> tuple[Comp
     return tuple(listed[: params.top_companies])
 
 
+def _count_new(rows: Sequence[PostingRow], minimum: int) -> int | None:
+    """Postings that first appeared in the week; None under the cell rule."""
+    new = sum(1 for r in rows if r.is_new)
+    return new if new >= minimum else None
+
+
+def _once(rows: Sequence[PostingRow]) -> list[PostingRow]:
+    """Each posting once (its latest week), however many weeks it was open."""
+    seen: set[int] = set()
+    kept: list[PostingRow] = []
+    for row in sorted(rows, key=lambda r: r.week_offset):
+        if row.posting_index is None or row.posting_index not in seen:
+            kept.append(row)
+            if row.posting_index is not None:
+                seen.add(row.posting_index)
+    return kept
+
+
 def _top(counts: Counter[str], limit: int) -> dict[str, int]:
     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
     return dict(ranked[:limit])
@@ -209,6 +227,8 @@ def build_core(rows: Sequence[PostingRow], params: SnapshotParams) -> SnapshotDa
         week_end=monday + timedelta(days=6),
         n_postings=len(this) if len(this) >= minimum else None,
         n_postings_prev_week=len(prev) if len(prev) >= minimum else None,
+        n_new=_count_new(this, minimum),
+        n_new_prev_week=_count_new(prev, minimum),
         min_cell=minimum,
         min_cell_override=params.min_cell.override_used,
         role_family=dim("role_family", lambda r: r.role_family),
@@ -251,7 +271,7 @@ def build_snapshot_data(rows: Sequence[PostingRow], params: SnapshotParams) -> S
             "source_series": per_source,
             "combined_series": combined,
             "salary_rolling": salary_stat(
-                COMBINED, rows, params.min_cell.value, f"{params.week}:rolling"
+                COMBINED, _once(rows), params.min_cell.value, f"{params.week}:rolling"
             ),
         }
     )

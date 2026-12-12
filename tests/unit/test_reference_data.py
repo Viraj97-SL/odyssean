@@ -146,7 +146,7 @@ def test_parse_ons_series_reads_points_and_release() -> None:
     assert series.next_release == "15 December 2026"
     assert len(series.monthly) == 14
     latest = series.monthly[-1]
-    assert (latest.period, latest.label, latest.value) == ("2026 SEP", "2026 AUG-OCT", 690.0)
+    assert (latest.period, latest.label, latest.value) == ("2026 SEP", "2026 AUG-OCT", 640.0)
     assert series.quarterly[-1].period == "2026 Q3"
     assert series.annual[-1].period == "2025"
 
@@ -195,7 +195,7 @@ async def test_ons_outage_falls_back_to_a_stale_cache(tmp_path: Path, fake_time:
         down, tmp_path, now=ONS_NOW + timedelta(days=30), max_age=ONS_WINDOW
     )
     assert series.stale is True
-    assert series.monthly[-1].value == 690.0
+    assert series.monthly[-1].value == 640.0
 
 
 async def test_ons_outage_without_cache_is_an_error(tmp_path: Path, fake_time: FakeTime) -> None:

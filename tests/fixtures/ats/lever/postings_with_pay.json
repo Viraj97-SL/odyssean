@@ -1,0 +1,122 @@
+[
+  {
+    "additionalPlain": "Additional comments\n This role is based in Bochum. We are happy to talk about flexible hours in the first call.",
+    "additional": "<div>\n<h3><strong>Additional comments</strong></h3>\nThis role is based in Bochum. We are happy to talk about flexible hours in the first call.</div>",
+    "categories": {
+      "commitment": "Employee / Full-Time",
+      "department": "Product Development",
+      "location": "Bochum",
+      "team": "Applied Research",
+      "allLocations": [
+        "Bochum"
+      ]
+    },
+    "createdAt": 1757318342596,
+    "descriptionPlain": "Position description\n \nAt Fernhill, we are looking for a curious engineer to prototype detection of risky configuration changes. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture. You will pair with product managers and write small, well-tested services in Python and Go, review designs and mentor colleagues across the team.",
+    "description": "<h3><strong>Position description</strong></h3>\n<div>&nbsp;</div>\n<div>At Fernhill, we are looking for a curious engineer to prototype detection of risky configuration changes. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture. You will pair with product managers and write small, well-tested services in Python and Go, review designs and mentor colleagues across the team.</div>",
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "lists": [
+      {
+        "text": "What you will do",
+        "content": "\n<li><strong>Create &amp; Innovate:</strong> Prototype and evaluate models that rank risky changes.</li>\n<li>Turn prototypes into services with tests and dashboards.</li>\n<li>Write short design notes and share them early.</li>"
+      },
+      {
+        "text": "Experience and qualifications",
+        "content": "<p>Must have:</p>\n\n<li>\n<p>Degree or equivalent experience in computer science or a related field</p></li>\n<li>Solid Python and an interest in evaluation methods</li>"
+      }
+    ],
+    "text": "Applied ML Engineer (f/m/d)",
+    "country": "DE",
+    "workplaceType": "onsite",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<h3><strong>Position description</strong></h3>\n<div>&nbsp;</div>\n<div>At Fernhill, we are looking for a curious engineer to prototype detection of risky configuration changes. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture.</div>",
+    "descriptionBodyPlain": "Position description\n \nAt Fernhill, we are looking for a curious engineer to prototype detection of risky configuration changes. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture.",
+    "hostedUrl": "https://jobs.lever.test/fernhill/00000000-0000-4000-8000-0000000000a1",
+    "applyUrl": "https://jobs.lever.test/fernhill/00000000-0000-4000-8000-0000000000a1/apply",
+    "salaryRange": {
+      "min": 84000,
+      "max": 132000,
+      "currency": "EUR",
+      "interval": "per-year-salary"
+    }
+  },
+  {
+    "additionalPlain": "In-office culture\nWe are intentional about this. We believe that time together helps people learn from each other, so this role sits in the office three days a week.",
+    "additional": "<div>\n<h3><strong>In-office culture</strong></h3>\n<p>We are intentional about this. We believe that time together helps people learn from each other, so this role sits in the office three days a week.</p></div>",
+    "categories": {
+      "commitment": "Employee / Full-Time",
+      "department": "GoToMarket",
+      "location": "Silicon Valley",
+      "team": "Corporate Marketing",
+      "allLocations": [
+        "Silicon Valley"
+      ]
+    },
+    "createdAt": 1783954489952,
+    "descriptionPlain": "Who is Fernhill?\nFernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture. As Director of Developer Marketing you will set the story, lead a small team and work with engineers on talks and tutorials.",
+    "description": "<h3><strong>Who is Fernhill?</strong></h3>\n<p>Fernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture. As Director of&nbsp;Developer Marketing you will set the story, lead a small team and work with engineers on talks and tutorials.</p>",
+    "id": "00000000-0000-4000-8000-0000000000a2",
+    "lists": [
+      {
+        "text": "What you will do ",
+        "content": "<div>\n\n<li style=\"font-size: 11pt; font-family: Arial, sans-serif;\">Own the developer story across docs, talks and community events.</li>\n<li>Hire and coach a team of four.</li>"
+      },
+      {
+        "text": "Experience and qualifications ",
+        "content": "<div>\n<p style=\"line-height: 1.3; margin-top: 0pt;\">Ten years in developer marketing or developer relations, and credibility with engineers.</p>"
+      }
+    ],
+    "text": "Director of Developer Marketing and Community",
+    "country": "US",
+    "workplaceType": "onsite",
+    "opening": "<h3><strong>Who is Fernhill?</strong></h3>\n<p>Fernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture.</p>",
+    "openingPlain": "Who is Fernhill?\nFernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture.",
+    "descriptionBody": "<div>\n<p style=\"line-height: 1.3; margin-top: 0pt;\">As Director of Developer Marketing you will set the story and lead a small team.</p>",
+    "descriptionBodyPlain": "Position description\nAs Director of Developer Marketing you will set the story and lead a small team.",
+    "hostedUrl": "https://jobs.lever.test/fernhill/00000000-0000-4000-8000-0000000000a2",
+    "applyUrl": "https://jobs.lever.test/fernhill/00000000-0000-4000-8000-0000000000a2/apply",
+    "salaryRange": {
+      "currency": "USD",
+      "interval": "per-year-salary",
+      "min": 231000,
+      "max": 289000
+    }
+  },
+  {
+    "additionalPlain": "We value diversity, equity and inclusion:\nWe welcome applications from everyone and will adjust the process on request.",
+    "additional": "<div>\n<h3><strong>We value diversity, equity and inclusion:</strong></h3>\nWe welcome applications from everyone and will adjust the process on request.</div>",
+    "categories": {
+      "commitment": "EoR / Full-time",
+      "department": "GoToMarket",
+      "location": "Remote AUS",
+      "team": "Sales APJ",
+      "allLocations": [
+        "Remote AUS"
+      ]
+    },
+    "createdAt": 1796742293541,
+    "descriptionPlain": "Who is Fernhill?\nFernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture. You will win new customers across Australia and New Zealand.",
+    "description": "<h3><strong>Who is Fernhill?</strong></h3>\n<p>Fernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture. You will win new customers across Australia and New Zealand.</p>",
+    "id": "00000000-0000-4000-8000-0000000000a3",
+    "lists": [
+      {
+        "text": "What You Will Do Daily: ",
+        "content": "\n<li>Generate new leads and opportunities within an assigned territory.</li>\n<li>Run demos and write clear proposals.</li>"
+      },
+      {
+        "text": "The Experience You Will Need: ",
+        "content": "\n<li>Experience in a B2B sales role, ideally in software.</li>\n<li>Comfort with long sales cycles.</li>"
+      }
+    ],
+    "text": "Regional Sales Executive  - ANZ",
+    "country": "AU",
+    "workplaceType": "remote",
+    "opening": "<h3><strong>Who is Fernhill?</strong></h3>\n<p>Fernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture.</p>",
+    "openingPlain": "Who is Fernhill?\nFernhill helps teams ship configuration safely. Fernhill builds an imaginary developer platform for testing configuration changes before they ship. This text is invented for a fixture.",
+    "descriptionBody": "",
+    "descriptionBodyPlain": "",
+    "hostedUrl": "https://jobs.lever.test/fernhill/00000000-0000-4000-8000-0000000000a3",
+    "applyUrl": "https://jobs.lever.test/fernhill/00000000-0000-4000-8000-0000000000a3/apply"
+  }
+]
