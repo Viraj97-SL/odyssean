@@ -46,6 +46,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - PostgreSQL support through the `postgres` extra (`pg8000`): `postgres://` and `postgresql://` URLs just work, a missing driver gives an actionable error, and the storage test suite runs on SQLite and PostgreSQL (CI service container) [SPEC-001 T18].
 - Home Office sponsor register loader: finds the current CSV on the gov.uk page, refreshes at most weekly, and keeps the previous table if the page or file layout changes [SPEC-001 T36].
 - Hacker News "Who is hiring?" connector (default on, non-commercial publication class): UK top-level comments from the latest thread, poster handle, emails and contact names removed before anything is stored [SPEC-001 T37].
+- DWP Work Hub connector (default on; low rate, personal use, non-commercial publication class, DWP attribution). Its page selectors are unverified because the live site refused our client [SPEC-001 T38].
 
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
