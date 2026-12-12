@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import Final, Protocol
@@ -69,6 +69,7 @@ class StageContext:
     run_id: str
     postings: Mapping[str, Sequence[RawPosting]]
     now: Callable[[], datetime]
+    complete: Mapping[str, bool] = field(default_factory=dict)  # per source; absent means partial
 
 
 class Stage(Protocol):

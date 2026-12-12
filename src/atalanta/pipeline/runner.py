@@ -199,7 +199,12 @@ async def run_pipeline(
         ]
         results.sort(key=lambda r: r.source_id)
         _record_sources(handle, results, config.now())
-        ctx = StageContext(run_id, {r.source_id: p for r, p in fetched}, config.now)
+        ctx = StageContext(
+            run_id,
+            {r.source_id: p for r, p in fetched},
+            config.now,
+            {r.source_id: r.complete for r, _ in fetched},
+        )
         stage_results: list[StageResult] = []
         for stage in stage_list:
             handle.heartbeat()

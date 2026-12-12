@@ -221,3 +221,15 @@ def test_error_mapping_for_other_library_failures() -> None:
     assert isinstance(map_error(RetryExhaustedError("x"), source="s"), SourceUnavailable)
     assert isinstance(map_error(ScraperError("x"), source="s"), ParseError)
     assert isinstance(map_error(KeyError("k"), source="s"), ParseError)
+
+
+async def test_transport_records_failures_the_library_would_hide() -> None:
+    """FR-31 (T47): refused hosts are recorded; HEAD probes and successes are not."""
+    transport = SharedClientTransport(_client(_ok))
+    await transport.handle_async_request(httpx.Request("GET", BOARD_URL))
+    with pytest.raises(Exception, match="HEAD"):
+        await transport.handle_async_request(httpx.Request("HEAD", BOARD_URL))
+    assert transport.failures == []
+    with pytest.raises(Exception, match="evil"):
+        await transport.handle_async_request(httpx.Request("GET", "https://evil.example/x"))
+    assert transport.failures == ["PolicyViolation"]
