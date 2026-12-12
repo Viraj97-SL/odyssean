@@ -241,7 +241,7 @@ def test_lever_and_ashby_are_dom_only_without_flags() -> None:
     """FR-10: with no API schema every field is `dom` sourced and nothing is a mismatch."""
     dom = [_dom("name", "Full name", required=True), _dom("urls[GitHub]", "GitHub URL", "url")]
     for ats in ("lever", "ashby"):
-        merged = merge_schemas(ats, dom)  # type: ignore[arg-type]
+        merged = merge_schemas(ats, dom)
         assert {f.source for f in merged.fields} == {"dom"}
         assert all(f.flags == [] for f in merged.fields)
 

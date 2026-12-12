@@ -70,7 +70,7 @@ def _from_dom(dom: LogicalField, field_id: str, *, flags: list[str]) -> FormFiel
     return FormField(
         field_id=field_id,
         label=dom.label,
-        kind=_DOM_KINDS.get(dom.kind, dom.kind),  # type: ignore[arg-type]
+        kind=_DOM_KINDS.get(dom.kind, dom.kind),
         required=dom.required,
         options=list(dom.options),
         visible=dom.visible,
