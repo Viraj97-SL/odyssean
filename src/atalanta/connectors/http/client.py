@@ -11,6 +11,13 @@ Behaviour:
   refused (`RateLimited`) rather than stalling the run.
 - 401 and 403 stop immediately (`SourceUnavailable`); other 4xx (for example 404) are returned
   to the connector, which knows what they mean.
+- Only hosts the connector declared may be contacted (`PolicyViolation`, T-25); redirects are
+  returned to the connector, never followed.
+- Responses are buffered with a size cap (checked on the decoded bytes, so a decompression bomb
+  fails too; `ParseError`) and a total time limit per attempt (T-07).
+- Successful responses with an `ETag` or `Last-Modified` are cached; the next request revalidates
+  with `If-None-Match` / `If-Modified-Since` and a `304` serves the stored body (`ResponseCache`).
+  Requests carrying `Authorization` are never cached.
 - Logs carry host, path and status only, never query strings (they may hold API keys).
 """
 
@@ -20,6 +27,7 @@ import asyncio
 import logging
 import random
 import time
+from collections.abc import Iterable
 from email.utils import parsedate_to_datetime
 from types import TracebackType
 from typing import Final, Self
@@ -29,8 +37,9 @@ import httpx
 
 from atalanta import __version__
 from atalanta.connectors.http.breaker import CircuitBreaker
+from atalanta.connectors.http.cache import CacheEntry, ResponseCache
 from atalanta.connectors.http.ratelimit import Clock, RequestPacer, Sleep
-from atalanta.domain.errors import RateLimited, SourceUnavailable
+from atalanta.domain.errors import ParseError, PolicyViolation, RateLimited, SourceUnavailable
 from atalanta.domain.policy import RateLimit
 
 logger = logging.getLogger("atalanta.http")
@@ -41,9 +50,15 @@ DEFAULT_FAILURE_THRESHOLD: Final = 5
 DEFAULT_TIMEOUT_SECONDS: Final = 30.0
 DEFAULT_BACKOFF_BASE_SECONDS: Final = 0.5
 DEFAULT_MAX_RETRY_AFTER_SECONDS: Final = 120.0
+DEFAULT_MAX_RESPONSE_BYTES: Final = 10 * 1024 * 1024
+DEFAULT_TOTAL_TIMEOUT_SECONDS: Final = 60.0
+CACHE_EXTENSION: Final = "atalanta_cache"
+_FRAMING_HEADERS: Final = frozenset({"content-encoding", "content-length", "transfer-encoding"})
 RETRYABLE_STATUS: Final = frozenset({500, 502, 503, 504})
 REFUSED_STATUS: Final = frozenset({401, 403})
 HTTP_TOO_MANY_REQUESTS: Final = 429
+HTTP_OK: Final = 200
+HTTP_NOT_MODIFIED: Final = 304
 
 
 def parse_retry_after(value: str | None) -> float | None:
@@ -73,6 +88,9 @@ class HttpClient:
         failure_threshold: int = DEFAULT_FAILURE_THRESHOLD,
         backoff_base_seconds: float = DEFAULT_BACKOFF_BASE_SECONDS,
         max_retry_after_seconds: float = DEFAULT_MAX_RETRY_AFTER_SECONDS,
+        max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+        total_timeout_seconds: float = DEFAULT_TOTAL_TIMEOUT_SECONDS,
+        cache: ResponseCache | None = None,
         clock: Clock = time.monotonic,
         sleep: Sleep = asyncio.sleep,
         rng: random.Random | None = None,
@@ -89,19 +107,56 @@ class HttpClient:
         self.failure_threshold = failure_threshold
         self.backoff_base_seconds = backoff_base_seconds
         self.max_retry_after_seconds = max_retry_after_seconds
+        self.max_response_bytes = max_response_bytes
+        self.total_timeout_seconds = total_timeout_seconds
+        self.cache = cache if cache is not None else ResponseCache()
         self.clock = clock
         self.sleep = sleep
         self.rng = rng or random.Random()  # noqa: S311 - jitter, not security
         self._sources: dict[str, SourceClient] = {}
 
-    def for_source(self, source_id: str, rate_limit: RateLimit) -> SourceClient:
-        """The per-source client; repeated calls return the same state."""
+    def for_source(
+        self,
+        source_id: str,
+        rate_limit: RateLimit,
+        *,
+        allowed_hosts: Iterable[str] | None = None,
+    ) -> SourceClient:
+        """The per-source client; repeated calls return the same state.
+
+        `allowed_hosts` is the set of hosts the connector declared (T-25). `None` leaves hosts
+        unrestricted and is meant for tests; the runner always passes the declared hosts.
+        """
         if source_id not in self._sources:
-            self._sources[source_id] = SourceClient(self, source_id, rate_limit)
+            hosts = None if allowed_hosts is None else frozenset(h.lower() for h in allowed_hosts)
+            self._sources[source_id] = SourceClient(self, source_id, rate_limit, hosts)
         return self._sources[source_id]
 
     async def send(self, request: httpx.Request) -> httpx.Response:
-        return await self._http.send(request)
+        """Send once; the body is read within the size and time limits and returned buffered."""
+        async with asyncio.timeout(self.total_timeout_seconds):
+            response = await self._http.send(request, stream=True)
+            try:
+                return await self._buffer(response, request)
+            finally:
+                await response.aclose()
+
+    async def _buffer(self, response: httpx.Response, request: httpx.Request) -> httpx.Response:
+        limit = self.max_response_bytes
+        declared = response.headers.get("Content-Length", "")
+        if declared.isdigit() and int(declared) > limit:
+            raise ParseError(f"response larger than {limit} bytes: {_safe(request)}")
+        body = bytearray()
+        async for chunk in response.aiter_bytes():
+            body.extend(chunk)
+            if len(body) > limit:
+                raise ParseError(f"response larger than {limit} bytes: {_safe(request)}")
+        headers = [
+            (k, v) for k, v in response.headers.multi_items() if k.lower() not in _FRAMING_HEADERS
+        ]
+        return httpx.Response(
+            response.status_code, headers=headers, content=bytes(body), request=request
+        )
 
     def build_request(
         self, url: str, params: dict[str, str] | None, headers: dict[str, str] | None
@@ -126,9 +181,16 @@ class HttpClient:
 class SourceClient:
     """HTTP access for one connector, with its own pacing, retries and breaker."""
 
-    def __init__(self, shared: HttpClient, source_id: str, rate_limit: RateLimit) -> None:
+    def __init__(
+        self,
+        shared: HttpClient,
+        source_id: str,
+        rate_limit: RateLimit,
+        allowed_hosts: frozenset[str] | None = None,
+    ) -> None:
         self._shared = shared
         self.source_id = source_id
+        self._allowed_hosts = allowed_hosts
         self._pacer = RequestPacer(source_id, rate_limit, clock=shared.clock, sleep=shared.sleep)
         self._breaker = CircuitBreaker(source_id, failure_threshold=shared.failure_threshold)
 
@@ -140,14 +202,52 @@ class SourceClient:
         headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         """GET with pacing, retries and the circuit breaker; typed errors on failure."""
+        self._check_host(url)
         self._breaker.check()
-        request = self._shared.build_request(url, params, headers)
+        request_headers = dict(headers or {})
+        request = self._shared.build_request(url, params, request_headers)
+        cacheable = "authorization" not in {name.lower() for name in request_headers}
+        entry = self._shared.cache.get(str(request.url)) if cacheable else None
+        if entry is not None:
+            request = self._shared.build_request(
+                url, params, {**_validators(entry), **request_headers}
+            )
         try:
             response = await self._attempts(request)
         except (SourceUnavailable, RateLimited):
             self._breaker.record_failure()
             raise
         self._breaker.record_success()
+        return self._apply_cache(request, response, entry) if cacheable else response
+
+    def _check_host(self, url: str) -> None:
+        host = (urlsplit(url).hostname or "").lower()
+        if self._allowed_hosts is not None and host not in self._allowed_hosts:
+            raise PolicyViolation(
+                f"host {host or '(none)'} is not declared for this source", source=self.source_id
+            )
+
+    def _apply_cache(
+        self, request: httpx.Request, response: httpx.Response, entry: CacheEntry | None
+    ) -> httpx.Response:
+        if response.status_code == HTTP_NOT_MODIFIED and entry is not None:
+            headers = {"Content-Type": entry.content_type} if entry.content_type else {}
+            return httpx.Response(
+                200,
+                headers=headers,
+                content=entry.body,
+                request=request,
+                extensions={CACHE_EXTENSION: "revalidated"},
+            )
+        if response.status_code == HTTP_OK:
+            fresh = CacheEntry(
+                etag=response.headers.get("ETag"),
+                last_modified=response.headers.get("Last-Modified"),
+                content_type=response.headers.get("Content-Type"),
+                body=response.content,
+            )
+            if fresh.has_validator:
+                self._shared.cache.put(str(request.url), fresh)
         return response
 
     async def _attempts(self, request: httpx.Request) -> httpx.Response:
@@ -158,9 +258,10 @@ class SourceClient:
             await self._pacer.acquire()
             try:
                 response = await self._shared.send(request)
-            except httpx.TransportError as exc:
+            except (httpx.TransportError, TimeoutError) as exc:
+                what = "timed out" if isinstance(exc, TimeoutError) else type(exc).__name__
                 last_error = SourceUnavailable(
-                    f"{type(exc).__name__} fetching {_safe(request)}", source=self.source_id
+                    f"{what} fetching {_safe(request)}", source=self.source_id
                 )
                 await self._backoff(attempt, request, None)
                 continue
@@ -217,6 +318,15 @@ class SourceClient:
             },
         )
         await self._shared.sleep(delay)
+
+
+def _validators(entry: CacheEntry) -> dict[str, str]:
+    headers: dict[str, str] = {}
+    if entry.etag:
+        headers["If-None-Match"] = entry.etag
+    if entry.last_modified:
+        headers["If-Modified-Since"] = entry.last_modified
+    return headers
 
 
 def _safe(request: httpx.Request) -> str:

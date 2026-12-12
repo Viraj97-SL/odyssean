@@ -119,7 +119,7 @@ Each row has a concrete scenario. IDs (T-nn) are referenced from the specs and t
 | ID | Boundary | Scenario | Control | Status |
 |---|---|---|---|---|
 | T-21 | TB4/A3 | A posting with a very large body, or a loop in an agent, drives token spend ("denial of wallet") | Per-run and per-day token and cost caps; truncation of job text with a fixed limit; prescreen before LLM (target at least 50% fewer calls); abort on cap | Planned [M0] |
-| T-22 | TB1 | The tool hammers a source and gets the user's IP or API key blocked, or harms a small employer's site | Per-host rate limit (at most 1 request/s for HTML, polite limits for APIs), backoff, conditional GET, cache; stop on 401, 403 or 429; identifying User-Agent | Planned [M2] |
+| T-22 | TB1 | The tool hammers a source and gets the user's IP or API key blocked, or harms a small employer's site | Per-host rate limit (at most 1 request/s for HTML, polite limits for APIs), backoff, conditional GET, cache; stop at once on 401 or 403; on 429 wait for `Retry-After` (bounded to at most 120 s, otherwise `RateLimited` and the source is skipped) and retry within the attempt limit; circuit breaker after repeated failures; identifying User-Agent | Planned [M2] |
 | T-23 | TB7 | A hostile or broken upstream stalls the weekly job so no snapshot is sent | Per-source timeout and partial-failure policy; explicit status per stage; the run fails loudly (no silent partial publish) | Planned [M4] |
 | T-24 | TB3 | A malicious PDF exhausts memory or CPU in the parser | Size and page limits; parse in a subprocess with a timeout and memory cap | Planned [M5] |
 

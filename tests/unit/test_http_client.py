@@ -3,16 +3,20 @@
 All tests use an in-memory transport and a fake clock; no network and no real sleeping.
 """
 
+import asyncio
+import gzip
 import logging
 from datetime import timedelta
+from pathlib import Path
 
 import httpx
 import pytest
 import respx
 
 from atalanta.connectors.http.breaker import CircuitBreaker
+from atalanta.connectors.http.cache import ResponseCache
 from atalanta.connectors.http.client import HttpClient, SourceClient, parse_retry_after
-from atalanta.domain.errors import RateLimited, SourceUnavailable
+from atalanta.domain.errors import ParseError, PolicyViolation, RateLimited, SourceUnavailable
 from atalanta.domain.policy import RateLimit
 
 URL = "https://boards.example.com/api/jobs"
@@ -290,3 +294,201 @@ async def test_daily_quota_resets_on_a_new_day(router: respx.MockRouter, fake: F
     pacer = client._pacer
     pacer._quota_day = pacer._quota_day - timedelta(days=1)
     assert (await client.get(URL)).status_code == 200
+
+
+# --- T14: conditional requests, size and time limits, declared hosts -----------------------
+
+
+def _shared(router: respx.MockRouter, fake: FakeTime, **kwargs: object) -> HttpClient:
+    return HttpClient(
+        transport=httpx.MockTransport(router.async_handler),
+        clock=fake.clock,
+        sleep=fake.sleep,
+        **kwargs,  # type: ignore[arg-type]
+    )
+
+
+FAST = RateLimit(requests_per_minute=6000, burst=100)
+
+
+async def test_conditional_get(router: respx.MockRouter, fake: FakeTime) -> None:
+    """FR-14: a validator from the first response is replayed; 304 serves the cached body."""
+    route = router.get(URL).mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                content=b'{"jobs": [1]}',
+                headers={"ETag": '"v1"', "Last-Modified": "Wed, 01 Jan 2026 00:00:00 GMT"},
+            ),
+            httpx.Response(304, headers={"ETag": '"v1"'}),
+        ]
+    )
+    client = _shared(router, fake).for_source("fake_source", FAST)
+    first = await client.get(URL)
+    second = await client.get(URL)
+    sent = route.calls.last.request.headers
+    assert sent["if-none-match"] == '"v1"'
+    assert sent["if-modified-since"] == "Wed, 01 Jan 2026 00:00:00 GMT"
+    assert "if-none-match" not in route.calls[0].request.headers
+    assert second.status_code == 200
+    assert second.content == first.content == b'{"jobs": [1]}'
+    assert second.extensions["atalanta_cache"] == "revalidated"
+
+
+async def test_changed_response_replaces_cache(router: respx.MockRouter, fake: FakeTime) -> None:
+    """FR-14: a fresh 200 updates the stored validator and body."""
+    route = router.get(URL).mock(
+        side_effect=[
+            httpx.Response(200, content=b"old", headers={"ETag": '"v1"'}),
+            httpx.Response(200, content=b"new", headers={"ETag": '"v2"'}),
+            httpx.Response(304),
+        ]
+    )
+    client = _shared(router, fake).for_source("fake_source", FAST)
+    await client.get(URL)
+    await client.get(URL)
+    third = await client.get(URL)
+    assert route.calls.last.request.headers["if-none-match"] == '"v2"'
+    assert third.content == b"new"
+
+
+async def test_no_validators_means_no_caching(router: respx.MockRouter, fake: FakeTime) -> None:
+    route = router.get(URL).respond(200, content=b"x")
+    client = _shared(router, fake).for_source("fake_source", FAST)
+    await client.get(URL)
+    await client.get(URL)
+    assert "if-none-match" not in route.calls.last.request.headers
+
+
+async def test_cache_is_keyed_by_query_and_skipped_with_auth(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    """Different params are different entries; authorised requests are never cached."""
+    route = router.get(URL).respond(200, content=b"x", headers={"ETag": '"v1"'})
+    client = _shared(router, fake).for_source("fake_source", FAST)
+    await client.get(URL, params={"page": "1"})
+    await client.get(URL, params={"page": "2"})
+    assert "if-none-match" not in route.calls.last.request.headers
+    await client.get(URL, headers={"Authorization": "Bearer t"})
+    await client.get(URL, headers={"Authorization": "Bearer t"})
+    assert "if-none-match" not in route.calls.last.request.headers
+
+
+async def test_cache_persists_on_disk(
+    router: respx.MockRouter, fake: FakeTime, tmp_path: Path
+) -> None:
+    """FR-14: with a cache directory, a later run revalidates against the stored entry."""
+    route = router.get(URL).mock(
+        side_effect=[
+            httpx.Response(200, content=b"body", headers={"ETag": '"v1"'}),
+            httpx.Response(304),
+        ]
+    )
+    first = _shared(router, fake, cache=ResponseCache(tmp_path)).for_source("fake_source", FAST)
+    await first.get(URL)
+    second = _shared(router, fake, cache=ResponseCache(tmp_path)).for_source("fake_source", FAST)
+    response = await second.get(URL)
+    assert route.calls.last.request.headers["if-none-match"] == '"v1"'
+    assert response.content == b"body"
+    assert all(URL not in path.name for path in tmp_path.iterdir())
+
+
+async def test_corrupt_disk_cache_entry_is_ignored(
+    router: respx.MockRouter, fake: FakeTime, tmp_path: Path
+) -> None:
+    route = router.get(URL).respond(200, content=b"fresh", headers={"ETag": '"v1"'})
+    cache = ResponseCache(tmp_path)
+    client = _shared(router, fake, cache=cache).for_source("fake_source", FAST)
+    await client.get(URL)
+    for path in tmp_path.iterdir():
+        path.write_bytes(b"not json")
+    again = _shared(router, fake, cache=ResponseCache(tmp_path)).for_source("fake_source", FAST)
+    response = await again.get(URL)
+    assert response.content == b"fresh"
+    assert "if-none-match" not in route.calls.last.request.headers
+
+
+async def test_size_limit(router: respx.MockRouter, fake: FakeTime) -> None:
+    """T-07: a body over the limit is refused with ParseError, not read into memory."""
+    router.get(URL).respond(200, content=b"x" * 2048)
+    client = _shared(router, fake, max_response_bytes=1024).for_source("fake_source", FAST)
+    with pytest.raises(ParseError, match="1024"):
+        await client.get(URL)
+
+
+async def test_size_limit_applies_to_declared_length(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    router.get(URL).respond(200, content=b"x", headers={"Content-Length": "999999"})
+    client = _shared(router, fake, max_response_bytes=1024).for_source("fake_source", FAST)
+    with pytest.raises(ParseError):
+        await client.get(URL)
+
+
+async def test_size_limit_applies_after_decompression(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    """T-07: a small compressed body that inflates past the limit is refused (zip bomb)."""
+    bomb = gzip.compress(b"a" * 1_000_000)
+    router.get(URL).respond(200, content=bomb, headers={"Content-Encoding": "gzip"})
+    client = _shared(router, fake, max_response_bytes=10_000).for_source("fake_source", FAST)
+    with pytest.raises(ParseError):
+        await client.get(URL)
+
+
+async def test_body_within_limit_is_returned_decoded(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    router.get(URL).respond(
+        200, content=gzip.compress(b'{"ok": true}'), headers={"Content-Encoding": "gzip"}
+    )
+    client = _shared(router, fake).for_source("fake_source", FAST)
+    response = await client.get(URL)
+    assert response.json() == {"ok": True}
+
+
+async def test_slow_response_hits_time_limit(router: respx.MockRouter, fake: FakeTime) -> None:
+    """T-07: a response that never finishes is cut off and retried, then typed."""
+
+    async def slow(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(5)
+        return httpx.Response(200)
+
+    router.get(URL).mock(side_effect=slow)
+    client = _shared(router, fake, total_timeout_seconds=0.05).for_source("fake_source", FAST)
+    with pytest.raises(SourceUnavailable, match="timed out"):
+        await client.get(URL)
+
+
+async def test_undeclared_host_blocked(router: respx.MockRouter, fake: FakeTime) -> None:
+    """T-25: a request to a host the connector did not declare is refused before sending."""
+    route = router.get(URL).respond(200)
+    client = _shared(router, fake).for_source(
+        "fake_source", FAST, allowed_hosts=["other.example.com"]
+    )
+    with pytest.raises(PolicyViolation, match=r"boards\.example\.com"):
+        await client.get(URL)
+    assert route.call_count == 0
+
+
+async def test_declared_host_allowed_and_not_counted_by_breaker(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    router.get(URL).respond(200)
+    shared = _shared(router, fake, failure_threshold=1)
+    client = shared.for_source("fake_source", FAST, allowed_hosts=["Boards.Example.com"])
+    await client.get(URL)
+    with pytest.raises(PolicyViolation):
+        await client.get("https://evil.example.net/x")
+    assert (await client.get(URL)).status_code == 200
+
+
+async def test_redirect_to_other_host_is_not_followed(
+    router: respx.MockRouter, fake: FakeTime
+) -> None:
+    """T-25: redirects are returned to the connector, never followed off-host."""
+    router.get(URL).respond(302, headers={"Location": "https://evil.example.net/"})
+    client = _shared(router, fake).for_source(
+        "fake_source", FAST, allowed_hosts=["boards.example.com"]
+    )
+    assert (await client.get(URL)).status_code == 302
