@@ -1,0 +1,134 @@
+"""Write normaliser output to the raw, reject and clean tables (FR-2, FR-15, FR-28).
+
+Only PII-stripped data reaches this module: `normalise_postings` strips before it normalises, and
+what is written is the stripped posting. A posting that fails validation never touches the `job`
+table; it gets one reject row per reason. A job whose `(source, source_job_id)` is already in the
+clean layer is counted as `existing` and left alone: exact de-duplication and the `last_seen_at`
+update are T43.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from datetime import timedelta
+from typing import Any
+
+from sqlalchemy import Connection, insert, select
+
+from atalanta.domain.job import Job
+from atalanta.domain.raw import RawPosting
+from atalanta.normalise.pipeline import NormalisedPosting, normalise_posting
+from atalanta.storage.tables import job as job_table
+from atalanta.storage.tables import raw_posting, reject
+
+_JOB_COLUMNS = frozenset(column.name for column in job_table.columns)
+
+
+@dataclass
+class NormaliseCounts:
+    """Per-stage counts for the run report (FR-33)."""
+
+    received: int = 0
+    normalised: int = 0
+    existing: int = 0
+    rejected_postings: int = 0
+    reject_reasons: Counter[str] = field(default_factory=Counter)
+    pii_removed: Counter[str] = field(default_factory=Counter)
+
+
+def _raw_values(posting: RawPosting, run_id: str, retention_days: int) -> dict[str, Any]:
+    return {
+        "run_id": run_id,
+        "source": posting.source,
+        "source_job_id": posting.source_job_id,
+        "fetched_at": posting.fetched_at,
+        "retain_until": posting.fetched_at + timedelta(days=retention_days),
+        "payload": posting.model_dump(mode="json"),
+    }
+
+
+def _job_values(job: Job, raw_id: int) -> dict[str, Any]:
+    values = job.model_dump(mode="python")
+    row = {name: value for name, value in values.items() if name in _JOB_COLUMNS}
+    row["source_url"] = str(job.source_url)
+    row["apply_url"] = str(job.apply_url) if job.apply_url else None
+    row["employment_type"] = job.employment_type.value
+    row["salary_period"] = job.salary_period.value if job.salary_period else None
+    row["raw_posting_id"] = raw_id
+    return row
+
+
+def _insert_raw(conn: Connection, posting: RawPosting, run_id: str, retention_days: int) -> int:
+    key = conn.execute(
+        insert(raw_posting).values(**_raw_values(posting, run_id, retention_days))
+    ).inserted_primary_key
+    if key is None:
+        raise RuntimeError("raw_posting insert returned no primary key")
+    return int(key[0])
+
+
+def _is_known(conn: Connection, source: str, source_job_id: str) -> bool:
+    found = conn.execute(
+        select(job_table.c.job_id).where(
+            job_table.c.source == source, job_table.c.source_job_id == source_job_id
+        )
+    ).first()
+    return found is not None
+
+
+def _write_rejects(
+    conn: Connection, result: NormalisedPosting, run_id: str, counts: NormaliseCounts
+) -> None:
+    posting = result.posting
+    for reason in result.reasons:
+        conn.execute(
+            insert(reject).values(
+                run_id=run_id,
+                source=posting.source,
+                source_job_id=posting.source_job_id,
+                reason=reason,
+                rejected_at=posting.fetched_at,
+                payload=posting.model_dump(mode="json"),
+            )
+        )
+        counts.reject_reasons[reason.split(":")[0]] += 1
+    counts.rejected_postings += 1
+
+
+def store_normalised(
+    conn: Connection,
+    run_id: str,
+    results: Iterable[NormalisedPosting],
+    *,
+    raw_retention_days: int,
+) -> NormaliseCounts:
+    """Persist stripped raw rows, rejects and new clean jobs inside the caller's transaction."""
+    counts = NormaliseCounts()
+    for result in results:
+        counts.received += 1
+        counts.pii_removed.update(result.strip_counts)
+        posting = result.posting
+        raw_id = _insert_raw(conn, posting, run_id, raw_retention_days)
+        if result.job is None:
+            _write_rejects(conn, result, run_id, counts)
+        elif _is_known(conn, posting.source, posting.source_job_id):
+            counts.existing += 1
+        else:
+            conn.execute(insert(job_table).values(**_job_values(result.job, raw_id)))
+            counts.normalised += 1
+    return counts
+
+
+def normalise_postings(
+    conn: Connection,
+    run_id: str,
+    postings: Iterable[RawPosting],
+    *,
+    description_max_chars: int,
+    raw_retention_days: int,
+) -> NormaliseCounts:
+    """Strip, normalise and store each posting; PII never reaches a write (FR-15)."""
+    results = (normalise_posting(p, description_max_chars=description_max_chars) for p in postings)
+    return store_normalised(conn, run_id, results, raw_retention_days=raw_retention_days)

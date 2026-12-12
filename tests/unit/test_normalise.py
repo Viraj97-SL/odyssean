@@ -352,3 +352,33 @@ def test_detect_language_total(text: str) -> None:
     """FR-16 property: never raises; result is None or a two-letter code."""
     result = detect_language(text)
     assert result is None or len(result) == 2
+
+
+def test_invalid_records_go_to_rejects() -> None:
+    """AC-2: an empty title, an unparseable date and a missing company each give a reject."""
+    from atalanta.domain.raw import RawPosting
+    from atalanta.normalise.pipeline import RejectReason, normalise_posting
+
+    def raw(job_id: str, **fields: object) -> RawPosting:
+        base: dict[str, object] = {
+            "source": "greenhouse",
+            "source_job_id": job_id,
+            "fetched_at": datetime(2026, 12, 12, tzinfo=UTC),
+            "source_url": f"https://example.com/jobs/{job_id}",
+            "title": "ML Engineer",
+            "company_name": "Acme Ltd",
+        }
+        return RawPosting(**{**base, **fields})
+
+    bad = [
+        raw("1", title="   "),
+        raw("2", posted_at_raw="sometime soon"),
+        raw("3", company_name=None),
+    ]
+    results = [normalise_posting(p, description_max_chars=5_000) for p in bad]
+    assert [r.job for r in results] == [None, None, None]
+    assert [r.reasons for r in results] == [
+        (RejectReason.EMPTY_TITLE,),
+        (RejectReason.UNPARSEABLE_DATE,),
+        (RejectReason.MISSING_COMPANY,),
+    ]
