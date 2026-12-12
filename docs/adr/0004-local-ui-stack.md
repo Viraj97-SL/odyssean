@@ -1,5 +1,5 @@
 # ADR-0004: Local UI stack (FastAPI, Jinja2 and a vendored HTMX)
-- Status: Proposed (accepted after the maintainer approves option A, PLAN-002 open question 4)
+- Status: Accepted (2026-12-12, maintainer delegated decisions; option A) (accepted after the maintainer approves option A, PLAN-002 open question 4)
 - Date: 2026-12-12
 - Deciders: Repo maintainer
 - Related: [SPEC-002](../specs/SPEC-002-cv-and-matching.md) (FR-30, FR-31, FR-32, section 8.5, NFR-7); [PLAN-002](../plans/PLAN-002.md) (C72 to C80, section 7); [PLAN-003](../plans/PLAN-003.md) (consumes this ADR); [THREAT_MODEL](../THREAT_MODEL.md) T-36 (TB9)
