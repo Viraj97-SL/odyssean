@@ -9,7 +9,10 @@ its vendor, maps failures to typed errors, and keeps the completeness flag hones
   jobs are not closed on it (SPEC-001 section 9);
 - a 404 board is skipped and marks the fetch incomplete, so one wrong slug does not fail the
   whole source; any other typed error propagates for the runner's per-source isolation;
-- hitting `max_postings` marks the fetch incomplete.
+- hitting `max_postings` marks the fetch incomplete;
+- the library hides failed per-posting detail requests (even a `PolicyViolation`) as a posting
+  without a description, so the bridge counts them and the fetch is marked incomplete with the
+  count and error kinds, which makes the source degraded.
 
 No `ats_scrapers` type crosses the connector boundary except inside `to_posting`.
 """
@@ -17,13 +20,14 @@ No `ats_scrapers` type crosses the connector boundary except inside `to_posting`
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections import Counter
 from collections.abc import AsyncIterator
 from typing import Any, ClassVar
 
 from ats_scrapers.models import Job
 from ats_scrapers.scrapers.base import BaseScraper
 
-from atalanta.connectors.ats.bridge import fetch_board_jobs, make_scraper
+from atalanta.connectors.ats.bridge import fetch_board_jobs, make_scraper, swallowed_failures
 from atalanta.connectors.base import FetchContext
 from atalanta.connectors.http.client import HttpClient, SourceClient
 from atalanta.domain.employer import Employer
@@ -91,6 +95,18 @@ class AtsConnector(ABC):
             ctx.stats.mark_incomplete(f"board not found: {self.vendor}/{slug}")
             return []
         ctx.stats.pages_fetched += 1
+        self._flag_hidden_failures(ctx, scraper, slug)
         if not jobs:
             ctx.stats.mark_incomplete(f"empty board: {self.vendor}/{slug}")
         return jobs
+
+    def _flag_hidden_failures(self, ctx: FetchContext, scraper: BaseScraper, slug: str) -> None:
+        failures = swallowed_failures(scraper)
+        if not failures:
+            return
+        ctx.stats.detail_failures += len(failures)
+        kinds = Counter(failures)
+        summary = ", ".join(f"{kind} x{count}" for kind, count in sorted(kinds.items()))
+        ctx.stats.mark_incomplete(
+            f"{len(failures)} posting detail fetches failed ({summary}): {self.vendor}/{slug}"
+        )
