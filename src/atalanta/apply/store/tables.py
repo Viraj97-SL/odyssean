@@ -67,7 +67,7 @@ audit_log = Table(
         "application_id",
         String(64),
         ForeignKey("applications.application_id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,  # cap and config changes belong to no application
     ),
     Column("event_type", String(32), nullable=False),
     Column("payload", JSON, nullable=False),
