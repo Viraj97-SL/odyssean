@@ -113,6 +113,23 @@ async def test_failed_detail_keeps_the_listing_row_without_description() -> None
     assert all(p.title for p in postings)
 
 
+async def test_failed_detail_marks_the_fetch_degraded_with_a_count() -> None:
+    """FR-31: the library hides failed detail requests, so the bridge counts them (T47)."""
+    ctx = _ctx(_handler([], detail_status=404))
+    await _collect(ctx)
+    assert ctx.stats.complete is False
+    assert ctx.stats.detail_failures == 2
+    assert any("2 posting detail fetches failed" in r for r in ctx.stats.incomplete_reasons)
+    assert any("HTTP 404 x2" in r for r in ctx.stats.incomplete_reasons)
+
+
+async def test_healthy_details_leave_the_fetch_complete() -> None:
+    ctx = _ctx(_handler([]))
+    await _collect(ctx)
+    assert ctx.stats.complete is True
+    assert ctx.stats.detail_failures == 0
+
+
 async def test_malformed_listing_raises_a_typed_error() -> None:
     def handle(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, text=json.dumps({"content": [{"id": "1"}]}))

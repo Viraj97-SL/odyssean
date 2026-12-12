@@ -38,6 +38,7 @@ _DROPPED_HEADERS: Final = frozenset(
 )  # fmt: skip
 _PARSE_FAILURES: Final = (KeyError, TypeError, AttributeError, ValueError)
 _MAX_DETAIL_CHARS: Final = 200
+HTTP_ERROR_STATUS: Final = 400
 
 
 class BridgeError(ScraperError):
@@ -55,6 +56,7 @@ class SharedClientTransport(httpx.AsyncBaseTransport):
         if client.allowed_hosts is None:
             raise ValueError("the ATS bridge requires a SourceClient built with allowed_hosts")
         self._client = client
+        self.failures: list[str] = []  # failed GETs by kind, including ones the library hides
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         if request.method != "GET":
@@ -66,9 +68,13 @@ class SharedClientTransport(httpx.AsyncBaseTransport):
             )
         headers = {k: v for k, v in request.headers.items() if k.lower() not in _DROPPED_HEADERS}
         try:
-            return await self._client.get(str(request.url), headers=headers)
+            response = await self._client.get(str(request.url), headers=headers)
         except ConnectorError as error:
+            self.failures.append(type(error).__name__)
             raise BridgeError(error) from error
+        if response.status_code >= HTTP_ERROR_STATUS:  # plain 4xx come back as responses
+            self.failures.append(f"HTTP {response.status_code}")
+        return response
 
 
 def make_scraper[ScraperT: BaseScraper](
@@ -97,6 +103,17 @@ def map_error(exc: Exception, *, source: str) -> ConnectorError:
     if isinstance(exc, ScraperError):
         return ParseError(f"scraper failed: {_detail(exc)}", source=source)
     return ParseError(f"unexpected payload shape ({type(exc).__name__})", source=source)
+
+
+def swallowed_failures(scraper: BaseScraper) -> list[str]:
+    """Request failures during a fetch that returned normally: the library hid them.
+
+    It treats a failed per-posting detail request (a 404, a rate limit, our `PolicyViolation`)
+    as a posting without a description. When the fetch itself succeeded, every recorded failure
+    was therefore swallowed, so the fetch was degraded even though it returned jobs.
+    """
+    transport = scraper.transport
+    return list(transport.failures) if isinstance(transport, SharedClientTransport) else []
 
 
 async def fetch_board_jobs(scraper: BaseScraper, *, source: str) -> list[Job]:

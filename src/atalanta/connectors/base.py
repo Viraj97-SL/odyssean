@@ -25,6 +25,7 @@ class FetchStats:
 
     postings_yielded: int = 0
     pages_fetched: int = 0
+    detail_failures: int = 0  # per-posting detail requests that failed and were hidden
     complete: bool = True
     incomplete_reasons: list[str] = field(default_factory=list)
 
