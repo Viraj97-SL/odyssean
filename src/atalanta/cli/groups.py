@@ -12,6 +12,7 @@ from sqlalchemy import Connection
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
+from atalanta.cli.metrics import baseline_command
 from atalanta.cli.stub import not_implemented
 from atalanta.config.settings import load_settings
 from atalanta.dedup.audit import explain, render_explanation
@@ -202,9 +203,16 @@ def dedup_explain(job_id: Annotated[str, typer.Argument(help="Job id.")]) -> Non
 def metrics_baseline(
     golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
     seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    out: Annotated[str | None, typer.Option(help="Output directory for the reports.")] = None,
+    sanity_answers: Annotated[
+        str | None,
+        typer.Option(
+            help="JSON of labeller answers on the sanity subset ({task: {labeller: ...}})."
+        ),
+    ] = None,
 ) -> None:
-    """Run the baseline harness (FR-34)."""
-    not_implemented("metrics baseline", "T75")
+    """Run the baseline harness and write baseline.json and baseline.md (FR-34)."""
+    baseline_command(golden, seed, out, sanity_answers)
 
 
 @report_app.command("last")
