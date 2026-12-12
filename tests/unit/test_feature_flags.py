@@ -20,14 +20,19 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory
 
 
 def test_tailoring_not_imported_by_default() -> None:
-    """AC-36: with default configuration no tailoring module is imported."""
+    """AC-36: with default configuration no tailoring module is imported.
+
+    The third-party `ats_scrapers.scrapers.teamtailor` (an ATS vendor, loaded now that every
+    connector is registered) is not CV tailoring and is excluded by name.
+    """
     code = (
         "import sys\n"
         "from typer.testing import CliRunner\n"
         "from atalanta.cli import app\n"
         "CliRunner().invoke(app, ['reference', 'status'])\n"
         "CliRunner().invoke(app, ['config', 'show'])\n"
-        "bad = sorted(m for m in sys.modules if 'tailor' in m.lower())\n"
+        "bad = sorted(m for m in sys.modules if 'tailor' in m.lower() and "
+        "not m.startswith('ats_scrapers.'))\n"
         "print(bad)\n"
         "sys.exit(1 if bad else 0)\n"
     )
