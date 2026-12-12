@@ -136,7 +136,7 @@ def _posting(**changes: object) -> RawPosting:
         "description": "Build models with PyTorch.",
         "workplace_type_raw": "Hybrid",
     }
-    return RawPosting(**{**fields, **changes})  # type: ignore[arg-type]
+    return RawPosting(**{**fields, **changes})
 
 
 def test_stage_enriches_pending_jobs_once(engine: Engine) -> None:
