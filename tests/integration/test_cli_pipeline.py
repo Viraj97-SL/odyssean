@@ -159,9 +159,3 @@ def test_exit_code_follows_the_policy_flags(
     _serve(monkeypatch, fake_time, degraded)
     one = ["ingest", "--source", "greenhouse", "--source", "hn_whos_hiring", "--fail-on-degraded"]
     assert runner.invoke(app, one).exit_code == EXIT_HARD_FAILURE
-
-
-def test_weekly_is_not_implemented_yet() -> None:
-    result = runner.invoke(app, ["run", "--weekly"])
-    assert result.exit_code == EXIT_HARD_FAILURE
-    assert "not implemented" in result.output.lower()

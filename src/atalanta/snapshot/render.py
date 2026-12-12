@@ -34,7 +34,9 @@ _TEXT_ENV: Final = Environment(autoescape=False, **_ENV_ARGS)  # type: ignore[ar
 
 
 class LinkedInTooLongError(AtalantaError):
-    """The fixed parts of the LinkedIn text alone exceed the configured limit."""
+    """The fixed parts of the LinkedIn text alone exceed the configured limit (exit code 3)."""
+
+    exit_code = 3
 
 
 @dataclass(frozen=True)

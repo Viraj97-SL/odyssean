@@ -14,10 +14,11 @@ from datetime import date, datetime
 from typing import Any, Final
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
-from sqlalchemy import Engine, select
+from sqlalchemy import Engine, select, update
 
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_OK
 from atalanta.connectors.registry import SourceRegistry
+from atalanta.delivery.models import SendResult
 from atalanta.domain.policy import tos_review_age_days, tos_review_is_stale
 from atalanta.llm.accounting import UsageReport
 from atalanta.pipeline.stage import SourceResult, SourceStatus, StageResult
@@ -66,6 +67,7 @@ class RunReport(BaseModel):
     totals: dict[str, int]
     llm: UsageReport | None = None
     policy_warnings: list[str]
+    snapshot_send: SendResult | None = None  # set when the weekly snapshot email was handled
 
 
 @dataclass(frozen=True)
@@ -168,6 +170,12 @@ def render_summary(report: RunReport) -> str:
         lines.append(f"Stage {stage.name}: {stage.status}{failed} {counts}".rstrip())
     if report.llm is not None:
         lines.append(f"LLM: {report.llm.llm_calls} calls, ${report.llm.cost_usd:.4f}")
+    if report.snapshot_send is not None:
+        sent = report.snapshot_send
+        lines.append(
+            f"Snapshot email: {sent.status} via {sent.transport} to {sent.recipient_count} "
+            f"recipient(s) ({', '.join(sent.recipients_masked)})"
+        )
     if report.policy_warnings:
         lines.append("Policy warnings:")
         lines.extend(f"  {w}" for w in report.policy_warnings)
@@ -186,3 +194,20 @@ def load_last_report(engine: Engine) -> RunReport | None:
     if not isinstance(stored, dict) or "sources" not in stored:
         return None
     return RunReport.model_validate(stored)
+
+
+def record_send_result(engine: Engine, result: SendResult, run_id: str | None = None) -> str | None:
+    """Store `result` in a run report (the named run, else the latest); returns that run id."""
+    with engine.begin() as conn:
+        query = select(run.c.run_id, run.c.report).where(run.c.report.is_not(None))
+        query = (
+            query.where(run.c.run_id == run_id)
+            if run_id
+            else query.order_by(run.c.started_at.desc()).limit(1)
+        )
+        row = conn.execute(query).first()
+        if row is None or not isinstance(row.report, dict):
+            return None
+        updated = {**row.report, "snapshot_send": result.model_dump(mode="json")}
+        conn.execute(update(run).where(run.c.run_id == row.run_id).values(report=updated))
+        return str(row.run_id)

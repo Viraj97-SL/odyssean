@@ -11,11 +11,10 @@ import typer
 from sqlalchemy import Engine
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
-from atalanta.cli import wiring
+from atalanta.cli import weekly, wiring
 from atalanta.cli.errors import exit_on_domain_errors
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
 from atalanta.cli.sources import checkable_sources
-from atalanta.cli.stub import not_implemented
 from atalanta.config.settings import Settings, load_settings
 from atalanta.connectors.registry import SourceRegistry
 from atalanta.domain.employer import Employer
@@ -61,7 +60,7 @@ async def _execute(
     sources: Sequence[str] | None,
     stages: Sequence[Stage],
     policy: ExitPolicy,
-) -> int:
+) -> tuple[int, str]:
     employers = _employers(engine)
     async with wiring.make_http_client(settings) as http:
         result = await run_pipeline(
@@ -76,10 +75,32 @@ async def _execute(
             llm_usage=wiring.llm_usage(settings),
         )
     typer.echo(render_summary(result.report))
-    return exit_code(result.report, policy)
+    return exit_code(result.report, policy), result.run_id
 
 
-def _run_live(sources: Sequence[str] | None, policy: ExitPolicy, *, full: bool) -> None:
+def _weekly_snapshot(settings: Settings, engine: Engine, run_id: str, *, confirm: bool) -> None:
+    """Build the snapshot after a successful run; send dry-run unless `confirm`."""
+    from atalanta.cli import snapshot as snapshot_cli  # late: snapshot imports this package
+
+    minimum = snapshot_cli.resolve_cli_min_cell(None, override=False)
+    out = snapshot_cli.build_and_report(
+        settings, week=None, out=None, min_cell=minimum, sources=None, confirm=False
+    )
+    if out is None:
+        return
+    with exit_on_domain_errors():
+        result = weekly.send_snapshot(settings, out, confirm=confirm)
+    snapshot_cli.report_send(result, engine, run_id)
+
+
+def _run_live(
+    sources: Sequence[str] | None,
+    policy: ExitPolicy,
+    *,
+    full: bool,
+    weekly_confirm: bool | None = None,
+) -> None:
+    """Run the pipeline; `weekly_confirm` not None also builds the snapshot (and sends if True)."""
     settings = load_settings()
     with exit_on_domain_errors():
         registry = wiring.load_registry(settings)
@@ -90,7 +111,11 @@ def _run_live(sources: Sequence[str] | None, policy: ExitPolicy, *, full: bool) 
         )
         engine = create_db_engine(settings)
         try:
-            code = asyncio.run(_execute(engine, settings, registry, sources, stages, policy))
+            code, run_id = asyncio.run(
+                _execute(engine, settings, registry, sources, stages, policy)
+            )
+            if code == 0 and weekly_confirm is not None:
+                _weekly_snapshot(settings, engine, run_id, confirm=weekly_confirm)
         finally:
             engine.dispose()
     raise typer.Exit(code)
@@ -175,19 +200,27 @@ def process(
 
 
 def run(
-    weekly: Annotated[bool, typer.Option("--weekly", help="Also build the snapshot.")] = False,
+    weekly_snapshot: Annotated[
+        bool, typer.Option("--weekly", help="Also build the snapshot and prepare the email.")
+    ] = False,
+    confirm: Annotated[
+        bool, typer.Option("--confirm", help="With --weekly, actually send the email.")
+    ] = False,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Store nothing.")] = False,
     source: SourceOption = None,
     fail_on_degraded: FailOnDegraded = False,
     fail_on_source_failure: FailOnSource = False,
 ) -> None:
     """Ingest and process (and, with --weekly, build the snapshot)."""
-    if weekly:
-        not_implemented("run --weekly", "T68")
     if dry_run:
         _run_dry(source)
     else:
-        _run_live(source, ExitPolicy(fail_on_degraded, fail_on_source_failure), full=True)
+        _run_live(
+            source,
+            ExitPolicy(fail_on_degraded, fail_on_source_failure),
+            full=True,
+            weekly_confirm=confirm if weekly_snapshot else None,
+        )
 
 
 def report_last(

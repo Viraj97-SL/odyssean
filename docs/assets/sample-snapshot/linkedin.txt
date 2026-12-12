@@ -1,0 +1,56 @@
+Westwatch · UK AI/ML Jobs Weekly
+
+258 new UK AI and ML job postings in week 2026-W50 (07 Dec to 13 Dec 2026), +2% on the week before (n=254).
+
+Pay
+- All roles: median £76,000, 95% interval £73,000 to £78,000; middle half £67,750 to £82,000 (n=164 with pay)
+- AI engineer: median £81,000, 95% interval £78,000 to £85,000; middle half £75,750 to £87,250 (n=44 with pay)
+- Data scientist: median £63,000, 95% interval £61,000 to £68,025; middle half £58,000 to £71,000 (n=47 with pay)
+- ML engineer: median £79,000, 95% interval £77,000 to £82,000; middle half £72,000 to £86,000 (n=53 with pay)
+- MLOps: median £76,000, 95% interval £68,500 to £80,000; middle half £67,750 to £80,250 (n=20 with pay)
+
+Which roles are hiring
+- AI engineer: 26% (n=66)
+- Data scientist: 28% (n=72)
+- ML engineer: 31% (n=81)
+- MLOps: 15% (n=39)
+
+Skills employers ask for
+- AWS: 26% (n=66)
+- LLMs: 22% (n=57)
+- PyTorch: 41% (n=105)
+- Python: 82% (n=211)
+- SQL: 47% (n=121)
+
+Skills on the move
+- SQL: up 9.9 pp, within sampling noise
+- Python: up 4.2 pp, within sampling noise
+- AWS: down 3.6 pp, within sampling noise
+- LLMs: down 3.5 pp, within sampling noise
+- PyTorch: down 2.2 pp, within sampling noise
+
+Location
+- London: 58% (n=149)
+- Rest of UK: 42% (n=109)
+
+Work model
+- hybrid: 58% (n=150)
+- onsite: 17% (n=45)
+- remote: 24% (n=63)
+
+Seniority
+- junior: 22% (n=57)
+- mid: 41% (n=106)
+- senior: 37% (n=95)
+
+Visa sponsorship
+- Licensed sponsors: 24% of postings with a known employer (n=258)
+- Sponsorship offered: 17% of postings that state a position (n=133)
+
+By source
+- Sample ATS feed: 66% of postings (n=170), median pay £75,000
+- Sample job board: 34% of postings (n=88), median pay £77,000
+
+Westwatch counts new UK AI and ML job postings from 07 Dec to 13 Dec 2026 (ISO week 2026-W50). Source mix: Sample ATS feed 66%, Sample job board 34%. Duplicate postings, within and across sources, are merged before counting, so each role is counted once. Any figure based on fewer than 20 postings is shown as suppressed, and a second figure is hidden where it would let the first be worked out from a total. Pay figures need at least 20 postings with a stated salary and are annual GBP. Shares carry 95% Wilson intervals and medians a bootstrap interval. Trends are tested only with six or more weeks of data, and are compared with an index that holds the source mix fixed, because a change in sources can move a raw figure.
+
+Sources: Synthetic sample data, not real job postings
