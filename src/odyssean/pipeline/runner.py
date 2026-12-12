@@ -148,6 +148,7 @@ def _record_sources(handle: RunHandle, results: list[SourceResult], at: datetime
                     "postings": result.postings,
                     "pages": result.pages,
                     "complete": result.complete,
+                    "duration_seconds": round(result.duration_seconds, 3),
                 },
             )
 
