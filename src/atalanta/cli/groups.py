@@ -17,6 +17,7 @@ from atalanta.config.settings import load_settings
 from atalanta.dedup.audit import explain, render_explanation
 from atalanta.domain.employer import ATS_VENDORS, Employer, make_employer_id
 from atalanta.reference.loader import ReferenceDataError, load_manifest, verify_integrity
+from atalanta.reference.ons import load_cached_series
 from atalanta.seed import seed_path
 from atalanta.storage.employers import (
     EmployerImportError,
@@ -28,6 +29,7 @@ from atalanta.storage.engine import create_db_engine
 from atalanta.storage.migrate import upgrade_to_head
 
 SNAPSHOT_DIRNAME = "snapshots"
+REFERENCE_DIRNAME = "reference"
 
 SourceId = Annotated[str, typer.Argument(help="Source id, for example `adzuna`.")]
 
@@ -211,6 +213,16 @@ def report_last() -> None:
     not_implemented("report last", "T28")
 
 
+def _echo_ons_status() -> None:
+    series = load_cached_series(load_settings().data_dir / REFERENCE_DIRNAME)
+    if series is None:
+        typer.echo("ONS vacancy series: not fetched yet (it is fetched when a run needs it).")
+        return
+    typer.echo(f"ONS {series.series_id} ({series.title}): release {series.release_date:%d %B %Y}")
+    typer.echo(f"  source: {series.source_url} (fetched {series.fetched_at:%Y-%m-%d})")
+    typer.echo(f"  {series.attribution}")
+
+
 @reference_app.command("status")
 def reference_status() -> None:
     """Show ESCO, O*NET and ONS versions and attribution."""
@@ -225,4 +237,4 @@ def reference_status() -> None:
         typer.echo(f"  source: {dataset.source_url} (retrieved {dataset.retrieved_on})")
         typer.echo(f"  {dataset.attribution}")
         typer.echo(f"  {dataset.modification_notice}")
-    typer.echo("ONS vacancy series: not fetched yet (planned in T42).")
+    _echo_ons_status()
