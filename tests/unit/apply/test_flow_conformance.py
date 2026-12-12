@@ -5,21 +5,20 @@ from pathlib import Path
 
 import pytest
 from flow_conformance import FlowConformance
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine
 
 from odyssean.apply.audit import AuditLog
 from odyssean.apply.flow.handwritten import HandWrittenFlow
 from odyssean.apply.flow.protocol import ApplyFlow
-from odyssean.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.store.migrate import open_apply_store
+from odyssean.config.settings import Settings
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 
 
 @pytest.fixture
 def store(tmp_path: Path) -> Engine:
-    engine = create_engine(f"sqlite:///{(tmp_path / 'apply.db').as_posix()}")
-    upgrade_apply_store(engine, snapshot_dir=tmp_path / "snap")
-    return engine
+    return open_apply_store(Settings(_env_file=None, data_dir=tmp_path / "data"))
 
 
 class TestHandwrittenFlow(FlowConformance):

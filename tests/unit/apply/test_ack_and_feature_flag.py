@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine
 
 from odyssean.apply.ack import (
     NOTICE_TEXT,
@@ -13,16 +13,15 @@ from odyssean.apply.ack import (
     ApplyRefusedError,
     gate_apply_command,
 )
-from odyssean.apply.store.migrate import upgrade_apply_store
-from odyssean.config.settings import FeatureSettings
+from odyssean.apply.store.migrate import open_apply_store
+from odyssean.config.settings import FeatureSettings, Settings
 
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 
 
 @pytest.fixture
 def engine(tmp_path: Path) -> Engine:
-    eng = create_engine(f"sqlite:///{(tmp_path / 'apply.db').as_posix()}")
-    upgrade_apply_store(eng, snapshot_dir=tmp_path / "snap")
+    eng = open_apply_store(Settings(_env_file=None, data_dir=tmp_path / "data"))
     return eng
 
 

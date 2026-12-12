@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine
 
 from odyssean.apply.audit import AuditLog
 from odyssean.apply.caps import (
@@ -20,7 +20,8 @@ from odyssean.apply.flow.handwritten import HandWrittenFlow
 from odyssean.apply.flow.machine import State
 from odyssean.apply.flow.protocol import NewApplication
 from odyssean.apply.settings import ApplySettings
-from odyssean.apply.store.migrate import upgrade_apply_store
+from odyssean.apply.store.migrate import open_apply_store
+from odyssean.config.settings import Settings
 
 T0 = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 
@@ -38,9 +39,7 @@ class Clock:
 
 @pytest.fixture
 def engine(tmp_path: Path) -> Engine:
-    eng = create_engine(f"sqlite:///{(tmp_path / 'apply.db').as_posix()}")
-    upgrade_apply_store(eng, snapshot_dir=tmp_path / "snap")
-    return eng
+    return open_apply_store(Settings(_env_file=None, data_dir=tmp_path / "data"))
 
 
 def _settings(**kw: object) -> ApplySettings:
