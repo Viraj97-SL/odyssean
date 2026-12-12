@@ -61,6 +61,13 @@ class DedupSettings(BaseModel):
     shingle_size: int = Field(default=4, ge=1, le=12)  # words per shingle
     threshold: float = Field(default=0.85, gt=0, le=1)  # Jaccard similarity to merge
     description_prefix_chars: int = Field(default=200, ge=20)  # description text compared
+    # Boilerplate: a shingle found in postings with at least this many distinct titles of one
+    # company is company-wide text (an intro, an EEO statement), not a description of one role.
+    boilerplate_min_titles: int = Field(default=5, ge=2)
+    # Postings merge only if this share of the shorter title's words is found in the other.
+    title_min_overlap: float = Field(default=0.5, ge=0, le=1)
+    # The same rule for the location text: one role posted per city is not one duplicated posting.
+    location_min_overlap: float = Field(default=0.6, ge=0, le=1)
 
 
 class LLMSettings(BaseModel):
