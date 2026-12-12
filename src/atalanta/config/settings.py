@@ -85,6 +85,30 @@ class SourcesSettings(BaseModel):
     reed_api_key: SecretStr | None = None
 
 
+class EmailSettings(BaseModel):
+    """Snapshot email delivery (FR-41). Dry-run by default: nothing is sent until switched off."""
+
+    model_config = ConfigDict(frozen=True)
+
+    transport: Literal["smtp", "resend"] = "smtp"
+    dry_run: bool = True
+    sender: str | None = None
+    recipients: str = ""  # comma-separated; masked in logs and reports
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    resend_api_key: SecretStr | None = None
+    resend_base_url: str = "https://api.resend.com"
+    timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+
+    @property
+    def recipient_list(self) -> list[str]:
+        """The configured recipients as a list, blanks dropped."""
+        return [item.strip() for item in self.recipients.split(",") if item.strip()]
+
+
 class Settings(BaseSettings):
     """Effective configuration, read from `ATALANTA_*` environment variables or `.env`."""
 
@@ -109,6 +133,7 @@ class Settings(BaseSettings):
     dedup: DedupSettings = DedupSettings()
     llm: LLMSettings = LLMSettings()
     sources: SourcesSettings = SourcesSettings()
+    email: EmailSettings = EmailSettings()
 
 
 def env_var_names(settings_cls: type[BaseSettings]) -> list[str]:
