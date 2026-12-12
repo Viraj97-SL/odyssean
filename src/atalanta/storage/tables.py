@@ -3,11 +3,11 @@
 - raw layer:     `raw_posting` (PII-stripped payload per fetch), `reject`
 - clean layer:   `job` (normalised, deduplicated; as-posted structured salary lives here)
 - curated layer: `job_enrichment` (derived and versioned, with provenance)
-- support:       `run`, `employer`, `sponsor`
+- support:       `run`, `run_lock`, `source_status`, `employer`, `sponsor`
 
 Each layer is rebuildable from the one below, so lower layers never reference upper ones.
-The `source_status`, `dedup_merge` and `snapshot_manifest` tables of PLAN-001 section 3 are
-added by the tasks that need them.
+The `dedup_merge` and `snapshot_manifest` tables of PLAN-001 section 3 are added by the tasks
+that need them.
 """
 
 from __future__ import annotations
@@ -51,6 +51,30 @@ run = Table(
     Column("finished_at", UtcDateTime),
     Column("status", String(32), nullable=False),
     Column("report", JSON),
+)
+
+run_lock = Table(  # at most one row: the primary key is pinned to 1, so a second run cannot insert
+    "run_lock",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=False),
+    Column("run_id", String(64), nullable=False),
+    Column("acquired_at", UtcDateTime, nullable=False),
+    Column("expires_at", UtcDateTime, nullable=False),  # a crashed run's lock lapses here
+    CheckConstraint("id = 1", name="single_row"),
+)
+
+source_status = Table(  # latest result per source; history lives in the run reports
+    "source_status",
+    metadata,
+    Column("source_id", String(64), primary_key=True),
+    Column("last_run_id", String(64), nullable=False),
+    Column("status", String(16), nullable=False),
+    Column("last_attempt_at", UtcDateTime, nullable=False),
+    Column("last_success_at", UtcDateTime),
+    Column("consecutive_failures", Integer, nullable=False, server_default="0"),
+    Column("error_type", String(64)),
+    Column("error_message", Text),
+    Column("counts", JSON),
 )
 
 raw_posting = Table(

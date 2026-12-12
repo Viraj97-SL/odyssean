@@ -106,15 +106,15 @@ def test_pending_migration_on_existing_data_takes_a_snapshot(
         )
     scripts = tmp_path / "scripts"
     shutil.copytree(MIGRATIONS_DIR, scripts, ignore=shutil.ignore_patterns("__pycache__"))
-    (scripts / "versions" / "0002_test.py").write_text(
-        'revision = "0002"\ndown_revision = "0001"\n'
+    (scripts / "versions" / "0003_test.py").write_text(
+        'revision = "0003"\ndown_revision = "0002"\n'
         "import sqlalchemy as sa\nfrom alembic import op\n"
         "def upgrade():\n    op.add_column('run', sa.Column('note', sa.Text()))\n"
         "def downgrade():\n    pass\n",
         encoding="utf-8",
     )
     result = upgrade_to_head(engine, snapshot_dir=snapshots, script_location=scripts)
-    assert (result.previous, result.current) == ("0001", "0002")
+    assert (result.previous, result.current) == ("0002", "0003")
     assert result.snapshot is not None
     with closing(sqlite3.connect(result.snapshot)) as db:
         assert db.execute("SELECT run_id FROM run").fetchall() == [("r2",)]

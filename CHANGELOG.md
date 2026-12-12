@@ -34,6 +34,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - Shared HTTP client: conditional GET cache, response size and time limits, and a per-connector host allowlist [SPEC-001 T14].
 - Robots.txt is honoured for HTML/RSS sources by the shared HTTP client [SPEC-001 T15].
 - `atalanta db init` and `db migrate`: Alembic baseline schema, idempotent, with a SQLite snapshot under the data directory before upgrading an existing database [SPEC-001 T17].
+- Single-run lock with crash recovery and per-source status table (migration 0002) [SPEC-001 T19].
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).

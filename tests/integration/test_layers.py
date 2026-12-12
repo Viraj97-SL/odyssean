@@ -30,6 +30,8 @@ EXPECTED_TABLES = {
     "job_enrichment",
     "reject",
     "run",
+    "run_lock",
+    "source_status",
     "employer",
     "sponsor",
 }
