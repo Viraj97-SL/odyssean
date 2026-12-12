@@ -16,7 +16,7 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any, Final
+from typing import Final
 
 from sqlalchemy import Engine
 
@@ -26,6 +26,8 @@ from atalanta.connectors.registry import SourceRegistry, SourceState
 from atalanta.domain.employer import Employer
 from atalanta.domain.errors import PolicyViolation
 from atalanta.domain.raw import RawPosting
+from atalanta.llm.accounting import UsageReport
+from atalanta.pipeline.report import RunReport, build_report
 from atalanta.pipeline.stage import (
     NormaliseStage,
     SourceResult,
@@ -72,6 +74,7 @@ class RunResult:
     status: RunStatus
     started_at: datetime
     finished_at: datetime
+    report: RunReport
     sources: list[SourceResult] = field(default_factory=list)
     stages: list[StageResult] = field(default_factory=list)
 
@@ -168,16 +171,6 @@ def _overall_status(sources: list[SourceResult], stages: list[StageResult]) -> R
     return RunStatus.OK
 
 
-def _report_dict(sources: list[SourceResult], stages: list[StageResult]) -> dict[str, Any]:
-    return {
-        "sources": [
-            {"source_id": s.source_id, "status": s.status.value, "reason": s.reason}
-            for s in sources
-        ],
-        "stages": [{"name": s.name, "status": s.status, "counts": dict(s.counts)} for s in stages],
-    }
-
-
 async def run_pipeline(
     engine: Engine,
     registry: SourceRegistry,
@@ -188,6 +181,7 @@ async def run_pipeline(
     sources: Sequence[str] | None = None,
     employers: tuple[Employer, ...] = (),
     stages: Sequence[Stage] | None = None,
+    llm_usage: Callable[[], UsageReport] | None = None,
 ) -> RunResult:
     """Run fetch then stages under the run lock and return what happened (never raises on a
     failing source or stage; raises `PolicyViolation`/`UnknownSource` for a bad request and
@@ -214,5 +208,16 @@ async def run_pipeline(
             if outcome.status == "failed":
                 break
         status = _overall_status(results, stage_results)
-        handle.set_outcome(status, _report_dict(results, stage_results))
-    return RunResult(run_id, status, started, config.now(), results, stage_results)
+        finished = config.now()
+        report = build_report(
+            run_id=run_id,
+            status=status.value,
+            started_at=started,
+            finished_at=finished,
+            sources=results,
+            stages=stage_results,
+            registry=registry,
+            llm=llm_usage() if llm_usage else None,
+        )
+        handle.set_outcome(status, report.model_dump(mode="json"))
+    return RunResult(run_id, status, started, finished, report, results, stage_results)
