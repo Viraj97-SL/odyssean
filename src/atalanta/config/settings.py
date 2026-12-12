@@ -25,6 +25,7 @@ class FeatureSettings(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     cv_tailoring: bool = False  # FR-36: stub only in SPEC-001
+    assisted_apply: bool = False  # SPEC-003 FR-26: off until the M6 gate
 
 
 class SnapshotSettings(BaseModel):

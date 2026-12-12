@@ -26,6 +26,9 @@ llm-gemini = [
     "google-genai>=3.9,<4",
 ]
 llm-openai = []
+apply = [
+    "playwright>=1.66,<2",
+]
 
 [project.scripts]
 atalanta = "atalanta.cli:app"
@@ -93,6 +96,7 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "threat(id): ties a test to a THREAT_MODEL control (for example T-16)",
     "postgres: needs a PostgreSQL service container",
+    "browser: drives Chromium against localhost pages only (needs `playwright install chromium`)",
 ]
 
 [tool.coverage.run]
