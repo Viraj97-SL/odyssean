@@ -171,3 +171,65 @@ def test_chain_property_any_tamper_is_caught(
     assert not result.ok
     assert result.first_bad_seq == target
     engine.dispose()
+
+
+# --- A12: application-log canary -------------------------------------------------------------
+
+CANARIES = ("CANARY-jane.doe@example.org", "CANARY-07700900123", "CANARY-Northwind-secret-answer")
+
+
+def test_canaries_absent_from_structured_logs(tmp_path: Path) -> None:
+    """FR-22, NFR-4, AC-22: a full flow with canary values leaves none in logs or status output."""
+    import io
+    import logging
+
+    from atalanta.apply.flow.machine import State, StateMachine
+    from atalanta.apply.telemetry import ApplyCounters, format_status
+    from atalanta.config.logging import ROOT_LOGGER, configure_logging
+
+    engine = _engine(tmp_path, "canary.db")
+    with engine.begin() as conn:
+        conn.execute(
+            applications.update().values(employer=CANARIES[2], notes=CANARIES[0], job_id="job-1")
+        )
+    stream = io.StringIO()
+    configure_logging("DEBUG", stream)
+    try:
+        machine = StateMachine(engine, clock=lambda: NOW)
+        counters = ApplyCounters()
+        log = _log(engine)
+        for target in (State.AWAITING_APPROVAL, State.APPROVED, State.OPENING, State.FILLING):
+            machine.transition(APP, target, detail={"email": CANARIES[0], "answer": CANARIES[2]})
+        log.append(APP, "field_filled", meta={"field_id": "email"}, values={"email": CANARIES[0]})
+        counters.field(status="ready")
+        counters.field(status="refused")
+        counters.refusal()
+        counters.captcha_stop()
+        counters.cap_hit("daily_cap")
+        text = stream.getvalue() + format_status(APP, State.FILLING, counters)
+    finally:
+        logging.getLogger(ROOT_LOGGER).handlers.clear()
+    assert "transition" in text
+    for canary in CANARIES:
+        assert canary not in text
+    assert counters.snapshot() == {
+        "fields.ready": 1,
+        "fields.refused": 1,
+        "refusals": 1,
+        "captcha_stops": 1,
+        "cap_hits.daily_cap": 1,
+    }
+
+
+def test_log_fields_reject_free_text() -> None:
+    """NFR-4: only whitelisted keys with token-shaped values can reach a structured log."""
+    from atalanta.apply.telemetry import safe_log_fields
+
+    assert safe_log_fields(application_id="app-1", to_state="filling") == {
+        "application_id": "app-1",
+        "to_state": "filling",
+    }
+    with pytest.raises(ValueError, match="field"):
+        safe_log_fields(email="x")
+    with pytest.raises(ValueError, match="value"):
+        safe_log_fields(application_id="jane.doe@example.org")
