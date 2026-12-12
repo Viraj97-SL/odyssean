@@ -6,8 +6,8 @@
 - support:       `run`, `run_lock`, `source_status`, `employer`, `sponsor`
 
 Each layer is rebuildable from the one below, so lower layers never reference upper ones.
-The `dedup_merge` and `snapshot_manifest` tables of PLAN-001 section 3 are added by the tasks
-that need them.
+`dedup_merge` is the clean layer's merge audit trail (FR-19). The `snapshot_manifest` table of
+PLAN-001 section 3 is added by the task that needs it.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -141,6 +142,19 @@ job = Table(
     Column("schema_version", Integer, nullable=False),
     UniqueConstraint("source", "source_job_id"),
     CheckConstraint("pii_stripped", name="pii_stripped"),  # NFR-2
+)
+
+dedup_merge = Table(  # one row per merged-away posting; rebuilt from `job` by every dedup run
+    "dedup_merge",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("job_id", String(64), ForeignKey("job.job_id", ondelete="CASCADE"), nullable=False),
+    Column("merged_into", String(64), ForeignKey("job.job_id", ondelete="CASCADE"), nullable=False),
+    Column("cluster_id", String(64), nullable=False, index=True),  # the final canonical job id
+    Column("rule", String(32), nullable=False),  # exact_key or minhash_lsh
+    Column("similarity", Float, nullable=False),
+    Column("params", JSON, nullable=False),  # the parameters in force for this merge
+    UniqueConstraint("job_id"),
 )
 
 job_enrichment = Table(

@@ -34,6 +34,7 @@ EXPECTED_TABLES = {
     "source_status",
     "employer",
     "sponsor",
+    "dedup_merge",
 }
 
 
