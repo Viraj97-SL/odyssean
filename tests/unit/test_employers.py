@@ -1,6 +1,8 @@
 """FR-8 (AC-8): employer registry: add, CSV import with duplicate report, list, active filter."""
 
+import csv
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -9,7 +11,14 @@ from sqlalchemy import Engine
 from typer.testing import CliRunner
 
 from atalanta.cli import app
-from atalanta.domain.employer import Employer, make_employer_id
+from atalanta.domain.employer import (
+    ATS_VENDORS,
+    SLUG_PATTERN,
+    Employer,
+    make_employer_id,
+)
+from atalanta.pii.strip import strip_pii
+from atalanta.seed import EXTERNAL_SEEDS, seed_path, selected_external_seeds
 from atalanta.storage.employers import (
     MAX_IMPORT_BYTES,
     EmployerImportError,
@@ -206,3 +215,75 @@ def test_cli_import_bad_file_exits_one(tmp_path: Path) -> None:
     result = runner.invoke(app, ["employers", "import", str(tmp_path / "missing.csv")])
     assert result.exit_code == 1
     assert "cannot read" in result.output
+
+
+# --- T39: bundled seed list (FR-8, R-00 Q8) ---------------------------------------------------
+
+SEED_COLUMNS = ["name", "ats_vendor", "board_slug", "companies_house_number", "active"]
+MIN_SEED_EMPLOYERS = 40
+
+
+def _seed_rows() -> list[dict[str, str]]:
+    with seed_path().open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def test_seed_has_no_personal_data() -> None:
+    """FR-8: the seed holds only a company and its public board slug, nothing personal."""
+    with seed_path().open(encoding="utf-8", newline="") as handle:
+        assert next(csv.reader(handle)) == SEED_COLUMNS
+    rows = _seed_rows()
+    assert len(rows) >= MIN_SEED_EMPLOYERS
+    for row in rows:
+        assert row["companies_house_number"] == ""
+        assert row["active"] == "true"
+        assert row["ats_vendor"] in ATS_VENDORS
+        assert re.fullmatch(SLUG_PATTERN, row["board_slug"])
+        text = f"{row['name']} {row['board_slug']}"
+        assert strip_pii(text).counts == {}, row
+        assert "@" not in text
+    boards = [(r["ats_vendor"], r["board_slug"].lower()) for r in rows]
+    assert len(boards) == len(set(boards)), "duplicate board in the seed"
+
+
+def test_seed_imports_cleanly_and_is_documented(engine: Engine) -> None:
+    """FR-8: every seed row is a valid employer, and the README gives provenance for each."""
+    with engine.begin() as conn:
+        report = import_csv(conn, seed_path())
+    assert report.invalid == []
+    assert report.duplicates == []
+    assert len(report.added) == len(_seed_rows())
+    readme = (seed_path().parent / "README.md").read_text(encoding="utf-8")
+    assert "2026-12-12" in readme
+    for row in _seed_rows():
+        assert f"`{row['ats_vendor']}/{row['board_slug']}`" in readme, row
+
+
+def test_seed_vendors_are_all_default_on_ats() -> None:
+    """The seed spans the vendors the ATS connectors read, so each has something to fetch."""
+    vendors = {r["ats_vendor"] for r in _seed_rows()}
+    assert {"greenhouse", "lever", "ashby", "workable", "smartrecruiters", "personio"} <= vendors
+
+
+def test_external_seeds_off_by_default() -> None:
+    """R-00 Q8 (D5): yc-oss and Tech Nation are opt-in, unbundled, with a licence note each."""
+    assert selected_external_seeds([]) == []
+    assert {s.seed_id for s in EXTERNAL_SEEDS} == {"yc_oss", "tech_nation_future_fifty"}
+    for external in EXTERNAL_SEEDS:
+        assert external.bundled is False
+        assert external.licence_note.strip() != ""
+    chosen = selected_external_seeds(["yc_oss"])
+    assert [s.seed_id for s in chosen] == ["yc_oss"]
+    with pytest.raises(ValueError, match="unknown"):
+        selected_external_seeds(["nope"])
+
+
+@pytest.mark.usefixtures("_cli_env")
+def test_cli_seed_imports_the_bundled_list() -> None:
+    assert runner.invoke(app, ["db", "init"]).exit_code == 0
+    first = runner.invoke(app, ["employers", "seed"])
+    assert first.exit_code == 0, first.output
+    assert f"{len(_seed_rows())} added" in first.output
+    again = runner.invoke(app, ["employers", "seed"])
+    assert "0 added" in again.output
+    assert f"{len(_seed_rows())} duplicate" in again.output

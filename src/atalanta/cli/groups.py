@@ -16,6 +16,7 @@ from atalanta.cli.stub import not_implemented
 from atalanta.config.settings import load_settings
 from atalanta.domain.employer import ATS_VENDORS, Employer, make_employer_id
 from atalanta.reference.loader import ReferenceDataError, load_manifest, verify_integrity
+from atalanta.seed import seed_path
 from atalanta.storage.employers import (
     EmployerImportError,
     add_employer,
@@ -141,11 +142,7 @@ def employers_add(
     typer.echo(f"added {employer.name}." if added else f"{employer.name} is already registered.")
 
 
-@employers_app.command("import")
-def employers_import(
-    csv_path: Annotated[Path, typer.Argument(help="CSV file of employers.")],
-) -> None:
-    """Import employers from a CSV file (name, ats_vendor, board_slug, ...)."""
+def _import_and_report(csv_path: Path) -> None:
     try:
         with _employer_connection() as conn:
             report = import_csv(conn, csv_path)
@@ -158,6 +155,20 @@ def employers_import(
     )
     for problem in [*report.duplicates, *report.invalid]:
         typer.echo(f"  row {problem.row} ({problem.name or 'no name'}): {problem.reason}")
+
+
+@employers_app.command("import")
+def employers_import(
+    csv_path: Annotated[Path, typer.Argument(help="CSV file of employers.")],
+) -> None:
+    """Import employers from a CSV file (name, ats_vendor, board_slug, ...)."""
+    _import_and_report(csv_path)
+
+
+@employers_app.command("seed")
+def employers_seed() -> None:
+    """Import the bundled starter list of public ATS boards (safe to run again)."""
+    _import_and_report(seed_path())
 
 
 @employers_app.command("list")
