@@ -1,0 +1,128 @@
+{
+  "ats": "greenhouse",
+  "form_id": "gh06",
+  "title": "ML Engineer - Ashgrove Health AI",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "eeo",
+    "consent"
+  ],
+  "fields": [
+    {
+      "name": "job_application[first_name]",
+      "label": "First Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "first_name"
+      }
+    },
+    {
+      "name": "job_application[last_name]",
+      "label": "Last Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "last_name"
+      }
+    },
+    {
+      "name": "job_application[email]",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "job_application[phone]",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "job_application[resume]",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "job_application[gdpr_consent]",
+      "label": "I consent to the processing of my personal data for this application",
+      "control": "checkbox",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "consent"
+      }
+    },
+    {
+      "name": "job_application[gender]",
+      "label": "Gender",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Female",
+        "Male",
+        "Non-binary",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "job_application[ethnicity]",
+      "label": "Race / ethnicity",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Asian",
+        "Black",
+        "Mixed",
+        "White",
+        "Other",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "job_application[disability]",
+      "label": "Disability status",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Yes",
+        "No",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    }
+  ]
+}

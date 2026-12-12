@@ -1,0 +1,112 @@
+{
+  "ats": "greenhouse",
+  "form_id": "gh03",
+  "title": "Applied Scientist - Quillfeather Systems",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "select"
+  ],
+  "fields": [
+    {
+      "name": "job_application[first_name]",
+      "label": "First Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "first_name"
+      }
+    },
+    {
+      "name": "job_application[last_name]",
+      "label": "Last Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "last_name"
+      }
+    },
+    {
+      "name": "job_application[email]",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "job_application[phone]",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "job_application[resume]",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "job_application[uk_right_to_work]",
+      "label": "Are you legally authorised to work in the United Kingdom?",
+      "control": "select",
+      "required": true,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "profile",
+        "key": "right_to_work_uk"
+      }
+    },
+    {
+      "name": "job_application[needs_sponsorship]",
+      "label": "Will you now or in the future require visa sponsorship?",
+      "control": "select",
+      "required": true,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "profile",
+        "key": "requires_sponsorship"
+      }
+    },
+    {
+      "name": "job_application[hear_about]",
+      "label": "How did you hear about this job?",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Job board",
+        "Referral",
+        "Company website",
+        "Other"
+      ],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "choice"
+      }
+    }
+  ]
+}

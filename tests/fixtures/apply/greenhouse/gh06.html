@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ML Engineer - Ashgrove Health AI</title><style>body{font:15px Georgia,serif;margin:2rem auto;max-width:44rem}.field{margin:1rem 0}.field label{display:block;font-weight:700}input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],textarea,select{width:100%;padding:.4rem}.help{color:#555;margin:.2rem 0}.opt{display:block}#submit_app{padding:.6rem 1.4rem}</style></head><body>
+<header><h1>ML Engineer</h1><p>Ashgrove Health AI &middot; London, UK</p></header>
+<main>
+<form id="application_form" method="post" action="submit" enctype="multipart/form-data">
+<div class="field"><label for="job_application_first_name">First Name *</label><input type="text" id="job_application_first_name" name="job_application[first_name]" required aria-required="true"></div>
+<div class="field"><label for="job_application_last_name">Last Name *</label><input type="text" id="job_application_last_name" name="job_application[last_name]" required aria-required="true"></div>
+<div class="field"><label for="job_application_email">Email *</label><input type="email" id="job_application_email" name="job_application[email]" required aria-required="true"></div>
+<div class="field"><label for="job_application_phone">Phone</label><input type="tel" id="job_application_phone" name="job_application[phone]"></div>
+<div class="field"><label for="job_application_resume">Resume/CV *</label><input type="file" id="job_application_resume" name="job_application[resume]" required aria-required="true"></div>
+<div class="field consent"><input type="checkbox" id="job_application_gdpr_consent" name="job_application[gdpr_consent]" value="1" required aria-required="true"> <label for="job_application_gdpr_consent">I consent to the processing of my personal data for this application *</label></div>
+<div id="demographics"><h3>Voluntary self-identification</h3><div class="field"><label for="job_application_gender">Gender</label><select id="job_application_gender" name="job_application[gender]"><option value="">Select...</option><option value="Female">Female</option><option value="Male">Male</option><option value="Non-binary">Non-binary</option><option value="Decline to self identify">Decline to self identify</option></select></div>
+<div class="field"><label for="job_application_ethnicity">Race / ethnicity</label><select id="job_application_ethnicity" name="job_application[ethnicity]"><option value="">Select...</option><option value="Asian">Asian</option><option value="Black">Black</option><option value="Mixed">Mixed</option><option value="White">White</option><option value="Other">Other</option><option value="Decline to self identify">Decline to self identify</option></select></div>
+<div class="field"><label for="job_application_disability">Disability status</label><select id="job_application_disability" name="job_application[disability]"><option value="">Select...</option><option value="Yes">Yes</option><option value="No">No</option><option value="Decline to self identify">Decline to self identify</option></select></div>
+</div><input type="submit" id="submit_app" value="Submit Application">
+</form>
+</main></body></html>

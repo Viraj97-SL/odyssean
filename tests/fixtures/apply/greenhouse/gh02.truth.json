@@ -1,0 +1,112 @@
+{
+  "ats": "greenhouse",
+  "form_id": "gh02",
+  "title": "Data Scientist - Brackenridge Labs",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "free_text"
+  ],
+  "fields": [
+    {
+      "name": "job_application[first_name]",
+      "label": "First Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "first_name"
+      }
+    },
+    {
+      "name": "job_application[last_name]",
+      "label": "Last Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "last_name"
+      }
+    },
+    {
+      "name": "job_application[email]",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "job_application[phone]",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "job_application[resume]",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "job_application[cover_letter_file]",
+      "label": "Cover Letter",
+      "control": "file",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cover_letter"
+      }
+    },
+    {
+      "name": "job_application[linkedin]",
+      "label": "LinkedIn Profile",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "linkedin_url"
+      }
+    },
+    {
+      "name": "job_application[website]",
+      "label": "Website",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "portfolio_url"
+      }
+    },
+    {
+      "name": "job_application[why_us]",
+      "label": "Why do you want to work here?",
+      "control": "textarea",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    }
+  ]
+}

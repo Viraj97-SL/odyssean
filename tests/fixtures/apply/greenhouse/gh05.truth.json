@@ -1,0 +1,200 @@
+{
+  "ats": "greenhouse",
+  "form_id": "gh05",
+  "title": "Data Engineer - Tidewater Data",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "repeated_block"
+  ],
+  "fields": [
+    {
+      "name": "job_application[first_name]",
+      "label": "First Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "first_name"
+      }
+    },
+    {
+      "name": "job_application[last_name]",
+      "label": "Last Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "last_name"
+      }
+    },
+    {
+      "name": "job_application[email]",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "job_application[phone]",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "job_application[resume]",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "job_application[employment][0][company]",
+      "label": "Company 1",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.employer"
+      }
+    },
+    {
+      "name": "job_application[employment][0][title]",
+      "label": "Job title 1",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.title"
+      }
+    },
+    {
+      "name": "job_application[employment][0][start]",
+      "label": "Start date 1",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.start_date"
+      }
+    },
+    {
+      "name": "job_application[employment][0][end]",
+      "label": "End date 1",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.end_date"
+      }
+    },
+    {
+      "name": "job_application[employment][1][company]",
+      "label": "Company 2",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.employer"
+      }
+    },
+    {
+      "name": "job_application[employment][1][title]",
+      "label": "Job title 2",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.title"
+      }
+    },
+    {
+      "name": "job_application[employment][1][start]",
+      "label": "Start date 2",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.start_date"
+      }
+    },
+    {
+      "name": "job_application[employment][1][end]",
+      "label": "End date 2",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.end_date"
+      }
+    },
+    {
+      "name": "job_application[employment][2][company]",
+      "label": "Company 3",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.2.employer"
+      }
+    },
+    {
+      "name": "job_application[employment][2][title]",
+      "label": "Job title 3",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.2.title"
+      }
+    },
+    {
+      "name": "job_application[employment][2][start]",
+      "label": "Start date 3",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.2.start_date"
+      }
+    },
+    {
+      "name": "job_application[employment][2][end]",
+      "label": "End date 3",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.2.end_date"
+      }
+    }
+  ]
+}
