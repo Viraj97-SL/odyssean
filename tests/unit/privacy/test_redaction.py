@@ -14,6 +14,8 @@ from hypothesis import strategies as st
 
 from odyssean.privacy.patterns import PATTERN_TYPES, detect_patterns
 from odyssean.privacy.placeholders import apply_placeholders
+from odyssean.privacy.redaction import Redactor
+from odyssean.privacy.spans import EntityLabel, PiiSpan
 
 PII_FILE = Path(__file__).resolve().parents[3] / "docs" / "evals" / "pii" / "pii.jsonl"
 
@@ -68,3 +70,67 @@ def test_never_raises_and_is_idempotent(text: str) -> None:
     once = apply_placeholders(text, detect_patterns(text))
     twice = apply_placeholders(once.text, detect_patterns(once.text))
     assert twice.text == once.text
+
+
+# --- C34: the pipeline (detector merge, allowlist, referee block, RedactedText) -----------------
+
+
+class _NerStub:
+    """Flags fixed words as the given label, like a model that over-fires on tech words."""
+
+    name = "ner-stub"
+
+    def __init__(self, hits: dict[str, EntityLabel]) -> None:
+        self._hits = hits
+
+    def detect(self, text: str) -> list[PiiSpan]:
+        spans: list[PiiSpan] = []
+        for word, label in self._hits.items():
+            at = text.find(word)
+            while at >= 0:
+                spans.append(PiiSpan(start=at, end=at + len(word), label=label))
+                at = text.find(word, at + 1)
+        return spans
+
+
+def test_allowlist_keeps_skill_spark_but_redacts_person() -> None:
+    text = "Ada Placeholder built pipelines on Apache Spark at Northwind Traders."
+    detector = _NerStub({"Ada Placeholder": "person_name", "Spark": "person_name"})
+    result = Redactor([detector]).redact(text, protected_terms=["Northwind Traders"])
+    assert "Ada Placeholder" not in result.text
+    assert "Apache Spark" in result.text
+    assert "Northwind Traders" in result.text
+
+
+def test_employer_flagged_as_person_is_kept_but_unknown_name_is_not() -> None:
+    text = "Rowan Thistle, Fabrikam Holdings"
+    detector = _NerStub({"Rowan Thistle": "person_name", "Fabrikam Holdings": "person_name"})
+    result = Redactor([detector]).redact(text, protected_terms=["Fabrikam Holdings"])
+    assert result.text.startswith("[PERSON_NAME_1]")
+    assert result.text.endswith("Fabrikam Holdings")
+
+
+def test_organisations_are_not_redacted_and_pattern_spans_beat_the_allowlist() -> None:
+    text = "Northwind Traders, contact spark@example.com"
+    detector = _NerStub({"Northwind Traders": "organisation"})
+    result = Redactor([detector]).redact(text, protected_terms=["spark"])
+    assert "Northwind Traders" in result.text
+    assert "spark@example.com" not in result.text
+
+
+def test_referee_section_is_removed_whole(docs: list[dict[str, Any]]) -> None:
+    protected = [d for d in docs if d["style"] == "protected"]
+    assert protected
+    for doc in protected:
+        result = Redactor([]).redact(doc["text"])
+        referees = [e for e in doc["entities"] if e["block"] == "referee"]
+        assert referees
+        for entity in referees:
+            assert entity["text"] not in result.text
+        assert result.counts["referee_block"] == 1
+
+
+def test_redacted_text_repr_hides_values_and_records_detectors() -> None:
+    result = Redactor([_NerStub({})]).redact("mail a@example.com")
+    assert "a@example.com" not in repr(result)
+    assert "ner-stub" in result.redactor_version

@@ -18,6 +18,7 @@ EntityLabel = Literal[
     "handle",
     "date_of_birth",
     "organisation",
+    "referee_block",
 ]
 
 
