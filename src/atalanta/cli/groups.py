@@ -13,7 +13,6 @@ from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from atalanta.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
 from atalanta.cli.metrics import baseline_command
-from atalanta.cli.stub import not_implemented
 from atalanta.config.settings import load_settings
 from atalanta.dedup.audit import explain, render_explanation
 from atalanta.domain.employer import ATS_VENDORS, Employer, make_employer_id
