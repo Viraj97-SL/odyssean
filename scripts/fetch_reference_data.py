@@ -23,7 +23,7 @@ import re
 import sys
 import time
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
@@ -160,7 +160,7 @@ def fetch_esco(client: httpx.Client, queries: Sequence[str]) -> list[dict[str, s
     return merge_esco(hits)
 
 
-def relation_rows(resource: dict[str, object]) -> list[dict[str, str]]:
+def relation_rows(resource: Mapping[str, object]) -> list[dict[str, str]]:
     """Skill-to-skill links of one ESCO skill resource (C43), unique and sorted for stable diffs."""
     links = resource.get("_links")
     if not isinstance(links, dict):
