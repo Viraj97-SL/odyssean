@@ -96,6 +96,7 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "threat(id): ties a test to a THREAT_MODEL control (for example T-16)",
     "postgres: needs a PostgreSQL service container",
+    "browser: drives Chromium against localhost pages only (needs `playwright install chromium`)",
 ]
 
 [tool.coverage.run]

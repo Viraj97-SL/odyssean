@@ -15,8 +15,9 @@ from typing import Any, Final
 
 from atalanta.apply.allowlist import LOCALHOSTS, Allowlist, parse_url
 
-# Stock Chromium as built by Playwright; the only extra flag keeps extensions off (FR-9).
-ALLOWED_ARGS: Final = frozenset({"--disable-extensions"})
+# Stock Chromium as built by Playwright. The only extra flags keep extensions off and auto-deny
+# permission prompts, so a stray click cannot grant geolocation, camera or notifications (FR-9).
+ALLOWED_ARGS: Final = frozenset({"--disable-extensions", "--deny-permission-prompts"})
 # Keyword arguments that may reach `launch_persistent_context`. Everything else is refused.
 ALLOWED_KWARGS: Final = frozenset({"headless", "args", "accept_downloads"})
 
