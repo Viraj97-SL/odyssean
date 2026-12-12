@@ -100,6 +100,9 @@ class PrivacySettings(BaseModel):
     redaction_enabled: bool = True
     cloud_gemini_allow_redacted_cv_text: bool = False
     cloud_openai_allow_redacted_cv_text: bool = False
+    # You declare that the OpenAI-compatible llm base_url is a model on this machine (FR-10).
+    # Only then, and only for a loopback host, is the redaction and consent step skipped.
+    local_llm_declared: bool = False
 
     @field_validator("redaction_enabled")
     @classmethod

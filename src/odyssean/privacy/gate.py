@@ -13,13 +13,14 @@ import re
 from typing import Final, Literal
 
 from odyssean.privacy.redaction import RedactedText, Redactor
-from odyssean.profile.models import Identity
+from odyssean.profile.models import Identity, UserFacts
 
 BlockReason = Literal["redaction_failed", "model_missing", "residual_identifier"]
 MIN_NAME_TOKEN: Final = 3
 MIN_PHONE_DIGITS: Final = 7
 PHONE_TAIL_DIGITS: Final = 9
 MIN_ADDRESS_FRAGMENT: Final = 4
+MIN_USER_FACT_CHARS: Final = 4
 _NON_DIGIT: Final = re.compile(r"\D+")
 _SPACE: Final = re.compile(r"\s+")
 
@@ -77,8 +78,18 @@ def _linkedin_found(folded: str, url: str) -> bool:
     return len(slug) >= MIN_ADDRESS_FRAGMENT and slug in folded
 
 
-def find_residuals(text: str, identity: Identity) -> tuple[str, ...]:
-    """Kinds of the identity's own identifiers still present in `text` (values never returned)."""
+def _user_fact_found(folded: str, facts: UserFacts | None) -> bool:
+    """User facts (right to work, notice period) never go into a prompt, local or not (FR-5)."""
+    if facts is None:
+        return False
+    values = (facts.right_to_work, facts.notice_period)
+    return any(v and len(v) >= MIN_USER_FACT_CHARS and _squash(v) in folded for v in values)
+
+
+def find_residuals(
+    text: str, identity: Identity, user_facts: UserFacts | None = None
+) -> tuple[str, ...]:
+    """Kinds of the user's identifiers (and user facts) still in `text`; values never returned."""
     folded = _squash(text)
     compact = folded.replace(" ", "")
     checks: list[tuple[str, bool]] = [
@@ -92,6 +103,7 @@ def find_residuals(text: str, identity: Identity) -> tuple[str, ...]:
             and _squash(identity.postcode or "").replace(" ", "") in compact,
         ),
         ("linkedin", bool(identity.linkedin) and _linkedin_found(folded, identity.linkedin or "")),
+        ("user_fact", _user_fact_found(folded, user_facts)),
     ]
     return tuple(kind for kind, hit in checks if hit)
 
@@ -108,11 +120,15 @@ class RedactionGate:
         text: str,
         identity: Identity,
         *,
+        user_facts: UserFacts | None = None,
         protected_terms: tuple[str, ...] = (),
         local: bool = False,
     ) -> RedactedText:
         """Return the redacted text, or raise `GateBlockedError`. `local=True` skips redaction."""
         if local:
+            exempt = find_residuals(text, Identity(), user_facts)
+            if exempt:
+                raise GateBlockedError("residual_identifier", exempt)
             return RedactedText(text=text, mapping={}, counts={}, redactor_version="local-exempt")
         if self._require_model and not self._redactor.has_model_detector:
             raise GateBlockedError("model_missing")
@@ -120,7 +136,7 @@ class RedactionGate:
             redacted = self._redactor.redact(text, protected_terms=protected_terms)
         except Exception:  # noqa: BLE001 - fail closed on any detector failure; cause not chained
             raise GateBlockedError("redaction_failed") from None
-        residual = find_residuals(redacted.text, identity)
+        residual = find_residuals(redacted.text, identity, user_facts)
         if residual:
             raise GateBlockedError("residual_identifier", residual)
         return redacted
