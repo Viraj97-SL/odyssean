@@ -47,6 +47,7 @@ dev = [
     "pyyaml>=6",
     "types-pyyaml",
     "respx>=0.23",
+    "pytest-xdist>=3.9.0",
 ]
 
 [build-system]
