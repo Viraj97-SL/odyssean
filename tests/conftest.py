@@ -82,3 +82,7 @@ class FakeTime:
 @pytest.fixture
 def fake_time() -> FakeTime:
     return FakeTime()
+
+
+# Mock ATS server fixture for the assisted-apply tests (SPEC-003 A17).
+pytest_plugins = ["mock_ats.fixtures"]
