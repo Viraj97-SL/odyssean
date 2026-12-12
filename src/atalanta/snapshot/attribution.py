@@ -17,7 +17,8 @@ from atalanta.domain.policy import Publication, SourcePolicy
 from atalanta.snapshot.models import SnapshotData
 from atalanta.snapshot.suppression import SUPPRESSED, MinCell, suppress_breakdown
 
-BRAND: Final = "The Ravenry"
+BRAND: Final = "Westwatch"
+BRAND_LINE: Final = f"{BRAND} · UK AI/ML Jobs Weekly"
 DATE_FORMAT: Final = "%d %b"
 PCT: Final = 100
 
