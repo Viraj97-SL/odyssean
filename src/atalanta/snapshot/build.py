@@ -8,13 +8,14 @@ before any row is loaded.
 from __future__ import annotations
 
 from collections.abc import Collection, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from sqlalchemy import Connection
 
 from atalanta.domain.policy import SourcePolicy
 from atalanta.snapshot.aggregates import SnapshotParams, build_snapshot_data
+from atalanta.snapshot.attribution import SnapshotNotes, build_notes
 from atalanta.snapshot.gate import (
     ExclusionReason,
     GateDecision,
@@ -33,6 +34,7 @@ class SnapshotBundle:
     data: SnapshotData
     decision: GateDecision
     manifest: SnapshotManifest
+    notes: SnapshotNotes
 
 
 def _with_unlisted(
@@ -57,6 +59,16 @@ def _with_unlisted(
     return decision.model_copy(update={"excluded": decision.excluded + extra})
 
 
+def _with_reference(decision: GateDecision, reference: GateDecision) -> GateDecision:
+    """Fold reference-source verdicts into the decision recorded in the manifest."""
+    return decision.model_copy(
+        update={
+            "eligible": tuple(sorted(decision.eligible + reference.eligible)),
+            "excluded": decision.excluded + reference.excluded,
+        }
+    )
+
+
 def assemble_snapshot(
     conn: Connection,
     *,
@@ -65,11 +77,13 @@ def assemble_snapshot(
     params: SnapshotParams,
     today: date,
     requested: Collection[str] | None = None,
+    reference_policies: Iterable[SourcePolicy] = (),
 ) -> SnapshotBundle:
     """Run the gate, aggregate the eligible rows and seal a manifest.
 
     Raises `PublicationRefusedError` (exit code 3) before touching the data when `requested`
-    names an ineligible source.
+    names an ineligible source. `reference_policies` are non-posting sources such as the sponsor
+    register: gated the same way, and when one is not eligible the figure it feeds is withheld.
     """
     declared = list(policies)
     decision = evaluate_gate(declared, use=use, today=today, requested=requested)
@@ -78,8 +92,13 @@ def assemble_snapshot(
     rows = load_rows(
         conn, current_monday=monday, weeks=params.trend_weeks, sources=decision.eligible
     )
+    reference = list(reference_policies)
+    ref_decision = evaluate_gate(reference, use=use, today=today)
+    if reference and not ref_decision.eligible:
+        rows = [replace(r, licensed_sponsor=None) for r in rows]
     data = build_snapshot_data(rows, params)
     decision = _with_unlisted(decision, rows_by_source, {p.source_id for p in declared}, requested)
+    decision = _with_reference(decision, ref_decision)
     manifest = build_manifest(
         data,
         decision,
@@ -93,4 +112,14 @@ def assemble_snapshot(
             movers=params.movers,
         ),
     )
-    return SnapshotBundle(data=data, decision=decision, manifest=manifest)
+    notes = build_notes(
+        data,
+        included=[
+            p
+            for p in declared
+            if p.source_id in set(decision.eligible) - set(ref_decision.eligible)
+        ],
+        source_counts={s: n for s, n in rows_by_source.items() if s in decision.eligible},
+        reference=[p for p in reference if p.source_id in ref_decision.eligible],
+    )
+    return SnapshotBundle(data=data, decision=decision, manifest=manifest, notes=notes)

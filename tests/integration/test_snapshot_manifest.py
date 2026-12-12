@@ -118,3 +118,61 @@ def test_overdue_tos_review_blocks_in_assembly(engine: Engine) -> None:
     assert {s.source_id: s.reason for s in bundle.manifest.sources}["greenhouse"] == (
         ExclusionReason.TOS_REVIEW_OVERDUE
     )
+
+
+SPONSOR = source_policy(
+    "sponsor_register", attribution="UK Register of Licensed Sponsors, Home Office"
+)
+
+
+def test_notes_carry_attribution_statement_and_methodology(engine: Engine) -> None:
+    """AC-39: attribution strings of every contributing source and the sponsor register."""
+    with engine.connect() as conn:
+        bundle = assemble_snapshot(
+            conn,
+            policies=POLICIES,
+            use="noncommercial",
+            params=SnapshotParams(week=WEEK),
+            today=TODAY,
+            reference_policies=[SPONSOR],
+        )
+    notes = bundle.notes
+    assert "Data from Greenhouse" in notes.attributions
+    assert "Data from Adzuna" in notes.attributions
+    assert notes.noncommercial_statement is not None
+    assert "Greenhouse 55%" in notes.methodology.text
+    assert "Adzuna 45%" in notes.methodology.text
+    assert "UK Register of Licensed Sponsors" not in " ".join(notes.attributions)  # no flags known
+    assert "Data from Secret" not in notes.attributions
+
+
+def test_company_below_threshold_is_not_listed(engine: Engine) -> None:
+    """AC-39: a company with 12 postings is not listed."""
+    seed_jobs(
+        engine,
+        [
+            {"job_id": f"x{i}", "company_norm": "tinyco", "company_name": "TinyCo"}
+            for i in range(12)
+        ],
+    )
+    bundle = _assemble(engine, use="noncommercial")
+    names = [c.name for c in bundle.data.top_companies]
+    assert "TinyCo" not in names
+    assert "Acme Ltd" in names
+
+
+def test_ineligible_sponsor_register_withholds_sponsor_figures(engine: Engine) -> None:
+    stale = source_policy("sponsor_register", tos_reviewed_on=date(2026, 1, 1))
+    seed_jobs(engine, [{"job_id": f"s{i}", "licensed": True} for i in range(30)])
+    with engine.connect() as conn:
+        bundle = assemble_snapshot(
+            conn,
+            policies=POLICIES,
+            use="noncommercial",
+            params=SnapshotParams(week=WEEK),
+            today=TODAY,
+            reference_policies=[stale],
+        )
+    assert bundle.data.sponsorship_licensed.suppressed is True
+    reasons = {s.source_id: s.reason for s in bundle.manifest.sources}
+    assert reasons["sponsor_register"] == ExclusionReason.TOS_REVIEW_OVERDUE
