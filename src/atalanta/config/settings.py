@@ -43,6 +43,10 @@ class LLMSettings(BaseModel):
 
     provider: Literal["none", "gemini", "openai"] = "none"
     api_key: SecretStr | None = None
+    model: str | None = None  # required once a provider is selected; no stale default
+    base_url: str | None = None  # OpenAI-compatible endpoint; defaults to OpenAI, may be local
+    input_usd_per_mtok: float = Field(default=0.0, ge=0)  # for the cost cap; 0 = unpriced
+    output_usd_per_mtok: float = Field(default=0.0, ge=0)
     max_cost_usd_per_run: float = Field(default=1.0, ge=0)
     max_calls_per_run: int = Field(default=100, ge=0)
 

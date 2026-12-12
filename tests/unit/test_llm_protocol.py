@@ -81,8 +81,10 @@ def test_budget_rejects_negative_values() -> None:
         LLMBudget(max_calls=-1, max_cost_usd=1.0)
 
 
-def test_no_cloud_adapter_default() -> None:
+def test_no_cloud_adapter_default(monkeypatch: pytest.MonkeyPatch) -> None:
     """FR-47/D2: default settings select the null client and import no adapter."""
+    for name in [m for m in sys.modules if m.startswith("atalanta.llm.adapters")]:
+        monkeypatch.delitem(sys.modules, name)  # other tests may have imported adapters already
     client = build_llm_client(Settings(_env_file=None).llm)
     assert isinstance(client, NullLLM)
     assert not client.enabled
@@ -94,8 +96,9 @@ def test_cloud_provider_requires_a_key() -> None:
         build_llm_client(LLMSettings(provider="gemini"))
 
 
-def test_cloud_provider_without_adapter_is_a_clear_error() -> None:
-    """Adapters ship as extras (T72); until installed the factory says so, never silently nulls."""
+def test_cloud_provider_without_adapter_is_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Adapters ship as extras (T72); when one is missing the factory says so, never nulls."""
+    monkeypatch.setitem(sys.modules, "atalanta.llm.adapters.openai", None)  # import raises
     with pytest.raises(LLMUnavailableError, match="adapter"):
         build_llm_client(LLMSettings(provider="openai", api_key=SecretStr("k")))
 

@@ -1,0 +1,15 @@
+{
+  "candidates": [
+    {
+      "content": {"role": "model", "parts": [{"text": "Two skills: python, sql."}]},
+      "finish_reason": "STOP",
+      "index": 0
+    }
+  ],
+  "usage_metadata": {
+    "prompt_token_count": 1200,
+    "candidates_token_count": 300,
+    "total_token_count": 1500
+  },
+  "model_version": "example-model"
+}

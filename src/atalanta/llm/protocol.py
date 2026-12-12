@@ -19,6 +19,18 @@ class LLMUnavailableError(LLMError):
     """Raised when a configured provider cannot be constructed (missing key or adapter)."""
 
 
+class LLMProviderError(LLMError):
+    """The provider call failed (HTTP error, quota, network). Never carries the API key."""
+
+    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class LLMResponseError(LLMError):
+    """The provider answered but the response was malformed or empty; do not use it."""
+
+
 class LLMResponse(BaseModel):
     """A completion plus the usage needed for accounting."""
 

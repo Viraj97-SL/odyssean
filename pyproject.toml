@@ -16,7 +16,9 @@ dependencies = [
 
 [project.optional-dependencies]
 postgres = []
-llm-gemini = []
+llm-gemini = [
+    "google-genai>=3.9,<4",
+]
 llm-openai = []
 
 [project.scripts]
