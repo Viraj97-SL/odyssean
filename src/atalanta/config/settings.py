@@ -68,6 +68,7 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None  # may embed a password; SQLite under data_dir if unset
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     raw_retention_days: int = Field(default=90, ge=1)  # NFR-2
+    description_max_chars: int = Field(default=15_000, ge=1_000)  # FR-16
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     llm: LLMSettings = LLMSettings()

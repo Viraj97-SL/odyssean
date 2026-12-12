@@ -30,6 +30,12 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Lesson: one import root only (src layout, installed package); enforce with ruff/pytest config
 - Tags: #testing #python
 
+## 2026-12-12: BeautifulSoup tree edits are quadratic on deep nesting
+- Context: HTML-to-text for untrusted postings (T23)
+- What happened: Inserting separators with `insert_after` on 10,000 nested tags took 11 s and 29 s at 20,000; parsing and `get_text` were fast
+- Lesson: Test hostile nesting depth for every parser of untrusted input; prefer the stdlib event parser for text extraction
+- Tags: #python
+
 ## Template
 ## YYYY-MM-DD: <short title>
 - Context:
