@@ -4,9 +4,11 @@ import json
 import os
 
 import pytest
+import typer
 from typer.testing import CliRunner
 
 from atalanta.cli import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, app
+from atalanta.cli.stub import not_implemented
 
 COMMANDS: list[list[str]] = [
     ["db", "init"],
@@ -71,8 +73,18 @@ def test_send_confirm_is_not_implemented_yet() -> None:
 
 
 def test_unimplemented_command_exits_one() -> None:
-    """Skeleton commands fail with exit 1 and a message, never a silent success."""
-    result = runner.invoke(app, ["metrics", "baseline"])
+    """Skeleton commands fail with exit 1 and a message, never a silent success.
+
+    Uses a throwaway app so the test does not depend on which real commands are
+    still stubs (they are implemented one by one).
+    """
+    stub_app = typer.Typer()
+
+    @stub_app.command()
+    def pending() -> None:
+        not_implemented("pending", "T00")
+
+    result = runner.invoke(stub_app, [])
     assert result.exit_code == EXIT_HARD_FAILURE
     assert "not implemented" in result.output.lower()
 
