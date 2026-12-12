@@ -11,6 +11,7 @@ import sys
 from typing import Any
 
 from atalanta.cv.sandbox_jobs import JOBS
+from atalanta.cv.sandbox_limits import apply_child_memory_cap
 
 EXIT_JOB_FAILED = 2
 
@@ -21,6 +22,8 @@ def _reply(channel: Any, body: dict[str, Any]) -> None:
 
 
 def main() -> int:
+    if len(sys.argv) > 1:
+        apply_child_memory_cap(int(sys.argv[1]))
     channel = sys.stdout
     sys.stdout = sys.stderr  # stray prints never reach the result channel
     request = json.loads(sys.stdin.read())

@@ -3,7 +3,8 @@
 The child is a fresh interpreter (`-I`: no user site, no PYTHON* variables) started with an
 almost empty environment, so API keys never reach a process that opens untrusted files. The parent
 enforces a wall-time limit and kills the child on expiry. Errors carry the failure type only,
-never child output, because that can contain CV text. The memory cap is C17.
+never child output, because that can contain CV text. The memory cap and the whole-tree kill
+(process group or Job Object) are in `sandbox_limits` (C17).
 """
 
 from __future__ import annotations
@@ -14,6 +15,11 @@ import subprocess
 import sys
 from typing import Any, Final
 
+from atalanta.cv.sandbox_limits import (
+    DEFAULT_MEMORY_MB,
+    contain,
+    popen_kwargs,
+)
 from atalanta.domain.errors import CVParseError, CVParseTimeout
 
 MAX_RESULT_BYTES: Final = 16 * 1024 * 1024
@@ -44,27 +50,39 @@ def _decode(stdout: bytes, returncode: int) -> dict[str, Any]:
     return result
 
 
-def run_sandboxed(job: str, payload: dict[str, Any], *, timeout_s: float) -> dict[str, Any]:
+def run_sandboxed(
+    job: str,
+    payload: dict[str, Any],
+    *,
+    timeout_s: float,
+    memory_mb: int = DEFAULT_MEMORY_MB,
+) -> dict[str, Any]:
     """Run the registered `job` on `payload` in a child process; return its JSON result.
 
-    Raises `CVParseTimeout` if the child outlives `timeout_s` (it is killed), and `CVParseError`
-    for a crash, a malformed or oversized result, an unknown job or an unserialisable payload.
+    Raises `CVParseTimeout` if the child outlives `timeout_s` (the whole process tree is killed),
+    and `CVParseError` for a crash, a memory-cap kill, a malformed or oversized result, an unknown
+    job or an unserialisable payload.
     """
     try:
         request = json.dumps({"job": job, "payload": payload}).encode("utf-8")
     except (TypeError, ValueError) as exc:
         raise CVParseError("the parser payload is not JSON-serialisable") from exc
-    with subprocess.Popen(
-        [sys.executable, "-I", "-m", "atalanta.cv.sandbox_worker"],
+    with subprocess.Popen(  # noqa: S603 - fixed argv, no shell
+        [sys.executable, "-I", "-m", "atalanta.cv.sandbox_worker", str(memory_mb)],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         env=child_environment(),
+        **popen_kwargs(),
     ) as proc:
+        guard = contain(proc, memory_mb)
         try:
             stdout, _ = proc.communicate(request, timeout=timeout_s)
         except subprocess.TimeoutExpired as exc:
+            guard.kill_tree()  # before communicate(): a grandchild may hold the pipes open
             proc.kill()
             proc.communicate()
             raise CVParseTimeout(f"the parser exceeded {timeout_s:g}s and was killed") from exc
+        finally:
+            guard.close()
     return _decode(stdout, proc.returncode)
