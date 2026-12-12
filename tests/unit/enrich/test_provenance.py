@@ -50,7 +50,7 @@ def test_every_enriched_field_has_provenance_and_version() -> None:
     row = enrich_job(_input(), _ctx("acme analytics"))
     assert row["enrichment_version"] == ENRICHMENT_VERSION
     assert row["provenance"]["enrichment_version"] == ENRICHMENT_VERSION
-    assert ENRICHED_FIELDS <= set(row["provenance"])
+    assert set(row["provenance"]) >= ENRICHED_FIELDS
     assert row["role_family"] == "ml_engineer"
     assert row["seniority"] == "senior"
     assert row["employer_is_licensed_sponsor"] is True
