@@ -26,6 +26,9 @@ llm-gemini = [
     "google-genai>=3.9,<4",
 ]
 llm-openai = []
+apply = [
+    "playwright>=1.66,<2",
+]
 
 [project.scripts]
 atalanta = "atalanta.cli:app"
