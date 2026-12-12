@@ -1,0 +1,52 @@
+{
+  "__SYNTHETIC__": "hand-built from the documented response format; not a recorded response",
+  "totalResults": 3,
+  "results": [
+    {
+      "jobId": 8000001,
+      "employerId": 1,
+      "employerName": "Example Analytics Ltd",
+      "employerProfileId": null,
+      "employerProfileName": null,
+      "jobTitle": "MLOps Engineer",
+      "locationName": "London",
+      "minimumSalary": 65000.0,
+      "maximumSalary": 80000.0,
+      "currency": "GBP",
+      "expirationDate": "09/01/2027",
+      "date": "09/12/2026",
+      "jobDescription": "Run training and serving pipelines for a synthetic example company. Kubernetes, Python...",
+      "applications": 12,
+      "jobUrl": "https://www.reed.co.uk/jobs/mlops-engineer/8000001"
+    },
+    {
+      "jobId": 8000002,
+      "employerId": 2,
+      "employerName": "Sample Retail plc",
+      "jobTitle": "Data Analyst",
+      "locationName": "Leeds",
+      "minimumSalary": 0,
+      "maximumSalary": null,
+      "currency": null,
+      "expirationDate": "10/01/2027",
+      "date": "10/12/2026",
+      "jobDescription": "Dashboards and reporting for a synthetic retailer...",
+      "applications": 3,
+      "jobUrl": "https://www.reed.co.uk/jobs/data-analyst/8000002"
+    },
+    {
+      "jobId": 8000003,
+      "employerId": 3,
+      "employerName": "Placeholder Labs",
+      "jobTitle": "AI Engineer",
+      "locationName": "Remote, UK",
+      "minimumSalary": 60000.0,
+      "maximumSalary": 75000.0,
+      "currency": "GBP",
+      "date": "11/12/2026",
+      "jobDescription": "LLM application engineering at a synthetic lab...",
+      "jobUrl": "https://www.reed.co.uk/jobs/ai-engineer/8000003",
+      "externalUrl": "https://careers.example.com/apply/ai-engineer"
+    }
+  ]
+}
