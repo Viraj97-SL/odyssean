@@ -13,6 +13,7 @@ import re
 from typing import ClassVar
 
 from odyssean.apply.adapters.base import COMMON_CAPTCHA_INDICATORS, BaseAdapter
+from odyssean.apply.adapters.confirmation import ConfirmationRule
 from odyssean.apply.models import AtsName
 from odyssean.apply.schema.greenhouse_api import questions_url
 
@@ -32,3 +33,11 @@ class GreenhouseAdapter(BaseAdapter):
         """The `questions=true` source for an application URL, or None if the URL is not one."""
         ids = self.parse_application_url(url)
         return questions_url(ids[0], ids[1]) if ids else None
+
+    confirmation_rules: ClassVar[tuple[ConfirmationRule, ...]] = (
+        ConfirmationRule(
+            "greenhouse:confirmation_page",
+            re.compile(r"/(?:[\w.-]+/)*(?:confirmation|thanks)/?"),
+            ("thank you for applying",),
+        ),
+    )

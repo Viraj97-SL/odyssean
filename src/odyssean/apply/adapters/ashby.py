@@ -11,6 +11,7 @@ import re
 from typing import ClassVar
 
 from odyssean.apply.adapters.base import COMMON_CAPTCHA_INDICATORS, BaseAdapter
+from odyssean.apply.adapters.confirmation import ConfirmationRule
 from odyssean.apply.models import AtsName
 
 
@@ -24,4 +25,11 @@ class AshbyAdapter(BaseAdapter):
         r"/([A-Za-z0-9][A-Za-z0-9_-]{0,99})"
         r"/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})"
         r"/application/?"
+    )
+    confirmation_rules: ClassVar[tuple[ConfirmationRule, ...]] = (
+        ConfirmationRule(
+            "ashby:confirmation_page",
+            re.compile(r"/(?:[\w.-]+/)*(?:confirmation|thanks)/?"),
+            ("successfully submitted",),
+        ),
     )
