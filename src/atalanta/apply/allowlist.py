@@ -72,6 +72,10 @@ class Allowlist:
         self._localhost_harness = localhost_harness
 
     @property
+    def is_localhost_harness(self) -> bool:
+        return self._localhost_harness
+
+    @property
     def hosts(self) -> frozenset[str]:
         return self._hosts
 
