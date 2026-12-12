@@ -146,6 +146,7 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 - [x] T04 settings via pydantic-settings, `.env.example`, redacting config renderer
 - [x] T05 structured JSON logging with run context and redaction
 - [x] T06 LLMClient protocol, NullLLM default, budgets and accounting
+- [x] T07 domain models (`RawPosting`, `Job` v1, enums) and typed connector errors
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.

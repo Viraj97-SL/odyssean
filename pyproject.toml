@@ -54,6 +54,8 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "T20", "PT", "
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+# Spec FR-3 names these errors without an Error suffix.
+"src/atalanta/domain/errors.py" = ["N818"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"

@@ -1,0 +1,44 @@
+"""Typed errors (FR-3). Connectors raise these and never catch broad exceptions."""
+
+from __future__ import annotations
+
+
+class AtalantaError(Exception):
+    """Root of all Atalanta domain errors."""
+
+
+class ConnectorError(AtalantaError):
+    """A connector could not complete a fetch; the run report records the type and source."""
+
+    def __init__(self, message: str, *, source: str | None = None) -> None:
+        self.source = source
+        self.message = message
+        super().__init__(f"[{source}] {message}" if source else message)
+
+
+class SourceUnavailable(ConnectorError):
+    """The source is down, erroring (for example HTTP 5xx) or unreachable."""
+
+    def __init__(
+        self, message: str, *, source: str | None = None, status_code: int | None = None
+    ) -> None:
+        super().__init__(message, source=source)
+        self.status_code = status_code
+
+
+class RateLimited(ConnectorError):
+    """The source asked us to slow down (HTTP 429 or a quota)."""
+
+    def __init__(
+        self, message: str, *, source: str | None = None, retry_after: float | None = None
+    ) -> None:
+        super().__init__(message, source=source)
+        self.retry_after = retry_after
+
+
+class PolicyViolation(ConnectorError):
+    """The fetch would breach a source policy (robots.txt, undeclared host, disabled tier)."""
+
+
+class ParseError(ConnectorError):
+    """The source responded but the payload could not be parsed into postings."""

@@ -13,6 +13,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - Settings via pydantic-settings (`ATALANTA_` prefix, nested `ATALANTA_SNAPSHOT_USE` style), secrets redacted in the effective-config renderer, `.env.example` checked against the code [SPEC-001 T04].
 - Structured JSON logging with `run_id`/`source` context and redaction of emails, UK phone numbers and secrets [SPEC-001 T05].
 - Provider-agnostic `LLMClient` protocol, no-op default client, and per-run call/cost caps with a deterministic-fallback signal; no cloud adapter is selectable by default [SPEC-001 T06].
+- Canonical `Job` (schema v1) and loose `RawPosting` models, enums, and typed connector errors (`SourceUnavailable`, `RateLimited`, `PolicyViolation`, `ParseError`) [SPEC-001 T07].
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).
