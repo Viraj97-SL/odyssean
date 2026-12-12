@@ -23,6 +23,7 @@ from atalanta.connectors.sponsor_register import (
 from atalanta.domain.errors import ParseError, SourceUnavailable
 from atalanta.domain.policy import Publication, SourceTier
 from atalanta.storage.tables import metadata, sponsor
+from conftest import FakeTime
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "sponsor_register"
 CSV_URL = (
@@ -60,21 +61,7 @@ class Site:
         return [u for u in self.requests if not u.endswith("/robots.txt")]
 
 
-class FakeTime:
-    """A clock whose sleep advances it, so the declared request rate costs no real time."""
-
-    def __init__(self) -> None:
-        self.now = 1000.0
-
-    def clock(self) -> float:
-        return self.now
-
-    async def sleep(self, seconds: float) -> None:
-        self.now += seconds
-
-
-def _client(site: Site) -> SourceClient:
-    fake = FakeTime()
+def _client(site: Site, fake: FakeTime) -> SourceClient:
     shared = HttpClient(
         transport=httpx.MockTransport(site.handler),
         max_attempts=1,
@@ -96,9 +83,9 @@ def _row_count(engine: Engine) -> int:
         return conn.execute(select(func.count()).select_from(sponsor)).scalar_one()
 
 
-async def _refresh(engine: Engine, site: Site, now: datetime) -> RefreshOutcome:
+async def _refresh(engine: Engine, site: Site, now: datetime, fake: FakeTime) -> RefreshOutcome:
     with engine.begin() as conn:
-        return await refresh_register(_client(site), conn, now=now, max_age=WINDOW)
+        return await refresh_register(_client(site, fake), conn, now=now, max_age=WINDOW)
 
 
 def test_find_csv_url_reads_the_attachment_link() -> None:
@@ -147,49 +134,53 @@ def test_parse_register_rejects_undecodable_bytes() -> None:
         parse_register(b"\xff\xfe\x00bad")
 
 
-async def test_cache_and_layout_change(engine: Engine) -> None:
+async def test_cache_and_layout_change(engine: Engine, fake_time: FakeTime) -> None:
     """AC-9: second run in the window makes no request; a layout change keeps the old table."""
     site = Site()
-    first = await _refresh(engine, site, T0)
+    first = await _refresh(engine, site, T0, fake_time)
     assert (first.loaded, first.rows) == (True, 20)
     assert _row_count(engine) == 20
     requests_after_first = len(site.requests)
 
-    second = await _refresh(engine, site, T0 + timedelta(days=2))
+    second = await _refresh(engine, site, T0 + timedelta(days=2), fake_time)
     assert second.loaded is False
     assert len(site.requests) == requests_after_first, "no network request inside the window"
     assert _row_count(engine) == 20
 
     broken = Site(page="publication_page_no_csv.html")
     with pytest.raises(ParseError):
-        await _refresh(engine, broken, T0 + timedelta(days=8))
+        await _refresh(engine, broken, T0 + timedelta(days=8), fake_time)
     assert _row_count(engine) == 20, "the previous table is kept on ParseError"
 
 
-async def test_refresh_after_the_window_replaces_rather_than_appends(engine: Engine) -> None:
+async def test_refresh_after_the_window_replaces_rather_than_appends(
+    engine: Engine, fake_time: FakeTime
+) -> None:
     site = Site()
-    await _refresh(engine, site, T0)
-    again = await _refresh(engine, site, T0 + timedelta(days=8))
+    await _refresh(engine, site, T0, fake_time)
+    again = await _refresh(engine, site, T0 + timedelta(days=8), fake_time)
     assert again.loaded is True
     assert _row_count(engine) == 20
     assert len(site.data_requests) == 4  # page and CSV, twice
 
 
-async def test_a_changed_csv_layout_keeps_the_previous_table(engine: Engine) -> None:
-    await _refresh(engine, Site(), T0)
+async def test_a_changed_csv_layout_keeps_the_previous_table(
+    engine: Engine, fake_time: FakeTime
+) -> None:
+    await _refresh(engine, Site(), T0, fake_time)
     changed = Site(csv="register_changed_layout.csv")
     with pytest.raises(ParseError):
-        await _refresh(engine, changed, T0 + timedelta(days=8))
+        await _refresh(engine, changed, T0 + timedelta(days=8), fake_time)
     assert _row_count(engine) == 20
 
 
-async def test_http_failure_keeps_the_previous_table(engine: Engine) -> None:
-    await _refresh(engine, Site(), T0)
+async def test_http_failure_keeps_the_previous_table(engine: Engine, fake_time: FakeTime) -> None:
+    await _refresh(engine, Site(), T0, fake_time)
     down = Site()
     down.page = ""
     down.handler = lambda request: httpx.Response(404)  # type: ignore[method-assign]
     with pytest.raises(SourceUnavailable):
-        await _refresh(engine, down, T0 + timedelta(days=8))
+        await _refresh(engine, down, T0 + timedelta(days=8), fake_time)
     assert _row_count(engine) == 20
 
 
@@ -206,9 +197,9 @@ def test_policy_and_registry_entry() -> None:
     assert registry.state("sponsor_register") is SourceState.ENABLED
 
 
-async def test_the_connector_yields_no_postings(engine: Engine) -> None:
+async def test_the_connector_yields_no_postings(fake_time: FakeTime) -> None:
     """A reference connector: it feeds the sponsor table, not the posting stream."""
     from atalanta.connectors.base import FetchContext
 
-    ctx = FetchContext(http=_client(Site()), run_id="r1")
+    ctx = FetchContext(http=_client(Site(), fake_time), run_id="r1")
     assert [p async for p in SponsorRegisterConnector().fetch(ctx)] == []

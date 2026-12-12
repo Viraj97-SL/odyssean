@@ -64,3 +64,21 @@ def db_engine(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Engine
     if not url:
         pytest.skip(f"set {POSTGRES_URL_ENV} to run the PostgreSQL tests")
     yield from _postgres_engine(url)
+
+
+class FakeTime:
+    """A clock whose `sleep` advances it: declared request rates then cost no real time."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def clock(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+@pytest.fixture
+def fake_time() -> FakeTime:
+    return FakeTime()

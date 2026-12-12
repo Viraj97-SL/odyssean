@@ -29,8 +29,9 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Connection, delete, func, insert, select
 
 from atalanta.connectors.base import FetchContext
+from atalanta.connectors.fetching import get_ok
 from atalanta.connectors.http.client import HttpClient, SourceClient
-from atalanta.domain.errors import ParseError, SourceUnavailable
+from atalanta.domain.errors import ParseError
 from atalanta.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
 from atalanta.domain.raw import RawPosting
 from atalanta.normalise.company import normalise_company
@@ -42,7 +43,6 @@ PAGE_HOST: Final = "www.gov.uk"
 CSV_HOST: Final = "assets.publishing.service.gov.uk"
 DEFAULT_REFRESH_INTERVAL: Final = timedelta(days=7)
 MAX_REGISTER_BYTES: Final = 32 * 1024 * 1024
-HTTP_OK: Final = 200
 INSERT_CHUNK: Final = 5_000
 EXPECTED_COLUMNS: Final = ("Organisation Name", "Town/City", "County", "Type & Rating", "Route")
 ATTRIBUTION: Final = (
@@ -178,17 +178,6 @@ def replace_register(conn: Connection, rows: list[SponsorRow], loaded_at: dateti
         conn.execute(insert(sponsor), records[start : start + INSERT_CHUNK])
 
 
-async def _get_ok(http: SourceClient, url: str) -> bytes:
-    response = await http.get(url)
-    if response.status_code != HTTP_OK:
-        raise SourceUnavailable(
-            f"HTTP {response.status_code} from {urlsplit(url).netloc}",
-            source=SOURCE_ID,
-            status_code=response.status_code,
-        )
-    return response.content
-
-
 async def refresh_register(
     http: SourceClient,
     conn: Connection,
@@ -201,9 +190,9 @@ async def refresh_register(
     if loaded is not None and now - loaded < max_age:
         count = conn.execute(select(func.count()).select_from(sponsor)).scalar_one()
         return RefreshOutcome(loaded=False, rows=count)
-    page = (await _get_ok(http, PAGE_URL)).decode("utf-8", errors="replace")
+    page = (await get_ok(http, PAGE_URL)).content.decode("utf-8", errors="replace")
     csv_url = find_csv_url(page)
-    rows = parse_register(await _get_ok(http, csv_url))
+    rows = parse_register((await get_ok(http, csv_url)).content)
     replace_register(conn, rows, now.astimezone(UTC))
     return RefreshOutcome(loaded=True, rows=len(rows), source_url=csv_url)
 
