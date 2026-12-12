@@ -6,6 +6,7 @@ from collections.abc import Iterable
 
 from odyssean.apply.adapters.base import AdapterError, AtsAdapter
 from odyssean.apply.adapters.greenhouse import GreenhouseAdapter
+from odyssean.apply.adapters.lever import LeverAdapter
 from odyssean.apply.allowlist import host_of
 from odyssean.apply.hosts import normalise_host
 from odyssean.apply.settings import ATS_NAMES, ApplySettings
@@ -52,4 +53,4 @@ def _is_enabled(settings: ApplySettings, name: str) -> bool:
 
 def default_registry() -> AdapterRegistry:
     """The shipped adapters: Greenhouse (A34), Lever (A35), Ashby (A36)."""
-    return AdapterRegistry([GreenhouseAdapter()])
+    return AdapterRegistry([GreenhouseAdapter(), LeverAdapter()])
