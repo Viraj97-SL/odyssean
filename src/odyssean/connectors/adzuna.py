@@ -78,7 +78,6 @@ class AdzunaConnector(SearchApiConnector):
             "app_key": self._app_key.get_secret_value(),
             "results_per_page": str(PAGE_SIZE),
             "what": query,
-            "where": "United Kingdom",
             "sort_by": "date",
             "max_days_old": str(MAX_DAYS_OLD),
             "content-type": "application/json",
