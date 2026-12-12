@@ -5,10 +5,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from atalanta.config.settings import UISettings
-from atalanta.ui.app import create_app
-from atalanta.ui.csrf import CsrfSigner
-from atalanta.ui.server import BindRefusedError, resolve_bind, serve
+from odyssean.config.settings import UISettings
+from odyssean.ui.app import create_app
+from odyssean.ui.csrf import CsrfSigner
+from odyssean.ui.server import BindRefusedError, resolve_bind, serve
 
 BASE = "http://127.0.0.1:8765"
 
@@ -48,7 +48,7 @@ def test_non_loopback_refused_without_flag() -> None:
 def test_serve_refuses_before_starting_uvicorn(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[tuple[str, int]] = []
     monkeypatch.setattr(
-        "atalanta.ui.server._run", lambda app, host, port: calls.append((host, port))
+        "odyssean.ui.server._run", lambda app, host, port: calls.append((host, port))
     )
     with pytest.raises(BindRefusedError):
         serve(UISettings(), host="0.0.0.0")  # noqa: S104

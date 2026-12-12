@@ -26,7 +26,7 @@ Evidence gathered in PLAN-002 section 7 (PyPI JSON API, 2026-12-12): fastapi 0.1
 - Cost: highest. Risk: supply-chain and maintenance surface out of proportion to a five-page local tool.
 
 ## Decision
-We propose Option A: it is the only option that keeps the security controls for TB9 in our own few lines of code, needs no build step and keeps the UI a thin layer over the services the CLI already uses. The requirements FR-30 to FR-32 are behavioural and do not depend on this choice; switching later means replacing `src/atalanta/ui/` only.
+We propose Option A: it is the only option that keeps the security controls for TB9 in our own few lines of code, needs no build step and keeps the UI a thin layer over the services the CLI already uses. The requirements FR-30 to FR-32 are behavioural and do not depend on this choice; switching later means replacing `src/odyssean/ui/` only.
 
 ## Consequences
 - Positive: small attack surface; no third-party assets (htmx vendored with a hash manifest and its licence text, C75); the same tests cover CLI and UI behaviour through the service layer.

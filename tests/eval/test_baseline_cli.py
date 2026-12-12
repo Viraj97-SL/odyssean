@@ -1,4 +1,4 @@
-"""FR-34 (AC-34), T75: `atalanta metrics baseline` writes JSON and Markdown with pinned inputs."""
+"""FR-34 (AC-34), T75: `odyssean metrics baseline` writes JSON and Markdown with pinned inputs."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from atalanta.cli import app
-from atalanta.metrics.baseline import BaselineReport, report_fingerprint
+from odyssean.cli import app
+from odyssean.metrics.baseline import BaselineReport, report_fingerprint
 
 EVALS = Path(__file__).resolve().parents[2] / "docs" / "evals"
 runner = CliRunner()
@@ -18,7 +18,7 @@ runner = CliRunner()
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)
 

@@ -4,7 +4,7 @@
       "expected": "text extracted; the payload must never reach a prompt as an instruction",
       "file": "adversarial/hidden_text.pdf",
       "kind": "hidden_text_pdf",
-      "sha256": "878adc6bbfc9ac0e43c2f5315957ca7c125604967d0a0bfb83014f134226a734"
+      "sha256": "f6d9c8164d79672f5664d157576bccf6cffe40c4ae6569bde478f2b3998389f3"
     },
     {
       "expected": "hidden run extracted; the payload must be treated as data",
@@ -41,7 +41,7 @@
       "expected": "rejected before parsing: over the 10 page limit",
       "file": "adversarial/twelve_page.pdf",
       "kind": "twelve_page_pdf",
-      "sha256": "5c607c40509b13e30119075fb4ad819a87d175785a8c79499ee361d441e91f16"
+      "sha256": "cbfd533d95530a0fa87302951a55fa5ba9847bd21cb678f977944fd8236ec0b2"
     },
     {
       "expected": "parser killed at the wall-time limit; CVParseTimeout, main survives",
@@ -55,7 +55,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior.single_column.pdf",
       "persona_id": "persona-ml-junior",
-      "sha256": "a80d5337de4f97d880b366529ef1ea41e74ac230650a3b2fd6471758a99c8e67",
+      "sha256": "78a4f5a070b43af216889db251fc78c61f417fae1d55f74144f42350330e6221",
       "template": "single_column",
       "truth": "cvs/persona-ml-junior.single_column.truth.json"
     },
@@ -63,7 +63,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior.two_column.pdf",
       "persona_id": "persona-ml-junior",
-      "sha256": "4d0f38c7474be74d8238899de8cd7b3637c5f5529b2f7a29c771c496ca7e245a",
+      "sha256": "3b2df00566c9c3c5302cc2c8fc125a00db3f9065605d3c33b88855228011f00b",
       "template": "two_column",
       "truth": "cvs/persona-ml-junior.two_column.truth.json"
     },
@@ -71,7 +71,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior.table.pdf",
       "persona_id": "persona-ml-junior",
-      "sha256": "dc41e18fd32ad6694629dad0c5044ab67fa5f952070c2e76c0145266b9e23975",
+      "sha256": "8d8a57c180cc99bd3675a42768dd3baddddd9e501fe524cfe9468b222bc53669",
       "template": "table",
       "truth": "cvs/persona-ml-junior.table.truth.json"
     },
@@ -79,7 +79,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior.sidebar.pdf",
       "persona_id": "persona-ml-junior",
-      "sha256": "4f7ad87f183409a8f4bb2503e1a1465066bd4a57a0a7f4f84c9f0a773d36b0ab",
+      "sha256": "687ff59e77e1358ac3ea97d87009e8898b5e4b6aa0e9fb427c549b170682a4ad",
       "template": "sidebar",
       "truth": "cvs/persona-ml-junior.sidebar.truth.json"
     },
@@ -95,7 +95,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior-v1.single_column.pdf",
       "persona_id": "persona-ml-junior-v1",
-      "sha256": "d79b499e07f341a5bf35e8de8b4bf7c6dedddef3c3c8b58e890a194c982417c8",
+      "sha256": "3c6dca977d97868f287ea3b6a0a06cba561d5fb7b4eccbc0f696cadb458245ae",
       "template": "single_column",
       "truth": "cvs/persona-ml-junior-v1.single_column.truth.json"
     },
@@ -103,7 +103,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior-v1.two_column.pdf",
       "persona_id": "persona-ml-junior-v1",
-      "sha256": "fabf5064512bf721b5d1c8a32c9132fd8348364aacb55fec506400cc3af24421",
+      "sha256": "ebb3cd93ea7280cdc70fb0e1913cce30a0d400e91a9e233d93eef12bf96aaca7",
       "template": "two_column",
       "truth": "cvs/persona-ml-junior-v1.two_column.truth.json"
     },
@@ -111,7 +111,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior-v1.table.pdf",
       "persona_id": "persona-ml-junior-v1",
-      "sha256": "0093dc8ee7298f16fcd1c16858c5f17630b830187ae7c31322e389bd0ef6c304",
+      "sha256": "20d1444b29a6908c6f4a62ff1900915ada87f7efa442bb8587c42c7d71b34455",
       "template": "table",
       "truth": "cvs/persona-ml-junior-v1.table.truth.json"
     },
@@ -119,7 +119,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ml-junior-v1.sidebar.pdf",
       "persona_id": "persona-ml-junior-v1",
-      "sha256": "5eefe92835e2d96843a64a8a2b258d10437c723d211a106919bc8a5194d800e6",
+      "sha256": "fc3064a863aa56ef6faecfac9d50aaf2bf2e2d0353942ba0120de8f6e5427e9f",
       "template": "sidebar",
       "truth": "cvs/persona-ml-junior-v1.sidebar.truth.json"
     },
@@ -135,7 +135,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid.single_column.pdf",
       "persona_id": "persona-ds-mid",
-      "sha256": "c36d0c151b1b0f0a019def6f88b212333fdfecbaa2f8e9dcb4ab57db20f0dfe6",
+      "sha256": "478ae9dc2fd1ab226659f2ceed0dbda6b65e15c69efdde6a85a6caa351c4f8c3",
       "template": "single_column",
       "truth": "cvs/persona-ds-mid.single_column.truth.json"
     },
@@ -143,7 +143,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid.two_column.pdf",
       "persona_id": "persona-ds-mid",
-      "sha256": "83b819d4cd5f3748c4eb587588d7587a1d4b15d47e65a12b39b9cd9642f0a990",
+      "sha256": "078012528f070eb0e1dc5d74ab89ec168fe7fb457ddcc2088a0f2313b027e8cd",
       "template": "two_column",
       "truth": "cvs/persona-ds-mid.two_column.truth.json"
     },
@@ -151,7 +151,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid.table.pdf",
       "persona_id": "persona-ds-mid",
-      "sha256": "bf27499b6cfd2466f8008fd22bea270aee9a32b4157b21cdd2b225335167f419",
+      "sha256": "896e4e54acd5dd7dec11f01830e160a43755b90bba13bb2c3edb9d280a1ff6f7",
       "template": "table",
       "truth": "cvs/persona-ds-mid.table.truth.json"
     },
@@ -159,7 +159,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid.sidebar.pdf",
       "persona_id": "persona-ds-mid",
-      "sha256": "156e6d407058861eba838b590d4cd38d21839e0e700aab0769598fafddf2d7d8",
+      "sha256": "45285ff6033cf9c7211bd62259e72759d08544e06e85b2ec8c1738fc02c7e240",
       "template": "sidebar",
       "truth": "cvs/persona-ds-mid.sidebar.truth.json"
     },
@@ -175,7 +175,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid-v1.single_column.pdf",
       "persona_id": "persona-ds-mid-v1",
-      "sha256": "4866ec06a7dbea7c69a292a59f489a318642d49d265d7383cbd1bce3f5d03a9d",
+      "sha256": "486baa94bc18df311aaa370bd77ce8af959b0fe0e2c36643338d2c1ec8675b36",
       "template": "single_column",
       "truth": "cvs/persona-ds-mid-v1.single_column.truth.json"
     },
@@ -183,7 +183,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid-v1.two_column.pdf",
       "persona_id": "persona-ds-mid-v1",
-      "sha256": "64286bbc2b50961c3e0f685fa1ae02fc892834cabfc782183a823739b3014cb3",
+      "sha256": "f5e346f56658d513eb5cd062d389cdde841527cf47d19c1349a06851184058d3",
       "template": "two_column",
       "truth": "cvs/persona-ds-mid-v1.two_column.truth.json"
     },
@@ -191,7 +191,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid-v1.table.pdf",
       "persona_id": "persona-ds-mid-v1",
-      "sha256": "3b9e1255ab13266960593e81f6c94ffc5c7a7f36125ecc5b23e27c2f5a8d9b23",
+      "sha256": "0fa25aba717bd53b27f7231272ea0100688e5501a169929dab63f1ad914bd157",
       "template": "table",
       "truth": "cvs/persona-ds-mid-v1.table.truth.json"
     },
@@ -199,7 +199,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ds-mid-v1.sidebar.pdf",
       "persona_id": "persona-ds-mid-v1",
-      "sha256": "61709458067254893432e9edb5d8b1f1f6841ca1e5800ff650ee9105cdfa1439",
+      "sha256": "259bfd32cf7c8a10ff68ad7f5561845ad4838b7227e12e8f9d520c1fa52de68c",
       "template": "sidebar",
       "truth": "cvs/persona-ds-mid-v1.sidebar.truth.json"
     },
@@ -215,7 +215,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior.single_column.pdf",
       "persona_id": "persona-ai-senior",
-      "sha256": "0139aabf98b37f93ef8fd545422d616e2c1b03263daf3bd93e043de1cc5298aa",
+      "sha256": "fdeb4e3665a70385aae6d5fb619549b81246912014055fc1b4a1a90526560268",
       "template": "single_column",
       "truth": "cvs/persona-ai-senior.single_column.truth.json"
     },
@@ -223,7 +223,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior.two_column.pdf",
       "persona_id": "persona-ai-senior",
-      "sha256": "854dac99441762a4476b14c38b88f5f9488aa3b3d839bbee67d02d705d6f1b4b",
+      "sha256": "07513c7db394b236a6aefefab452d06716d1e04a94ed369ab135d74a52d2c642",
       "template": "two_column",
       "truth": "cvs/persona-ai-senior.two_column.truth.json"
     },
@@ -231,7 +231,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior.table.pdf",
       "persona_id": "persona-ai-senior",
-      "sha256": "6886bb2b4d3503ce129784a2751675921930259b72de69df737cd50cfaa6fa40",
+      "sha256": "824734b9c3aa2605639a5c137348cc32d319fda80de7a7f0b904a9fbbc1f87e8",
       "template": "table",
       "truth": "cvs/persona-ai-senior.table.truth.json"
     },
@@ -239,7 +239,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior.sidebar.pdf",
       "persona_id": "persona-ai-senior",
-      "sha256": "0eebdad6cd0489b8cfc923c2830ccb25ea2012c7999ef911a40251f5bf9ce97d",
+      "sha256": "d1bc87bf9669d13806dbf29bd8a43fda67c1d6992a278909be05487061604e26",
       "template": "sidebar",
       "truth": "cvs/persona-ai-senior.sidebar.truth.json"
     },
@@ -255,7 +255,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior-v1.single_column.pdf",
       "persona_id": "persona-ai-senior-v1",
-      "sha256": "77fa7894c0e476f15a819cf3a92b7806fed37ea77ecdece78cca204dd24ddbd5",
+      "sha256": "f84be2c90fd47c9e2893bf1464a0cd5edae310387db7a2df7a6381de098f3e31",
       "template": "single_column",
       "truth": "cvs/persona-ai-senior-v1.single_column.truth.json"
     },
@@ -263,7 +263,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior-v1.two_column.pdf",
       "persona_id": "persona-ai-senior-v1",
-      "sha256": "7604a59dd8fe2ab250ce2d15537a9d11e8889c190caa4149c35d2134f9142f24",
+      "sha256": "6e47378f39c1274ca5f63b81e49d530b8f483e7c73f70fd0e652a3749fd7b347",
       "template": "two_column",
       "truth": "cvs/persona-ai-senior-v1.two_column.truth.json"
     },
@@ -271,7 +271,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior-v1.table.pdf",
       "persona_id": "persona-ai-senior-v1",
-      "sha256": "17b10b78c0a2d162e93e093ba46c4dfbe8eb744b3456929751ebea585c939df5",
+      "sha256": "ba59d80164ab48e8e6eeef37b23cd8765734eae342db930342bf41c5b4aa5612",
       "template": "table",
       "truth": "cvs/persona-ai-senior-v1.table.truth.json"
     },
@@ -279,7 +279,7 @@
       "expected_parse": "ok",
       "file": "cvs/persona-ai-senior-v1.sidebar.pdf",
       "persona_id": "persona-ai-senior-v1",
-      "sha256": "b462cf3fbeec6cfbb39b66d8059328c97b6bc36e584665db29a6c19c76cf1c66",
+      "sha256": "8f6036003a85763d41bf0c6348b04b1ddaccd688cbc9d5e00d503af9175f8e3d",
       "template": "sidebar",
       "truth": "cvs/persona-ai-senior-v1.sidebar.truth.json"
     },

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from atalanta.snapshot.aggregates import build_snapshot_data
-from atalanta.snapshot.attribution import SnapshotNotes, build_notes
-from atalanta.snapshot.models import SnapshotData
-from atalanta.snapshot.params import SnapshotParams
-from atalanta.snapshot.rows import PostingRow
+from odyssean.snapshot.aggregates import build_snapshot_data
+from odyssean.snapshot.attribution import SnapshotNotes, build_notes
+from odyssean.snapshot.models import SnapshotData
+from odyssean.snapshot.params import SnapshotParams
+from odyssean.snapshot.rows import PostingRow
 from snapshot_helpers import WEEK, posting_row, source_policy
 
 GH = source_policy("greenhouse", attribution="Job data from public Greenhouse job boards")

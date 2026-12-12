@@ -7,16 +7,16 @@ import struct
 
 import pytest
 
-from atalanta.snapshot.attribution import BRAND_LINE, SnapshotNotes
-from atalanta.snapshot.charts import LANDSCAPE, PORTRAIT, build_charts, render_png
-from atalanta.snapshot.models import SnapshotData
-from atalanta.snapshot.render import (
+from odyssean.snapshot.attribution import BRAND_LINE, SnapshotNotes
+from odyssean.snapshot.charts import LANDSCAPE, PORTRAIT, build_charts, render_png
+from odyssean.snapshot.models import SnapshotData
+from odyssean.snapshot.render import (
     LinkedInTooLongError,
     RenderedSnapshot,
     build_email,
     render_snapshot,
 )
-from atalanta.snapshot.validate import check_pii
+from odyssean.snapshot.validate import check_pii
 from snapshot_helpers import many
 from snapshot_outputs_fixture import synthetic_data, synthetic_rows
 

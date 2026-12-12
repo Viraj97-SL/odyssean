@@ -5,10 +5,10 @@ import unicodedata
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from atalanta.cv.offsets import NormalisedText, normalise, verify_span
-from atalanta.cv.verify import verify_profile
-from atalanta.domain.job import Skill
-from atalanta.profile.models import (
+from odyssean.cv.offsets import NormalisedText, normalise, verify_span
+from odyssean.cv.verify import verify_profile
+from odyssean.domain.job import Skill
+from odyssean.profile.models import (
     CandidateProfile,
     Education,
     ProfileSkill,

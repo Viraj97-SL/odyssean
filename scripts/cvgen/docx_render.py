@@ -7,8 +7,8 @@ from pathlib import Path
 
 from docx import Document
 
-from atalanta.metrics.personas import PersonaSpec
 from cvgen.layout import blocks
+from odyssean.metrics.personas import PersonaSpec
 
 FIXED_TIME = datetime(2026, 1, 1, 0, 0, 0)  # fixed, so the file is stable
 
@@ -26,7 +26,7 @@ def render_docx(persona: PersonaSpec, path: Path) -> Path:
             paragraph = document.add_paragraph()
             paragraph.add_run(block.text).bold = block.style == "role"
     properties = document.core_properties
-    properties.author = "atalanta synthetic CV generator"
+    properties.author = "odyssean synthetic CV generator"
     properties.title = f"Synthetic CV {persona.persona_id}"
     properties.created = properties.modified = properties.last_printed = FIXED_TIME
     document.save(str(path))

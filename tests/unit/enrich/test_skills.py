@@ -9,10 +9,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.domain.job import Skill
-from atalanta.enrich.skills import MAX_SCAN_CHARS, extract_skills
-from atalanta.reference.loader import DATA_DIR, ReferenceDataError, esco_skills
-from atalanta.reference.skills import LEXICON_NAME, alias_tokens, load_skill_lexicon
+from odyssean.domain.job import Skill
+from odyssean.enrich.skills import MAX_SCAN_CHARS, extract_skills
+from odyssean.reference.loader import DATA_DIR, ReferenceDataError, esco_skills
+from odyssean.reference.skills import LEXICON_NAME, alias_tokens, load_skill_lexicon
 
 
 def _labels(text: str) -> list[str]:

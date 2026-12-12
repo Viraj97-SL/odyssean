@@ -4,13 +4,13 @@ import pytest
 from cvgen.layout import blocks
 from cvgen.protected import protected_content
 
-from atalanta.cv.extractors import extract_education, extract_roles
-from atalanta.cv.identity import extract_identity
-from atalanta.cv.offsets import normalise
-from atalanta.cv.protected import drop_protected
-from atalanta.cv.sections import split_sections
-from atalanta.metrics.personas import PERSONAS, PersonaSpec
-from atalanta.profile.models import (
+from odyssean.cv.extractors import extract_education, extract_roles
+from odyssean.cv.identity import extract_identity
+from odyssean.cv.offsets import normalise
+from odyssean.cv.protected import drop_protected
+from odyssean.cv.sections import split_sections
+from odyssean.metrics.personas import PERSONAS, PersonaSpec
+from odyssean.profile.models import (
     CandidateProfile,
     RedactedEducation,
     RedactedRole,

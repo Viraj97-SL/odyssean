@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from atalanta.metrics.personas import PERSONAS, Canary, PersonaSpec
 from cvgen.variants import base_persona_id
+from odyssean.metrics.personas import PERSONAS, Canary, PersonaSpec
 
 PHOTO_LABEL = "PHOTO"
 _DOBS = ("14 March 1998", "02 November 1991", "29 July 1984")

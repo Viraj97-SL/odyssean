@@ -4,8 +4,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.domain.job import Seniority
-from atalanta.enrich.seniority import SeniorityMatch, classify_seniority
+from odyssean.domain.job import Seniority
+from odyssean.enrich.seniority import SeniorityMatch, classify_seniority
 
 S = Seniority
 TITLES: list[tuple[str, Seniority]] = [

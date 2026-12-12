@@ -8,12 +8,13 @@ import httpx
 import pytest
 from typer.testing import CliRunner
 
-from atalanta.cli import app
-from atalanta.connectors.http.client import HttpClient, SourceClient
-from atalanta.domain.errors import ParseError, SourceUnavailable
-from atalanta.domain.policy import Publication, SourceTier
-from atalanta.reference import loader
-from atalanta.reference.loader import (
+from conftest import FakeTime
+from odyssean.cli import app
+from odyssean.connectors.http.client import HttpClient, SourceClient
+from odyssean.domain.errors import ParseError, SourceUnavailable
+from odyssean.domain.policy import Publication, SourceTier
+from odyssean.reference import loader
+from odyssean.reference.loader import (
     ReferenceDataError,
     attribution_footer,
     esco_skills,
@@ -22,7 +23,7 @@ from atalanta.reference.loader import (
     onet_software,
     verify_integrity,
 )
-from atalanta.reference.ons import (
+from odyssean.reference.ons import (
     ONS_ALLOWED_HOSTS,
     ONS_CACHE_NAME,
     ONS_POLICY,
@@ -31,7 +32,6 @@ from atalanta.reference.ons import (
     parse_ons_series,
     write_cached_series,
 )
-from conftest import FakeTime
 
 MAX_BUNDLE_BYTES = 5 * 1024 * 1024
 DATA_DIR = Path(loader.__file__).parent / "data"
@@ -237,7 +237,7 @@ def test_reference_status_shows_the_cached_ons_series(
 ) -> None:
     """AC-12: ONS version and attribution appear once the series has been fetched."""
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
     before = CliRunner().invoke(app, ["reference", "status"])
     assert "ONS vacancy series: not fetched yet" in before.output
     series = parse_ons_series(ONS_FIXTURE.read_bytes(), fetched_at=ONS_NOW)
@@ -251,7 +251,7 @@ def test_reference_status_shows_the_cached_ons_series(
 
 def test_relations_attribution_and_integrity() -> None:
     """FR-24, C43: the ESCO skill-to-skill relations are bundled, attributed and consistent."""
-    from atalanta.reference.loader import ESCO_RELATION_TYPES, esco_relations
+    from odyssean.reference.loader import ESCO_RELATION_TYPES, esco_relations
 
     esco = next(d for d in load_manifest().datasets if d.name == "esco")
     assert "esco_relations.csv" in esco.files

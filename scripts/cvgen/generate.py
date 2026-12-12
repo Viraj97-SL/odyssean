@@ -7,9 +7,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from atalanta.metrics.personas import PERSONAS, PersonaSpec, ground_truth
 from cvgen.docx_render import render_docx
 from cvgen.pdf import render_pdf
+from odyssean.metrics.personas import PERSONAS, PersonaSpec, ground_truth
 
 
 @dataclass(frozen=True)

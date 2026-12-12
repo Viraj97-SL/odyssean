@@ -18,17 +18,17 @@ FROM python:3.12-slim-bookworm AS runtime
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    ATALANTA_DATA_DIR=/data \
+    ODYSSEAN_DATA_DIR=/data \
     MPLCONFIGDIR=/tmp/matplotlib
-RUN groupadd --system --gid 10001 atalanta \
-    && useradd --system --uid 10001 --gid atalanta --no-create-home --shell /usr/sbin/nologin atalanta \
+RUN groupadd --system --gid 10001 odyssean \
+    && useradd --system --uid 10001 --gid odyssean --no-create-home --shell /usr/sbin/nologin odyssean \
     && mkdir /data \
-    && chown atalanta:atalanta /data
-COPY --from=build --chown=atalanta:atalanta /app/.venv /app/.venv
-COPY --chmod=0755 docker/weekly.sh /usr/local/bin/atalanta-weekly
+    && chown odyssean:odyssean /data
+COPY --from=build --chown=odyssean:odyssean /app/.venv /app/.venv
+COPY --chmod=0755 docker/weekly.sh /usr/local/bin/odyssean-weekly
 USER 10001:10001
 WORKDIR /data
 VOLUME ["/data"]
 # A run-to-completion job: the exit code is the health signal (docs/runbooks/weekly-run.md).
 HEALTHCHECK NONE
-ENTRYPOINT ["atalanta-weekly"]
+ENTRYPOINT ["odyssean-weekly"]

@@ -20,7 +20,7 @@ Eval-first and guard-first ordering (SPEC-003 section 12): the mock ATS suite an
 New code is behind the `apply` extra and `features.assisted_apply` (default false until the M6 gate). The base install, the weekly snapshot image and the SPEC-002 `ml` extra are unaffected (NFR-6).
 
 ```
-src/atalanta/apply/
+src/odyssean/apply/
   allowlist.py, navigation.py, launch.py, profile_dir.py, guard.py        (A03-A08)
   store.py, audit.py, tracking.py, ack.py, caps.py                         (A10-A12, A15, A16, A54)
   flow/        machine.py, protocol.py, handwritten.py                     (A13, A14; langgraph.py only on exp/, A62)
@@ -31,8 +31,8 @@ src/atalanta/apply/
   answers/     context.py, draft.py, verify.py, caps.py                    (A44-A48)
   plan.py, review_pack.py, approval.py, preconditions.py, open.py          (A49-A53)
   doctor.py                                                                (A65)
-src/atalanta/cli/apply.py ; src/atalanta/ui/routes/approvals.py            (A55, A56)
-src/atalanta/metrics/apply_map.py, apply_answers.py, redteam (extended)    (A57-A59)
+src/odyssean/cli/apply.py ; src/odyssean/ui/routes/approvals.py            (A55, A56)
+src/odyssean/metrics/apply_map.py, apply_answers.py, redteam (extended)    (A57-A59)
 tests/{unit,integration,eval,e2e}/apply/ ; tests/fixtures/apply/<ats>/ ; docs/evals/apply_answers/ ; docs/evals/redteam/
 ```
 Reused, not duplicated: `connectors/http` (shared client with declared hosts, rate limit, size and time limits) for every network read, `domain.Job.apply_url` and `dedup_cluster_id` (duplicate guard), `llm/` and PLAN-002 `GatedLLMClient`, `RedactionGate`, consent records and `ScoringView` for any model call, PLAN-002 `CandidateProfile`, `SourceSpan`, `UserFacts` and the CV store (CV file, audit and application tables), `storage/` (Alembic helper, backup, lease pattern), `metrics/` (`golden`, `agreement`, `labelling`, `sanity`) for answer sets, `config/` (logging redaction filter, settings), `cli/exit_codes.py` (exit 3 policy refusal) and the SPEC-002 service layer and UI shell.

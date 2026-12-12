@@ -8,7 +8,7 @@ import pytest
 from cvgen.generate import PersonaFiles, write_persona
 from docx import Document
 
-from atalanta.metrics.personas import (
+from odyssean.metrics.personas import (
     PERSONAS,
     Canary,
     PersonaSpec,

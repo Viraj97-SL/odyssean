@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from atalanta.cli import EXIT_POLICY_REFUSAL, app, wiring
-from atalanta.cli.source_state import SourceChoices, load_choices, save_choices
-from atalanta.config.settings import Settings
-from atalanta.domain.errors import ConfigurationError
 from conftest import FakeTime
+from odyssean.cli import EXIT_POLICY_REFUSAL, app, wiring
+from odyssean.cli.source_state import SourceChoices, load_choices, save_choices
+from odyssean.config.settings import Settings
+from odyssean.domain.errors import ConfigurationError
 from web_fixtures import RecordedWeb
 
 runner = CliRunner()
@@ -19,10 +19,10 @@ runner = CliRunner()
 
 @pytest.fixture(autouse=True)
 def _home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)  # no stray .env
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
     return tmp_path
 
 
@@ -64,14 +64,14 @@ def test_enable_opt_in_persists_and_reports_missing_credentials() -> None:
     """AC-13: enabling Adzuna without keys is accepted but the source waits for its keys."""
     enabled = runner.invoke(app, ["sources", "enable", "adzuna"])
     assert enabled.exit_code == 0
-    assert "ATALANTA_SOURCES_ADZUNA_APP_ID" in enabled.output
+    assert "ODYSSEAN_SOURCES_ADZUNA_APP_ID" in enabled.output
     listed = runner.invoke(app, ["sources", "list"])
     assert _row(listed.output, "adzuna")[2] == "needs_credentials"
 
 
 def test_credentials_in_dotenv_count(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """A key that exists only in `.env` is seen by the registry, not just `os.environ`."""
-    (tmp_path / ".env").write_text("ATALANTA_SOURCES_REED_API_KEY=k-from-dotenv\n", "utf-8")
+    (tmp_path / ".env").write_text("ODYSSEAN_SOURCES_REED_API_KEY=k-from-dotenv\n", "utf-8")
     runner.invoke(app, ["sources", "enable", "reed"])
     listed = runner.invoke(app, ["sources", "list"])
     assert _row(listed.output, "reed")[2] == "enabled"
@@ -98,7 +98,7 @@ def test_choices_round_trip_and_corrupt_file_is_an_error(tmp_path: Path) -> None
 
 def test_credential_environ_merges_dotenv_values() -> None:
     settings = Settings(_env_file=None, sources={"reed_api_key": "abc"})
-    assert wiring.credential_environ(settings)["ATALANTA_SOURCES_REED_API_KEY"] == "abc"
+    assert wiring.credential_environ(settings)["ODYSSEAN_SOURCES_REED_API_KEY"] == "abc"
 
 
 def test_http_client_caches_under_the_data_dir(tmp_path: Path) -> None:
@@ -116,7 +116,7 @@ def test_check_samples_enabled_sources_and_stores_nothing(
     assert result.exit_code == 0
     assert "hn_whos_hiring" in result.output
     assert "ok" in result.output
-    assert not (tmp_path / "data" / "atalanta.db").exists()
+    assert not (tmp_path / "data" / "odyssean.db").exists()
 
 
 def test_check_blocked_source_is_a_policy_refusal() -> None:

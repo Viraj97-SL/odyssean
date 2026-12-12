@@ -31,10 +31,10 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from atalanta.metrics.personas import PERSONAS, PersonaSpec, ground_truth
 from cvgen.layout import Block, blocks, month_label
 from cvgen.pdf import STYLES, _flowable
 from cvgen.protected import ProtectedContent, protected_content
+from odyssean.metrics.personas import PERSONAS, PersonaSpec, ground_truth
 
 PAGE_W, PAGE_H = A4
 MARGIN: Final = 1.5 * cm
@@ -90,7 +90,7 @@ def _doc(path: Path, persona: PersonaSpec, templates: list[PageTemplate]) -> Bas
         str(path),
         pagesize=A4,
         title=f"Synthetic CV {persona.persona_id}",
-        author="atalanta synthetic CV generator",
+        author="odyssean synthetic CV generator",
         invariant=1,
     )
     doc.addPageTemplates(templates)

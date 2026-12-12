@@ -11,9 +11,9 @@ from typing import Any
 import pytest
 from cvgen.pii_set import ENTITY_TYPES, check_pii_set
 
-from atalanta.metrics.golden import scan_directory
-from atalanta.metrics.personas import Canary, is_synthetic
-from atalanta.pii.strip import strip_pii
+from odyssean.metrics.golden import scan_directory
+from odyssean.metrics.personas import Canary, is_synthetic
+from odyssean.pii.strip import strip_pii
 
 PII_DIR = Path(__file__).resolve().parents[2] / "docs" / "evals" / "pii"
 CANARY_KIND = {"person_name": "name", "url": "linkedin"}

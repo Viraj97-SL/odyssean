@@ -16,9 +16,9 @@ import pdfplumber
 import pytest
 from cvgen.evalset import check_evalset
 
-from atalanta.metrics.golden import scan_directory
-from atalanta.metrics.personas import mask_synthetic_canaries
-from atalanta.pii.strip import strip_pii
+from odyssean.metrics.golden import scan_directory
+from odyssean.metrics.personas import mask_synthetic_canaries
+from odyssean.pii.strip import strip_pii
 
 CV_DIR = Path(__file__).resolve().parents[2] / "docs" / "evals" / "cv_parse"
 TEMPLATES = {"single_column", "two_column", "table", "sidebar", "scanned"}

@@ -2,7 +2,7 @@
 
 CV text with known entity spans, for the redaction layer and its detectors (SPEC-002 FR-8, FR-34;
 harness `metrics pii`, C66). Everything is synthetic: documents are rendered from the invented
-personas and their variants (`atalanta.metrics.personas`, `scripts/cvgen/variants.py`), and every
+personas and their variants (`odyssean.metrics.personas`, `scripts/cvgen/variants.py`), and every
 planted identifier sits in a range reserved for fiction. Ground truth is known by construction
 (`label_quality: synthetic_known`); no model labelled anything, so this folder has no rubric or
 kappa and is not a silver set.

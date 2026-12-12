@@ -1,0 +1,58 @@
+"""`metrics baseline`: run the harness and write `baseline.json` and `baseline.md` (FR-34)."""
+
+from __future__ import annotations
+
+import shlex
+from pathlib import Path
+
+import typer
+
+from odyssean.cli.exit_codes import EXIT_USAGE
+from odyssean.config.settings import load_settings
+from odyssean.metrics.baseline import render_markdown, run_baseline
+from odyssean.metrics.sanity_accuracy import AnswersFileError, SanityAnswers, load_answers
+
+DEFAULT_GOLDEN = "docs/evals"
+OUT_DIRNAME = "metrics"
+JSON_NAME = "baseline.json"
+MARKDOWN_NAME = "baseline.md"
+
+
+def _fail(message: str) -> typer.Exit:
+    typer.echo(f"error: {message}", err=True)
+    return typer.Exit(EXIT_USAGE)
+
+
+def _command_line(golden: str | None, seed: int, answers: str | None) -> str:
+    """The pinned command: inputs only (where the report is written is not an input)."""
+    parts = ["odyssean", "metrics", "baseline", "--seed", str(seed)]
+    for flag, value in (("--golden", golden), ("--sanity-answers", answers)):
+        if value is not None:
+            parts += [flag, value]
+    return shlex.join(parts)
+
+
+def baseline_command(golden: str | None, seed: int, out: str | None, answers: str | None) -> None:
+    """Run the baseline on the golden directory and write the JSON and Markdown reports."""
+    settings = load_settings()
+    sanity: SanityAnswers | None = None
+    if answers is not None:
+        try:
+            sanity = load_answers(Path(answers))
+        except (AnswersFileError, OSError) as exc:
+            raise _fail(f"cannot read sanity answers: {exc}") from exc
+    try:
+        report = run_baseline(
+            Path(golden or DEFAULT_GOLDEN),
+            seed=seed,
+            command=_command_line(golden, seed, answers),
+            settings=settings,
+            sanity_answers=sanity,
+        )
+    except FileNotFoundError as exc:
+        raise _fail(str(exc)) from exc
+    target = Path(out) if out else settings.data_dir / OUT_DIRNAME
+    target.mkdir(parents=True, exist_ok=True)
+    (target / JSON_NAME).write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    (target / MARKDOWN_NAME).write_text(render_markdown(report), encoding="utf-8", newline="\n")
+    typer.echo(f"wrote {target / JSON_NAME} and {target / MARKDOWN_NAME}")

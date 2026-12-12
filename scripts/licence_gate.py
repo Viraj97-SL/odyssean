@@ -3,7 +3,7 @@
 Reads the runtime requirement names from stdin (output of
 `uv export --no-dev --no-hashes --no-emit-project`) and inspects every installed
 distribution. Anything not in the runtime set is treated as a dev tool, where LGPL
-is acceptable because it is not distributed with Atalanta. NFR-2, NFR-7, T-08.
+is acceptable because it is not distributed with Odyssean. NFR-2, NFR-7, T-08.
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def installed_packages() -> list[Package]:
 
 def main() -> int:
     runtime = parse_runtime_names(sys.stdin.read())
-    packages = [p for p in installed_packages() if _canonical(p.name) != "atalanta"]
+    packages = [p for p in installed_packages() if _canonical(p.name) != "odyssean"]
     findings = check(packages, runtime)
     for f in findings:
         sys.stdout.write(f"FAIL {f.name} {f.version}: {f.reason} ({f.licence[:80]!r})\n")

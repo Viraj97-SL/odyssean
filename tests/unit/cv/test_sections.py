@@ -6,9 +6,9 @@ from cvgen.layout import blocks
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.cv.offsets import normalise
-from atalanta.cv.sections import HEADING_ALIASES, SectionKind, split_sections
-from atalanta.metrics.personas import PERSONAS, PersonaSpec
+from odyssean.cv.offsets import normalise
+from odyssean.cv.sections import HEADING_ALIASES, SectionKind, split_sections
+from odyssean.metrics.personas import PERSONAS, PersonaSpec
 
 
 def _text(persona: PersonaSpec) -> str:

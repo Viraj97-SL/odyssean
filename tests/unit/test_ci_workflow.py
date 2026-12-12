@@ -64,7 +64,7 @@ def test_base_install_only_job(workflow: dict[str, Any]) -> None:
     text = _run_text(workflow["jobs"]["base-install"])
     assert "--no-dev" in text
     assert "--all-extras" not in text
-    assert "import atalanta" in text
+    assert "import odyssean" in text
 
 
 def test_every_action_pinned_by_sha(workflow: dict[str, Any]) -> None:
@@ -86,7 +86,7 @@ def test_postgres_service_container_job(workflow: dict[str, Any]) -> None:
     """FR-29 (AC-29): the storage suite runs against a PostgreSQL service container."""
     job = workflow["jobs"]["postgres"]
     assert job["services"]["postgres"]["image"].startswith("postgres:")
-    assert job["env"]["ATALANTA_TEST_POSTGRES_URL"].startswith("postgresql://")
+    assert job["env"]["ODYSSEAN_TEST_POSTGRES_URL"].startswith("postgresql://")
     run_text = _run_text(job)
     assert "uv sync --all-extras" in run_text
     assert "-m postgres" in run_text

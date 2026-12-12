@@ -3,8 +3,8 @@
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from atalanta.domain.job import Skill
-from atalanta.profile.models import (
+from odyssean.domain.job import Skill
+from odyssean.profile.models import (
     SCHEMA_VERSION,
     CandidateProfile,
     Identity,

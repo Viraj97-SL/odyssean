@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.metrics.agreement import (
+from odyssean.metrics.agreement import (
     ManifestWriteError,
     ModelSpec,
     agreement,
@@ -19,7 +19,7 @@ from atalanta.metrics.agreement import (
     prompt_sha256,
     write_manifest,
 )
-from atalanta.metrics.golden import GoldenManifest, check_golden_set
+from odyssean.metrics.golden import GoldenManifest, check_golden_set
 
 
 def _table(both_yes: int, a_yes_b_no: int, a_no_b_yes: int, both_no: int) -> tuple[list[int], ...]:

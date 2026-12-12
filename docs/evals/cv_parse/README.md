@@ -1,7 +1,7 @@
 # cv_parse: CV parsing evaluation set
 
 Synthetic CVs for the parser, the extractors and the validation limits (SPEC-002 FR-34, FR-1,
-FR-28, AC-1). Nobody here is a real person: the personas are invented (`atalanta.metrics.personas`
+FR-28, AC-1). Nobody here is a real person: the personas are invented (`odyssean.metrics.personas`
 and the variants in `scripts/cvgen/variants.py`) and every identifier sits in a range reserved for
 fiction. Ground truth is known by construction (`label_quality: synthetic_known`); no model
 labelled anything, and this folder is not a silver set, so it has no rubric or kappa.

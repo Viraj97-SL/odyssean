@@ -6,10 +6,10 @@ import pytest
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
-from atalanta.snapshot.chart_style import LANDSCAPE
-from atalanta.snapshot.charts import Chart, build_charts
-from atalanta.snapshot.models import Interval, SalaryStat, SnapshotData
-from atalanta.snapshot.validate import (
+from odyssean.snapshot.chart_style import LANDSCAPE
+from odyssean.snapshot.charts import Chart, build_charts
+from odyssean.snapshot.models import Interval, SalaryStat, SnapshotData
+from odyssean.snapshot.validate import (
     ValidationFailedError,
     check_charts,
     check_finite,

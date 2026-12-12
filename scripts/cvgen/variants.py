@@ -11,7 +11,7 @@ import re
 from dataclasses import replace
 from typing import Final
 
-from atalanta.metrics.personas import PERSONAS, PersonaSpec, RoleSpec
+from odyssean.metrics.personas import PERSONAS, PersonaSpec, RoleSpec
 
 VARIANT_SUFFIX: Final = re.compile(r"-v\d+$")
 _NAMES: Final = (

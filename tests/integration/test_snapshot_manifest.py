@@ -5,10 +5,10 @@ from datetime import date
 import pytest
 from sqlalchemy import Engine
 
-from atalanta.snapshot.build import SnapshotBundle, assemble_snapshot
-from atalanta.snapshot.gate import ExclusionReason, PublicationRefusedError
-from atalanta.snapshot.params import SnapshotParams
-from atalanta.snapshot.suppression import MinCell
+from odyssean.snapshot.build import SnapshotBundle, assemble_snapshot
+from odyssean.snapshot.gate import ExclusionReason, PublicationRefusedError
+from odyssean.snapshot.params import SnapshotParams
+from odyssean.snapshot.suppression import MinCell
 from snapshot_helpers import TODAY, WEEK, seed_jobs, source_policy
 
 POLICIES = [

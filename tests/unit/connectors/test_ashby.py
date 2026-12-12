@@ -6,11 +6,11 @@ from pathlib import Path
 
 import httpx
 
-from atalanta.connectors.ats.ashby import AshbyConnector
-from atalanta.connectors.base import Connector, FetchContext
-from atalanta.connectors.http.client import HttpClient
-from atalanta.domain.employer import Employer, make_employer_id
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.ats.ashby import AshbyConnector
+from odyssean.connectors.base import Connector, FetchContext
+from odyssean.connectors.http.client import HttpClient
+from odyssean.domain.employer import Employer, make_employer_id
+from odyssean.domain.raw import RawPosting
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "ats" / "ashby"
 WITH_PAY = (FIXTURES / "job_board_with_pay.json").read_text(encoding="utf-8")

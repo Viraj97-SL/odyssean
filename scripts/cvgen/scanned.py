@@ -15,8 +15,8 @@ from typing import Any, Final
 
 from PIL import Image, ImageDraw, ImageFont
 
-from atalanta.metrics.personas import PersonaSpec, ground_truth
 from cvgen.layout import Block, blocks
+from odyssean.metrics.personas import PersonaSpec, ground_truth
 
 DPI: Final = 150.0
 PAGE_PX: Final = (1240, 1754)  # A4 at 150 dpi

@@ -4,8 +4,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.domain.job import RoleFamily
-from atalanta.enrich.role_family import RoleFamilyMatch, classify_role_family
+from odyssean.domain.job import RoleFamily
+from odyssean.enrich.role_family import RoleFamilyMatch, classify_role_family
 
 R = RoleFamily
 # Ported from the v0.x labelled set (taxonomy widened: CV and NLP titles fold into ml_engineer

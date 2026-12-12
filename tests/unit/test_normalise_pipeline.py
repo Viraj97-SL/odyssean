@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 
-from atalanta.domain.job import SCHEMA_VERSION, EmploymentType, SalarySource, WorkModel
-from atalanta.domain.raw import RawPosting
-from atalanta.normalise.pipeline import RejectReason, normalise_posting
-from atalanta.normalise.text import clean_description
-from atalanta.pii.posting import strip_raw_posting
+from odyssean.domain.job import SCHEMA_VERSION, EmploymentType, SalarySource, WorkModel
+from odyssean.domain.raw import RawPosting
+from odyssean.normalise.pipeline import RejectReason, normalise_posting
+from odyssean.normalise.text import clean_description
+from odyssean.pii.posting import strip_raw_posting
 
 NOW = datetime(2026, 12, 12, 9, 30, tzinfo=UTC)
 LONG_EN = (
@@ -176,9 +176,9 @@ def test_strip_runs_before_any_normalisation(monkeypatch: pytest.MonkeyPatch) ->
         seen.append("strip")
         return real(posting)
 
-    monkeypatch.setattr("atalanta.normalise.pipeline.strip_raw_posting", spy)
+    monkeypatch.setattr("odyssean.normalise.pipeline.strip_raw_posting", spy)
     monkeypatch.setattr(
-        "atalanta.normalise.pipeline.clean_description", _after_strip(seen, clean_description)
+        "odyssean.normalise.pipeline.clean_description", _after_strip(seen, clean_description)
     )
     normalise_posting(_raw(), description_max_chars=5_000)
     assert seen == ["strip", "clean"]

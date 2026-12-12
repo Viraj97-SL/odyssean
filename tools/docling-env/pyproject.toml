@@ -1,5 +1,5 @@
 [project]
-name = "atalanta-docling-env"
+name = "odyssean-docling-env"
 version = "0.0.0"
 description = "Isolated environment for the optional Docling layout fallback (ADR-0004 not involved; see PLAN-002 C01)."
 requires-python = ">=3.12"

@@ -7,8 +7,8 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
-from atalanta.cli import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, app
-from atalanta.cli.stub import not_implemented
+from odyssean.cli import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, app
+from odyssean.cli.stub import not_implemented
 
 COMMANDS: list[list[str]] = [
     ["db", "init"],
@@ -37,13 +37,13 @@ runner = CliRunner()
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory) -> None:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(str(tmp_path))  # no stray .env is picked up
 
 
 def test_help_root_lists_every_group() -> None:
-    """AC-32: `atalanta --help` exits 0 and names every command group."""
+    """AC-32: `odyssean --help` exits 0 and names every command group."""
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     for group in {c[0] for c in COMMANDS}:
@@ -96,8 +96,8 @@ def test_unknown_command_is_usage_error() -> None:
 
 def test_config_show_redacts_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-46: `config show` prints effective config with secrets as ***."""
-    monkeypatch.setenv("ATALANTA_LLM_API_KEY", "s3cret-value-123")
-    monkeypatch.setenv("ATALANTA_LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv("ODYSSEAN_LLM_API_KEY", "s3cret-value-123")
+    monkeypatch.setenv("ODYSSEAN_LOG_LEVEL", "DEBUG")
     result = runner.invoke(app, ["config", "show"])
     assert result.exit_code == 0
     assert "s3cret-value-123" not in result.output
@@ -127,7 +127,7 @@ def test_min_cell_nonsense_is_usage_error() -> None:
 
 
 def test_min_cell_defaults_to_settings(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Without --min-cell the configured ATALANTA_SNAPSHOT_MIN_CELL applies."""
-    monkeypatch.setenv("ATALANTA_SNAPSHOT_MIN_CELL", "35")
+    """Without --min-cell the configured ODYSSEAN_SNAPSHOT_MIN_CELL applies."""
+    monkeypatch.setenv("ODYSSEAN_SNAPSHOT_MIN_CELL", "35")
     result = runner.invoke(app, ["snapshot", "build"])
     assert "min_cell=35" in result.output

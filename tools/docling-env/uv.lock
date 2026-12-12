@@ -60,17 +60,6 @@ wheels = [
 ]
 
 [[package]]
-name = "atalanta-docling-env"
-version = "0.0.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "docling-slim", extra = ["convert-core", "format-docx", "format-pdf", "format-pdf-docling", "models-local"] },
-]
-
-[package.metadata]
-requires-dist = [{ name = "docling-slim", extras = ["convert-core", "format-pdf", "format-pdf-docling", "format-docx", "models-local"], specifier = "==2.158.0" }]
-
-[[package]]
 name = "attrs"
 version = "26.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1203,6 +1192,17 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/49/ee/16bde09927e7ffacd50b117cd7d1dc764d145f03249fc41fdf6dfba3301f/nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:968ce72baee2a01791c7d3254000eac81f24677b0b91c62d21b449a1f309c245", size = 153463, upload-time = "2026-07-16T09:41:23.242Z" },
     { url = "https://files.pythonhosted.org/packages/52/5f/74e2d29240de30a971d59ca20f4a3c4f2720cd49752809eeb4177d385c2c/nvidia_nvtx-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1c6ae1be92fba569dd271f7b9b3056f99f5642726dc6c53d1b93ae4110c398fb", size = 154292, upload-time = "2026-07-16T09:40:53.791Z" },
 ]
+
+[[package]]
+name = "odyssean-docling-env"
+version = "0.0.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "docling-slim", extra = ["convert-core", "format-docx", "format-pdf", "format-pdf-docling", "models-local"] },
+]
+
+[package.metadata]
+requires-dist = [{ name = "docling-slim", extras = ["convert-core", "format-pdf", "format-pdf-docling", "format-docx", "models-local"], specifier = "==2.158.0" }]
 
 [[package]]
 name = "packaging"

@@ -21,7 +21,7 @@ from cvgen.scanned import write_scanned
 from cvgen.variants import persona_variants, variant
 from docx import Document
 
-from atalanta.metrics.personas import PERSONAS, canaries, is_synthetic
+from odyssean.metrics.personas import PERSONAS, canaries, is_synthetic
 
 
 def _pdf_text(path: Path) -> str:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-SRC = Path(__file__).resolve().parents[2] / "src" / "atalanta"
+SRC = Path(__file__).resolve().parents[2] / "src" / "odyssean"
 SQL_SINKS = {"text", "execute", "exec_driver_sql"}
 
 
@@ -56,7 +56,7 @@ def test_detector_allows_parameterised_sql(snippet: str) -> None:
 
 
 def test_no_dynamic_sql_in_source() -> None:
-    """FR-29: nothing under src/atalanta builds SQL from strings."""
+    """FR-29: nothing under src/odyssean builds SQL from strings."""
     offenders = {
         f"{path.relative_to(SRC)}:{line}"
         for path in SRC.rglob("*.py")

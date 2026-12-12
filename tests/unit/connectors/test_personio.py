@@ -7,13 +7,13 @@ from pathlib import Path
 import httpx
 import pytest
 
-from atalanta.connectors.ats.personio import PersonioConnector
-from atalanta.connectors.base import Connector, FetchContext
-from atalanta.connectors.http.client import HttpClient
-from atalanta.connectors.registry import SourceRegistry, SourceState
-from atalanta.domain.employer import Employer, make_employer_id
-from atalanta.domain.errors import ParseError, PolicyViolation, SourceUnavailable
-from atalanta.domain.raw import RawPosting
+from odyssean.connectors.ats.personio import PersonioConnector
+from odyssean.connectors.base import Connector, FetchContext
+from odyssean.connectors.http.client import HttpClient
+from odyssean.connectors.registry import SourceRegistry, SourceState
+from odyssean.domain.employer import Employer, make_employer_id
+from odyssean.domain.errors import ParseError, PolicyViolation, SourceUnavailable
+from odyssean.domain.raw import RawPosting
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "ats" / "personio"
 FEED_EN = (FIXTURES / "feed_en.xml").read_text(encoding="utf-8")

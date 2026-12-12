@@ -18,7 +18,6 @@ from functools import partial
 from pathlib import Path
 from typing import Any, Final
 
-from atalanta.metrics.personas import PERSONAS, PersonaSpec, ground_truth
 from cvgen.adversarial import (
     OVERSIZE_BYTES,
     make_hidden_text_docx,
@@ -34,6 +33,7 @@ from cvgen.pdf import render_pdf
 from cvgen.scanned import write_scanned
 from cvgen.templates import write_template
 from cvgen.variants import persona_variants
+from odyssean.metrics.personas import PERSONAS, PersonaSpec, ground_truth
 
 DEFAULT_DIR: Final = Path("docs/evals/cv_parse")
 TEMPLATE_ORDER: Final = ("single_column", "two_column", "table", "sidebar", "scanned")

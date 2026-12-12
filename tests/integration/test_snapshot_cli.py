@@ -13,11 +13,11 @@ import respx
 from sqlalchemy import select
 from typer.testing import CliRunner
 
-from atalanta.cli import app, wiring
-from atalanta.config.settings import Settings
-from atalanta.storage.engine import create_db_engine
-from atalanta.storage.tables import run
 from conftest import FakeTime
+from odyssean.cli import app, wiring
+from odyssean.config.settings import Settings
+from odyssean.storage.engine import create_db_engine
+from odyssean.storage.tables import run
 from snapshot_helpers import TODAY, WEEK, seed_jobs
 from web_fixtures import RecordedWeb
 
@@ -27,12 +27,12 @@ SNAPSHOTS = "snapshots"
 
 @pytest.fixture
 def home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)
     data = tmp_path / "data"
-    monkeypatch.setenv("ATALANTA_DATA_DIR", str(data))
-    monkeypatch.setenv("ATALANTA_SNAPSHOT_USE", "noncommercial")
+    monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(data))
+    monkeypatch.setenv("ODYSSEAN_SNAPSHOT_USE", "noncommercial")
     monkeypatch.setattr(wiring, "today", lambda: TODAY)
     assert runner.invoke(app, ["db", "init"]).exit_code == 0
     return data
@@ -86,7 +86,7 @@ def test_unset_use_excludes_noncommercial_sources(
     home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """AC-40: with `use` unset, Adzuna rows are left out and the floor is judged without them."""
-    monkeypatch.delenv("ATALANTA_SNAPSHOT_USE")
+    monkeypatch.delenv("ODYSSEAN_SNAPSHOT_USE")
     _seed(home, _jobs(250, "greenhouse") + _jobs(100, "adzuna"))
     assert runner.invoke(app, ["snapshot", "build", "--week", WEEK]).exit_code == 0
     manifest = json.loads((home / SNAPSHOTS / WEEK / "manifest.json").read_text(encoding="utf-8"))
@@ -108,7 +108,7 @@ def test_validation_failure_exits_3_and_leaves_no_files(
 ) -> None:
     """AC-42: a failing check stops the build with exit 3 and no output directory."""
     _healthy(home)
-    monkeypatch.setenv("ATALANTA_SNAPSHOT_LINKEDIN_CHAR_LIMIT", "500")
+    monkeypatch.setenv("ODYSSEAN_SNAPSHOT_LINKEDIN_CHAR_LIMIT", "500")
     result = runner.invoke(app, ["snapshot", "build", "--week", WEEK])
     assert result.exit_code == 3
     assert not (home / SNAPSHOTS).exists()
@@ -149,10 +149,10 @@ def test_send_is_dry_run_unless_confirmed_and_records_the_result(
     SendResult lands in the run report."""
     _healthy(home)
     assert runner.invoke(app, ["snapshot", "build", "--week", WEEK]).exit_code == 0
-    monkeypatch.setenv("ATALANTA_EMAIL_RECIPIENTS", "reader@example.org")
-    monkeypatch.setenv("ATALANTA_EMAIL_TRANSPORT", "resend")
-    monkeypatch.setenv("ATALANTA_EMAIL_SENDER", "weekly@example.org")
-    monkeypatch.setenv("ATALANTA_EMAIL_RESEND_API_KEY", "re_test_key")
+    monkeypatch.setenv("ODYSSEAN_EMAIL_RECIPIENTS", "reader@example.org")
+    monkeypatch.setenv("ODYSSEAN_EMAIL_TRANSPORT", "resend")
+    monkeypatch.setenv("ODYSSEAN_EMAIL_SENDER", "weekly@example.org")
+    monkeypatch.setenv("ODYSSEAN_EMAIL_RESEND_API_KEY", "re_test_key")
     engine = _engine(home)
     with engine.begin() as conn:
         conn.execute(

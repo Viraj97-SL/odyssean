@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from atalanta.cv.sandbox import run_sandboxed
-from atalanta.domain.errors import CVParseError, CVParseTimeout
+from odyssean.cv.sandbox import run_sandboxed
+from odyssean.domain.errors import CVParseError, CVParseTimeout
 
 
 def test_echo_round_trips_json() -> None:
@@ -32,11 +32,11 @@ def test_timeout_kills_child_and_main_survives(tmp_path: Path) -> None:
 
 def test_child_has_no_secrets_in_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """T-28: API keys and other variables of the parent are not passed to the parser."""
-    monkeypatch.setenv("ATALANTA_LLM_API_KEY", "synthetic-secret")
+    monkeypatch.setenv("ODYSSEAN_LLM_API_KEY", "synthetic-secret")
     monkeypatch.setenv("GEMINI_API_KEY", "synthetic-secret")
     monkeypatch.setenv("SOME_TOKEN", "synthetic-secret")
     seen = run_sandboxed("env_names", {}, timeout_s=30)["names"]
-    assert not {"ATALANTA_LLM_API_KEY", "GEMINI_API_KEY", "SOME_TOKEN"} & set(seen)
+    assert not {"ODYSSEAN_LLM_API_KEY", "GEMINI_API_KEY", "SOME_TOKEN"} & set(seen)
     assert not any("secret" in name.lower() for name in seen)
 
 

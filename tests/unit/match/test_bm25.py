@@ -5,8 +5,8 @@ from typing import Any
 
 import pytest
 
-from atalanta.domain.job import Job, Skill
-from atalanta.match.bm25 import Bm25Index, Bm25MissingError, build_job_index
+from odyssean.domain.job import Job, Skill
+from odyssean.match.bm25 import Bm25Index, Bm25MissingError, build_job_index
 
 pytest.importorskip("bm25s")
 

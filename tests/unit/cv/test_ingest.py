@@ -8,16 +8,16 @@ import pytest
 from reportlab.pdfgen import canvas
 from sqlalchemy import select
 
-from atalanta.config.settings import Settings
-from atalanta.cv.ingest import SUPPORTED_EXTENSIONS, add_cv, validate_cv
-from atalanta.domain.errors import (
+from odyssean.config.settings import Settings
+from odyssean.cv.ingest import SUPPORTED_EXTENSIONS, add_cv, validate_cv
+from odyssean.domain.errors import (
     CVBadMagic,
     CVTooLarge,
     CVTooManyPages,
     CVUnsupportedType,
 )
-from atalanta.storage.cv_store import ensure_cv_store, is_owner_only, migrate_cv_store
-from atalanta.storage.cv_tables import cv_file
+from odyssean.storage.cv_store import ensure_cv_store, is_owner_only, migrate_cv_store
+from odyssean.storage.cv_tables import cv_file
 
 MB = 1024 * 1024
 

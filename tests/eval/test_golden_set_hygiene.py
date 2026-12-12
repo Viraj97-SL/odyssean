@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from atalanta.metrics.golden import (
+from odyssean.metrics.golden import (
     KAPPA_FLOOR,
     GoldenItem,
     GoldenManifest,

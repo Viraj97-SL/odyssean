@@ -18,9 +18,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Final
 
-from atalanta.metrics.personas import PersonaSpec
 from cvgen.layout import blocks
 from cvgen.variants import persona_variants
+from odyssean.metrics.personas import PersonaSpec
 
 DEFAULT_DIR: Final = Path("docs/evals/fairness")
 SCHEMA_VERSION: Final = 1

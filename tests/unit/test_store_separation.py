@@ -8,15 +8,15 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import text
 
-from atalanta.config.settings import Settings
-from atalanta.domain.errors import ConfigurationError
-from atalanta.storage.cv_store import (
+from odyssean.config.settings import Settings
+from odyssean.domain.errors import ConfigurationError
+from odyssean.storage.cv_store import (
     CV_STORE_FILENAME,
     cv_store_path,
     ensure_cv_store,
     is_owner_only,
 )
-from atalanta.storage.engine import DATABASE_FILENAME, resolve_database_url
+from odyssean.storage.engine import DATABASE_FILENAME, resolve_database_url
 
 
 def _settings(tmp_path: Path, **extra: object) -> Settings:

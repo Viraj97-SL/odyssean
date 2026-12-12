@@ -9,7 +9,7 @@ import pytest
 from cvgen.protected import protected_content
 from cvgen.templates import TEMPLATES, TemplateFiles, write_template
 
-from atalanta.metrics.personas import PERSONAS, PersonaSpec, is_synthetic
+from odyssean.metrics.personas import PERSONAS, PersonaSpec, is_synthetic
 
 
 def _squash(text: str) -> str:

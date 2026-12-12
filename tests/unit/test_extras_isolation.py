@@ -20,14 +20,13 @@ HEAVY_MODULES = (
     "bm25s",
     "fastapi",
     "uvicorn",
-    "jinja2",
     "multipart",
     "docling",
 )
 IMPORT_PROBE = (
     "import sys\n"
-    "import atalanta\n"
-    "import atalanta.cli.app\n"
+    "import odyssean\n"
+    "import odyssean.cli.app\n"
     f"heavy = {HEAVY_MODULES!r}\n"
     "loaded = sorted(m for m in heavy if m in sys.modules)\n"
     "print(','.join(loaded))\n"

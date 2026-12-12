@@ -9,15 +9,15 @@ from cvgen.layout import Block, blocks, month_label
 from hypothesis import given
 from hypothesis import strategies as st
 
-import atalanta.cv.dates as dates_module
-import atalanta.cv.extractors as extractors_module
-from atalanta.cv.dates import find_date_range
-from atalanta.cv.extractors import extract_education, extract_roles
-from atalanta.cv.offsets import NormalisedText, normalise, verify_span
-from atalanta.cv.sections import split_sections
-from atalanta.cv.verify import verify_profile
-from atalanta.metrics.personas import PERSONAS, PersonaSpec
-from atalanta.profile.models import CandidateProfile, SourceSpan
+import odyssean.cv.dates as dates_module
+import odyssean.cv.extractors as extractors_module
+from odyssean.cv.dates import find_date_range
+from odyssean.cv.extractors import extract_education, extract_roles
+from odyssean.cv.offsets import NormalisedText, normalise, verify_span
+from odyssean.cv.sections import split_sections
+from odyssean.cv.verify import verify_profile
+from odyssean.metrics.personas import PERSONAS, PersonaSpec
+from odyssean.profile.models import CandidateProfile, SourceSpan
 
 HASH = "0" * 64
 

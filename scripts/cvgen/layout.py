@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from atalanta.metrics.personas import PersonaSpec
+from odyssean.metrics.personas import PersonaSpec
 
 Style = Literal["title", "contact", "heading", "role", "body", "bullet"]
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")

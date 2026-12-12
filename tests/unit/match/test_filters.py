@@ -7,10 +7,10 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, insert
 
-from atalanta.domain.job import Seniority, WorkModel
-from atalanta.match.filters import HardFilters, apply_filters, filters_from_preferences
-from atalanta.profile.models import Preferences
-from atalanta.storage.tables import job, job_enrichment, metadata
+from odyssean.domain.job import Seniority, WorkModel
+from odyssean.match.filters import HardFilters, apply_filters, filters_from_preferences
+from odyssean.profile.models import Preferences
+from odyssean.storage.tables import job, job_enrichment, metadata
 
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 

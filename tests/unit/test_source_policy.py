@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from atalanta.domain.policy import (
+from odyssean.domain.policy import (
     TOS_REVIEW_MAX_AGE_DAYS,
     Publication,
     RateLimit,

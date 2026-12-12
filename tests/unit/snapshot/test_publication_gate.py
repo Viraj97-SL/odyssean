@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from atalanta.snapshot.gate import (
+from odyssean.snapshot.gate import (
     ExclusionReason,
     GateDecision,
     PublicationRefusedError,
@@ -85,6 +85,6 @@ def test_use_values_other_than_noncommercial_rejected_by_type() -> None:
 
 
 def test_refusal_exit_code_matches_cli_constant() -> None:
-    from atalanta.cli.exit_codes import EXIT_POLICY_REFUSAL
+    from odyssean.cli.exit_codes import EXIT_POLICY_REFUSAL
 
     assert PublicationRefusedError.exit_code == EXIT_POLICY_REFUSAL

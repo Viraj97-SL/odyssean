@@ -7,11 +7,11 @@ from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import Engine, inspect
 
-from atalanta.config.settings import Settings
-from atalanta.storage import tables
-from atalanta.storage.cv_store import ensure_cv_store, migrate_cv_store
-from atalanta.storage.cv_tables import cv_metadata
-from atalanta.storage.migrate import CV_MIGRATIONS_DIR, current_revision, head_revision
+from odyssean.config.settings import Settings
+from odyssean.storage import tables
+from odyssean.storage.cv_store import ensure_cv_store, migrate_cv_store
+from odyssean.storage.cv_tables import cv_metadata
+from odyssean.storage.migrate import CV_MIGRATIONS_DIR, current_revision, head_revision
 
 CV_TABLES = {
     "cv_file",

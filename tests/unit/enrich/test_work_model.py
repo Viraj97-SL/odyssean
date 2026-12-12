@@ -4,8 +4,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.domain.job import WorkModel
-from atalanta.enrich.work_model import derive_work_model
+from odyssean.domain.job import WorkModel
+from odyssean.enrich.work_model import derive_work_model
 
 W = WorkModel
 

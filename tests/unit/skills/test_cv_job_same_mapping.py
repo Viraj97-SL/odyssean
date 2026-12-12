@@ -1,7 +1,7 @@
 """FR-13 (AC-13): CV skills and job skills go through the same mapping function."""
 
-from atalanta.cv.skill_map import map_cv_skills, map_cv_text
-from atalanta.enrich.skills import extract_skills
+from odyssean.cv.skill_map import map_cv_skills, map_cv_text
+from odyssean.enrich.skills import extract_skills
 
 LISTED = ["PyTorch", "scikit-learn", "LLMs", "MLOps", "FooBarDB"]
 

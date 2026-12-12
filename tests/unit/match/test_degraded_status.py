@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from atalanta.match.status import (
+from odyssean.match.status import (
     RunStatus,
     StageReport,
     StageStatus,

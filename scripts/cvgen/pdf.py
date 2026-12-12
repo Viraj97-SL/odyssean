@@ -10,8 +10,8 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
-from atalanta.metrics.personas import PersonaSpec
 from cvgen.layout import Block, Style, blocks
+from odyssean.metrics.personas import PersonaSpec
 
 _BASE = getSampleStyleSheet()["Normal"]
 STYLES: dict[Style, ParagraphStyle] = {
@@ -43,7 +43,7 @@ def render_pdf(persona: PersonaSpec, path: Path) -> Path:
         topMargin=2 * cm,
         bottomMargin=2 * cm,
         title=f"Synthetic CV {persona.persona_id}",
-        author="atalanta synthetic CV generator",
+        author="odyssean synthetic CV generator",
         invariant=1,
     )
     story: list[Paragraph | Spacer] = []

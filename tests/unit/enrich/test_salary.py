@@ -6,10 +6,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.config.settings import SalarySettings, Settings
-from atalanta.domain.job import SalaryPeriod, SalarySource
-from atalanta.enrich.salary import ExtractedSalary, extract_salary
-from atalanta.enrich.salary_annual import AnnualSalary, annualise_salary
+from odyssean.config.settings import SalarySettings, Settings
+from odyssean.domain.job import SalaryPeriod, SalarySource
+from odyssean.enrich.salary import ExtractedSalary, extract_salary
+from odyssean.enrich.salary_annual import AnnualSalary, annualise_salary
 
 D = Decimal
 Y, DAY, HOUR, MONTH = SalaryPeriod.YEAR, SalaryPeriod.DAY, SalaryPeriod.HOUR, SalaryPeriod.MONTH
@@ -225,9 +225,9 @@ def test_normalisation_constants_from_config() -> None:
 
 
 def test_constants_read_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """FR-23, FR-46: the constants are reachable as ATALANTA_SALARY_* variables."""
-    monkeypatch.setenv("ATALANTA_SALARY_WORKING_DAYS_PER_YEAR", "200")
-    monkeypatch.setenv("ATALANTA_SALARY_FX_TO_GBP", '{"USD": "0.8"}')
+    """FR-23, FR-46: the constants are reachable as ODYSSEAN_SALARY_* variables."""
+    monkeypatch.setenv("ODYSSEAN_SALARY_WORKING_DAYS_PER_YEAR", "200")
+    monkeypatch.setenv("ODYSSEAN_SALARY_FX_TO_GBP", '{"USD": "0.8"}')
     configured = Settings(_env_file=None).salary
     assert configured.working_days_per_year == 200
     assert configured.fx_to_gbp == {"USD": D("0.8")}

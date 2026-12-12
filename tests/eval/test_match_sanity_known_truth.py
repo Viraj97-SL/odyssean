@@ -10,8 +10,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from atalanta.metrics.golden import GoldenItem, LabelQuality, Provenance, Split, scan_directory
-from atalanta.metrics.match_sanity import (
+from odyssean.metrics.golden import GoldenItem, LabelQuality, Provenance, Split, scan_directory
+from odyssean.metrics.match_sanity import (
     ADJACENT_ONLY_GRADE,
     GRADE_COUNTS,
     POOL_SIZE,
@@ -23,8 +23,8 @@ from atalanta.metrics.match_sanity import (
     pool_specs,
     render_pool,
 )
-from atalanta.metrics.personas import PERSONAS, PersonaSpec
-from atalanta.metrics.sanity import ROLES, SENIORITY, SKILL_POOL
+from odyssean.metrics.personas import PERSONAS, PersonaSpec
+from odyssean.metrics.sanity import ROLES, SENIORITY, SKILL_POOL
 
 EVALS_DIR = Path(__file__).resolve().parents[2] / "docs" / "evals"
 WRITTEN_TO_CANONICAL = {written: canonical for canonical, written in SKILL_POOL}

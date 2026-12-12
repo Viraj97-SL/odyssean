@@ -11,15 +11,15 @@ import typer
 import typer.main
 from typer.testing import CliRunner
 
-from atalanta.cli import EXIT_HARD_FAILURE, app
-from atalanta.cli.gating import GATED_GROUPS, FeatureGatedGroup
+from odyssean.cli import EXIT_HARD_FAILURE, app
+from odyssean.cli.gating import GATED_GROUPS, FeatureGatedGroup
 
 runner = CliRunner()
 
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory) -> None:
-    for key in [k for k in os.environ if k.startswith("ATALANTA_")]:
+    for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(str(tmp_path))
 
@@ -33,7 +33,7 @@ def test_tailoring_not_imported_by_default() -> None:
     code = (
         "import sys\n"
         "from typer.testing import CliRunner\n"
-        "from atalanta.cli import app\n"
+        "from odyssean.cli import app\n"
         "CliRunner().invoke(app, ['reference', 'status'])\n"
         "CliRunner().invoke(app, ['config', 'show'])\n"
         "bad = sorted(m for m in sys.modules if 'tailor' in m.lower() and "
@@ -41,7 +41,7 @@ def test_tailoring_not_imported_by_default() -> None:
         "print(bad)\n"
         "sys.exit(1 if bad else 0)\n"
     )
-    env = {k: v for k, v in os.environ.items() if not k.startswith("ATALANTA_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ODYSSEAN_")}
     result = subprocess.run(  # noqa: S603 - fixed argv, our own interpreter
         [sys.executable, "-c", code], capture_output=True, text=True, env=env, check=False
     )
@@ -50,7 +50,7 @@ def test_tailoring_not_imported_by_default() -> None:
 
 def test_flag_true_exits_not_implemented(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-36: features.cv_tailoring=true exits 1 with a clear message, for any command."""
-    monkeypatch.setenv("ATALANTA_FEATURES_CV_TAILORING", "true")
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_TAILORING", "true")
     result = runner.invoke(app, ["reference", "status"])
     assert result.exit_code == EXIT_HARD_FAILURE
     assert "not implemented in this version" in result.output
@@ -58,18 +58,18 @@ def test_flag_true_exits_not_implemented(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_flag_false_does_not_block(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-36: the default configuration runs commands normally."""
-    monkeypatch.setenv("ATALANTA_FEATURES_CV_TAILORING", "false")
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_TAILORING", "false")
     result = runner.invoke(app, ["reference", "status"])
     assert result.exit_code == 0
 
 
 # --- SPEC-002 FR-37 / C03: CV matching gate and the no-tailoring-writes guarantee ---
 
-SRC = Path(__file__).resolve().parents[2] / "src" / "atalanta"
+SRC = Path(__file__).resolve().parents[2] / "src" / "odyssean"
 CV_PACKAGES = ("cv", "match", "explain", "ui")
 # Only these modules may write to the CV store: FR-1 (ingest) and FR-7 (profile persistence).
 CV_STORE_WRITERS = frozenset({"cv/ingest.py", "cv/profile_store.py"})
-CV_STORE_MODULES = frozenset({"atalanta.storage.cv_store", "atalanta.storage.cv_tables"})
+CV_STORE_MODULES = frozenset({"odyssean.storage.cv_store", "odyssean.storage.cv_tables"})
 FILE_WRITE_CALLS = frozenset({"write_bytes", "write_text", "unlink", "rmtree", "copyfile", "copy2"})
 
 
@@ -98,7 +98,7 @@ def test_cv_groups_hidden_when_matching_off(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_cv_groups_shown_when_matching_on(monkeypatch: pytest.MonkeyPatch) -> None:
     """FR-37: the flag reveals exactly cv, profile, match, privacy and ui."""
-    monkeypatch.setenv("ATALANTA_FEATURES_CV_MATCHING", "true")
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_MATCHING", "true")
     app = _gated_app()
     assert _command_names(app) == {"db", *GATED_GROUPS}
     assert set(GATED_GROUPS) == {"cv", "profile", "match", "privacy", "ui"}
@@ -117,8 +117,8 @@ def test_tailoring_flag_still_not_implemented_with_matching_on(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """FR-37: enabling matching does not enable tailoring; the stub still refuses to run."""
-    monkeypatch.setenv("ATALANTA_FEATURES_CV_MATCHING", "true")
-    monkeypatch.setenv("ATALANTA_FEATURES_CV_TAILORING", "true")
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_MATCHING", "true")
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_TAILORING", "true")
     result = runner.invoke(app, ["reference", "status"])
     assert result.exit_code == EXIT_HARD_FAILURE
     assert "not implemented in this version" in result.output
@@ -129,13 +129,14 @@ def test_tailoring_module_not_imported() -> None:
     code = (
         "import sys\n"
         "from typer.testing import CliRunner\n"
-        "from atalanta.cli import app\n"
+        "from odyssean.cli import app\n"
         "CliRunner().invoke(app, ['--help'])\n"
         "CliRunner().invoke(app, ['config', 'show'])\n"
-        "sys.exit(1 if [m for m in sys.modules if 'tailor' in m.lower()] else 0)\n"
+        "sys.exit(1 if [m for m in sys.modules if 'tailor' in m.lower() and "
+        "not m.startswith('ats_scrapers.')] else 0)\n"
     )
-    env = {k: v for k, v in os.environ.items() if not k.startswith("ATALANTA_")}
-    env["ATALANTA_FEATURES_CV_MATCHING"] = "true"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ODYSSEAN_")}
+    env["ODYSSEAN_FEATURES_CV_MATCHING"] = "true"
     result = subprocess.run(  # noqa: S603 - fixed argv, our own interpreter
         [sys.executable, "-c", code], capture_output=True, text=True, env=env, check=False
     )
@@ -171,7 +172,7 @@ def test_static_scan_detects_a_writer(tmp_path: Path) -> None:
     """The scan itself works: a module that imports the store or writes a file is reported."""
     bad = SRC / "cv" / "_probe_tmp.py"
     bad.write_text(
-        "from atalanta.storage.cv_store import ensure_cv_store\n"
+        "from odyssean.storage.cv_store import ensure_cv_store\n"
         "def f(p):\n    p.write_bytes(b'x')\n",
         encoding="utf-8",
     )

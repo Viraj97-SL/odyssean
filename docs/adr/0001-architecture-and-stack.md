@@ -5,7 +5,7 @@
 - Related: SPEC-001 (Approved); PLAN-001; ADR-0002 (snapshot source publication policy), ADR-0003 (ATS connector library); research R-03, R-04; EXP-001 (baseline measurement), EXP-004 (vector backend), EXP-005 (LLM structured-output reliability). EXP IDs are registered in R-00 and not yet written.
 
 ## Context
-Atalanta is a self-hosted, Apache-2.0 toolkit (CLAUDE.md). Users clone and run it; the maintainer operates only the weekly snapshot job. SPEC-001 requires: SQLite and no paid keys by default (NFR-5, NFR-6), Postgres optional, a deterministic ingestion DAG (fetch, PII strip, normalise, dedup, enrich, store), per-source failure isolation, a Typer-style CLI, and an LLM that is optional and capped.
+Odyssean is a self-hosted, Apache-2.0 toolkit (CLAUDE.md). Users clone and run it; the maintainer operates only the weekly snapshot job. SPEC-001 requires: SQLite and no paid keys by default (NFR-5, NFR-6), Postgres optional, a deterministic ingestion DAG (fetch, PII strip, normalise, dedup, enrich, store), per-source failure isolation, a Typer-style CLI, and an LLM that is optional and capped.
 
 The v0.x code (read-only reference) shows the starting point:
 - Storage: SQLAlchemy sync engine with hand-written SQL and ad-hoc `_ensure_column` migrations, SQLite locally and Postgres on Railway, ChromaDB for RAG.
@@ -127,7 +127,7 @@ Evidence and tie-in: brief ("LiteLLM vs a thin own Protocol over provider SDKs")
 - Cost: similar. Risk: minor, mostly familiarity.
 
 ### Decision
-We choose **Option A**: Python 3.12, uv with a committed lockfile, hatchling build backend, `atalanta` console script via Typer, Docker image for the weekly snapshot, and extras for heavy or provider-specific dependencies. Playwright is added later as an extra with SPEC-003; it is not part of the base. Matplotlib is a base dependency because the snapshot is core. The sentence-embedding and cross-encoder stack (needed for the later matching work) lives behind an `ml` extra.
+We choose **Option A**: Python 3.12, uv with a committed lockfile, hatchling build backend, `odyssean` console script via Typer, Docker image for the weekly snapshot, and extras for heavy or provider-specific dependencies. Playwright is added later as an extra with SPEC-003; it is not part of the base. Matplotlib is a base dependency because the snapshot is core. The sentence-embedding and cross-encoder stack (needed for the later matching work) lives behind an `ml` extra.
 
 Packaging and CLI choices are low-regret, so no experiment is needed, but dependency choices inside the extras (for example the embedding library and reranker) are settled by EXP-002/003 and SPEC-002 experiments, not here.
 

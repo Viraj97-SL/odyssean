@@ -5,18 +5,18 @@ import sys
 import pytest
 from pydantic import SecretStr
 
-from atalanta.config.settings import Settings
-from atalanta.domain.errors import ConfigurationError
-from atalanta.storage.engine import create_db_engine, sqlalchemy_url
+from odyssean.config.settings import Settings
+from odyssean.domain.errors import ConfigurationError
+from odyssean.storage.engine import create_db_engine, sqlalchemy_url
 
 
 @pytest.mark.parametrize(
     ("given", "expected"),
     [
-        ("postgresql://u:p@db.example:5432/atalanta", "postgresql+pg8000"),
-        ("postgres://u:p@db.example/atalanta", "postgresql+pg8000"),
-        ("postgresql+pg8000://u:p@db.example/atalanta", "postgresql+pg8000"),
-        ("postgresql+psycopg://u:p@db.example/atalanta", "postgresql+psycopg"),
+        ("postgresql://u:p@db.example:5432/odyssean", "postgresql+pg8000"),
+        ("postgres://u:p@db.example/odyssean", "postgresql+pg8000"),
+        ("postgresql+pg8000://u:p@db.example/odyssean", "postgresql+pg8000"),
+        ("postgresql+psycopg://u:p@db.example/odyssean", "postgresql+psycopg"),
         ("sqlite:///x.db", "sqlite"),
     ],
 )
@@ -26,13 +26,13 @@ def test_driver_mapping(given: str, expected: str) -> None:
 
 
 def test_mapping_keeps_credentials_and_database() -> None:
-    url = sqlalchemy_url("postgres://user:s3cret@db.example:6543/atalanta")
+    url = sqlalchemy_url("postgres://user:s3cret@db.example:6543/odyssean")
     assert (url.username, url.password, url.host, url.port, url.database) == (
         "user",
         "s3cret",
         "db.example",
         6543,
-        "atalanta",
+        "odyssean",
     )
 
 

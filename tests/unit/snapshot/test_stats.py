@@ -4,7 +4,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from atalanta.snapshot.stats import (
+from odyssean.snapshot.stats import (
     MK_MIN_WEEKS,
     bootstrap_median_interval,
     fixed_weight_index,

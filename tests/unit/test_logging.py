@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from atalanta.config.logging import (
+from odyssean.config.logging import (
     REDACTED_EMAIL,
     REDACTED_PHONE,
     REDACTED_SECRET,
@@ -23,7 +23,7 @@ def stream() -> Iterator[io.StringIO]:
     buffer = io.StringIO()
     configure_logging("DEBUG", stream=buffer)
     yield buffer
-    logging.getLogger("atalanta").handlers.clear()
+    logging.getLogger("odyssean").handlers.clear()
 
 
 def _lines(stream: io.StringIO) -> list[dict[str, Any]]:
@@ -31,17 +31,17 @@ def _lines(stream: io.StringIO) -> list[dict[str, Any]]:
 
 
 def test_lines_are_json_with_core_fields(stream: io.StringIO) -> None:
-    logging.getLogger("atalanta.test").info("hello %s", "world")
+    logging.getLogger("odyssean.test").info("hello %s", "world")
     [entry] = _lines(stream)
     assert entry["message"] == "hello world"
     assert entry["level"] == "INFO"
-    assert entry["logger"] == "atalanta.test"
+    assert entry["logger"] == "odyssean.test"
     assert "ts" in entry
 
 
 def test_run_id_and_source_on_every_line(stream: io.StringIO) -> None:
     """NFR-4: run_id and source appear on every line inside a bound context."""
-    log = logging.getLogger("atalanta.test")
+    log = logging.getLogger("odyssean.test")
     with bind_context(run_id="run-1", source="greenhouse"):
         log.info("one")
         log.warning("two")
@@ -54,7 +54,7 @@ def test_run_id_and_source_on_every_line(stream: io.StringIO) -> None:
 
 
 def test_nested_context_restores_outer_values(stream: io.StringIO) -> None:
-    log = logging.getLogger("atalanta.test")
+    log = logging.getLogger("odyssean.test")
     with bind_context(run_id="r", source="a"):
         with bind_context(source="b"):
             log.info("inner")
@@ -67,7 +67,7 @@ def test_nested_context_restores_outer_values(stream: io.StringIO) -> None:
 @pytest.mark.threat("T-15")
 def test_no_pii_or_secrets_in_logs(stream: io.StringIO) -> None:
     """T-15, NFR-2/NFR-4: emails, phones and secrets never reach the log output."""
-    log = logging.getLogger("atalanta.test")
+    log = logging.getLogger("odyssean.test")
     log.info("contact jane.doe@example.com or +44 7911 123456 or 020 7946 0958")
     log.info(
         "config api_key=sk-abcdefghijklmnopqrstuvwx token: abc123 Authorization: Bearer xyz.abc-123"
@@ -112,7 +112,7 @@ def test_redaction_leaves_ordinary_text_alone(text: str) -> None:
 
 def test_configure_logging_is_idempotent(stream: io.StringIO) -> None:
     configure_logging("INFO", stream=stream)
-    logging.getLogger("atalanta.test").info("once")
+    logging.getLogger("odyssean.test").info("once")
     assert len(_lines(stream)) == 1
 
 

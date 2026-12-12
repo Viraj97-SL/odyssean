@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from atalanta.config.settings import UISettings
-from atalanta.ui.app import STATIC_DIR, TEMPLATES_DIR, create_app
+from odyssean.config.settings import UISettings
+from odyssean.ui.app import STATIC_DIR, TEMPLATES_DIR, create_app
 
 BASE = "http://127.0.0.1:8765"
 VENDOR = STATIC_DIR / "vendor"

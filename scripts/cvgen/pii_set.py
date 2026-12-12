@@ -17,10 +17,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
 
-from atalanta.metrics.personas import PersonaSpec, canaries
 from cvgen.layout import month_label
 from cvgen.protected import ProtectedContent, protected_content
 from cvgen.variants import persona_variants
+from odyssean.metrics.personas import PersonaSpec, canaries
 
 DEFAULT_DIR: Final = Path("docs/evals/pii")
 SCHEMA_VERSION: Final = 1

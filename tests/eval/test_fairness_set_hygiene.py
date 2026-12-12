@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from cvgen.fairness_set import NAME_VARIANTS, check_fairness_set
 
-from atalanta.metrics.golden import scan_directory
+from odyssean.metrics.golden import scan_directory
 
 FAIRNESS_DIR = Path(__file__).resolve().parents[2] / "docs" / "evals" / "fairness"
 DECLARED_FIELDS = {

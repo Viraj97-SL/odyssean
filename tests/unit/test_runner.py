@@ -3,12 +3,12 @@
 import pytest
 from sqlalchemy import Engine, func, select
 
-from atalanta.domain.errors import PolicyViolation, SourceUnavailable, UnknownSource
-from atalanta.domain.policy import SourceTier
-from atalanta.pipeline.runner import RunConfig, run_pipeline
-from atalanta.pipeline.stage import NormaliseStage, SourceStatus
-from atalanta.storage.runs import RunStatus
-from atalanta.storage.tables import job, metadata, run, source_status
+from odyssean.domain.errors import PolicyViolation, SourceUnavailable, UnknownSource
+from odyssean.domain.policy import SourceTier
+from odyssean.pipeline.runner import RunConfig, run_pipeline
+from odyssean.pipeline.stage import NormaliseStage, SourceStatus
+from odyssean.storage.runs import RunStatus
+from odyssean.storage.tables import job, metadata, run, source_status
 from pipeline_fakes import NOW, FakeConnector, make_http, make_registry
 
 CONFIG = RunConfig(description_max_chars=15_000, raw_retention_days=90, now=lambda: NOW)

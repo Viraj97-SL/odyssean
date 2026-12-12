@@ -2,10 +2,10 @@
 
 import pytest
 
-from atalanta.snapshot.aggregates import build_snapshot_data
-from atalanta.snapshot.models import Cell
-from atalanta.snapshot.params import SnapshotParams
-from atalanta.snapshot.suppression import MinCell
+from odyssean.snapshot.aggregates import build_snapshot_data
+from odyssean.snapshot.models import Cell
+from odyssean.snapshot.params import SnapshotParams
+from odyssean.snapshot.suppression import MinCell
 from snapshot_helpers import WEEK, many, posting_row
 
 PARAMS = SnapshotParams(week=WEEK)

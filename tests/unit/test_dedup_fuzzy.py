@@ -7,9 +7,9 @@ from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
-from atalanta.config.settings import DedupSettings, Settings
-from atalanta.dedup.fuzzy import fuzzy_merges, shingles
-from atalanta.dedup.models import Candidate, MergeRule
+from odyssean.config.settings import DedupSettings, Settings
+from odyssean.dedup.fuzzy import fuzzy_merges, shingles
+from odyssean.dedup.models import Candidate, MergeRule
 
 T0 = datetime(2026, 12, 1, tzinfo=UTC)
 PARAMS = DedupSettings()
@@ -33,8 +33,8 @@ def test_defaults_match_the_spec() -> None:
 
 
 def test_parameters_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ATALANTA_DEDUP_THRESHOLD", "0.9")
-    monkeypatch.setenv("ATALANTA_DEDUP_NUM_PERM", "64")
+    monkeypatch.setenv("ODYSSEAN_DEDUP_THRESHOLD", "0.9")
+    monkeypatch.setenv("ODYSSEAN_DEDUP_NUM_PERM", "64")
     dedup = Settings(_env_file=None).dedup
     assert (dedup.threshold, dedup.num_perm) == (0.9, 64)
 

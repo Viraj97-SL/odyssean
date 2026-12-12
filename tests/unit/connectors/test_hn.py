@@ -9,15 +9,15 @@ import httpx
 import pytest
 from sqlalchemy import Engine, insert, select
 
-from atalanta.connectors.base import FetchContext
-from atalanta.connectors.hn import HN_POLICY, HnConnector, parse_header, pick_threads
-from atalanta.connectors.http.client import HttpClient
-from atalanta.domain.errors import ParseError
-from atalanta.domain.policy import Publication, SourceTier
-from atalanta.domain.raw import RawPosting
-from atalanta.normalise.store import normalise_postings
-from atalanta.storage.tables import job, metadata, raw_posting, run
 from conftest import FakeTime
+from odyssean.connectors.base import FetchContext
+from odyssean.connectors.hn import HN_POLICY, HnConnector, parse_header, pick_threads
+from odyssean.connectors.http.client import HttpClient
+from odyssean.domain.errors import ParseError
+from odyssean.domain.policy import Publication, SourceTier
+from odyssean.domain.raw import RawPosting
+from odyssean.normalise.store import normalise_postings
+from odyssean.storage.tables import job, metadata, raw_posting, run
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "hn"
 NOW = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)

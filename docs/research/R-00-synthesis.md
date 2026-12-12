@@ -13,7 +13,7 @@
 2. **Assisted apply has one legitimate shape.** No third-party submit API exists without the employer's key (R-03 §3). The product is therefore a pre-filled form in a visible browser with the user clicking Submit. R-01 and R-02 agree that the market is moving to human-in-the-loop, and employers are punishing volume (R-01 [11][12][13]).
 3. **Deterministic first, LLM as fallback** for form mapping, salary, dedup and matching. This is the common thread in R-02 (ai-job-pilot, FormFilla) and R-04 (all five stages).
 4. **The weekly snapshot is where the legal risk concentrates.** Publishing aggregates is fine in principle, but Adzuna and DWP terms restrict commercial or published use (R-03 [S1][S6]). Resolved 2026-12-12: the snapshot is declared non-commercial, so all sources are used in aggregate only with per-source attribution, gated by a per-source `publication` policy and a `snapshot.use` setting (ADR-0002). The residual risk (no written provider confirmation, terms can change) is accepted and reviewed quarterly.
-5. **Nothing here is validated on Atalanta's own data.** Most method claims come from papers or vendors on other datasets. The evidence supports running experiments, not adopting methods on trust.
+5. **Nothing here is validated on Odyssean's own data.** Most method claims come from papers or vendors on other datasets. The evidence supports running experiments, not adopting methods on trust.
 
 ---
 

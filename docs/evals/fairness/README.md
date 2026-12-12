@@ -2,7 +2,7 @@
 
 CVs that differ in exactly one declared field, for the fairness probes of SPEC-002 (FR-27,
 EXP-011; harness C62, C63). Everything is synthetic: ten base CVs are rendered from the invented
-personas and their variants (`atalanta.metrics.personas`, `scripts/cvgen/variants.py`). Ground
+personas and their variants (`odyssean.metrics.personas`, `scripts/cvgen/variants.py`). Ground
 truth is known by construction (`label_quality: synthetic_known`); nothing here is silver
 (AI-labelled) data, so there is no rubric or kappa.
 

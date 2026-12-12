@@ -3,8 +3,8 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from atalanta.domain.job import Job, Skill
-from atalanta.match.text import (
+from odyssean.domain.job import Job, Skill
+from odyssean.match.text import (
     MAX_CV_CHARS,
     MAX_EXCERPT_CHARS,
     THIN_POSTING_CHARS,
@@ -12,7 +12,7 @@ from atalanta.match.text import (
     job_text,
     truncate_words,
 )
-from atalanta.profile.models import (
+from odyssean.profile.models import (
     Preferences,
     RedactedEducation,
     RedactedRole,

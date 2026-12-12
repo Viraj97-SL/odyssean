@@ -8,10 +8,10 @@ import pytest
 from cvgen.generate import write_persona
 from docx import Document
 
-from atalanta.cv.extract_docx import ExtractedText, extract_docx, extract_docx_file
-from atalanta.cv.sandbox import run_sandboxed
-from atalanta.domain.errors import CVParseError, DoclingUnavailable
-from atalanta.metrics.personas import PERSONAS
+from odyssean.cv.extract_docx import ExtractedText, extract_docx, extract_docx_file
+from odyssean.cv.sandbox import run_sandboxed
+from odyssean.domain.errors import CVParseError, DoclingUnavailable
+from odyssean.metrics.personas import PERSONAS
 
 
 def _docx_bytes(persona_index: int, tmp_path: Path) -> bytes:
