@@ -50,6 +50,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - Bundled starter list of 47 UK/London AI/ML and tech employers with public ATS boards (company and board slug only), with provenance and verification notes; `atalanta employers seed` imports it. yc-oss and Tech Nation are listed as opt-in external seeds, off by default [SPEC-001 T39].
 - ONS vacancy series (AP2Y, UK vacancies in thousands) fetched at most weekly and cached with OGL attribution; `atalanta reference status` shows its release and attribution once fetched [SPEC-001 T42].
 - Synthetic sanity subsets for the attributes, skills and dedup stages, generated from structured specs with ground truth known by construction, plus a drift check [SPEC-001 T70].
+- Cohen's kappa and PABAK for labeller agreement, and a golden-set manifest writer that records model ids, prompt hashes, kappa, PABAK and the file hash and refuses to rewrite a frozen set [SPEC-001 T71].
 
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
