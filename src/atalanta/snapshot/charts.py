@@ -38,6 +38,7 @@ from atalanta.snapshot.chart_style import (
     Frame,
     style_axes,
 )
+from atalanta.snapshot.labels import display_label
 from atalanta.snapshot.models import Breakdown, SalaryStat, SnapshotData, WeekPoint
 
 __all__ = ["LANDSCAPE", "PORTRAIT", "Chart", "build_charts", "render_png"]
@@ -130,7 +131,7 @@ def _bar_chart(
             color=INK,
         )
     ax.set_yticks(ys)
-    ax.set_yticklabels([c.label for c in cells], fontsize=12 * s, color=INK)
+    ax.set_yticklabels([display_label(c.label) for c in cells], fontsize=12 * s, color=INK)
     ax.set_ylim(len(cells) - 0.5, -0.5)
     ax.set_xlim(0, limit)
     ax.set_xlabel(xlabel, color=INK_SECONDARY, fontsize=11 * s)
@@ -143,7 +144,8 @@ def _leader(breakdown: Breakdown, noun: str) -> str:
     if not shown:
         return f"Too few postings to show {noun}."
     top = max(shown, key=lambda c: c.share or 0.0)
-    return f"{top.label} leads with {pct(top.share or 0.0)} of postings. Whiskers: 95% interval."
+    lead = f"{display_label(top.label)} leads with {pct(top.share or 0.0)} of postings."
+    return f"{lead} Whiskers: 95% interval."
 
 
 def _breakdown_builder(
@@ -299,7 +301,7 @@ def _salary(data: SnapshotData, notes: SnapshotNotes, size: CanvasSize) -> Figur
             color=INK,
         )
     ax.set_yticks(range(len(rows)))
-    ax.set_yticklabels([r.group for r in rows], fontsize=12 * s, color=INK)
+    ax.set_yticklabels([display_label(r.group) for r in rows], fontsize=12 * s, color=INK)
     ax.set_ylim(len(rows) - 0.5, -0.5)
     ax.set_xlim(low * 0.8, top + (top - low * 0.8) * 0.75)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"£{v / 1000:.0f}k"))
