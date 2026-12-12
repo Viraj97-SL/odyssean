@@ -47,6 +47,7 @@ line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
 extend-exclude = ["docs"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "T20", "PT", "TID", "BLE", "N"]

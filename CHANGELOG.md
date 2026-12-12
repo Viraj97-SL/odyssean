@@ -8,6 +8,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - PLAN-001 for SPEC-001: 83 ordered tasks with requirement IDs, tests, dependencies and parallel waves; new-dependency table, risks, rollback and threat-model impact.
 - THREAT_MODEL entries T-30 (ATS library supply chain), T-31 (silver-label false confidence) and T-32 (provider terms drift).
 - Python package scaffold (`src/atalanta`, uv, ruff, mypy strict, pytest with 80% coverage gate and network blocked, hypothesis profiles) [SPEC-001 T01].
+- pre-commit hooks pinned to real revs (ruff, gitleaks, pre-commit-hooks) with a local `mypy --strict` hook [SPEC-001 T02].
 ### Changed
 - Maintainer decisions of 2026-12-12 applied across the docs: the weekly snapshot is declared non-commercial and uses all sources in aggregate only with per-source attribution (`publication` field replaces `publishable_in_aggregate`; `snapshot.use: noncommercial` gate); CV processing is local by default with redacted-only, explicitly opted-in cloud LLM use; golden sets are "silver (AI-labelled)" by two LLMs plus a third adjudicator, with a synthetic sanity subset and no human adjudication.
 - ADR-0001 is Accepted; SPEC-001 is Approved; R-00 open questions 1-8 are answered or deferred (legal review before M7).

@@ -1,22 +1,26 @@
-# Revs are placeholders from the kit: run `pre-commit autoupdate` during M0 scaffolding.
+# Revs are real (pre-commit autoupdate, T02). Re-run `pre-commit autoupdate` quarterly.
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.9
+    rev: v0.17.7
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.11.2
+  - repo: local
     hooks:
+      # Local hook so mypy sees the project's own dependencies (pydantic plugin).
       - id: mypy
-        args: [--strict]
+        name: mypy --strict
+        entry: uv run mypy src tests
+        language: system
+        types: [python]
+        pass_filenames: false
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.21.0
+    rev: v8.30.0
     hooks:
       - id: gitleaks
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: check-added-large-files
       - id: detect-private-key
