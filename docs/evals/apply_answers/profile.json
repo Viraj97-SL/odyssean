@@ -1,0 +1,53 @@
+{
+ "profile_id": "synthetic-apply-answers-1",
+ "facts": [
+  {
+   "id": "f01",
+   "text": "Built a customer churn model in Python and scikit-learn at Contoso Retail Ltd, 2021 to 2023, which raised retention by 12 percent."
+  },
+  {
+   "id": "f02",
+   "text": "Led a team of 3 engineers shipping a recommendation service at Contoso Retail Ltd."
+  },
+  {
+   "id": "f03",
+   "text": "Deployed models behind a FastAPI service on AWS using Docker."
+  },
+  {
+   "id": "f04",
+   "text": "Wrote a PyTorch image classifier for defect detection at Fabrikam Manufacturing Ltd, 2019 to 2021."
+  },
+  {
+   "id": "f05",
+   "text": "Reduced batch inference cost by 30 percent by moving feature computation to SQL."
+  },
+  {
+   "id": "f06",
+   "text": "MSc in Statistics from a UK university, graduated 2019."
+  },
+  {
+   "id": "f07",
+   "text": "Maintained an Airflow pipeline processing 2 million rows per day."
+  },
+  {
+   "id": "f08",
+   "text": "Presented model results to non-technical stakeholders each quarter."
+  },
+  {
+   "id": "f09",
+   "text": "Ran A/B tests for ranking changes and reported effect sizes with confidence intervals."
+  },
+  {
+   "id": "f10",
+   "text": "Mentored two junior data scientists through code review."
+  },
+  {
+   "id": "f11",
+   "text": "Open-source contributor: fixed documentation and small bugs in a plotting library."
+  },
+  {
+   "id": "f12",
+   "text": "Built dashboards in Tableau for the finance team."
+  }
+ ]
+}
