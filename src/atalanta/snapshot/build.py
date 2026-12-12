@@ -14,7 +14,7 @@ from datetime import date
 from sqlalchemy import Connection
 
 from atalanta.domain.policy import SourcePolicy
-from atalanta.snapshot.aggregates import SnapshotParams, build_snapshot_data
+from atalanta.snapshot.aggregates import build_snapshot_data
 from atalanta.snapshot.attribution import SnapshotNotes, build_notes
 from atalanta.snapshot.gate import (
     ExclusionReason,
@@ -24,6 +24,7 @@ from atalanta.snapshot.gate import (
 )
 from atalanta.snapshot.manifest import ManifestParameters, SnapshotManifest, build_manifest
 from atalanta.snapshot.models import SnapshotData
+from atalanta.snapshot.params import SnapshotParams
 from atalanta.snapshot.rows import count_rows_by_source, load_rows, parse_week
 
 
@@ -96,6 +97,8 @@ def assemble_snapshot(
     ref_decision = evaluate_gate(reference, use=use, today=today)
     if reference and not ref_decision.eligible:
         rows = [replace(r, licensed_sponsor=None) for r in rows]
+    names = {p.source_id: p.display_name for p in declared}
+    params = replace(params, source_names={**names, **params.source_names})
     data = build_snapshot_data(rows, params)
     decision = _with_unlisted(decision, rows_by_source, {p.source_id for p in declared}, requested)
     decision = _with_reference(decision, ref_decision)

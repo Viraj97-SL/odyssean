@@ -2,8 +2,9 @@
 
 import pytest
 
-from atalanta.snapshot.aggregates import SnapshotParams, build_snapshot_data
+from atalanta.snapshot.aggregates import build_snapshot_data
 from atalanta.snapshot.models import Cell
+from atalanta.snapshot.params import SnapshotParams
 from atalanta.snapshot.suppression import MinCell
 from snapshot_helpers import WEEK, many, posting_row
 

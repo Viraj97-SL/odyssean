@@ -1,6 +1,7 @@
 """R-04 (FR-37): trends use a fixed-source-weight index and Mann-Kendall over enough weeks."""
 
-from atalanta.snapshot.aggregates import SnapshotParams, build_snapshot_data
+from atalanta.snapshot.aggregates import build_snapshot_data
+from atalanta.snapshot.params import SnapshotParams
 from atalanta.snapshot.rows import PostingRow
 from atalanta.snapshot.trends import build_trends
 from snapshot_helpers import WEEK, many

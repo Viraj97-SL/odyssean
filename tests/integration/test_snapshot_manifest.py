@@ -5,9 +5,9 @@ from datetime import date
 import pytest
 from sqlalchemy import Engine
 
-from atalanta.snapshot.aggregates import SnapshotParams
 from atalanta.snapshot.build import SnapshotBundle, assemble_snapshot
 from atalanta.snapshot.gate import ExclusionReason, PublicationRefusedError
+from atalanta.snapshot.params import SnapshotParams
 from atalanta.snapshot.suppression import MinCell
 from snapshot_helpers import TODAY, WEEK, seed_jobs, source_policy
 
@@ -176,3 +176,13 @@ def test_ineligible_sponsor_register_withholds_sponsor_figures(engine: Engine) -
     assert bundle.data.sponsorship_licensed.suppressed is True
     reasons = {s.source_id: s.reason for s in bundle.manifest.sources}
     assert reasons["sponsor_register"] == ExclusionReason.TOS_REVIEW_OVERDUE
+
+
+def test_per_source_figures_use_policy_display_names(engine: Engine) -> None:
+    """AC-44: source figures sit beside the combined ones, named from the declared policy."""
+    bundle = _assemble(engine, use="noncommercial")
+    by_source = {s.source_id: s for s in bundle.data.sources}
+    assert set(by_source) == {"greenhouse", "adzuna"}
+    assert by_source["adzuna"].display_name == "Adzuna"
+    assert by_source["greenhouse"].n == 30
+    assert by_source["greenhouse"].mix_share is not None

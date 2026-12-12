@@ -8,10 +8,8 @@ deliberately not produced, because `suppress_breakdown` covers one-dimensional b
 
 from __future__ import annotations
 
-import zlib
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Final
 
@@ -25,31 +23,19 @@ from atalanta.snapshot.models import (
     SkillMover,
     SnapshotData,
 )
+from atalanta.snapshot.params import SnapshotParams
 from atalanta.snapshot.rows import PostingRow, parse_week
-from atalanta.snapshot.stats import bootstrap_median_interval, percentile, wilson_interval
+from atalanta.snapshot.salary import COMBINED, salary_stat
+from atalanta.snapshot.sources import source_figures, weekly_series
+from atalanta.snapshot.stats import wilson_interval
 from atalanta.snapshot.suppression import (
-    DEFAULT_MIN_CELL,
     MinCell,
     SuppressedCell,
     suppress_breakdown,
 )
 from atalanta.snapshot.trends import build_trends
 
-COMBINED: Final = "All roles"
 PP: Final = 100.0
-
-
-@dataclass(frozen=True)
-class SnapshotParams:
-    """Inputs that change the output; recorded in the manifest (FR-43)."""
-
-    week: str
-    min_cell: MinCell = field(default_factory=lambda: MinCell(DEFAULT_MIN_CELL))
-    trend_weeks: int = 12
-    top_skills: int = 10
-    top_companies: int = 10
-    movers: int = 5
-    source_names: Mapping[str, str] = field(default_factory=dict)
 
 
 def interval(successes: int, n: int) -> Interval | None:
@@ -112,31 +98,6 @@ def _skill_counts(rows: Iterable[PostingRow]) -> Counter[str]:
     for row in rows:
         counts.update(row.skills)
     return counts
-
-
-def salary_stat(group: str, rows: Sequence[PostingRow], min_cell: int, seed_key: str) -> SalaryStat:
-    """Quartiles and a median interval; hidden below the minimum sample (FR-38)."""
-    values = [r.salary_gbp for r in rows if r.salary_gbp is not None]
-    if len(values) < min_cell:
-        return SalaryStat(
-            group=group,
-            n=len(values),
-            suppressed=True,
-            p25=None,
-            median=None,
-            p75=None,
-            median_interval=None,
-        )
-    bounds = bootstrap_median_interval(values, seed=zlib.crc32(seed_key.encode()))
-    return SalaryStat(
-        group=group,
-        n=len(values),
-        suppressed=False,
-        p25=percentile(values, 25),
-        median=percentile(values, 50),
-        p75=percentile(values, 75),
-        median_interval=None if bounds is None else Interval(low=bounds[0], high=bounds[1]),
-    )
 
 
 def _salaries(rows: Sequence[PostingRow], week: str, min_cell: int) -> tuple[SalaryStat, ...]:
@@ -282,4 +243,12 @@ def build_snapshot_data(rows: Sequence[PostingRow], params: SnapshotParams) -> S
     trends = build_trends(
         rows, week=params.week, trend_weeks=params.trend_weeks, min_cell=params.min_cell.value
     )
-    return core.model_copy(update={"trends": trends})
+    per_source, combined = weekly_series(rows, params)
+    return core.model_copy(
+        update={
+            "trends": trends,
+            "sources": source_figures(rows, params),
+            "source_series": per_source,
+            "combined_series": combined,
+        }
+    )

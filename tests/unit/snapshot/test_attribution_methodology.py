@@ -3,9 +3,10 @@
 from datetime import date
 from typing import Any
 
-from atalanta.snapshot.aggregates import SnapshotParams, build_snapshot_data
+from atalanta.snapshot.aggregates import build_snapshot_data
 from atalanta.snapshot.attribution import build_notes
 from atalanta.snapshot.models import SnapshotData
+from atalanta.snapshot.params import SnapshotParams
 from atalanta.snapshot.rows import PostingRow
 from atalanta.snapshot.suppression import MinCell
 from snapshot_helpers import WEEK, many, source_policy
