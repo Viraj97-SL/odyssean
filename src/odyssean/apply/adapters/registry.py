@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from odyssean.apply.adapters.ashby import AshbyAdapter
 from odyssean.apply.adapters.base import AdapterError, AtsAdapter
 from odyssean.apply.adapters.greenhouse import GreenhouseAdapter
 from odyssean.apply.adapters.lever import LeverAdapter
@@ -53,4 +54,4 @@ def _is_enabled(settings: ApplySettings, name: str) -> bool:
 
 def default_registry() -> AdapterRegistry:
     """The shipped adapters: Greenhouse (A34), Lever (A35), Ashby (A36)."""
-    return AdapterRegistry([GreenhouseAdapter(), LeverAdapter()])
+    return AdapterRegistry([GreenhouseAdapter(), LeverAdapter(), AshbyAdapter()])
