@@ -20,8 +20,10 @@ from typing import Final
 from sqlalchemy import Engine, insert, select
 
 from odyssean.config.settings import CVSettings, Settings
+from odyssean.cv.active_content import screen_active_content
 from odyssean.domain.errors import (
     ConfigurationError,
+    CVActiveContent,
     CVBadMagic,
     CVTooLarge,
     CVTooManyPages,
@@ -66,9 +68,13 @@ def _check_docx(data: bytes) -> None:
         raise CVBadMagic("the DOCX container is unreadable") from exc
 
 
+def _refuse_active_content(data: bytes, extension: str) -> None:
+    findings = screen_active_content(data, extension)
+    if findings:
+        raise CVActiveContent("; ".join(finding.message for finding in findings))
+
+
 def _pdf_page_count(data: bytes) -> int:
-    if not data.startswith(_PDF_MAGIC):
-        raise CVBadMagic("the file is not a PDF")
     try:
         import pypdfium2 as pdfium
     except ImportError as exc:
@@ -97,11 +103,15 @@ def validate_cv(data: bytes, filename: str, limits: CVSettings) -> ValidatedCV:
     check_size(len(data), limits)
     pages: int | None = None
     if extension == ".pdf":
+        if not data.startswith(_PDF_MAGIC):
+            raise CVBadMagic("the file is not a PDF")
+        _refuse_active_content(data, extension)
         pages = _pdf_page_count(data)
         if pages > limits.max_pages:
             raise CVTooManyPages(f"the PDF has more than {limits.max_pages} pages")
     else:
         _check_docx(data)
+        _refuse_active_content(data, extension)
     return ValidatedCV(extension, len(data), pages, hashlib.sha256(data).hexdigest())
 
 

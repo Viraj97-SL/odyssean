@@ -95,5 +95,21 @@ class CVTooManyPages(CVValidationError):
     """The PDF exceeds `cv.max_pages`."""
 
 
+class CVActiveContent(CVValidationError):
+    """The file carries active content (scripts, macros, embedded objects) and is refused."""
+
+
 class DoclingUnavailable(CVParseError):
     """python-docx could not read the file and the Docling environment is not installed."""
+
+
+class NoExtractableText(CVParseError):
+    """The file has no text layer (an image-only scan); OCR is out of scope (FR-2)."""
+
+
+class ProfileNotFound(OdysseanError):
+    """No stored profile (or no such item in it) for the requested CV."""
+
+
+class ProfileEditConflict(OdysseanError):
+    """A re-parse would replace user edits; it needs `confirm_overwrite` (FR-6)."""

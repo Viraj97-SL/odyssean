@@ -1,11 +1,14 @@
 """FR-31 (AC-31, T-36): loopback bind, Host allowlist, CSP, CSRF, escaping."""
 
+import io
+import zipfile
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from odyssean.config.settings import UISettings
+from odyssean.config.settings import CVSettings, UISettings
 from odyssean.ui.app import create_app
 from odyssean.ui.csrf import CsrfSigner
 from odyssean.ui.server import BindRefusedError, resolve_bind, serve
@@ -157,3 +160,100 @@ def test_no_docs_endpoints_exposed() -> None:
     client = _client()
     for path in ("/docs", "/redoc", "/openapi.json"):
         assert client.get(path).status_code == 404
+
+
+UPLOAD = "/cv/upload"
+MB = 1024 * 1024
+
+
+def _docx(extra: dict[str, str] | None = None) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        archive.writestr("word/document.xml", "<w:document/>")
+        for name, content in (extra or {}).items():
+            archive.writestr(name, content)
+    return buffer.getvalue()
+
+
+def _upload(client: TestClient, app: Any, name: str, data: bytes, token: bool = True) -> Any:
+    headers = {"X-CSRF-Token": app.state.csrf.issue()} if token else {}
+    return client.post(UPLOAD, files={"file": (name, data)}, headers=headers)
+
+
+@pytest.mark.threat("T-36")
+def test_upload_over_limit_refused() -> None:
+    """AC-31: an upload over the CV size limit is refused with 413, by the same limit as the CLI,
+    before the form is parsed (so a huge body is never spooled)."""
+    app = create_app(UISettings())
+    client = TestClient(app, base_url=BASE)
+    limit = CVSettings().max_bytes
+    assert _upload(client, app, "cv.docx", b"0" * (limit + 64 * 1024 + 1)).status_code == 413
+    just_over = _upload(client, app, "cv.docx", b"0" * (limit + 1))
+    assert just_over.status_code == 413  # within the framing allowance: refused by check_size
+    assert _upload(client, app, "cv.docx", _docx()).status_code == 200
+
+
+def test_upload_limit_follows_the_configured_cv_limit() -> None:
+    app = create_app(UISettings(), cv_limits=CVSettings(max_bytes=2000))
+    client = TestClient(app, base_url=BASE)
+    assert _upload(client, app, "cv.docx", b"0" * 70_000).status_code == 413
+    assert _upload(client, app, "cv.docx", b"0" * 2001).status_code == 413
+    assert _upload(client, app, "cv.docx", _docx()).status_code == 200
+
+
+def test_oversized_upload_refused_even_without_a_token() -> None:
+    """The size check precedes the CSRF dependency, which would otherwise parse the form."""
+    app = create_app(UISettings())
+    client = TestClient(app, base_url=BASE)
+    big = b"0" * (6 * MB)
+    assert _upload(client, app, "cv.docx", big, token=False).status_code == 413
+
+
+def test_multipart_without_content_length_is_411() -> None:
+    app = create_app(UISettings())
+    client = TestClient(app, base_url=BASE)
+
+    def chunks() -> Iterator[bytes]:
+        yield b"--b\r\n"
+        yield b"--b--\r\n"
+
+    headers = {"Content-Type": "multipart/form-data; boundary=b", "Transfer-Encoding": "chunked"}
+    assert client.post(UPLOAD, content=chunks(), headers=headers).status_code == 411
+
+
+def test_upload_requires_csrf_token() -> None:
+    app = create_app(UISettings())
+    client = TestClient(app, base_url=BASE)
+    assert _upload(client, app, "cv.docx", _docx(), token=False).status_code == 403
+
+
+def test_upload_applies_the_cv_validation_rules() -> None:
+    """Type, magic bytes and active content are refused with distinct statuses and no echo of the
+    file name (which usually holds the candidate's name)."""
+    app = create_app(UISettings())
+    client = TestClient(app, base_url=BASE)
+    assert _upload(client, app, "cv.exe", b"MZ").status_code == 415
+    assert _upload(client, app, "cv.docx", b"not a zip").status_code == 422
+    macro = _upload(client, app, "Jane Synthetic.docx", _docx({"word/vbaProject.bin": "x"}))
+    assert macro.status_code == 422
+    assert "Synthetic" not in macro.text
+    assert "macro" in macro.text
+
+
+def test_rendered_page_escapes_script_text() -> None:
+    """AC-31: posting or CV text renders escaped in a real response; the CSP bars inline script."""
+    from fastapi.responses import HTMLResponse
+
+    app = create_app(UISettings())
+    env = app.state.templates.env
+
+    @app.get("/probe", response_class=HTMLResponse)
+    def probe() -> HTMLResponse:
+        page = env.from_string("<p>{{ text }}</p>").render(text="<script>alert(1)</script>")
+        return HTMLResponse(page)
+
+    response = TestClient(app, base_url=BASE).get("/probe")
+    assert "<script>alert" not in response.text
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in response.text
+    assert "script-src 'self'" in response.headers["content-security-policy"]
