@@ -164,3 +164,4 @@ class SnapshotData(_Frozen):
     source_series: tuple[SourceSeries, ...] = ()
     combined_series: tuple[WeekPoint, ...] = ()
     trends: tuple[TrendSeries, ...] = ()
+    salary_rolling: SalaryStat | None = None  # same figure over the trailing window (FR-42)

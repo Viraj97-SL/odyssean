@@ -250,5 +250,8 @@ def build_snapshot_data(rows: Sequence[PostingRow], params: SnapshotParams) -> S
             "sources": source_figures(rows, params),
             "source_series": per_source,
             "combined_series": combined,
+            "salary_rolling": salary_stat(
+                COMBINED, rows, params.min_cell.value, f"{params.week}:rolling"
+            ),
         }
     )

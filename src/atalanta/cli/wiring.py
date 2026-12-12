@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import uuid
 from collections.abc import Callable, Mapping
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Final
 
@@ -74,3 +75,8 @@ def llm_usage(settings: Settings) -> Callable[[], UsageReport]:
 
 def new_run_id() -> str:
     return uuid.uuid4().hex
+
+
+def today() -> date:
+    """Today in UTC; a seam so tests can fix the date the publication gate judges against."""
+    return datetime.now(UTC).date()
