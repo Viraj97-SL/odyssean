@@ -155,6 +155,7 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 - [x] T72 LLM adapters: OpenAI-compatible (httpx) and Gemini (`google-genai`, extra `llm-gemini`), contract tests on synthetic recorded-shape fixtures
 - [x] T21 PII strip A (emails incl. obfuscated, UK and international phones, personal-profile URLs, handles); deterministic, bounded regexes, counts only
 - [x] T23 normalise A: HTML to plain text (stdlib event parser, size-bounded), length cap with `truncated`, `description_hash`; new setting `description_max_chars`
+- [x] T24 normalise B: company key (legal-suffix stripping, alias table), canonical URLs with de-duplication, UTC timestamp parsing
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.
