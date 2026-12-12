@@ -8,8 +8,11 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from atalanta.normalise.company import COMPANY_ALIASES, normalise_company
+from atalanta.normalise.language import detect_language
+from atalanta.normalise.location import ParsedLocation, parse_location
 from atalanta.normalise.text import clean_description, html_to_text
 from atalanta.normalise.timestamps import parse_timestamp
+from atalanta.normalise.uk_places import CITY_REGION, POSTCODE_AREA_REGION
 from atalanta.normalise.urls import canonical_url, dedupe_urls
 
 
@@ -222,3 +225,130 @@ def test_parse_timestamp_roundtrip_property(moment: datetime) -> None:
     assert parsed is not None
     assert parsed.utcoffset() == timedelta(0)
     assert parsed == moment
+
+
+@pytest.mark.parametrize(
+    ("raw", "city", "region", "country"),
+    [
+        ("London", "London", "London", "GB"),
+        ("London, UK", "London", "London", "GB"),
+        ("  LONDON , England, United Kingdom ", "London", "London", "GB"),
+        ("Hybrid - Greater London", "London", "London", "GB"),
+        ("London, WC2B 5LX", "London", "London", "GB"),
+        ("WC2B5LX", "London", "London", "GB"),
+        ("Manchester, M1 1AA", "Manchester", "North West", "GB"),
+        ("Cambridge Science Park", "Cambridge", "East of England", "GB"),
+        ("Newcastle upon Tyne", "Newcastle", "North East", "GB"),
+        ("Edinburgh, Scotland", "Edinburgh", "Scotland", "GB"),
+        ("Cardiff (Hybrid)", "Cardiff", "Wales", "GB"),
+        ("Belfast, Northern Ireland", "Belfast", "Northern Ireland", "GB"),
+        ("Slough, SL1 1AA", "Slough", "South East", "GB"),
+        ("Macclesfield, SK10 1AA", None, "North West", "GB"),
+        ("Scotland", None, "Scotland", "GB"),
+        ("Remote - UK", None, None, "GB"),
+        ("United Kingdom", None, None, "GB"),
+        ("Remote", None, None, None),
+        ("Berlin, Germany", None, None, "DE"),
+        ("Cambridge, MA", None, None, "US"),
+        ("London, ON", None, None, "CA"),
+        ("New York, NY, USA", None, None, "US"),
+        ("Dublin, Ireland", None, None, "IE"),
+        ("Remote - UK or Ireland", None, None, "GB"),
+        ("", None, None, None),
+        (None, None, None, None),
+        ("Somewhere Unknown", None, None, None),
+    ],
+)
+def test_location_parsing(
+    raw: str | None, city: str | None, region: str | None, country: str | None
+) -> None:
+    """FR-16 (AC-16): UK-focused city/region/country; the raw string stays on the record."""
+    assert parse_location(raw) == ParsedLocation(city=city, region=region, country=country)
+
+
+def test_london_new_york_and_york_do_not_collide() -> None:
+    """FR-16: 'New York' must not be read as the UK city York."""
+    assert parse_location("New York").country == "US"
+    assert parse_location("York").city == "York"
+
+
+@given(
+    st.sampled_from(sorted(CITY_REGION)), st.sampled_from(["", ", UK", " (Hybrid)", ", England"])
+)
+def test_every_known_city_resolves(city: str, suffix: str) -> None:
+    """FR-16 property: every city in the table resolves to itself, its region and GB."""
+    parsed = parse_location(f"{city.upper()}{suffix}")
+    assert parsed == ParsedLocation(city=city, region=CITY_REGION[city], country="GB")
+
+
+@given(
+    st.sampled_from(sorted(POSTCODE_AREA_REGION)),
+    st.integers(1, 9),
+    st.integers(1, 9),
+    st.from_regex(r"[A-Z]{2}", fullmatch=True),
+)
+def test_every_postcode_area_gives_its_region(
+    area: str, district: int, sector: int, unit: str
+) -> None:
+    """FR-16 property: a full postcode (spaced or not) yields the area's region in GB."""
+    for code in (f"{area}{district} {sector}{unit}", f"{area}{district}{sector}{unit}"):
+        parsed = parse_location(f"Somewhere {code}")
+        assert parsed.region == POSTCODE_AREA_REGION[area]
+        assert parsed.country == "GB"
+
+
+@given(st.text(max_size=200))
+def test_parse_location_total(raw: str) -> None:
+    """FR-16 property: any string parses without error; a city implies a region and GB."""
+    parsed = parse_location(raw)
+    if parsed.city is not None:
+        assert parsed.region is not None
+        assert parsed.country == "GB"
+
+
+def test_location_parse_is_size_bounded() -> None:
+    """NFR-2: hostile long input is cut before matching."""
+    assert parse_location("x" * 1_000_000 + ", London").city is None
+
+
+_EN = (
+    "We are looking for an experienced machine learning engineer to join our team. You will "
+    "work with data scientists and product managers to build models that are used by "
+    "millions of customers. The role is based in London and you will have the chance to grow."
+)
+_DE = (
+    "Wir suchen eine erfahrene Data Scientistin für unser Team in Berlin. Sie arbeiten mit "
+    "den Kollegen zusammen und entwickeln Modelle, die von unseren Kunden genutzt werden. "
+    "Ihre Aufgaben sind vielfältig und Sie haben die Möglichkeit, sich weiterzuentwickeln."
+)
+_FR = (
+    "Nous recherchons un ingénieur en apprentissage automatique pour rejoindre notre équipe "
+    "à Paris. Vous travaillerez avec les data scientists dans un environnement stimulant et "
+    "vous aurez la possibilité de développer des modèles pour nos clients."
+)
+_ES = (
+    "Buscamos un ingeniero de aprendizaje automático para unirse a nuestro equipo en Madrid. "
+    "Trabajarás con los científicos de datos para desarrollar modelos que son utilizados por "
+    "nuestros clientes y tendrás la oportunidad de crecer en la empresa."
+)
+
+
+@pytest.mark.parametrize(("text", "code"), [(_EN, "en"), (_DE, "de"), (_FR, "fr"), (_ES, "es")])
+def test_language_flag(text: str, code: str) -> None:
+    """FR-16: the detected language is recorded so non-English postings can be flagged."""
+    assert detect_language(text) == code
+
+
+@pytest.mark.parametrize(
+    "text", ["", "Hello", "Python SQL AWS Docker Kubernetes PyTorch", "1234 5678 !!!"]
+)
+def test_language_unknown_when_too_little_evidence(text: str) -> None:
+    """FR-16: short or vocabulary-only text is not guessed."""
+    assert detect_language(text) is None
+
+
+@given(st.text(max_size=500))
+def test_detect_language_total(text: str) -> None:
+    """FR-16 property: never raises; result is None or a two-letter code."""
+    result = detect_language(text)
+    assert result is None or len(result) == 2
