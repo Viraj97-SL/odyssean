@@ -155,6 +155,7 @@ class Labeller:
         cache: LabelCache,
         *,
         low_confidence: float = LOW_CONFIDENCE,
+        max_output_tokens: int = MAX_OUTPUT_TOKENS,
     ) -> None:
         ids = [p.spec.model_id for p in (first, second, adjudicator)]
         if len(set(ids)) != len(ids):
@@ -162,6 +163,7 @@ class Labeller:
         if first.spec.family == second.spec.family:
             raise LabellingConfigError("the two labellers must come from different families")
         self.task, self.cache, self.low_confidence = task, cache, low_confidence
+        self.max_output_tokens = max_output_tokens
         self.first, self.second, self.adjudicator = first, second, adjudicator
         self.invalid_answers = 0
 
@@ -177,7 +179,7 @@ class Labeller:
         cached, output = self.cache.get(key)
         if cached:
             return output
-        response = await who.llm.try_complete(prompt, max_output_tokens=MAX_OUTPUT_TOKENS)
+        response = await who.llm.try_complete(prompt, max_output_tokens=self.max_output_tokens)
         if response is None:
             raise _BudgetStopError
         try:
