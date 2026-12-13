@@ -23,7 +23,7 @@ from odyssean.apply.flow.machine import State
 from odyssean.apply.flow.protocol import ApplyFlow
 from odyssean.apply.guard import Action, ActionGuard
 
-BotWallKind = Literal["captcha_widget", "challenge_page", "http_status"]
+BotWallKind = Literal["captcha_widget", "challenge_page", "http_status", "unsupported_form"]
 BLOCKING_STATUSES: Final = frozenset({403, 429})
 CHALLENGE_PHRASES: Final = (
     "verify you are human",
@@ -129,6 +129,11 @@ class BotWallMonitor:
             text=str(page.inner_text("body")) if status not in BLOCKING_STATUSES else "",
             is_present=lambda selector: page.query_selector(selector) is not None,
         )
+
+    def halt(self, wall: BotWall) -> None:
+        """Stop all further actions on this page for a non-CAPTCHA reason (unsupported form)."""
+        if self._wall is None:
+            self._wall = wall
 
     def clear_after_user(self) -> None:
         """Forget the wall once the user dealt with it (`resume_after_block` is the only caller)."""
