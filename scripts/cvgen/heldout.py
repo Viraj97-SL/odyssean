@@ -373,14 +373,19 @@ _RENDERERS: Final[dict[str, Callable[[PersonaSpec, Path], None]]] = {
 }
 
 
-def write_heldout(persona: PersonaSpec, template: str, out_dir: Path) -> HeldoutFiles:
-    """Render one persona with one layout, plus its truth JSON, into `out_dir`."""
-    if template not in _RENDERERS:
-        raise ValueError(f"unknown held-out template {template!r}; choose from {TEMPLATES}")
+def write_with(
+    renderers: dict[str, Callable[[PersonaSpec, Path], None]],
+    persona: PersonaSpec,
+    template: str,
+    out_dir: Path,
+) -> HeldoutFiles:
+    """Render one persona with one of `renderers`, plus its truth JSON, into `out_dir`."""
+    if template not in renderers:
+        raise ValueError(f"unknown held-out template {template!r}; choose from {sorted(renderers)}")
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"{persona.persona_id}.{template}"
     pdf = out_dir / f"{stem}.pdf"
-    _RENDERERS[template](persona, pdf)
+    renderers[template](persona, pdf)
     truth = ground_truth(persona)
     truth["template"] = template
     truth["expected_parse"] = "ok"
@@ -388,6 +393,11 @@ def write_heldout(persona: PersonaSpec, template: str, out_dir: Path) -> Heldout
     text = json.dumps(truth, indent=2, sort_keys=True, ensure_ascii=False)
     truth_path.write_text(text + "\n", encoding="utf-8", newline="\n")
     return HeldoutFiles(pdf, truth_path)
+
+
+def write_heldout(persona: PersonaSpec, template: str, out_dir: Path) -> HeldoutFiles:
+    """Render one persona with one first-family layout, plus its truth JSON, into `out_dir`."""
+    return write_with(_RENDERERS, persona, template, out_dir)
 
 
 def main(argv: list[str]) -> int:

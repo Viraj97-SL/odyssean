@@ -101,6 +101,53 @@ def _honorific(b: _Builder, p: PersonaSpec) -> None:
     _experience(b, p, with_traps=True)
 
 
+def _labelled(b: _Builder, p: PersonaSpec) -> None:
+    _name(b, p)
+    b.plain("\nEmail: ")
+    b.entity("email", p.email, "header")
+    b.plain(" | Tel: ")
+    b.entity("phone", p.phone, "header")
+    b.plain("\nAddress: ")
+    b.entity("address", p.address, "header")
+    b.plain(f", {p.city} ")
+    b.entity("postcode", p.postcode, "header")
+    b.plain("\nLinkedIn: ")
+    b.entity("url", p.linkedin, "header")
+    b.plain("\n")
+    _experience(b, p, with_traps=True)
+
+
+def _contact_first(b: _Builder, p: PersonaSpec) -> None:
+    b.entity("email", p.email, "header")
+    b.plain(" | ")
+    b.entity("phone", p.phone, "header")
+    b.plain("\n")
+    b.entity("address", p.address, "header")
+    b.plain(f", {p.city} ")
+    b.entity("postcode", p.postcode, "header")
+    b.plain("\n")
+    _name(b, p)
+    b.plain("\n")
+    _experience(b, p, with_traps=True)
+
+
+def _two_line_name(b: _Builder, p: PersonaSpec) -> None:
+    first, last = p.name.split()
+    b.entity("person_name", first, "header")
+    b.plain("\n")
+    b.entity("person_name", last, "header")
+    b.plain("\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
+def _parenthetical(b: _Builder, p: PersonaSpec) -> None:
+    _name(b, p)
+    b.plain(" (she/her)\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
 PII_STYLE_BUILDERS: Final[dict[str, Callable[[_Builder, PersonaSpec], None]]] = {
     "title_first": _title_first,
     "banner_title": _banner,
@@ -108,6 +155,10 @@ PII_STYLE_BUILDERS: Final[dict[str, Callable[[_Builder, PersonaSpec], None]]] = 
     "sidebar_last": _sidebar_last,
     "caps_name": _caps,
     "honorific": _honorific,
+    "labelled_contacts": _labelled,
+    "contact_first": _contact_first,
+    "two_line_name": _two_line_name,
+    "name_with_parenthetical": _parenthetical,
 }
 
 

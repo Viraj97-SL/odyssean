@@ -1,0 +1,111 @@
+{
+  "cvs": [
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-soren-wickham.timeline_dates.pdf",
+      "persona_id": "ho2-soren-wickham",
+      "sha256": "48e9a3745689b4e74075f076cea6f733171990ccfbb5ead31b923cbf13774712",
+      "template": "timeline_dates",
+      "truth": "cvs/ho2-soren-wickham.timeline_dates.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-soren-wickham.category_skills.pdf",
+      "persona_id": "ho2-soren-wickham",
+      "sha256": "974edf5d6209a93e25696f743a72cf4ecc32f2c12b0d1d27ca4bd578d0c06e0f",
+      "template": "category_skills",
+      "truth": "cvs/ho2-soren-wickham.category_skills.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-soren-wickham.centered_header.pdf",
+      "persona_id": "ho2-soren-wickham",
+      "sha256": "62f7ad06bbb9e43babc1603fe3bf09010e0ecf2bb9ca742ff86cced0ac3af956",
+      "template": "centered_header",
+      "truth": "cvs/ho2-soren-wickham.centered_header.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-soren-wickham.boxed_headings.pdf",
+      "persona_id": "ho2-soren-wickham",
+      "sha256": "fe803509deba351dc826d1ab2fe9625e581519305f409151d188857adbb43968",
+      "template": "boxed_headings",
+      "truth": "cvs/ho2-soren-wickham.boxed_headings.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-linnea-pemberton.timeline_dates.pdf",
+      "persona_id": "ho2-linnea-pemberton",
+      "sha256": "1412e8ae3bd9eb2190cebcb2acaeaff49d4015e0e71059ee376410e74045c578",
+      "template": "timeline_dates",
+      "truth": "cvs/ho2-linnea-pemberton.timeline_dates.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-linnea-pemberton.category_skills.pdf",
+      "persona_id": "ho2-linnea-pemberton",
+      "sha256": "aa73d9f25391467c0a835d6ec68ce4ee11a593fdf468533601b5925e95297005",
+      "template": "category_skills",
+      "truth": "cvs/ho2-linnea-pemberton.category_skills.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-linnea-pemberton.centered_header.pdf",
+      "persona_id": "ho2-linnea-pemberton",
+      "sha256": "57a7fe28a440c2c8c3cc28d6efb044253e4c78e3fc02a7af86a4deea4dc21dc8",
+      "template": "centered_header",
+      "truth": "cvs/ho2-linnea-pemberton.centered_header.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-linnea-pemberton.boxed_headings.pdf",
+      "persona_id": "ho2-linnea-pemberton",
+      "sha256": "1198c6d772d1781407ea92e6546da182eae21a1628e8a702ab8e6e3460d64696",
+      "template": "boxed_headings",
+      "truth": "cvs/ho2-linnea-pemberton.boxed_headings.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-matteo-hargreave.timeline_dates.pdf",
+      "persona_id": "ho2-matteo-hargreave",
+      "sha256": "5045d243ababc8c3433e14090e8dd121775fb9c3b3a0f9f64dc5596c761ef7ba",
+      "template": "timeline_dates",
+      "truth": "cvs/ho2-matteo-hargreave.timeline_dates.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-matteo-hargreave.category_skills.pdf",
+      "persona_id": "ho2-matteo-hargreave",
+      "sha256": "a8a3e700ba0b18587882c94606b147b1b8565b7e709a810e0a71da889ab42d00",
+      "template": "category_skills",
+      "truth": "cvs/ho2-matteo-hargreave.category_skills.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-matteo-hargreave.centered_header.pdf",
+      "persona_id": "ho2-matteo-hargreave",
+      "sha256": "2839f9b5cc7f62cda4dd85ac0919fe735327c815c230d2d40e5a896896877d0a",
+      "template": "centered_header",
+      "truth": "cvs/ho2-matteo-hargreave.centered_header.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho2-matteo-hargreave.boxed_headings.pdf",
+      "persona_id": "ho2-matteo-hargreave",
+      "sha256": "fb418386213bfdf008497c13b1d8119177e6c687a6ec2a9ff79d2d90417bab22",
+      "template": "boxed_headings",
+      "truth": "cvs/ho2-matteo-hargreave.boxed_headings.truth.json"
+    }
+  ],
+  "label_quality": "synthetic_known",
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "split": "heldout2",
+  "stage": "cv_parse",
+  "templates": [
+    "timeline_dates",
+    "category_skills",
+    "centered_header",
+    "boxed_headings"
+  ]
+}
