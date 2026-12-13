@@ -63,12 +63,8 @@ def privacy_preview(cv_id: CvIdOption = None) -> None:
 
 
 def _ask_consent(text: ConsentText) -> bool:
-    typer.echo(text.body)
-    if text.sent:
-        typer.echo("will be sent: " + "; ".join(text.sent))
-    if text.not_sent:
-        typer.echo("will not be sent: " + "; ".join(text.not_sent))
-    return typer.confirm(f"Allow {text.provider} to receive your redacted CV text?", default=False)
+    typer.echo(privacy_service.consent_prompt_text(text))
+    return typer.confirm(privacy_service.consent_question(text), default=False)
 
 
 @privacy_app.command("consent")

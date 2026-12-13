@@ -1,6 +1,7 @@
 """Fixtures for the UI page tests: an app on a throwaway data directory, a synthetic CV."""
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -29,3 +30,19 @@ def client(ui_settings: Settings) -> Iterator[TestClient]:
     app = create_app(UISettings(), app_settings=ui_settings)
     with TestClient(app, base_url=BASE) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def matched_client(ui_settings: Settings, cv_pdf: Path) -> Iterator[tuple[TestClient, Settings]]:
+    """A client on a store with a synthetic CV, two seeded postings and one finished match run."""
+    from match_seed import seed_jobs
+    from odyssean.services.cv import add_cv_file, show_profile
+    from odyssean.services.match import run_matching
+
+    add_cv_file(ui_settings, cv_pdf)
+    _, profile = show_profile(ui_settings)
+    seed_jobs(ui_settings, [s.skill for s in profile.skills[:3]], seen_at=datetime.now(UTC))
+    run_matching(ui_settings)
+    app = create_app(UISettings(), app_settings=ui_settings)
+    with TestClient(app, base_url=BASE) as test_client:
+        yield test_client, ui_settings

@@ -14,10 +14,11 @@ import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, func, select
+from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from odyssean.config.settings import Settings
 from odyssean.cv.parse import span_basis_text
@@ -29,7 +30,7 @@ from odyssean.explain.faithfulness import check_faithfulness
 from odyssean.explain.gaps import EvidenceGraph, Gap, analyse_gaps, job_requirements
 from odyssean.match.candidates import load_jobs
 from odyssean.match.filters import HardFilters
-from odyssean.match.results import ResultsStore, StoredMatch
+from odyssean.match.results import Mark, ResultsStore, StoredMatch
 from odyssean.match.run import MatchOutcome, MatchRequest, MatchServices, run_match
 from odyssean.privacy.gate import RedactionGate
 from odyssean.privacy.redaction import Redactor
@@ -40,8 +41,10 @@ from odyssean.services import cv as cv_service
 from odyssean.services.store import cv_engine, resolve_cv_id
 from odyssean.storage.cv_counters import bump_counter
 from odyssean.storage.engine import create_db_engine
+from odyssean.storage.tables import job as job_table
 
 CLAIMS_DROPPED: Final = "explanation_claims_dropped"
+STALE_CORPUS_DAYS: Final = 14  # no posting seen for this long: the stored jobs may be out of date
 
 
 @dataclass(frozen=True)
@@ -71,6 +74,15 @@ class MatchExplanation:
     explanation: Explanation
     gaps: list[Gap]
     dropped: int
+
+
+@dataclass(frozen=True)
+class CorpusStatus:
+    """How fresh the stored postings are; `stale` also covers an empty or missing jobs table."""
+
+    latest_seen: datetime | None
+    age_days: int | None
+    stale: bool
 
 
 @contextmanager
@@ -196,3 +208,39 @@ def explain_match(settings: Settings, job_id: str, cv_id: str | None = None) -> 
         )
         bump_counter(engine, CLAIMS_DROPPED, checked.dropped, _now())
     return MatchExplanation(posting, row, checked.explanation, checked.gaps, checked.dropped)
+
+
+def mark_job(settings: Settings, job_id: str, mark: Mark | None, cv_id: str | None = None) -> None:
+    """Dismiss or save a job from the latest run, or clear its mark (`mark=None`; FR-30).
+
+    Marks only filter the list; they never change a rank or a score (open question 6).
+    """
+    with cv_engine(settings) as engine:
+        resolved = resolve_cv_id(engine, cv_id)
+        store = ResultsStore(engine)
+        known = {r.job_id for r in store.list_results(resolved, include_dismissed=True)}
+        if job_id not in known:
+            raise ProfileNotFound(f"no such match: {job_id}")
+        if mark is None:
+            store.clear_mark(resolved, job_id)
+        elif mark == "dismissed":
+            store.dismiss(resolved, job_id, _now())
+        else:
+            store.save(resolved, job_id, _now())
+
+
+def corpus_status(settings: Settings, *, now: datetime | None = None) -> CorpusStatus:
+    """When a posting was last seen, and whether that is older than `STALE_CORPUS_DAYS`."""
+    current = now or _now()
+    try:
+        with _job_engine(settings) as jobs, jobs.connect() as conn:
+            latest: datetime | None = conn.execute(
+                select(func.max(job_table.c.last_seen_at))
+            ).scalar()
+    except (OperationalError, ProgrammingError):
+        return CorpusStatus(None, None, True)
+    if latest is None:
+        return CorpusStatus(None, None, True)
+    seen = latest if latest.tzinfo else latest.replace(tzinfo=UTC)
+    age = (current - seen).days
+    return CorpusStatus(seen, age, current - seen > timedelta(days=STALE_CORPUS_DAYS))

@@ -66,6 +66,20 @@ class PreviewResult:
     blocked_kinds: tuple[str, ...]
 
 
+def consent_prompt_text(text: ConsentText) -> str:
+    """The consent wording shown before a yes: the CLI prints it and the UI shows it verbatim."""
+    lines = [text.body]
+    if text.sent:
+        lines.append("will be sent: " + "; ".join(text.sent))
+    if text.not_sent:
+        lines.append("will not be sent: " + "; ".join(text.not_sent))
+    return "\n".join(lines)
+
+
+def consent_question(text: ConsentText) -> str:
+    return f"Allow {text.provider} to receive your redacted CV text?"
+
+
 def _flag_allows(settings: Settings, entry: ProviderEntry) -> bool:
     if entry.kind == "local":
         return settings.privacy.local_llm_declared
@@ -131,6 +145,34 @@ def _cloud_entry(provider: str) -> ProviderEntry:
     if entry.kind != "cloud":
         raise ConfigurationError(f"{provider} runs locally and needs no consent")
     return entry
+
+
+@dataclass(frozen=True)
+class ConsentReview:
+    """Everything a consent screen needs: the wording, the question and the current state."""
+
+    provider: str
+    prompt: str
+    question: str
+    version: str
+    flag_allows: bool
+    already_consented: bool
+
+
+def review_consent(settings: Settings, provider: str) -> ConsentReview:
+    """The consent wording for a cloud `provider`; raises `ConfigurationError` for others."""
+    entry = _cloud_entry(provider)
+    text = consent_text(provider)
+    with cv_engine(settings) as engine:
+        consented = ConsentStore(engine).has_consent(provider, text.version)
+    return ConsentReview(
+        provider=provider,
+        prompt=consent_prompt_text(text),
+        question=consent_question(text),
+        version=text.version,
+        flag_allows=_flag_allows(settings, entry),
+        already_consented=consented,
+    )
 
 
 def grant_consent(

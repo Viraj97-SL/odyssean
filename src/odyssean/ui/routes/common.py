@@ -22,6 +22,7 @@ from odyssean.domain.errors import (
 )
 from odyssean.privacy.consent import ConsentRefusedError
 from odyssean.privacy.gate import GateBlockedError
+from odyssean.storage.runs import RunAlreadyActiveError
 
 SEE_OTHER: Final = 303
 NOTICES: Final[dict[str, str]] = {
@@ -35,7 +36,7 @@ NOTICES: Final[dict[str, str]] = {
     "match_done": "Matching finished.",
     "marked_dismissed": "Job dismissed.",
     "marked_saved": "Job saved.",
-    "marked_cleared": "Mark removed.",
+    "marked_clear": "Mark removed.",
     "consent_recorded": "Consent recorded.",
     "consent_exists": "You had already consented to the current text.",
     "consent_revoked": "Consent revoked.",
@@ -50,6 +51,7 @@ _STATUS: Final[tuple[tuple[type[BaseException], int], ...]] = (
     (ConsentRefusedError, 403),
     (GateBlockedError, 403),
     (MatchRunAborted, 409),
+    (RunAlreadyActiveError, 409),
     (ConfigurationError, 400),
     (OdysseanError, 400),
 )

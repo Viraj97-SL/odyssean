@@ -46,6 +46,9 @@ COMMANDS: list[list[str]] = [
     ["privacy", "status"],
     ["privacy", "preview"],
     ["privacy", "models", "fetch"],
+    ["match", "dismiss"],
+    ["match", "save"],
+    ["match", "unmark"],
     ["ui"],
 ]
 

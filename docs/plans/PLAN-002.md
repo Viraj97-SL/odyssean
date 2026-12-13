@@ -217,7 +217,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C74 CSRF tokens for every state-changing route
 - [x] C75 Vendor htmx 2.0.11
 - [x] C76 UI pages A
-- [ ] C77 UI pages B
+- [x] C77 UI pages B
 - [ ] C78 UI page C
 - [ ] C79 Route-to-CLI parity test
 - [ ] C80 UI end-to-end with Playwright against localhost only

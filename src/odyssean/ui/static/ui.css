@@ -151,3 +151,12 @@ mark { background: #ffe58a; color: var(--ink); padding: 0 0.1rem; }
 @media (prefers-reduced-motion: no-preference) {
   button, .button, a { transition: background-color 120ms ease-out, border-color 120ms ease-out; }
 }
+
+.consent-text {
+  white-space: pre-wrap;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid var(--rule);
+  font: 0.95rem/1.5 var(--serif);
+}

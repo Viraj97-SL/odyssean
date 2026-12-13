@@ -12,6 +12,7 @@ from odyssean.cli.cv_errors import exit_on_domain_error
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.cli.match_render import render_explanation, render_listing, render_run
 from odyssean.config.settings import load_settings
+from odyssean.match.results import Mark
 from odyssean.match.run import RunAlreadyActiveError
 from odyssean.services import match as match_service
 
@@ -78,3 +79,33 @@ def match_explain(
     except OperationalError as exc:
         raise _jobs_db_hint(exc) from exc
     typer.echo(render_explanation(result))
+
+
+def _mark(job_id: str, mark: Mark | None, cv_id: str | None, done: str) -> None:
+    try:
+        with exit_on_domain_error():
+            match_service.mark_job(load_settings(), job_id, mark, cv_id)
+    except OperationalError as exc:
+        raise _jobs_db_hint(exc) from exc
+    typer.echo(done)
+
+
+JobIdArg = Annotated[str, typer.Argument(help="A job id from `match list`.")]
+
+
+@match_app.command("dismiss")
+def match_dismiss(job_id: JobIdArg, cv_id: CvIdOption = None) -> None:
+    """Hide a job from the default list (it stays in `match list --dismissed`)."""
+    _mark(job_id, "dismissed", cv_id, f"dismissed {job_id}.")
+
+
+@match_app.command("save")
+def match_save(job_id: JobIdArg, cv_id: CvIdOption = None) -> None:
+    """Keep a job in your saved list (`match list --saved`)."""
+    _mark(job_id, "saved", cv_id, f"saved {job_id}.")
+
+
+@match_app.command("unmark")
+def match_unmark(job_id: JobIdArg, cv_id: CvIdOption = None) -> None:
+    """Remove a dismiss or save mark."""
+    _mark(job_id, None, cv_id, f"mark removed from {job_id}.")
