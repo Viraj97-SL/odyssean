@@ -221,9 +221,9 @@ Roadmap mapping: T01-T09 = M0; T10-T58 = M2 and M3 (ingestion and enrichment); T
 - [x] T78 Dockerfile and weekly entry point, exit-code contract (item 80)
 - [x] T79 `perf` marker and NFR-1 measurement harness; 100k run recorded (item 81)
 - [x] T80 docs: README, runbooks, THREAT_MODEL statuses (item 82; ADR status check still open)
-- [ ] T81 Railway shadow deployment: pending: Westwatch deployment decision
-- [ ] T82 shadow period: pending: Westwatch deployment decision
-- [ ] T83 cutover: pending: Westwatch deployment decision
+- [ ] T81 Railway shadow deployment: pending: Westwatch deployment decision — superseded: maintainer chose direct replacement, no shadow (Westwatch merged into JobFinder; see docs/runbooks/weekly-run.md)
+- [ ] T82 shadow period: pending: Westwatch deployment decision — superseded: maintainer chose direct replacement, no shadow (Westwatch merged into JobFinder; see docs/runbooks/weekly-run.md)
+- [ ] T83 cutover: pending: Westwatch deployment decision — superseded: maintainer chose direct replacement, no shadow (Westwatch merged into JobFinder; see docs/runbooks/weekly-run.md)
 
 ## 5. Parallelism
 Tasks in one wave have all dependencies in earlier waves and are independent of each other (no shared files beyond additive registrations), so they can run in parallel (separate branches or agents). Merge conflicts are limited to `pyproject.toml`, the registry and the CLI app; land those in small PRs first.
