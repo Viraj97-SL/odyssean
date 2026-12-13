@@ -171,7 +171,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] A50 Plan builder
 - [x] A51 Review pack rendering
 - [x] A52 Approval
-- [ ] A53 apply open --fill orchestration
+- [x] A53 apply open --fill orchestration
 - [ ] A54 Tracking
 - [ ] A55 CLI apply group wiring and exit codes
 - [ ] A56 UI approval-queue page
