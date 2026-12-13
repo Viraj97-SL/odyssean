@@ -226,8 +226,8 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C83 EXP-011
 - [ ] C84 EXP-012
 - [ ] C85 EXP-003 consumer and EXP-004 slice
-- [ ] C86 CI extension
-- [ ] C87 Docs and gate
+- [~] C86 CI extension (code and tests done; first CI run and Docling size record pending, see docs/plans/notes/C86.md)
+- [ ] C87 Docs and gate (docs done; maintainer items pending, see docs/M5_GATE.md)
 - [x] C88 Performance budget markers
 - [x] C89 Consent text and provider catalogue
 
