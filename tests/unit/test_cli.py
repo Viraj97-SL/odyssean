@@ -46,6 +46,7 @@ COMMANDS: list[list[str]] = [
     ["privacy", "status"],
     ["privacy", "preview"],
     ["privacy", "models", "fetch"],
+    ["ui"],
 ]
 
 runner = CliRunner()

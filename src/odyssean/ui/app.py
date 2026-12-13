@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from odyssean.config.settings import CVSettings, UISettings
+from odyssean.config.settings import CVSettings, Settings, UISettings
 from odyssean.ui.csrf import CsrfSigner
 from odyssean.ui.security import HostGuard, SecurityHeaders, allowed_hosts, csrf_protect
 from odyssean.ui.uploads import UploadLimit, upload_router
@@ -25,10 +25,11 @@ def create_app(
     *,
     extra_hosts: Iterable[str] = (),
     cv_limits: CVSettings | None = None,
+    app_settings: Settings | None = None,
 ) -> FastAPI:
     """Build the app. Middleware order: security headers outermost, then the Host check, then
     the upload size limit (which must run before the CSRF dependency reads any form)."""
-    limits = cv_limits or CVSettings()
+    limits = cv_limits or (app_settings.cv if app_settings else CVSettings())
     app = FastAPI(
         title="Odyssean",
         docs_url=None,
@@ -44,6 +45,7 @@ def create_app(
     app.state.templates = templates
     app.state.hosts = hosts
     app.state.port = settings.port
+    app.state.app_settings = app_settings
 
     @app.get("/", response_class=HTMLResponse)
     def index(request: Request) -> HTMLResponse:
