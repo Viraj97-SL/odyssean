@@ -1,0 +1,102 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Søren Kjærgaard"
+    },
+    {
+      "type": "email",
+      "value": "soren.kjaergaard@example.com"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900577"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ15 8RD"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 86 97 08 D"
+    },
+    {
+      "type": "address",
+      "value": "9 Specimen Lane"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-soren-kjaergaard"
+    }
+  ],
+  "education": [
+    {
+      "degree": "PhD Computer Vision",
+      "end_year": 2015,
+      "institution": "Marchmont Institute",
+      "start_year": 2011
+    },
+    {
+      "degree": "MSc Applied Mathematics",
+      "end_year": 2011,
+      "institution": "Penrose Polytechnic",
+      "start_year": 2009
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "9 Specimen Lane",
+    "email": "soren.kjaergaard@example.com",
+    "linkedin": "https://www.linkedin.com/in/synthetic-soren-kjaergaard",
+    "name": "Søren Kjærgaard",
+    "phone": "07700 900577",
+    "postcode": "ZZ15 8RD"
+  },
+  "persona_id": "ho4-soren-kjaergaard",
+  "roles": [
+    {
+      "bullets": [
+        "Led a three-person team on few-shot image classification.",
+        "Wrote the evaluation protocol and the data cards the lab now uses.",
+        "Published two papers and released the code under an open licence."
+      ],
+      "employer": "Marchmont Vision Lab",
+      "end": null,
+      "start": "2021-05",
+      "title": "Senior Research Scientist"
+    },
+    {
+      "bullets": [
+        "Trained segmentation models with PyTorch on shared GPUs.",
+        "Supervised five master's projects.",
+        "Maintained the group's NumPy and pandas tooling."
+      ],
+      "employer": "Stonebridge University",
+      "end": "2021-04",
+      "start": "2018-01",
+      "title": "Research Associate"
+    },
+    {
+      "bullets": [
+        "Built product recognition models for shelf images.",
+        "Reported results to non-technical buyers every month."
+      ],
+      "employer": "Halvorsen Retail Group",
+      "end": "2017-12",
+      "start": "2015-09",
+      "title": "Data Scientist"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "NumPy",
+    "scikit-learn",
+    "pandas",
+    "SQL"
+  ],
+  "summary": "Research scientist in computer vision with a focus on small-data methods and careful evaluation.",
+  "synthetic": true,
+  "template": "graduate_education_first"
+}

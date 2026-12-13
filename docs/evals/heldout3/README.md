@@ -36,5 +36,6 @@ uv run odyssean metrics pii --golden docs/evals/heldout3
 python -m cvgen.heldout_set heldout3 [--check]     # with scripts on PYTHONPATH
 ```
 
-A later fix that raises these numbers re-baselines on purpose, and this split is then no longer
-independent. Field accuracy of a CV is capped at about 0.93 to 0.95 (street versus street and city).
+This split is now **seen**: round 3 fixed its causes (UK dates, headings, names) and its
+`baseline.json` files were re-baselined on purpose. The first-run figures (field accuracy 0.516,
+name recall 0.33) are in EXP-009. A later fix that raises these numbers re-baselines again. Field accuracy of a CV is capped at about 0.93 to 0.95 (street versus street and city).

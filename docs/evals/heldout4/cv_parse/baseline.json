@@ -1,0 +1,53 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "contractor_contracts": {
+      "field_accuracy": 0.4324,
+      "skills_f1": 1.0,
+      "roles_f1": 0.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.24,
+      "omission_rate": 0.3333
+    },
+    "designer_two_tone": {
+      "field_accuracy": 0.2162,
+      "skills_f1": 0.0,
+      "roles_f1": 0.0,
+      "education_f1": 0.0,
+      "hallucination_rate": 1.0,
+      "omission_rate": 1.0
+    },
+    "graduate_education_first": {
+      "field_accuracy": 0.6847,
+      "skills_f1": 1.0,
+      "roles_f1": 0.7742,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.1228
+    },
+    "moderncv_like": {
+      "field_accuracy": 0.2342,
+      "skills_f1": 0.75,
+      "roles_f1": 0.0,
+      "education_f1": 0.8571,
+      "hallucination_rate": 0.3684,
+      "omission_rate": 0.3684
+    },
+    "overall": {
+      "field_accuracy": 0.3856,
+      "skills_f1": 0.8276,
+      "roles_f1": 0.2,
+      "education_f1": 0.7692,
+      "hallucination_rate": 0.202,
+      "omission_rate": 0.4316
+    },
+    "us_resume": {
+      "field_accuracy": 0.3604,
+      "skills_f1": 1.0,
+      "roles_f1": 0.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.3333
+    }
+  }
+}

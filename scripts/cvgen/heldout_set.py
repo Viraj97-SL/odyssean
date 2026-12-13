@@ -189,6 +189,14 @@ def _title_suffix(b: _Builder, p: PersonaSpec) -> None:
     _experience(b, p, with_traps=True)
 
 
+def _name_label(b: _Builder, p: PersonaSpec) -> None:
+    b.plain("Name: ")
+    _name(b, p)
+    b.plain("\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
 PII_STYLE_BUILDERS: Final[dict[str, Callable[[_Builder, PersonaSpec], None]]] = {
     "title_first": _title_first,
     "banner_title": _banner,
@@ -205,6 +213,7 @@ PII_STYLE_BUILDERS: Final[dict[str, Callable[[_Builder, PersonaSpec], None]]] = 
     "surname_first": _surname_first,
     "pronoun_own_line": _pronoun_own_line,
     "title_suffix": _title_suffix,
+    "name_label": _name_label,
 }
 
 
@@ -244,10 +253,15 @@ def families() -> dict[str, Family]:
         )
     }
     try:
-        from cvgen import heldout2, heldout3  # written after the parser fixes (see EXP-009)
+        from cvgen import heldout2, heldout3, heldout4  # written after the fixes (see EXP-009)
     except ImportError:
         return found
-    return {**found, "heldout2": heldout2.FAMILY, "heldout3": heldout3.FAMILY}
+    return {
+        **found,
+        "heldout2": heldout2.FAMILY,
+        "heldout3": heldout3.FAMILY,
+        "heldout4": heldout4.FAMILY,
+    }
 
 
 def _sha256(path: Path) -> str:

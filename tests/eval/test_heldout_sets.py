@@ -79,3 +79,21 @@ def test_committed_baselines_hold(split: str) -> None:
             (root / stage / "baseline.json").read_text(encoding="utf-8")
         )
         assert report.check(committed) == [], (split, stage)
+
+
+@pytest.mark.parametrize("split", SPLITS)
+def test_generator_draws_its_own_glyphs(split: str) -> None:
+    """EXP-009 round 3: a font that lacks a glyph must not turn a layout into an artefact.
+
+    Held-out 3 first drew an arrow Helvetica does not have, so its dates read `fi` and no parser
+    could score the layout. Every PDF's own text layer must hold the persona's name, and no
+    replacement character.
+    """
+    for entry in _manifest(split)["cvs"]:
+        pdf_path = EVALS / split / "cv_parse" / entry["file"]
+        truth = json.loads(pdf_path.with_suffix(".truth.json").read_text(encoding="utf-8"))
+        with pdfplumber.open(pdf_path) as pdf:
+            raw = "\n".join(page.extract_text() or "" for page in pdf.pages)
+        text = " ".join(raw.split())
+        assert "�" not in text, entry["file"]
+        assert truth["identity"]["name"].casefold() in text.casefold(), entry["file"]

@@ -1,0 +1,216 @@
+{
+  "cvs": [
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-oluwaseun-adeyemi.us_resume.pdf",
+      "persona_id": "ho4-oluwaseun-adeyemi",
+      "sha256": "5824dc174e48eb4c9d03c549d6826b86fd06f6cf69bacb8ff3b78630f03f1cd2",
+      "template": "us_resume",
+      "truth": "cvs/ho4-oluwaseun-adeyemi.us_resume.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-oluwaseun-adeyemi.designer_two_tone.pdf",
+      "persona_id": "ho4-oluwaseun-adeyemi",
+      "sha256": "abf1b87260419344bd911cfc8a15599d42bae8a97309301e0193075d19605acb",
+      "template": "designer_two_tone",
+      "truth": "cvs/ho4-oluwaseun-adeyemi.designer_two_tone.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-oluwaseun-adeyemi.graduate_education_first.pdf",
+      "persona_id": "ho4-oluwaseun-adeyemi",
+      "sha256": "a5a2b9a2aae9606fcaa3c81a0d806f403eab2a30d124d4cf5c25bf08b1699314",
+      "template": "graduate_education_first",
+      "truth": "cvs/ho4-oluwaseun-adeyemi.graduate_education_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-oluwaseun-adeyemi.contractor_contracts.pdf",
+      "persona_id": "ho4-oluwaseun-adeyemi",
+      "sha256": "93a162137636f963b17bcd3607dfcc16229512c9bcfbb912fa2b1a7e54b0321a",
+      "template": "contractor_contracts",
+      "truth": "cvs/ho4-oluwaseun-adeyemi.contractor_contracts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-oluwaseun-adeyemi.moderncv_like.pdf",
+      "persona_id": "ho4-oluwaseun-adeyemi",
+      "sha256": "e956ce9ecd785c11c6b2d6629e4c1b6c5e979b884b6303c17b313fbb5e3ab172",
+      "template": "moderncv_like",
+      "truth": "cvs/ho4-oluwaseun-adeyemi.moderncv_like.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-priya-raghunathan-iyer.us_resume.pdf",
+      "persona_id": "ho4-priya-raghunathan-iyer",
+      "sha256": "06150fb42124a84143e14eaa23ca94b4b18d05ef17c769461785ac30932f25e4",
+      "template": "us_resume",
+      "truth": "cvs/ho4-priya-raghunathan-iyer.us_resume.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-priya-raghunathan-iyer.designer_two_tone.pdf",
+      "persona_id": "ho4-priya-raghunathan-iyer",
+      "sha256": "3992ee35d9eeb7f2d4e19179e2f9c30a3940cbbb463501c7490c8024e7d04388",
+      "template": "designer_two_tone",
+      "truth": "cvs/ho4-priya-raghunathan-iyer.designer_two_tone.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-priya-raghunathan-iyer.graduate_education_first.pdf",
+      "persona_id": "ho4-priya-raghunathan-iyer",
+      "sha256": "94dae681ff78981baa856d6dd76413f2f5b087ccb064fbd115ee85156bccb6e5",
+      "template": "graduate_education_first",
+      "truth": "cvs/ho4-priya-raghunathan-iyer.graduate_education_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-priya-raghunathan-iyer.contractor_contracts.pdf",
+      "persona_id": "ho4-priya-raghunathan-iyer",
+      "sha256": "ddbb5f02bbfd036bee8107b2b81f68660d6433a1a402086f163f67fd39f7e58f",
+      "template": "contractor_contracts",
+      "truth": "cvs/ho4-priya-raghunathan-iyer.contractor_contracts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-priya-raghunathan-iyer.moderncv_like.pdf",
+      "persona_id": "ho4-priya-raghunathan-iyer",
+      "sha256": "c4fff3488cf399913626145ce965c47d9b18676f0c1517d6d6b00186011a3122",
+      "template": "moderncv_like",
+      "truth": "cvs/ho4-priya-raghunathan-iyer.moderncv_like.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-soren-kjaergaard.us_resume.pdf",
+      "persona_id": "ho4-soren-kjaergaard",
+      "sha256": "e7a6001af28ddd2b7ff32c0178b4b38bbc89d47cd168b72ef179c90f0d7d39d7",
+      "template": "us_resume",
+      "truth": "cvs/ho4-soren-kjaergaard.us_resume.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-soren-kjaergaard.designer_two_tone.pdf",
+      "persona_id": "ho4-soren-kjaergaard",
+      "sha256": "13d2d0b09bcb08a1d35545a983f2827fa871d51fd275f9371a1e1d0f3e890ad9",
+      "template": "designer_two_tone",
+      "truth": "cvs/ho4-soren-kjaergaard.designer_two_tone.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-soren-kjaergaard.graduate_education_first.pdf",
+      "persona_id": "ho4-soren-kjaergaard",
+      "sha256": "7c61cce8cb705e35293e4802be7b1a209ed7019c1bde2335442e3bcfd541c906",
+      "template": "graduate_education_first",
+      "truth": "cvs/ho4-soren-kjaergaard.graduate_education_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-soren-kjaergaard.contractor_contracts.pdf",
+      "persona_id": "ho4-soren-kjaergaard",
+      "sha256": "c83cf710198a0a0abb80f198e4bf393fab13d5928bc097f3e4607a1802f180b4",
+      "template": "contractor_contracts",
+      "truth": "cvs/ho4-soren-kjaergaard.contractor_contracts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-soren-kjaergaard.moderncv_like.pdf",
+      "persona_id": "ho4-soren-kjaergaard",
+      "sha256": "ecf7a124d39a70bf7e32efaad3d406835f32fecb708bef990d9bd35e4d16f0cd",
+      "template": "moderncv_like",
+      "truth": "cvs/ho4-soren-kjaergaard.moderncv_like.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-siobhan-osullivan.us_resume.pdf",
+      "persona_id": "ho4-siobhan-osullivan",
+      "sha256": "401debdfa6bc3c7135429adf510d132ea90cb3f2078e038335a72f690cfa3093",
+      "template": "us_resume",
+      "truth": "cvs/ho4-siobhan-osullivan.us_resume.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-siobhan-osullivan.designer_two_tone.pdf",
+      "persona_id": "ho4-siobhan-osullivan",
+      "sha256": "61cb5648d0d521e35ca24a3b108603177f2274d7cedd81497bdde0d4e1d92d18",
+      "template": "designer_two_tone",
+      "truth": "cvs/ho4-siobhan-osullivan.designer_two_tone.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-siobhan-osullivan.graduate_education_first.pdf",
+      "persona_id": "ho4-siobhan-osullivan",
+      "sha256": "221cc762c374effa6cd3a9638b4061142b9359f8958e05387cb6dc25db68bd42",
+      "template": "graduate_education_first",
+      "truth": "cvs/ho4-siobhan-osullivan.graduate_education_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-siobhan-osullivan.contractor_contracts.pdf",
+      "persona_id": "ho4-siobhan-osullivan",
+      "sha256": "ef79fe7bd9ecf521fb7ed29bcc1c1c2f51834e3eb86f9eafb882cc297bff9b0a",
+      "template": "contractor_contracts",
+      "truth": "cvs/ho4-siobhan-osullivan.contractor_contracts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-siobhan-osullivan.moderncv_like.pdf",
+      "persona_id": "ho4-siobhan-osullivan",
+      "sha256": "13d1a4247ff340c847d8edbcdbbbcf371ea4f7987d7f8f3a5cc64fad47f8ccea",
+      "template": "moderncv_like",
+      "truth": "cvs/ho4-siobhan-osullivan.moderncv_like.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-wirastri.us_resume.pdf",
+      "persona_id": "ho4-wirastri",
+      "sha256": "fe51efb506184a09727e55862fcc77e246c5eaee213ff2841cac777c09e17f0c",
+      "template": "us_resume",
+      "truth": "cvs/ho4-wirastri.us_resume.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-wirastri.designer_two_tone.pdf",
+      "persona_id": "ho4-wirastri",
+      "sha256": "00d912e9f8cfab5c243422509c288625e0bda84035dc1cf9303fbb9f6370b601",
+      "template": "designer_two_tone",
+      "truth": "cvs/ho4-wirastri.designer_two_tone.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-wirastri.graduate_education_first.pdf",
+      "persona_id": "ho4-wirastri",
+      "sha256": "9dadd51e6818ddfadce04031531e19f0218b0ec9f0cf55280017358262febb29",
+      "template": "graduate_education_first",
+      "truth": "cvs/ho4-wirastri.graduate_education_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-wirastri.contractor_contracts.pdf",
+      "persona_id": "ho4-wirastri",
+      "sha256": "00bd39f5c278a3daf0874be3e3262b74df575eaecb4eda466d6179bda41d114d",
+      "template": "contractor_contracts",
+      "truth": "cvs/ho4-wirastri.contractor_contracts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho4-wirastri.moderncv_like.pdf",
+      "persona_id": "ho4-wirastri",
+      "sha256": "d2bb2a2c2fd0319488b7f09aaf520b4e171935f3b585792c74ec7ec031581ecf",
+      "template": "moderncv_like",
+      "truth": "cvs/ho4-wirastri.moderncv_like.truth.json"
+    }
+  ],
+  "label_quality": "synthetic_known",
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "split": "heldout4",
+  "stage": "cv_parse",
+  "templates": [
+    "us_resume",
+    "designer_two_tone",
+    "graduate_education_first",
+    "contractor_contracts",
+    "moderncv_like"
+  ]
+}
