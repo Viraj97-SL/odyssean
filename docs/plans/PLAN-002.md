@@ -228,7 +228,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C85 EXP-003 consumer and EXP-004 slice
 - [ ] C86 CI extension
 - [ ] C87 Docs and gate
-- [ ] C88 Performance budget markers
+- [x] C88 Performance budget markers
 - [x] C89 Consent text and provider catalogue
 
 ## 5. Parallelism
