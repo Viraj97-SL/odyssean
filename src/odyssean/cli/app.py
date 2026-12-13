@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import typer
 
-from odyssean.cli import cv, groups, pipeline, privacy, profile, snapshot, sources
+from odyssean.cli import cv, groups, match, pipeline, privacy, profile, snapshot, sources
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.cli.gating import FeatureGatedGroup
 from odyssean.config.settings import load_settings
@@ -44,4 +44,5 @@ app.add_typer(groups.reference_app, name="reference")
 app.add_typer(snapshot.config_app, name="config")
 app.add_typer(cv.cv_app, name="cv")
 app.add_typer(profile.profile_app, name="profile")
+app.add_typer(match.match_app, name="match")
 app.add_typer(privacy.privacy_app, name="privacy")

@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 import typer
 
-from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
 from odyssean.domain.errors import (
     ConfigurationError,
     CVParseError,
@@ -16,6 +16,8 @@ from odyssean.domain.errors import (
     ProfileEditConflict,
     ProfileNotFound,
 )
+from odyssean.privacy.consent import ConsentRefusedError
+from odyssean.privacy.gate import GateBlockedError
 
 _HANDLED = (
     CVValidationError,
@@ -29,9 +31,15 @@ _HANDLED = (
 
 @contextmanager
 def exit_on_domain_error() -> Iterator[None]:
-    """Report a handled domain error on stderr and exit 1; anything else propagates."""
+    """Report a handled domain error on stderr and exit; anything else propagates.
+
+    A policy refusal (consent missing or declined, redaction gate closed) exits 3; the rest exit 1.
+    """
     try:
         yield
+    except (ConsentRefusedError, GateBlockedError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_POLICY_REFUSAL) from exc
     except _HANDLED as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(EXIT_HARD_FAILURE) from exc
