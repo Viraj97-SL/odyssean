@@ -9,13 +9,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fake_embedder import FakeEmbedder
+from fake_embedder import FakeEmbedder, make_job
 
 from odyssean.config.settings import Settings
+from odyssean.match.embedder_adapters import EmbedderIdentity, SbertEmbedder, default_loader
 from odyssean.match.embedder_registry import build_embedder, embedder_spec, registered_embedders
-from odyssean.match.embedders import EmbeddingCache
+from odyssean.match.embedders import QUERY_TITLE_CHARS, EmbeddingCache
 from odyssean.match.stages import StageUnavailableError
-from odyssean.privacy.model_fetch import FetchEntry, FetchFile, fetch_model
+from odyssean.privacy.model_fetch import FetchEntry, FetchFile, fetch_model, installed_models
 
 WEIGHTS = b"synthetic weights"
 SBERT_ID = "sentence-transformers/all-MiniLM-L6-v2"
@@ -145,3 +146,65 @@ def test_real_sbert_model_embeds(tmp_path: Path) -> None:
         pytest.skip(str(exc))
     vector = embedder.embed(["machine learning engineer"])[0]
     assert len(vector) == embedder.dimension
+
+
+JOBBERT_ID = "TechWolf/JobBERT-v2"
+
+
+def test_both_registered_and_manifest_records_model_id(tmp_path: Path) -> None:
+    """AC-17: sbert and jobbert are registered; the pinned manifest records each model id."""
+    assert registered_embedders() == ("jobbert", "sbert")
+    settings = _settings(tmp_path)
+    _install(settings, SBERT_ID)
+    _install(settings, JOBBERT_ID)
+    assert {m.model_id for m in installed_models(settings)} == {SBERT_ID, JOBBERT_ID}
+    sbert = build_embedder("sbert", settings, loader=lambda path: _FakeModel(384))
+    jobbert = build_embedder("jobbert", settings, loader=lambda path: _FakeModel(768))
+    assert (sbert.model_id, jobbert.model_id) == (SBERT_ID, JOBBERT_ID)
+    assert (jobbert.dimension, jobbert.licence) == (768, "Apache-2.0")  # licence from manifest
+
+
+def test_jobbert_embeds_the_title_only_and_loads_no_remote_code(tmp_path: Path) -> None:
+    """The title-oriented recipe: the posting is its title; the CV side is a capped opening."""
+    settings = _settings(tmp_path)
+    _install(settings, JOBBERT_ID)
+    seen: dict[str, Any] = {}
+
+    def loader(path: str) -> _FakeModel:
+        seen["path"] = path
+        return _FakeModel(768)
+
+    jobbert = build_embedder("jobbert", settings, loader=loader)
+    posting = make_job("j1", "Senior ML Engineer", "A long description about pytorch " * 50)
+    assert jobbert.document_text(posting) == "Senior ML Engineer"
+    assert len(jobbert.query_text("word " * 500)) <= QUERY_TITLE_CHARS
+    sbert_text = SbertEmbedder(
+        EmbedderIdentity(SBERT_ID, "r", 384, "Apache-2.0"), "p", lambda p: _FakeModel(384)
+    ).document_text(posting)
+    assert "pytorch" in sbert_text
+
+
+def test_default_loader_never_asks_for_remote_code(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, Any] = {}
+
+    class _Module:
+        @staticmethod
+        def SentenceTransformer(path: str, **kwargs: Any) -> str:  # noqa: N802
+            captured.update(kwargs)
+            return "model"
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", _Module)
+    assert default_loader("somewhere") == "model"
+    assert captured["trust_remote_code"] is False
+    assert captured["local_files_only"] is True
+
+
+@pytest.mark.slow
+def test_real_jobbert_model_embeds() -> None:
+    """Needs the `ml` extra and an installed, pinned model; skipped otherwise."""
+    pytest.importorskip("sentence_transformers")
+    try:
+        embedder = build_embedder("jobbert", Settings(_env_file=None))
+    except StageUnavailableError as exc:
+        pytest.skip(str(exc))
+    assert len(embedder.embed(["machine learning engineer"])[0]) == embedder.dimension

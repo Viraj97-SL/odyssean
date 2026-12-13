@@ -189,7 +189,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C46 ScoringView builder from a profile
 - [x] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
 - [x] C48 Embedder protocol, registry, SBERT adapter (real-model run pending: needs ml extra and a pinned manifest entry)
-- [ ] C49 JobBERT-v2 adapter
+- [x] C49 JobBERT-v2 adapter (real-model run pending: needs ml extra and a pinned manifest entry)
 - [ ] C50 VectorIndex protocol with in-process exact cosine search
 - [ ] C51 Hybrid retrieval
 - [ ] C52 Reranker protocol and bge-reranker-v2-m3 adapter
