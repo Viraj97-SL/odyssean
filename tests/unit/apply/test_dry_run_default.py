@@ -12,6 +12,7 @@ from odyssean.apply.audit import AuditLog
 from odyssean.apply.flow.machine import State
 from odyssean.apply.models import FormField, FormSchema
 from odyssean.apply.plan import PlanRequest, plan_application
+from odyssean.apply.plan_store import load_plan
 from odyssean.apply.preconditions import PostingPage
 from odyssean.apply.settings import ApplySettings
 from odyssean.apply.store.migrate import open_apply_store
@@ -238,3 +239,10 @@ async def test_mostly_unmapped_required_fields_make_the_form_unsupported(engine:
     result = await plan_application(_request(engine, schema))
     assert result.plan is None
     assert [b.code for b in result.blockers] == ["unsupported_form"]
+
+
+async def test_plan_is_persisted_for_approval(engine: Engine) -> None:
+    """A52: the plan built by `apply plan` is stored, so approve and open can load it."""
+    result = await plan_application(_request(engine, _schema()))
+    assert result.plan is not None
+    assert load_plan(engine, "app-1") == result.plan

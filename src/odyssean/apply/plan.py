@@ -29,6 +29,7 @@ from odyssean.apply.mapping.rules import FILE_COVER_LETTER, FILE_CV, MappedField
 from odyssean.apply.mapping.schema_map import map_schema
 from odyssean.apply.mapping.sensitive import plan_sensitive_field
 from odyssean.apply.models import ApplicationPlan, FieldPlan, FormField, FormSchema
+from odyssean.apply.plan_store import save_plan
 from odyssean.apply.preconditions import (
     Blocker,
     PostingFetcher,
@@ -259,6 +260,7 @@ async def plan_application(request: PlanRequest) -> PlanResult:
         fields=plans,
         state="awaiting_approval",
     )
+    save_plan(request.engine, plan)
     labels = {f.field_id: f.label for f in schema.fields}
     excerpts = {s.snippet_id: s.text for s in context.snippets}
     return PlanResult(
