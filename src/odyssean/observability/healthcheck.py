@@ -14,7 +14,7 @@ import httpx
 
 logger = logging.getLogger("odyssean.observability")
 
-PING_TIMEOUT_SECONDS: Final = 10.0
+PING_TIMEOUT_SECONDS: Final = 5.0  # short: a ping blocks the caller while it waits
 _SCHEMES: Final = ("http://", "https://")
 
 
@@ -33,6 +33,11 @@ class HealthcheckPinger:
         if not url.strip().lower().startswith(_SCHEMES):
             logger.warning("ODYSSEAN_HEALTHCHECK_URL is not an http(s) URL; pings are off")
             return None
+        try:
+            httpx.URL(url.strip())
+        except httpx.InvalidURL:
+            logger.warning("ODYSSEAN_HEALTHCHECK_URL is not a valid URL; pings are off")
+            return None
         return cls(url.strip())
 
     def start(self, run_id: str) -> None:
@@ -49,7 +54,7 @@ class HealthcheckPinger:
             with httpx.Client(timeout=PING_TIMEOUT_SECONDS, transport=self._transport) as client:
                 response = client.post(f"{self._url}{suffix}", content=body.encode())
                 response.raise_for_status()
-        except httpx.HTTPError as exc:
+        except Exception as exc:  # noqa: BLE001 - httpx.InvalidURL, ssl and OS errors included
             logger.warning(
                 "healthcheck ping failed",
                 extra={"ping": suffix.lstrip("/") or "success", "error_type": type(exc).__name__},

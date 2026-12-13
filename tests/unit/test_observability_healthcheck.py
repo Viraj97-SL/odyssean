@@ -69,3 +69,15 @@ def test_a_non_http_url_is_refused_without_echoing_it(caplog: pytest.LogCaptureF
 
 def test_a_valid_url_makes_a_pinger() -> None:
     assert HealthcheckPinger.from_url(f"  {URL}/ ") is not None
+
+
+def test_an_invalid_url_error_never_escapes_a_ping(caplog: pytest.LogCaptureFixture) -> None:
+    """Review 5: only httpx.HTTPError used to be caught; InvalidURL and friends failed the run."""
+
+    def invalid(request: httpx.Request) -> httpx.Response:
+        raise httpx.InvalidURL("bad url /ping/secret-id")
+
+    with caplog.at_level(logging.WARNING, logger="odyssean.observability"):
+        _pinger(httpx.MockTransport(invalid)).fail("r1", "failed")
+    assert caplog.records[0].error_type == "InvalidURL"  # type: ignore[attr-defined]
+    assert "secret-id" not in caplog.text
