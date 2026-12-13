@@ -172,7 +172,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] A51 Review pack rendering
 - [x] A52 Approval
 - [x] A53 apply open --fill orchestration
-- [ ] A54 Tracking
+- [x] A54 Tracking
 - [ ] A55 CLI apply group wiring and exit codes
 - [ ] A56 UI approval-queue page
 - [ ] A57 metrics apply-map
