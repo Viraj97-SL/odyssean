@@ -23,9 +23,10 @@ from typing import Any, Final
 from sqlalchemy import Engine
 
 from odyssean.apply.adapters.base import AtsAdapter
-from odyssean.apply.allowlist import Allowlist
+from odyssean.apply.allowlist import Allowlist, host_of
 from odyssean.apply.approval import verify_approval
 from odyssean.apply.audit import AuditLog
+from odyssean.apply.browser_guard import NavigationEscape, NavigationWatch, install_navigation_guard
 from odyssean.apply.fill.base import FillOutcome
 from odyssean.apply.fill.botwall import (
     AutomationHalted,
@@ -46,11 +47,12 @@ from odyssean.apply.fill.upload import (
     register_file_names_script,
 )
 from odyssean.apply.flow.handwritten import HandWrittenFlow
-from odyssean.apply.flow.machine import State
+from odyssean.apply.flow.machine import TERMINAL_STATES, State
 from odyssean.apply.guard import Action, ActionGuard
 from odyssean.apply.launch import LaunchSpec, build_launch_spec
 from odyssean.apply.mapping.rules import FILE_COVER_LETTER, FILE_CV
 from odyssean.apply.models import ApplicationPlan, FieldPlan
+from odyssean.apply.navigation import NavigationGuard, NavigationVerdict
 from odyssean.apply.schema.dom_snapshot import (
     DomSnapshot,
     SnapshotField,
@@ -73,6 +75,7 @@ class BrowserSession:
 
     page: Any
     close: Callable[[], None]
+    context: Any = None  # the Playwright context; the navigation guard is installed on it
 
 
 BrowserOpener = Callable[[LaunchSpec], BrowserSession]
@@ -111,6 +114,7 @@ class OpenResult:
     already_filled: frozenset[str] = frozenset()
     outcomes: tuple[FillOutcome, ...] = ()
     fallback: ManualFallback | None = None
+    violations: tuple[NavigationVerdict, ...] = ()  # off-allowlist navigations that were blocked
 
 
 @dataclass
@@ -156,18 +160,55 @@ def _guard(request: OpenRequest) -> ActionGuard:
     return guard
 
 
-def _navigate(page: Any, guard: ActionGuard, url: str) -> int | None:
+def _watched(
+    request: OpenRequest, session: BrowserSession
+) -> tuple[BrowserSession, NavigationWatch]:
+    """Install the navigation guard on the session's context (FR-1, T-44); closing removes it."""
+    context = session.context if session.context is not None else session.page.context
+    watch = install_navigation_guard(context, NavigationGuard(request.allowlist))
+
+    def close() -> None:
+        watch.uninstall()
+        session.close()
+
+    return BrowserSession(session.page, close, context), watch
+
+
+def _navigate(page: Any, guard: ActionGuard, url: str, watch: NavigationWatch) -> int | None:
     guard.authorize(Action("navigate", url=url))
-    response = page.goto(url)
+    try:
+        response = page.goto(url)
+    except Exception:
+        watch.raise_if_violated()  # an aborted off-list hop surfaces as a failed load
+        raise
+    watch.raise_if_violated()
     return None if response is None else int(response.status)
+
+
+def _stop_escape(
+    request: OpenRequest, flow: HandWrittenFlow, session: BrowserSession, watch: NavigationWatch
+) -> OpenResult:
+    """The page tried to leave the allowlist: record it, stop, leave the browser to the user."""
+    app = request.application_id
+    for verdict in watch.violations:
+        host = host_of(verdict.url) or "unparseable"
+        meta = {"flag": "navigation_blocked", "kind": verdict.kind, "host": host}
+        request.audit.append(app, "flag", meta=meta)
+    state = flow.state_of(app)
+    if state not in TERMINAL_STATES:
+        state = flow.stop(app, State.FAILED, "left_allowlist")
+    return OpenResult(state, session, violations=watch.violations)
 
 
 def _reopen(request: OpenRequest, flow: HandWrittenFlow, plan: ApplicationPlan) -> OpenResult:
     """Crash recovery: land at awaiting user, show the page again, type nothing."""
     spec = _spec(request, plan)
     info = flow.resume(request.application_id)
-    session = request.opener(spec)
-    _navigate(session.page, _guard(request), str(plan.apply_url))
+    session, watch = _watched(request, request.opener(spec))
+    try:
+        _navigate(session.page, _guard(request), str(plan.apply_url), watch)
+    except NavigationEscape:
+        return _stop_escape(request, flow, session, watch)
     request.audit.append(request.application_id, "browser_opened", meta={"resumed": True})
     return OpenResult(info.state, session, resumed=True, already_filled=info.already_filled)
 
@@ -176,19 +217,21 @@ def _open_fresh(request: OpenRequest, flow: HandWrittenFlow, plan: ApplicationPl
     app = request.application_id
     spec = _spec(request, plan)
     flow.open_browser(app)
-    session = _launch(request, flow, spec)
+    session, watch = _watched(request, _launch(request, flow, spec))
     guard = _guard(request)
     monitor = BotWallMonitor(request.adapter.captcha_indicators)
     try:
-        stopped = _inspect(request, flow, plan, session, guard, monitor)
+        stopped = _inspect(request, flow, plan, session, guard, monitor, watch)
         if stopped is not None:
             return stopped
-        return _fill(request, flow, plan, session, guard, monitor)
+        return _fill(request, flow, plan, session, guard, monitor, watch)
     except AutomationHalted:
         wall = monitor.wall
         if wall is not None and flow.state_of(app) is not State.BLOCKED_CAPTCHA:
             stop_for_bot_wall(flow, app, wall)
         return OpenResult(flow.state_of(app), session)
+    except NavigationEscape:
+        return _stop_escape(request, flow, session, watch)
 
 
 def _read_page(page: Any, guard: ActionGuard) -> tuple[str, str]:
@@ -203,10 +246,11 @@ def _inspect(
     session: BrowserSession,
     guard: ActionGuard,
     monitor: BotWallMonitor,
+    watch: NavigationWatch,
 ) -> OpenResult | None:
     """Load the page and decide whether filling may start; a stop result ends the flow."""
     app, page, url = request.application_id, session.page, str(plan.apply_url)
-    status = _navigate(page, guard, url)
+    status = _navigate(page, guard, url, watch)
     if not request.allowlist.permits(str(page.url)):
         flow.stop(app, State.FAILED, "left_allowlist")
         return OpenResult(State.FAILED, session)
@@ -228,6 +272,7 @@ def _fill(
     session: BrowserSession,
     guard: ActionGuard,
     monitor: BotWallMonitor,
+    watch: NavigationWatch,
 ) -> OpenResult:
     app, page = request.application_id, session.page
     before = take_snapshot(page, guard)
@@ -239,10 +284,11 @@ def _fill(
         flow=flow,
         audit=request.audit,
         application_id=app,
-        pace=request.pace,
+        pace=lambda: _pace(request, watch),
     )
     items = _items(plan, before, request)
     outcomes = _run_fillers(engine, items, before, request)
+    watch.raise_if_violated()
     wall = monitor.scan_page(page, guard, status=None)
     if wall is not None:
         return OpenResult(stop_for_bot_wall(flow, app, wall), session, outcomes=tuple(outcomes))
@@ -252,6 +298,12 @@ def _fill(
         fallback = stop_unsupported(flow, app, verdict, apply_url=url, monitor=monitor)
         return OpenResult(fallback.state, session, outcomes=tuple(outcomes), fallback=fallback)
     return OpenResult(flow.finish_fill(app), session, outcomes=tuple(outcomes))
+
+
+def _pace(request: OpenRequest, watch: NavigationWatch) -> None:
+    """Before every write: the caller's pacing, then stop at once if a page left the allowlist."""
+    request.pace()
+    watch.raise_if_violated()
 
 
 def _run_fillers(

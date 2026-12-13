@@ -122,7 +122,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] A01 Add the apply extra
 - [ ] A02 Settings apply.*
 - [ ] A03 Host allowlist module
-- [ ] A04 Navigation guard on every navigation, redirect, frame, popup and new tab through a
+- [x] A04 Navigation guard on every navigation, redirect, frame, popup and new tab through a
 - [ ] A05 CI denylist
 - [ ] A06 Launch policy
 - [ ] A07 Throwaway browser profile lifecycle
