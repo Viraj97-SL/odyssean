@@ -226,10 +226,16 @@ def _institution_degree(header: str) -> tuple[str | None, str | None] | None:
 _MAX_WRAP_WORDS: Final = 3  # a wrapped institution leaves at most this many words on line two
 
 
-def _education_item(line: _Line, norm: NormalisedText, warnings: list[str]) -> Education | None:
+_UNREADABLE: Final = "an education line could not be understood"
+
+
+def _education_item(
+    line: _Line, norm: NormalisedText, warnings: list[str], *, quiet: bool = False
+) -> Education | None:
     pair = _institution_degree(line.text)
     if pair is None or pair[0] is None:
-        warnings.append("an education line could not be understood")
+        if not quiet:
+            warnings.append(_UNREADABLE)
         return None
     return Education(
         institution=pair[0],
@@ -239,28 +245,75 @@ def _education_item(line: _Line, norm: NormalisedText, warnings: list[str]) -> E
     )
 
 
+def _joins_head(head: _Line | None, line: _Line) -> _Line | None:
+    """The degree line `head` and the line after it as one header, when that line names an
+    institution (`BEng Software Engineering,` then `Ashgrove College of Technology`)."""
+    if head is None or _BULLET.match(line.text) or not _INSTITUTION.search(line.text):
+        return None
+    return _Line(f"{head.text.rstrip(' ,')}, {line.text}", head.start, line.end)
+
+
+def _completes_institution(items: list[Education], previous: int, rest: str) -> bool:
+    """True when `rest` is the end of an institution name that wrapped (`Marchmont` then
+    `University`): the entry so far has no institution word and this line is only one."""
+    return (
+        _INSTITUTION.search(rest) is not None
+        and _DEGREE.search(rest) is None
+        and _INSTITUTION.search(items[previous].institution) is None
+    )
+
+
+@dataclass
+class _EducationState:
+    """What the education reader carries from one line to the next."""
+
+    items: list[Education] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    previous: tuple[int, _Line] | None = None  # (index in items, header line) awaiting a date
+    head: _Line | None = None  # a degree line whose institution is on the next line
+
+
+def _start_entry(state: _EducationState, line: _Line, rest: str, dates: DateRange | None,
+                 norm: NormalisedText) -> None:  # fmt: skip
+    """Begin an entry from a header line; a degree-only line waits for its institution."""
+    item = _education_item(_Line(rest, line.start, line.end), norm, state.warnings, quiet=True)
+    if item is None:
+        waits = _DEGREE.search(rest) and not _INSTITUTION.search(rest)
+        state.head = _Line(rest, line.start, line.end) if waits else None
+        if not waits:
+            state.warnings.append(_UNREADABLE)
+        return
+    state.items.append(_with_years(item, dates, norm, None) if dates else item)
+    state.previous = (len(state.items) - 1, line) if dates is None else None
+
+
 def extract_education(text: str, norm: NormalisedText, section: Section) -> Extraction[Education]:
     """Education entries: institution, degree and years, each with header and date spans."""
-    items: list[Education] = []
-    warnings: list[str] = []
-    previous: tuple[int, _Line] | None = None  # (index in items, header line) awaiting a date
-    for line in _lines(text, section):
+    state = _EducationState()
+    for raw in _lines(text, section):
+        joined = _joins_head(state.head, raw)
+        if state.head is not None and joined is None:
+            state.warnings.append(_UNREADABLE)
+        line, state.head = joined or raw, None
         dates, rest = _split_dated(line)
-        if dates is not None and not rest and previous is not None:
-            index, _ = previous
-            items[index] = _with_years(items[index], dates, norm, line)
-            previous = None
-            continue
-        if not (_INSTITUTION.search(rest) or _DEGREE.search(rest)):
-            if previous is not None and _is_wrap_tail(line):
-                previous = _rejoin(items, previous, line, norm, warnings)
-            continue
-        item = _education_item(_Line(rest, line.start, line.end), norm, warnings)
-        if item is None:
-            continue
-        items.append(_with_years(item, dates, norm, None) if dates else item)
-        previous = (len(items) - 1, line) if dates is None else None
-    return Extraction(items, warnings)
+        if dates is not None and not rest and state.previous is not None:
+            index = state.previous[0]
+            state.items[index] = _with_years(state.items[index], dates, norm, line)
+            state.previous = None
+        elif (
+            state.previous is not None
+            and _is_wrap_tail(line)
+            and (
+                not (_INSTITUTION.search(rest) or _DEGREE.search(rest))
+                or _completes_institution(state.items, state.previous[0], rest)
+            )
+        ):
+            state.previous = _rejoin(state.items, state.previous, line, norm, state.warnings)
+        elif _INSTITUTION.search(rest) or _DEGREE.search(rest):
+            _start_entry(state, line, rest, dates, norm)
+    if state.head is not None:
+        state.warnings.append(_UNREADABLE)
+    return Extraction(state.items, state.warnings)
 
 
 def _is_wrap_tail(line: _Line) -> bool:

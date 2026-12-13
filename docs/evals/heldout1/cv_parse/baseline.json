@@ -1,0 +1,85 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "banner_title": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "date_formats": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "footer_contact": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "mixed_fonts": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "overall": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "right_sidebar": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "skills_grid": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "three_column": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "title_first": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "two_page_columns": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    }
+  }
+}

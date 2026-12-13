@@ -11,6 +11,7 @@ extra; `layout_from_words` is pure so it can be tested without a PDF.
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -28,6 +29,7 @@ MIN_CHARS_PER_PAGE: Final = 40  # below this a page is treated as having no text
 GUTTER_MIN_PT: Final = 10.0
 GUTTER_MAX_CROSSING: Final = 0.03  # share of words that may straddle a gutter (a banner line)
 MIN_SIDE_SHARE: Final = 0.15  # each side of a gutter must hold this share of the words
+MIN_COLUMN_SHARE: Final = 0.10  # with three or more columns, each must hold this share
 SIDEBAR_MAX_WIDTH_SHARE: Final = 0.4  # a side narrower than this share of the text is a sidebar
 
 
@@ -83,48 +85,77 @@ def _coverage(words: Sequence[Word], low: int, high: int) -> list[int]:
     return counts
 
 
-def _find_gutter(counts: list[int], limit: float) -> tuple[int, int] | None:
-    """The widest run of at least GUTTER_MIN_PT bins crossed by at most `limit` words, away from
-    the edges of the text; (first bin, last bin) or None."""
-    best: tuple[int, int] | None = None
+def _gutter_runs(counts: list[int], limit: float) -> list[tuple[int, int]]:
+    """Every run of at least GUTTER_MIN_PT bins crossed by at most `limit` words, away from the
+    edges of the text, as (first bin, last bin), left to right."""
+    runs: list[tuple[int, int]] = []
     start: int | None = None
     for index, value in enumerate([*counts, limit + 1]):
         if value <= limit and start is None:
             start = index
         elif value > limit and start is not None:
-            run = (start, index - 1)
-            wide = run[1] - run[0] + 1 >= GUTTER_MIN_PT
-            inside = run[0] > 0 and run[1] < len(counts) - 1
-            if wide and inside and (best is None or run[1] - run[0] > best[1] - best[0]):
-                best = run
+            wide = index - start >= GUTTER_MIN_PT
+            if wide and start > 0 and index - 1 < len(counts) - 1:
+                runs.append((start, index - 1))
             start = None
-    return best
+    return runs
 
 
-def find_gutter_split(words: Sequence[Word]) -> tuple[LayoutKind, float] | None:
-    """`(kind, split_x)` when the words of one page split around a gutter, else None.
+def _column_shares(words: Sequence[Word], splits: Sequence[float]) -> list[float]:
+    """The share of the words in each column; a word belongs to the column it starts in."""
+    counts = [0] * (len(splits) + 1)
+    for word in words:
+        counts[sum(1 for split in splits if word.x0 >= split)] += 1
+    return [count / len(words) for count in counts]
 
-    `kind` is `two_column` or `sidebar`; `split_x` is where the gutter ends, so the right column
-    starts there. A line of the left column that runs a little into the gutter stays whole."""
+
+def _drop_thin_columns(words: Sequence[Word], splits: list[float]) -> list[float]:
+    """Remove gutters until every column holds enough words: 15 percent with two columns, 10
+    with more. A thin column (dates at the right edge, a short footer) is not a column."""
+    while splits:
+        shares = _column_shares(words, splits)
+        floor = MIN_SIDE_SHARE if len(shares) == 2 else MIN_COLUMN_SHARE
+        thinnest = min(range(len(shares)), key=lambda i: shares[i])
+        if shares[thinnest] >= floor:
+            return splits
+        # merge the thinnest column into the larger neighbour, across the gutter between them
+        left = shares[thinnest - 1] if thinnest > 0 else -1.0
+        right = shares[thinnest + 1] if thinnest < len(splits) else -1.0
+        gutter = thinnest - 1 if left >= right else thinnest
+        splits = [x for i, x in enumerate(splits) if i != gutter]
+    return splits
+
+
+def find_columns(words: Sequence[Word]) -> tuple[LayoutKind, list[float]] | None:
+    """`(kind, splits)` when the words of one page fall into columns around gutters, else None.
+
+    `splits` are the x coordinates where each column after the first starts (the end of its
+    gutter, so a line of the column to the left that runs a little into the gutter stays whole).
+    `kind` is `sidebar` when the page has two columns and the narrower holds under 40 percent
+    of the text, else `two_column` (also used for three or more columns)."""
     if len(words) < 2:
         return None
     low = int(min(w.x0 for w in words))
     high = int(max(w.x1 for w in words))
-    gutter = _find_gutter(_coverage(words, low, high), GUTTER_MAX_CROSSING * len(words))
-    if gutter is None:
+    runs = _gutter_runs(_coverage(words, low, high), GUTTER_MAX_CROSSING * len(words))
+    splits = _drop_thin_columns(words, [float(low + run[1] + 1) for run in runs])
+    if not splits:
         return None
-    split = low + (gutter[0] + gutter[1]) / 2
-    left = [w for w in words if w.x1 <= split]
-    right = [w for w in words if w.x0 >= split]
-    if min(len(left), len(right)) < MIN_SIDE_SHARE * len(words):
-        return None
-    narrow = min(split - low, high - split) / (high - low)
-    return ("sidebar" if narrow < SIDEBAR_MAX_WIDTH_SHARE else "two_column"), low + gutter[1] + 1
+    if len(splits) > 1:
+        return "two_column", splits
+    narrow = min(splits[0] - low, high - splits[0]) / (high - low)
+    return ("sidebar" if narrow < SIDEBAR_MAX_WIDTH_SHARE else "two_column"), splits
+
+
+def find_gutter_split(words: Sequence[Word]) -> tuple[LayoutKind, float] | None:
+    """`(kind, split_x)` for the first gutter of the page (see `find_columns`), else None."""
+    found = find_columns(words)
+    return (found[0], found[1][0]) if found else None
 
 
 def page_gutter(words: Sequence[Word]) -> LayoutKind | None:
     """`two_column` or `sidebar` when the words of one page split around a gutter, else None."""
-    found = find_gutter_split(words)
+    found = find_columns(words)
     return found[0] if found else None
 
 
@@ -185,38 +216,35 @@ _BANNER_MIN_RATIO: Final = 1.4  # a banner line is set at least this much larger
 _TextLine = tuple[float, str]  # (font size of the line, text)
 
 
-def banner_first(
-    left: Sequence[_TextLine], right: Sequence[_TextLine], body_size: float
-) -> list[str]:
+def banner_first(columns: Sequence[Sequence[_TextLine]], body_size: float) -> list[str]:
     """Column lines in reading order, a large heading line (the name) first.
 
     A sidebar CV puts the name at the top of the main column but the contact details in the
     sidebar; reading the sidebar first would leave the name after them. The first line of a
-    column, when set well above the body size, is read before both columns."""
+    column, when set well above the body size, is read before all columns."""
     banners = [
-        column[0]
-        for column in (left, right)
-        if column and column[0][0] >= _BANNER_MIN_RATIO * body_size
+        column[0] for column in columns if column and column[0][0] >= _BANNER_MIN_RATIO * body_size
     ]
     top = max(banners, key=lambda line: line[0], default=None)
-    rest = [line for line in [*left, *right] if line is not top]
+    rest = [line for column in columns for line in column if line is not top]
     return [line[1] for line in ([top] if top else []) + rest]
 
 
-def _side_lines(page: Any, split: float, *, left: bool) -> list[_TextLine]:
-    side = page.filter(lambda obj: obj.get("object_type") != "char" or (obj["x0"] < split) == left)
+def _column_lines(page: Any, low: float, high: float) -> list[_TextLine]:
+    """The lines of the chars that start in [low, high), each with its largest font size."""
+    side = page.filter(lambda obj: obj.get("object_type") != "char" or low <= obj["x0"] < high)
     return [
         (max(c["size"] for c in line["chars"]), line["text"]) for line in side.extract_text_lines()
     ]
 
 
-def _column_text(page: Any, split: float) -> str:
+def _column_text(page: Any, splits: Sequence[float]) -> str:
     """The columns of a page one after the other, each read top to bottom, name line first."""
     sizes = sorted(c["size"] for c in page.chars)
     body = sizes[len(sizes) // 2] if sizes else 0.0
-    left = _side_lines(page, split, left=True)
-    right = _side_lines(page, split, left=False)
-    return "\n".join(banner_first(left, right, body))
+    edges = [float("-inf"), *splits, float("inf")]
+    columns = [_column_lines(page, lo, hi) for lo, hi in itertools.pairwise(edges)]
+    return "\n".join(banner_first(columns, body))
 
 
 def _table_text(page: Any, tables: list[Any]) -> str:
@@ -249,7 +277,7 @@ def _page_text(page: Any, words: list[Word]) -> str:
     tables = page.find_tables()
     if tables:
         return _table_text(page, tables)
-    found = find_gutter_split(words)
+    found = find_columns(words)
     if found is not None:
         return _column_text(page, found[1])
     return str(page.extract_text() or "")

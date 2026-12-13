@@ -1,0 +1,97 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Calla Brightwater"
+    },
+    {
+      "type": "email",
+      "value": "calla.brightwater@example.com"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900314"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ14 5QR"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 61 72 83 B"
+    },
+    {
+      "type": "address",
+      "value": "23 Placeholder Close"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-calla-brightwater"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Mathematics",
+      "end_year": 2017,
+      "institution": "Marchmont University",
+      "start_year": 2013
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "23 Placeholder Close",
+    "email": "calla.brightwater@example.com",
+    "linkedin": "https://www.linkedin.com/in/synthetic-calla-brightwater",
+    "name": "Calla Brightwater",
+    "phone": "07700 900314",
+    "postcode": "ZZ14 5QR"
+  },
+  "persona_id": "ho-calla-brightwater",
+  "roles": [
+    {
+      "bullets": [
+        "Shipped a ranking service that serves two million requests a day.",
+        "Moved model training onto containers, halving the time to retrain.",
+        "Mentored two graduates through their first production releases."
+      ],
+      "employer": "Harrowgate Analytics",
+      "end": null,
+      "start": "2022-05",
+      "title": "Machine Learning Engineer"
+    },
+    {
+      "bullets": [
+        "Built demand forecasts for warehouse picking and tracked them in MLflow.",
+        "Cleaned sensor logs with pandas and wrote the SQL behind weekly reviews.",
+        "Presented findings to operations leads every month."
+      ],
+      "employer": "Tidewater Robotics",
+      "end": "2022-04",
+      "start": "2019-03",
+      "title": "Data Scientist"
+    },
+    {
+      "bullets": [
+        "Reported on subscription churn and automated the monthly figures.",
+        "Introduced version control for the analytics team's scripts.",
+        "Supported the migration of reports to a shared warehouse."
+      ],
+      "employer": "Quillon Press",
+      "end": "2019-02",
+      "start": "2017-09",
+      "title": "Junior Analyst"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "Docker",
+    "SQL",
+    "MLflow",
+    "Keras",
+    "Git"
+  ],
+  "summary": "Machine learning engineer with four years of experience taking forecasting and ranking models from notebooks to production services.",
+  "synthetic": true,
+  "template": "three_column"
+}
