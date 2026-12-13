@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Refused - Odyssean{% endblock %}
+{% block content %}
+<section aria-labelledby="err-heading">
+  <h1 id="err-heading">Not done ({{ status }})</h1>
+  <p class="notice">{{ message }}</p>
+  <p><a href="/apply/approvals">Back to the approval queue</a></p>
+</section>
+{% endblock %}

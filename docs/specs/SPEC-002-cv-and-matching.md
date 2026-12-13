@@ -1,7 +1,7 @@
 # SPEC-002: CV upload, privacy-preserving parsing, matching, explanations and local UI
 | Field | Value |
 |---|---|
-| Status | Approved (2026-12-12) |
+| Status | Approved (2026-12-12); implemented, M5 gate pending maintainer items ([M5_GATE](../M5_GATE.md)) |
 | Owner | Repo maintainer |
 | Created / Updated | 2026-12-12 / 2026-12-12 |
 | Related | SPEC-001 (Job schema, FR-26 skills, FR-35 golden sets, FR-36 tailoring flag); SPEC-003 (consumes CandidateProfile); ADR-0001 (storage, `LLMClient`, `ml` extra); proposed ADR-0004 (local UI stack, see 8.5); proposed ADR for the vector store (decided by EXP-004); EXP-003, EXP-004, EXP-005, EXP-009, EXP-010, EXP-011, EXP-012, EXP-016; THREAT_MODEL T-05, T-14, T-15, T-20, T-24, T-28, T-31 and the proposed additions at the end of that file; research R-04 (Stages 3 and 4); ROADMAP M5 |
@@ -282,41 +282,43 @@ Proposal: Option A. ADR-0004 records the final choice; the requirement set in FR
 ## 13. Traceability
 | Requirement | Acceptance criteria | Tests | Status |
 |---|---|---|---|
-| FR-1 | AC-1 | tests/unit/cv/test_ingest.py::test_validation_limits_and_timeout | Planned |
-| FR-2 | AC-2 | tests/unit/cv/test_parse_methods.py::test_pymupdf_docling_routing | Planned |
-| FR-3 | AC-3 | tests/unit/cv/test_profile.py::test_profile_spans_and_no_llm | Planned |
-| FR-4 | AC-4 | tests/unit/cv/test_span_verify.py::test_hallucinated_field_dropped | Planned |
-| FR-5 | AC-5 | tests/unit/cv/test_protected_attrs.py; tests/unit/test_prompt_capture.py::test_user_facts_never_in_prompts | Planned |
-| FR-6 | AC-6 | tests/unit/cv/test_profile_edit.py | Planned |
-| FR-7 | AC-7 | tests/integration/test_cv_delete.py::test_verify_empty | Planned |
-| FR-8 | AC-8 | tests/unit/privacy/test_redaction.py (incl. hypothesis); tests/eval/test_pii_recall.py | Planned |
-| FR-9 | AC-9 | tests/unit/privacy/test_redaction_gate.py::test_fail_closed_no_socket | Planned |
-| FR-10 | AC-10 | tests/unit/privacy/test_consent.py::test_flag_and_consent_both_required | Planned |
-| FR-11 | AC-11 | tests/integration/test_offline_end_to_end.py (pytest-socket) | Planned |
-| FR-12 | AC-12 | tests/unit/privacy/test_preview_status.py | Planned |
-| FR-13 | AC-13 | tests/unit/skills/test_cv_job_same_mapping.py | Planned |
-| FR-14 | AC-14 | tests/unit/skills/test_evidence_strength.py | Planned |
-| FR-15 | AC-15 | tests/unit/match/test_filters.py | Planned |
-| FR-16 | AC-16 | tests/unit/match/test_hybrid_retrieval.py::test_rrf_fusion_recall | Planned |
-| FR-17 | AC-17 | tests/unit/match/test_embedder_registry.py | Planned |
-| FR-18 | AC-18 | tests/unit/match/test_rerank_inputs.py | Planned |
-| FR-19 | AC-19 | tests/unit/match/test_skill_coverage.py | Planned |
-| FR-20 | AC-20 | tests/unit/match/test_llm_judge_cap.py | Planned |
-| FR-21 | AC-21 | tests/unit/match/test_determinism_manifest.py | Planned |
-| FR-22 | AC-22 | tests/unit/match/test_degraded_status.py | Planned |
-| FR-23 | AC-23 | tests/unit/explain/test_structured_explanation.py | Planned |
-| FR-24 | AC-24 | tests/unit/explain/test_gap_analysis.py | Planned |
-| FR-25 | AC-25 | tests/unit/explain/test_faithfulness_check.py | Planned |
-| FR-26 | AC-26 | tests/unit/match/test_scoring_view.py::test_extra_forbidden_and_stage_input_types | Planned |
-| FR-27 | AC-27 | tests/eval/test_name_swap_probes.py (CI gate) | Planned |
-| FR-28 | AC-28 | tests/eval/test_redteam_injection.py | Planned |
-| FR-29 | AC-29 | tests/e2e/test_cli_cv_match.py | Planned |
-| FR-30 | AC-30 | tests/e2e/test_ui_flow.py (Playwright, localhost only) | Planned |
-| FR-31 | AC-31 | tests/unit/ui/test_security_headers_host_csrf.py | Planned |
-| FR-32 | AC-32 | tests/unit/ui/test_cli_parity.py | Planned |
-| FR-33 | AC-33 | tests/eval/test_match_harness.py | Planned |
-| FR-34 | AC-34 | tests/eval/test_cv_parse_and_pii_harness.py | Planned |
-| FR-35 | AC-35 | tests/eval/test_explanation_faithfulness_eval.py | Planned |
-| FR-36 | AC-36 | tests/eval/test_redteam_pii_consent.py | Planned |
-| FR-37 | AC-37 | tests/unit/test_feature_flags.py::test_cv_tailoring_never_writes | Planned |
-| FR-38 | AC-38 | tests/unit/test_store_separation.py; tests/integration/test_snapshot_image_contents.py | Planned |
+| FR-1 | AC-1 | tests/unit/cv/test_ingest.py::test_validation_limits; tests/unit/cv/test_sandbox.py::test_timeout_kills_child_and_main_survives | Done |
+| FR-2 | AC-2 | tests/unit/cv/test_parse_methods.py::test_pdfplumber_for_single_column; tests/unit/cv/test_parse_methods.py::test_layout_kind_matches_template_across_the_eval_set; Docling route: C20, not yet written | Partial: pdfplumber and layout routing done; the Docling path (C20) is not built |
+| FR-3 | AC-3 | tests/unit/cv/test_profile.py::test_profile_spans_and_no_llm | Done; LLM proposer stub-tested, real-model run pending |
+| FR-4 | AC-4 | tests/unit/cv/test_span_verify.py::test_hallucinated_field_dropped | Done |
+| FR-5 | AC-5 | tests/unit/cv/test_protected_attrs.py; tests/unit/test_prompt_capture.py::test_user_facts_never_in_prompts | Done |
+| FR-6 | AC-6 | tests/unit/cv/test_profile_edit.py | Done |
+| FR-7 | AC-7 | tests/integration/test_cv_delete.py::test_verify_empty | Done |
+| FR-8 | AC-8 | tests/unit/privacy/test_redaction.py (incl. hypothesis); tests/eval/test_cv_parse_and_pii_harness.py::test_pii_reports_recall_f2_and_traps_per_style | Partial: pattern redaction done (recall 1.00 on the synthetic set); the GLiNER name model is not pinned |
+| FR-9 | AC-9 | tests/unit/privacy/test_redaction_gate.py::test_fail_closed_no_socket | Done |
+| FR-10 | AC-10 | tests/unit/privacy/test_consent.py::test_flag_and_consent_both_required; tests/e2e/test_cli_llm_consent.py | Done |
+| FR-11 | AC-11 | tests/integration/test_offline_end_to_end.py (pytest-socket) | Done |
+| FR-12 | AC-12 | tests/unit/privacy/test_preview_status.py | Done |
+| FR-13 | AC-13 | tests/unit/skills/test_cv_job_same_mapping.py | Done |
+| FR-14 | AC-14 | tests/unit/skills/test_evidence_strength.py | Done |
+| FR-15 | AC-15 | tests/unit/match/test_filters.py | Done |
+| FR-16 | AC-16 | tests/unit/match/test_hybrid_retrieval.py::test_rrf_fusion_recall | Done with a fake embedder; real SBERT run pending a pinned model |
+| FR-17 | AC-17 | tests/unit/match/test_embedder_registry.py | Done with a fake embedder; real SBERT and JobBERT runs pending pinned models |
+| FR-18 | AC-18 | tests/unit/match/test_rerank_inputs.py | Done with a fake cross-encoder; real bge run pending a pinned model |
+| FR-19 | AC-19 | tests/unit/match/test_skill_coverage.py | Done |
+| FR-20 | AC-20 | tests/unit/match/test_llm_judge_cap.py; tests/unit/match/test_judge_cache.py | Done; judge stub-tested, real-model run pending |
+| FR-21 | AC-21 | tests/unit/match/test_determinism_manifest.py | Done |
+| FR-22 | AC-22 | tests/unit/match/test_degraded_status.py | Done |
+| FR-23 | AC-23 | tests/unit/explain/test_structured_explanation.py | Done; LLM rephrase stub-tested, real-model run pending |
+| FR-24 | AC-24 | tests/unit/explain/test_gap_analysis.py | Done |
+| FR-25 | AC-25 | tests/unit/explain/test_faithfulness_check.py | Done |
+| FR-26 | AC-26 | tests/unit/match/test_scoring_view.py::test_extra_forbidden_and_stage_input_types | Done |
+| FR-27 | AC-27 | tests/eval/test_name_swap_probes.py (CI gate) | Done |
+| FR-28 | AC-28 | tests/eval/test_redteam_injection.py; tests/eval/test_redteam_llm_stages.py | Done |
+| FR-29 | AC-29 | tests/e2e/test_cli_cv_match.py | Done |
+| FR-30 | AC-30 | tests/e2e/ui/test_ui_flow.py (Playwright, localhost only) | Done |
+| FR-31 | AC-31 | tests/unit/ui/test_security_headers_host_csrf.py | Done |
+| FR-32 | AC-32 | tests/unit/ui/test_cli_parity.py | Done |
+| FR-33 | AC-33 | tests/eval/test_match_harness.py | Partial: harness and baseline done; silver labels (C11) and the EXP-010 arms (C65, C82) pending |
+| FR-34 | AC-34 | tests/eval/test_cv_parse_and_pii_harness.py | Done |
+| FR-35 | AC-35 | tests/eval/test_explanation_faithfulness_eval.py | Partial: evaluator done and sanity-calibrated with a stub; real-judge run (C84) pending |
+| FR-36 | AC-36 | tests/eval/test_redteam_pii_consent.py | Done |
+| FR-37 | AC-37 | tests/unit/test_feature_flags.py::test_cv_tailoring_never_writes | Done |
+| FR-38 | AC-38 | tests/unit/test_store_separation.py; tests/integration/test_snapshot_image_contents.py | Done |
+
+Status key: Done = built and covered by the named tests; Partial and the stub or pending notes name what remains. NFR-1 to NFR-9 are covered by tests/eval/test_perf_budget_cv.py (report-only), tests/unit/test_extras_isolation.py, tests/unit/test_ci_workflow.py, tests/unit/test_licence_gate.py and tests/e2e/ui/test_ui_accessibility.py (on feat/SPEC-003-assisted-apply, which holds the approval pages that test also drives). Maintainer items outside the code are in [docs/M5_GATE.md](../M5_GATE.md).

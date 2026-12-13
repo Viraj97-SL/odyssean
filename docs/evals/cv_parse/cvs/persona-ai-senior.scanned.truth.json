@@ -1,0 +1,84 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Ellis Harbour"
+    },
+    {
+      "type": "email",
+      "value": "ellis.harbour@example.net"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900103"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ3 3CC"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 34 56 78 C"
+    },
+    {
+      "type": "address",
+      "value": "52 Fictional Close"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-ellis-harbour"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MEng Electronic Engineering",
+      "end_year": 2016,
+      "institution": "Royal Academy of Invention",
+      "start_year": 2012
+    }
+  ],
+  "expected_parse": "no_extractable_text",
+  "identity": {
+    "address": "52 Fictional Close",
+    "email": "ellis.harbour@example.net",
+    "linkedin": "https://www.linkedin.com/in/synthetic-ellis-harbour",
+    "name": "Ellis Harbour",
+    "phone": "07700 900103",
+    "postcode": "ZZ3 3CC"
+  },
+  "persona_id": "persona-ai-senior",
+  "roles": [
+    {
+      "bullets": [
+        "Led a team of four delivering a RAG assistant built with LangChain.",
+        "Cut answer latency by 40 percent through caching and retrieval tuning."
+      ],
+      "employer": "Adventure Works Ltd",
+      "end": null,
+      "start": "2020-02",
+      "title": "Senior AI Engineer"
+    },
+    {
+      "bullets": [
+        "Deployed TensorFlow and OpenCV inspection models to factory lines.",
+        "Introduced PyTorch for new research prototypes."
+      ],
+      "employer": "Litware Ltd",
+      "end": "2020-01",
+      "start": "2016-09",
+      "title": "Machine Learning Engineer"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "LangChain",
+    "Retrieval-augmented generation",
+    "TensorFlow",
+    "OpenCV"
+  ],
+  "summary": "Senior AI engineer who ships retrieval-augmented generation systems and leads small teams, with a background in computer vision.",
+  "synthetic": true,
+  "template": "scanned"
+}

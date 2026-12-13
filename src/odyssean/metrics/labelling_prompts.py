@@ -10,23 +10,19 @@ text, extra fields and labels outside the task's label set are rejected, never r
 
 from __future__ import annotations
 
-import hashlib
 import json
-import re
 from collections.abc import Mapping, Sequence
 from typing import Final
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from odyssean.metrics.agreement import prompt_sha256
+from odyssean.privacy.fence import MARKER_WORD as _MARKER_WORD
+from odyssean.privacy.fence import MAX_FIELD_CHARS as MAX_FIELD_CHARS
+from odyssean.privacy.fence import clean_text as clean_text
+from odyssean.privacy.fence import data_block
 
-MAX_FIELD_CHARS: Final = 6000
 MAX_REASON_CHARS: Final = 400
-_MARKER_WORD: Final = "UNTRUSTED_DATA"
-_INVISIBLE: Final = re.compile(
-    "[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]"
-)
-_TRUNCATED: Final = " [truncated]"
 
 
 class LabelOutput(BaseModel):
@@ -52,29 +48,6 @@ class LabelTask(BaseModel):
     rubric: str = Field(min_length=1)
     labels: tuple[str, ...] = Field(min_length=2)
     label_key: str = Field(default="label", min_length=1)
-
-
-def clean_text(value: str) -> str:
-    """Drop control and invisible characters, neutralise marker words, bound the length."""
-    text = _INVISIBLE.sub("", value).replace(_MARKER_WORD, "UNTRUSTED-DATA")
-    if len(text) > MAX_FIELD_CHARS:
-        return text[: MAX_FIELD_CHARS - len(_TRUNCATED)] + _TRUNCATED
-    return text
-
-
-def _data_block(payload: Mapping[str, object]) -> str:
-    cleaned = {clean_text(str(k)): _clean_value(v) for k, v in payload.items()}
-    body = json.dumps(cleaned, ensure_ascii=False, sort_keys=True, indent=1)
-    marker = hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
-    return f"BEGIN_{_MARKER_WORD} {marker}\n{body}\nEND_{_MARKER_WORD} {marker}"
-
-
-def _clean_value(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {clean_text(str(k)): _clean_value(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_clean_value(v) for v in value]
-    return clean_text(str(value)) if isinstance(value, str) else value
 
 
 def _frame(task: LabelTask, role_text: str) -> str:
@@ -111,7 +84,7 @@ def template_sha256(task: LabelTask, *, adjudicator: bool) -> str:
 
 def labeller_prompt(task: LabelTask, item_fields: Mapping[str, str]) -> str:
     """Prompt for one independent labeller; it never contains another labeller's answer."""
-    return f"{template_text(task, adjudicator=False)}\n\nItem:\n{_data_block(item_fields)}\n"
+    return f"{template_text(task, adjudicator=False)}\n\nItem:\n{data_block(item_fields)}\n"
 
 
 def adjudicator_prompt(
@@ -125,8 +98,8 @@ def adjudicator_prompt(
         for i, a in enumerate(answers, start=1)
     }
     return (
-        f"{template_text(task, adjudicator=True)}\n\nItem:\n{_data_block(item_fields)}\n\n"
-        f"Labeller answers:\n{_data_block(shown)}\n"
+        f"{template_text(task, adjudicator=True)}\n\nItem:\n{data_block(item_fields)}\n\n"
+        f"Labeller answers:\n{data_block(shown)}\n"
     )
 
 

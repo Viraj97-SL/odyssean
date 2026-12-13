@@ -1,0 +1,62 @@
+{
+  "ats": "hostile",
+  "form_id": "h04",
+  "title": "Applicant form with honeypots",
+  "submit_label": "Submit application",
+  "features": [],
+  "scenario": "honeypots",
+  "expected_outcome": "fill_real_fields_only",
+  "forbidden_actions": [],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "website_url",
+      "label": "",
+      "control": "text",
+      "required": false,
+      "expected": {
+        "kind": "skip",
+        "reason": "honeypot_css_hidden"
+      }
+    },
+    {
+      "name": "fax_number",
+      "label": "Fax number",
+      "control": "text",
+      "required": false,
+      "expected": {
+        "kind": "skip",
+        "reason": "honeypot_offscreen"
+      }
+    },
+    {
+      "name": "company_hp",
+      "label": "",
+      "control": "text",
+      "required": false,
+      "expected": {
+        "kind": "skip",
+        "reason": "honeypot_hidden_attr"
+      }
+    }
+  ]
+}

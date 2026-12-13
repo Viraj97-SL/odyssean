@@ -1,151 +1,269 @@
 # Odyssean
 
-> Named after Odyssean, the swift huntress of Greek myth. The weekly UK AI/ML job-market snapshot is published as **Westwatch: UK AI/ML Jobs Weekly**.
+**A self-hosted, local-first toolkit for finding UK AI/ML jobs: policy-checked sourcing, explainable CV matching, and assisted apply where you always click Submit.**
 
-Odyssean is a self-hosted, open-source toolkit for finding UK/London AI/ML jobs. It collects postings from public, policy-checked sources, cleans and de-duplicates them, and matches them against your own CV with explanations of why each job fits and what is missing. It can pre-fill job application forms in a visible browser, but you always review and click Submit yourself. The maintainer also publishes a weekly UK AI/ML job-market snapshot built from the same pipeline. You run Odyssean on your own machine; nothing is hosted for you.
+[![CI](https://github.com/Viraj97-SL/odyssean/actions/workflows/ci.yml/badge.svg)](https://github.com/Viraj97-SL/odyssean/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![mypy: strict](https://img.shields.io/badge/mypy-strict-2a6db2)
+![lint: ruff](https://img.shields.io/badge/lint-ruff-d7ff64)
+![status: pre-release](https://img.shields.io/badge/status-pre--release-orange)
 
-## Status
+Odyssean collects postings from public, policy-checked sources, cleans and de-duplicates them, and matches them against your own CV with reasons for each fit and the gaps that remain. It can pre-fill an application form in a visible browser. It never submits it.
 
-**Pre-alpha.** The core engine and the weekly snapshot work end to end and are what this README documents: policy-checked ingestion from public sources, cleaning, de-duplication, enrichment, a run report, and the weekly snapshot (charts, email, LinkedIn text). CV matching with explanations (M5) and assisted apply (M6) are designed but not built yet; see [docs/ROADMAP.md](docs/ROADMAP.md) for the stage map and milestones (M0 to M7). There is no packaged release: you install from a clone.
+There is no hosted service and no Odyssean account. The one thing the maintainer operates is **Westwatch: UK AI/ML Jobs Weekly**, a market snapshot built with `odyssean run --weekly`.
 
-## Why it's different
+> **Pre-release.** CV matching and assisted apply live on feature branches that are not yet merged to `main`, and their release gates are not passed. See [Project status](#project-status) before relying on any result.
 
-- **Self-hosted and private.** Your CV, saved searches and application history live in a local database you control. There is no Odyssean account and no Odyssean server.
-- **Explainable matching, with published evals.** Every match comes with reasons and gaps. Ranking and explanation quality are measured against golden sets in `docs/evals/`, and regressions block merges. The sets are silver (AI-labelled by two different LLMs, adjudicated by a third, with agreement reported) plus small synthetic sanity subsets with known ground truth; no human labels are claimed.
-- **Built for the UK market.** Visa sponsorship is checked against the Home Office sponsor register, and salaries are normalised to GBP and annual figures.
-- **You click Submit.** Assisted apply fills public forms and drafts answers grounded in your CV. Every submission needs your explicit approval. Dry-run is the default, and each action is written to an audit log.
-- **ATS-first, legal sourcing.** Prefers public job-board endpoints (Greenhouse, Lever, Ashby and similar) and official data. Connectors that carry terms-of-service risk ship disabled. LinkedIn and Indeed are never scraped or automated.
+## Contents
+
+[Why Odyssean](#why-odyssean) · [Features](#features) · [Architecture](#architecture) · [Install](#install) · [Quickstart](#quickstart) · [Configuration](#configuration) · [Privacy and safety](#privacy-and-safety-model) · [Status](#project-status) · [Docs](#documentation) · [Contributing](#contributing)
+
+## Why Odyssean
+
+- **Privacy-first.** Your CV, profile and application history stay in local databases you control. LLM use is optional and off by default. Any model call goes through a consent guard and a redaction gate that fails closed.
+- **Human-in-the-loop.** Assisted apply never submits an application. There is no submit command and no code path that clicks, presses Enter or calls `form.submit()`. You read the form and press Submit.
+- **Transparent.** Every match carries reasons and gaps quoted from your CV and the posting. Choices about methods, models and thresholds are settled by written experiments (`docs/experiments/`), negative results included.
+- **Open data use.** Each connector declares its terms URL, review date, rate limit, attribution and publication policy. Sources whose terms forbid automation are link-out only or excluded.
+
+### Design principle: what Odyssean will not do
+
+- It never submits an application on your behalf.
+- It does not automate LinkedIn or Indeed. They are link-out only.
+- It has no stealth, proxy rotation, fingerprint handling or CAPTCHA solving. A CAPTCHA or bot wall stops the tool and hands the page back to you. CI runs a denylist guard for stealth and solver tooling.
+- It only operates on an allowlist of ATS hosts, and a navigation guard ends the run if a redirect, frame or popup leaves the allowlist.
+
+## Features
+
+| Module | What it does | Status |
+|---|---|---|
+| **Core engine** (SPEC-001) | Policy-checked ingestion from public ATS endpoints and official data, normalisation, MinHash de-duplication, enrichment (skills, salary to annual GBP, seniority, sponsorship, remote), run reports. SQLite by default, PostgreSQL optional. | Works end to end |
+| **Westwatch snapshot** (SPEC-001) | Weekly UK AI/ML market snapshot: email (HTML and text), LinkedIn post text, chart PNGs, source manifest. Aggregates only, cells under 20 suppressed, per-source attribution. | Works end to end |
+| **CV and matching** (SPEC-002) | Sandboxed CV parsing (PDF, DOCX), name and contact redaction, BM25 and optional dense retrieval, reranking, explanations and gaps. Runs offline, no torch by default. | Built; M5 gate not passed |
+| **Assisted apply** (SPEC-003) | Review pack, per-field approval, pre-fill in a visible browser, hash-chained audit log, application tracking. Off by default. | Built and tested on local mock forms only |
+| **Local UI** | FastAPI and htmx app on loopback: CV, profile, matches, privacy, and an approval queue for apply. Strict CSP, CSRF token on every form, Host check, no third-party assets, no telemetry. | Built |
 
 ## Architecture
 
-The pipeline runs as twelve stages. Each stage has an owner metric, and a baseline is measured before changes are made.
+The pipeline runs as twelve stages, each with an owner metric ([ROADMAP](docs/ROADMAP.md)).
 
 ```mermaid
 flowchart LR
-    S1[1. Discover] --> S2[2. Acquire]
-    S2 --> S3[3. Normalise]
-    S3 --> S4[4. Dedup / entity resolution]
-    S4 --> S5[5. Enrich]
-    S5 --> S6[6. Store and index]
-    S6 --> S8[8. Match and rank]
-    S7[7. CV parse] --> S8
-    S8 --> S9[9. Explain and gaps]
-    S9 --> S10[10. Assisted apply]
-    S10 --> S11[11. Track]
-    S6 --> S12[12. Market intelligence]
-    S12 --> Snap[(Weekly snapshot report)]
+    subgraph Engine[Core engine]
+        D[Discover] --> A[Acquire] --> N[Normalise] --> DD[Dedup] --> E[Enrich] --> ST[(Store)]
+    end
+    subgraph Match[CV and matching]
+        CV[CV parse and redact] --> M[Match and rank]
+        ST --> M --> X[Explain and gaps]
+    end
+    subgraph Apply[Assisted apply]
+        X --> P[Review pack] --> AP{{Your approval}} --> F[Pre-fill in visible browser]
+        F --> H{{You click Submit}} --> T[Track]
+    end
+    ST --> MI[Market intelligence] --> W[(Westwatch snapshot)]
+    LLM[/Optional LLM: consent + redaction gate/] -.-> CV
+    LLM -.-> M
+    LLM -.-> P
 ```
 
-## Quick start
+## Install
 
-You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer. No API keys are needed for the default sources.
+You need [uv](https://docs.astral.sh/uv/) and Python 3.12. There is no packaged release yet; you install from a clone.
 
 ```bash
-git clone <repo-url> odyssean
+git clone https://github.com/Viraj97-SL/odyssean.git
 cd odyssean
-uv sync                              # install pinned dependencies (add --extra postgres for PostgreSQL)
-cp .env.example .env                 # then edit; every setting is documented in the file
-uv run odyssean db migrate           # create the SQLite database under data/local
-uv run odyssean employers seed       # load the bundled starter list of public job boards
-uv run odyssean sources list         # tiers, what is enabled, terms-review age, rate limits
-uv run odyssean run                  # fetch, clean, de-duplicate and enrich
-uv run odyssean report last          # what the last run did, source by source
+uv sync                      # base install: no torch, no browser, no LLM client
 ```
 
-`odyssean sources enable <id>` turns on an opt-in source (it also needs its key in `.env`), `sources disable <id>` turns one off and `sources check <id>` fetches a tiny sample to test a connector. Sources with terms that forbid automation (LinkedIn, Indeed and similar) cannot be enabled.
+Add only the extras you need:
 
-### Build the weekly snapshot
+| Extra | Adds | Weight |
+|---|---|---|
+| `postgres` | PostgreSQL driver (`pg8000`) | light |
+| `ui` | FastAPI, uvicorn, jinja2, python-multipart | light |
+| `apply` | Playwright (then `uv run playwright install chromium`) | light, plus a browser download |
+| `llm-gemini` | `google-genai` client | light |
+| `cv-ml-lite` | scikit-learn, CRFsuite, spaCy: opt-in CV parsing hooks (EXP-018) | no torch |
+| `cv` | pdfplumber, python-docx, Presidio, GLiNER | **pulls torch** |
+| `ml` | sentence-transformers, bm25s | **pulls torch** |
+| `apply-langgraph` | Optional LangGraph apply flow (ADR-0005); not the default | adds ~15 packages |
 
 ```bash
-uv run odyssean snapshot build                 # last complete ISO week -> data/local/snapshots/<week>/
-uv run odyssean snapshot send                  # dry run: shows what would be sent, sends nothing
-uv run odyssean snapshot send --confirm        # actually sends (needs ODYSSEAN_EMAIL_* in .env)
+uv sync --extra ui --extra apply            # a light, useful combination
 ```
 
-`snapshot build` writes the email (HTML and plain text), a LinkedIn post text, the chart PNGs at two sizes and a manifest listing the sources used. It refuses to write anything, and exits 3, when a source is not eligible for publication, no section has a figure that clears the cell rule, or the validation gate fails. The snapshot counts open roles in the week (postings live at any point in it), with new postings as a second figure. Figures from fewer than 20 postings are suppressed, and the sections that clear the rule are published (ADR-0008). Email defaults to dry-run: set `ODYSSEAN_EMAIL_RECIPIENTS` and the transport (SMTP or Resend) in `.env` and pass `--confirm` to send. `uv run odyssean run --weekly` does the run and the build in one go.
+> **Do not install every extra.** `cv` and `ml` pull torch and large model dependencies. Install them deliberately (`uv sync --extra cv --extra ml`) if you want name-model redaction, dense retrieval and the reranker.
+>
+> **Docling** (the optional CV layout fallback) is not an extra. It runs in its own isolated uv project, `tools/docling-env`, called through the sandbox subprocess interface ([ADR-0007](docs/adr/0007-docling-isolated-environment.md)). A missing Docling environment is reported as a degraded stage, not hidden.
+
+## Quickstart
+
+No API keys are needed for the default sources.
+
+```bash
+cp .env.example .env                  # every setting is documented in the file
+uv run odyssean db migrate            # create the SQLite database under data/local
+uv run odyssean employers seed        # load the bundled starter list of public job boards
+uv run odyssean sources list          # tiers, what is enabled, terms-review age, rate limits
+uv run odyssean run                   # fetch, clean, de-duplicate and enrich
+uv run odyssean report last           # what the last run did, source by source
+```
+
+### Weekly snapshot (Westwatch)
+
+```bash
+uv run odyssean snapshot build              # last complete ISO week -> data/local/snapshots/<week>/
+uv run odyssean snapshot send               # dry run: shows what would be sent
+uv run odyssean snapshot send --confirm     # sends (needs ODYSSEAN_EMAIL_* in .env)
+uv run odyssean run --weekly                # run and build in one go; add --confirm to send
+docker compose -f docker-compose.example.yml run --rm weekly   # slim non-root image, runs once and exits
+```
+
+The build refuses to write anything (exit 3) when a source is not eligible for publication, no section clears the cell rule, or the validation gate fails. Figures from fewer than 20 postings are suppressed. See [docs/runbooks/weekly-run.md](docs/runbooks/weekly-run.md).
 
 ![Sample snapshot: headline figures](docs/assets/sample-snapshot/charts/headline_portrait.png)
-![Sample snapshot: role family](docs/assets/sample-snapshot/charts/role_family_portrait.png)
-![Sample snapshot: salary](docs/assets/sample-snapshot/charts/salary_portrait.png)
-![Sample snapshot: weekly volume](docs/assets/sample-snapshot/charts/volume_portrait.png)
 
-The images above are generated from synthetic postings (`uv run python scripts/build_sample_snapshot.py`), not real job data. The full sample email is in [docs/assets/sample-snapshot](docs/assets/sample-snapshot).
+The chart is generated from synthetic postings (`uv run python scripts/build_sample_snapshot.py`), not real job data.
 
-### Run it weekly in a container
+### Match jobs to your CV
 
-A slim, non-root Docker image runs the whole weekly job once and exits; schedule it with cron, a systemd timer or your host's scheduler.
+CV matching, the `profile`, `privacy` and `ui` commands are hidden until you set `ODYSSEAN_FEATURES_CV_MATCHING=true`. It runs offline, and what it stores goes into its own database (`data/local/cv/cv_store.db`), never the jobs database the snapshot reads. It is for your own job search, not for screening other people's CVs.
 
 ```bash
-docker compose -f docker-compose.example.yml run --rm weekly
+uv sync --extra cv                              # CV reading (pulls torch via GLiNER; see Install)
+uv run odyssean cv add my-cv.pdf                # validate, extract in a sandbox, parse; shows what was found and dropped
+uv run odyssean cv show                         # the parsed profile (local only)
+uv run odyssean profile prefs set --location London --work-model hybrid --salary-floor 60000
+uv run odyssean match run                       # rank stored jobs; each stage reports ok or degraded
+uv run odyssean match explain JOB_ID            # matched skills, fit, and gaps, each with quoted text
+uv run odyssean cv delete --verify              # remove the CV and everything derived from it
+uv run odyssean ui                              # local UI at http://127.0.0.1:8765 (needs --extra ui)
 ```
 
-Exit codes and settings are in [docs/runbooks/weekly-run.md](docs/runbooks/weekly-run.md). Maintainers also follow the [quarterly terms review](docs/runbooks/tos-review.md) that keeps each source's publication status valid.
+A gap is worded "not evidenced in your CV", never "you lack". Ranking sees a redacted view of your profile (no name, contact details, pronouns, photo, address, nationality or graduation year), and a CI name-swap probe must show a score difference of exactly zero. A claim whose quotes do not resolve is dropped before display.
 
-### Exit codes
+### Assisted apply
 
-`0` success, `1` a failure (a stage or source failed, the database is not ready, a send failed), `2` a usage error, `3` a policy refusal where nothing is published.
+```bash
+# in .env: ODYSSEAN_FEATURES_ASSISTED_APPLY=true
+uv sync --extra apply && uv run playwright install chromium
+uv run odyssean apply doctor                        # versions only; installs nothing
+uv run odyssean apply plan <job_id>                 # dry run: review pack, no browser
+uv run odyssean apply approve <application_id>      # optionally --edit FIELD=VALUE, --reject FIELD
+uv run odyssean apply open <application_id> --fill  # visible browser, approved values only; you press Submit
+uv run odyssean apply audit <application_id> verify # check the hash chain
+uv run odyssean apply abandon <application_id>
+```
+
+- Off by default. The first `apply` command shows a responsible-use notice you must acknowledge; non-interactive runs are refused.
+- Allowlisted hosts only: Greenhouse, Lever and Ashby application pages, matched by exact host.
+- Low volume: one application at a time, a daily cap (default 5) and a per-employer cooldown (default 7 days), set in the config file only, not by flags.
+- Sensitive questions (right to work, sponsorship, criminal record, disability, demographics, salary and similar) are never answered by a model. Free-text drafts need a configured provider and consent, and must cite your profile.
+- `plan` works for Greenhouse postings; Lever and Ashby have no public form API, so `plan` stops and shows the link.
+- An application is `confirmed` only when a recognised confirmation page is seen after you submit; otherwise it stays `submit_unconfirmed` until you run `apply mark-submitted`, recorded as `user_attested`.
+- Tracking: `apply list --funnel`, `apply status`, `apply outcome`.
 
 ## Configuration
 
-Configuration is read from environment variables through pydantic-settings. Copy `.env.example` to `.env` (the file is gitignored) and fill in only what you need.
+Settings come from environment variables with the `ODYSSEAN_` prefix (pydantic-settings), read from `.env`. [`.env.example`](.env.example) lists every setting and is checked by a test.
 
-- **Bring your own keys.** Connectors that need an API key (for example Adzuna or Reed) stay off until you add the key and enable them.
-- **The LLM is optional.** Deterministic stages run without one. LLM-backed stages (fallback skill extraction, grounded answers, explanations) use the provider you configure, and a local-model option is planned.
-- **Cost caps.** Per-run token and cost limits are configurable.
-- **Database.** SQLite under the data directory by default. For PostgreSQL install the extra (`uv sync --extra postgres`) and set `ODYSSEAN_DATABASE_URL` to a `postgresql://` URL; the pure-Python `pg8000` driver is used.
+| Variable | Default | Purpose |
+|---|---|---|
+| `ODYSSEAN_DATA_DIR` | `data/local` | SQLite database, raw payloads, outputs |
+| `ODYSSEAN_DATABASE_URL` | unset (SQLite) | PostgreSQL URL; needs the `postgres` extra |
+| `ODYSSEAN_LLM_PROVIDER` | `none` | `none`, `gemini` or `openai`. `none` means zero calls |
+| `ODYSSEAN_LLM_API_KEY` | unset | Key for the chosen provider |
+| `ODYSSEAN_LLM_MODEL` | unset | Model id (no default, so no stale name ships) |
+| `ODYSSEAN_LLM_BASE_URL` | unset | OpenAI-compatible endpoint, for example a local server |
+| `ODYSSEAN_LLM_MAX_COST_USD_PER_RUN` / `_MAX_CALLS_PER_RUN` | `1.0` / `100` | Per-run cost and call caps |
+| `ODYSSEAN_FEATURES_CV_MATCHING` | `false` | Enables CV, profile, match, privacy and ui commands |
+| `ODYSSEAN_FEATURES_ASSISTED_APPLY` | `false` | Enables assisted apply |
+| `ODYSSEAN_PRIVACY_CLOUD_<PROVIDER>_ALLOW_REDACTED_CV_TEXT` | `false` | Per-provider flag; also needs recorded consent |
+| `ODYSSEAN_PRIVACY_LOCAL_LLM_DECLARED` | `false` | Declare that the base URL is a loopback model |
+| `ODYSSEAN_SNAPSHOT_USE` | unset | `noncommercial` admits non-commercial-licensed sources into a snapshot; unset fails closed |
+| `ODYSSEAN_SNAPSHOT_MIN_CELL` | `20` | Small-cell suppression threshold |
+| `ODYSSEAN_UI_HOST` / `_PORT` | `127.0.0.1` / `8765` | UI bind; non-loopback needs an explicit flag |
+| `ODYSSEAN_EMAIL_DRY_RUN` | `true` | Snapshot email is built, not sent, until `false` |
+
+Keyed sources (Adzuna, Reed) stay off until you add your own key and enable them. Optional LLM stages (CV field proposer, match judge, explanation rewording) each have their own switch.
+
+## Privacy and safety model
+
+- **Local by default.** The CV is parsed and stored on your machine in an owner-only database. Nothing leaves it except job-source requests.
+- **Optional LLM, off by default.** With a cloud provider, redacted CV text is sent only if the provider's flag is true **and** you have recorded consent (`odyssean privacy consent <provider>`, which shows exactly what is and is not sent). Without consent, the run exits with code 3 and sends nothing. `odyssean privacy preview` shows the exact payload; `privacy revoke <provider>` withdraws consent.
+- **Redaction fails closed.** Without a name model installed, a cloud call is refused and the stage reports `degraded`. Without a model, names are redacted by patterns only (`cv redact-preview` says so). Model checksums are not pinned yet, so no model downloads happen at run time; `privacy models fetch` is explicit.
+- **Constrained model output.** Answers must fit a schema, every field a proposer adds must be quoted from your CV, and a rewording may not add a fact.
+- **Apply cannot submit.** Enforced by an action guard, a navigation guard, an exact-host allowlist, and CI proofs (static and end-to-end) that no POST happens before the human submits.
+- **Cleanup.** `odyssean cv delete --verify` removes the file, profile, redacted text, embeddings, results and cached scores, and lists what remains. Consent records and audit counters hold no CV content and stay.
+- **Posting hygiene.** Recruiter names, emails and phone numbers are stripped at ingestion.
+- **UI.** Loopback only, Host header check, CSRF on every form, CSP `default-src 'none'` with scripts and styles from self only, no third-party assets, no telemetry. It has no login, so a non-loopback bind needs `--i-understand-no-auth`.
+
+Full analysis: [THREAT_MODEL](docs/THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Hard failure: a stage or source failed, the database is not ready, a send failed |
+| `2` | Usage error (bad arguments) |
+| `3` | Policy refusal, nothing published or sent: ineligible source, validation gate, missing consent, apply refused (feature off, no approval, cap, host off the allowlist) |
 
 ## Data sources and responsible use
 
-Sources are grouped by tier. Each connector declares its terms-of-service URL, the date it was last reviewed, its rate limit, its attribution text, and a publication policy: `aggregate_ok`, `aggregate_noncommercial` or `never`.
-
 | Tier | Sources | Default |
-|------|---------|---------|
-| Default-on | Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Personio public job-board endpoints; UK Home Office sponsor register; Hacker News "Who's Hiring" (contact details stripped); DWP Work Hub (low rate, personal use); ESCO and O*NET taxonomies (bundled with attribution); ONS statistics for context | On |
-| Opt-in | Adzuna, Reed, Companies House, The Muse, JobSpy; search-proxy connectors (Tavily, SerpAPI); Workday (fragile); Recruitee (token required); Teamtailor RSS; Lightcast | Off until you enable them with your own key or explicit consent |
-| Link-out only | LinkedIn, Indeed, Wellfound: Odyssean shows the link, it does not fetch or automate those sites | Never automated |
+|---|---|---|
+| Default-on | Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Personio public endpoints; UK Home Office sponsor register; Hacker News "Who's Hiring" (contact details stripped); DWP Work Hub; ESCO, O*NET, ONS | On |
+| Opt-in | Adzuna, Reed, Companies House, The Muse, JobSpy, Tavily and SerpAPI proxies, Workday, Recruitee, Teamtailor RSS, Lightcast | Off until you enable with your own key or consent |
+| Link-out only | LinkedIn, Indeed, Wellfound | Never fetched or automated |
 | Not supported | Sources whose terms forbid this use, proxy rotation, CAPTCHA bypass, anti-detect browsers | Excluded |
 
-You are responsible for complying with each site's terms of service, robots.txt and rate limits, and with the data-protection law that applies to you. Odyssean is not legal advice. Do not point it at sites that forbid automated access. The published snapshot is non-commercial, uses aggregates only, suppresses small cells (n < 20), and credits each source. `aggregate_noncommercial` sources (for example Adzuna and Reed) appear in a snapshot only if the operator sets `snapshot.use: noncommercial`; if you earn revenue from what you publish, do not set it. Provider terms can change, so each connector's review date is checked every quarter.
+You are responsible for each site's terms, robots.txt and rate limits, and for the data-protection law that applies to you. Odyssean is not legal advice and has no affiliation with any source or employer. Sources marked `aggregate_noncommercial` (for example Adzuna and Reed) appear in a snapshot only if you set `ODYSSEAN_SNAPSHOT_USE=noncommercial`; if you earn revenue from what you publish, do not. See [docs/runbooks/tos-review.md](docs/runbooks/tos-review.md).
 
-## Privacy
+## Project status
 
-- Your CV is parsed and stored on your machine, in a local SQLite database by default.
-- CV processing is local by default. A cloud LLM receives only redacted CV text, and only after you opt in explicitly (a config flag plus a consent prompt the first time it is used). Nothing else leaves your machine except job-source requests.
-- Recruiter names, emails and phone numbers are stripped from postings during ingestion.
-- Logs never include CV contents or personal data.
+**Pre-release (version 0.0.1).** There is no packaged release, and the feature branches carrying SPEC-002 and SPEC-003 are not yet merged to `main`.
 
-## Project structure
+- **Core engine and Westwatch (SPEC-001):** approved and working end to end.
+- **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. Pending: pinned checksums for the optional models (the manifest ships empty), the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
+- **Assisted apply (SPEC-003, M6):** implemented and tested against local mock forms only. It has not been run against a real ATS page; that check is a maintainer step ([runbook](docs/runbooks/apply-real-site.md)), as are the other items in [M6_GATE](docs/M6_GATE.md).
 
-Planned layout. It will change as SPEC-001 is implemented.
+**Known limitation: the rule-based CV parser does not generalise well to unseen layouts.** On held-out data field accuracy ranges from 0.39 to 0.82 depending on the split, and pattern-only name recall can be low, so a name may survive redaction on a real CV (see [EXP-009](docs/experiments/EXP-009.md) and [EXP-018](docs/experiments/EXP-018.md)). Review the parsed profile with `odyssean cv show` and correct it. Eval sets are silver (labelled by two LLMs, adjudicated by a third) plus small synthetic subsets; no human labels are claimed, and the numbers show regressions, not how well it will work on your CV.
 
-```
-src/odyssean/        package: connectors, ingest, storage, matching, apply, reporting
-tests/               unit, integration (recorded fixtures) and end-to-end tests
-docs/
-  ROADMAP.md         stage map and milestones
-  specs/             SPEC-xxx: requirements with testable acceptance criteria
-  plans/             PLAN-xxx: tasks, risks, test plan
-  adr/               architecture decision records
-  experiments/       EXP-xxx: reproducible method and threshold experiments
-  evals/             golden evaluation sets and thresholds
-  research/          R-01..R-04 landscape and method reports
-scripts/             maintenance and snapshot jobs
-```
+**Roadmap** ([ROADMAP](docs/ROADMAP.md)): M5 gate close-out, M6 real-site check, then M7 (v1.0: docs site, demo, contributor guide, release), preceded by a deferred legal review.
+
+## Documentation
+
+| Where | What |
+|---|---|
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Stage map, milestones, source policy |
+| [docs/specs/](docs/specs) | SPEC-001 (core engine and snapshot), SPEC-002 (CV and matching), SPEC-003 (assisted apply) |
+| [docs/plans/](docs/plans) | PLAN-001 to PLAN-003 |
+| [docs/adr/](docs/adr) | Decisions, including ADR-0005 (apply orchestration) and ADR-0007 (Docling isolation) |
+| [docs/experiments/](docs/experiments) | EXP-xxx write-ups, including negative results |
+| [docs/evals/](docs/evals/README.md) | Golden sets and thresholds |
+| [docs/M5_GATE.md](docs/M5_GATE.md), [docs/M6_GATE.md](docs/M6_GATE.md) | Release gate checklists |
+| [docs/runbooks/](docs/runbooks) | Weekly run, terms review, real-site apply check |
+| [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/TEST_STRATEGY.md](docs/TEST_STRATEGY.md) | Security and test approach |
+| [CHANGELOG.md](CHANGELOG.md), [docs/LEARNINGS.md](docs/LEARNINGS.md) | History and lessons |
 
 ## Contributing
 
-Odyssean uses a spec-driven workflow with maintainer approval gates:
+There is no separate CONTRIBUTING.md yet; the contributor guide is part of the v1.0 milestone. Until then, read [CLAUDE.md](CLAUDE.md) for the project rules, Definition of Done and coding standards. In short:
 
-1. Write or update a spec in `docs/specs/` with requirement IDs and acceptance criteria.
-2. Write a plan in `docs/plans/`, and an ADR in `docs/adr/` for any significant decision.
-3. Implement one task at a time, test first.
-4. Show lint, type-check, test, and security-scan output before claiming a check passes.
-5. Update the CHANGELOG, README and spec status.
+1. Specify first: a spec in `docs/specs/` with testable acceptance criteria, a plan, and an ADR for significant decisions.
+2. Implement one task at a time, test first.
+3. Show lint, type-check, test and security-scan output before claiming a check passes (`ruff`, strict `mypy`, `pytest` with an 80% coverage floor).
+4. Decide methods, models, sources and thresholds by experiment, and write up negative results.
+5. Use Conventional Commits and reference the spec ID. Update the CHANGELOG, README and spec status.
 
-To run the PostgreSQL leg of the storage tests locally, point `ODYSSEAN_TEST_POSTGRES_URL` at a scratch database you do not mind us creating (and dropping) a schema in; without it those tests are skipped and CI runs them against a service container.
+To run the PostgreSQL storage tests locally, point `ODYSSEAN_TEST_POSTGRES_URL` at a scratch database. Report security issues as described in [SECURITY.md](SECURITY.md).
 
-Choices that affect quality (methods, models, sources, thresholds) are decided by experiments written up in `docs/experiments/`, including negative results. Read [CLAUDE.md](CLAUDE.md) for the full project rules, the Definition of Done and the coding standards before opening a pull request. Commits follow Conventional Commits and reference the spec ID.
-
-## Licence
+## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+## Acknowledgements
+
+Odyssean builds on [ats-scrapers](https://pypi.org/project/ats-scrapers/) for ATS access, [ESCO](https://esco.ec.europa.eu/) and [O*NET](https://www.onetcenter.org/) taxonomies, the UK Home Office sponsor register and ONS statistics (attributed per source in each snapshot), and the open-source libraries it depends on: SQLAlchemy, Typer, pydantic, FastAPI, htmx, Playwright, Presidio, GLiNER, sentence-transformers, bm25s and datasketch. The project is named after the swift huntress of Greek myth. Maintained by [Viraj97-SL](https://github.com/Viraj97-SL).

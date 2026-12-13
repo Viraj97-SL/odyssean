@@ -22,6 +22,14 @@ from odyssean.domain.errors import OdysseanError
 DATA_DIR: Final = Path(str(files("odyssean.reference").joinpath("data")))
 MANIFEST_NAME: Final = "manifest.json"
 LIST_SEPARATOR: Final = "|"
+ESCO_RELATION_TYPES: Final = (
+    "broaderSkill",
+    "narrowerSkill",
+    "hasEssentialSkill",
+    "hasOptionalSkill",
+    "isEssentialForSkill",
+    "isOptionalForSkill",
+)
 
 
 class ReferenceDataError(OdysseanError):
@@ -66,6 +74,17 @@ class EscoSkill(BaseModel):
     preferred_label: str
     alt_labels: tuple[str, ...]
     skill_type: str
+
+
+class EscoRelation(BaseModel):
+    """A skill-to-skill link from ESCO (FR-24); the target may lie outside the extract."""
+
+    model_config = ConfigDict(frozen=True)
+
+    source_uri: str
+    relation: str
+    target_uri: str
+    target_label: str
 
 
 class OnetOccupation(BaseModel):
@@ -140,6 +159,14 @@ def esco_skills(data_dir: Path = DATA_DIR) -> list[EscoSkill]:
         )
         for r in _rows("esco_skills.csv", data_dir)
     ]
+
+
+def esco_relations(data_dir: Path = DATA_DIR) -> list[EscoRelation]:
+    rows = [EscoRelation(**r) for r in _rows("esco_relations.csv", data_dir)]
+    unknown = {r.relation for r in rows} - set(ESCO_RELATION_TYPES)
+    if unknown:
+        raise ReferenceDataError(f"esco_relations.csv: unknown relation {sorted(unknown)[0]!r}")
+    return rows
 
 
 def onet_occupations(data_dir: Path = DATA_DIR) -> list[OnetOccupation]:

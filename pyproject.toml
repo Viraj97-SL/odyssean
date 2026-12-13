@@ -13,6 +13,7 @@ dependencies = [
     "httpx>=0.29,<1",
     "jinja2>=3.1.6,<4",
     "matplotlib>=3.11,<4",
+    "numpy>=2.0,<3",
     "pydantic>=2.14,<3",
     "pydantic-settings>=2.16,<3",
     "rapidfuzz>=3.14.7",
@@ -31,6 +32,34 @@ llm-openai = []
 otel = [
     "opentelemetry-sdk>=1.30,<2",
     "opentelemetry-exporter-otlp-proto-http>=1.30,<2",
+]
+apply = [
+    "playwright>=1.66,<2",
+]
+apply-langgraph = [
+    "langgraph>=1.3,<2",
+]
+cv = [
+    "pdfplumber>=0.11.11,<0.12",
+    "python-docx>=1.2,<2",
+    "presidio-analyzer>=2.2.366,<3",
+    "gliner>=0.2.30,<0.3",
+]
+ml = [
+    "sentence-transformers>=6.3,<7",
+    "bm25s>=0.3.17,<0.4",
+]
+cv-ml-lite = [  # EXP-018: traditional ML for CV parsing; no torch, no transformers
+    "pdfplumber>=0.11.11,<0.12",
+    "scikit-learn>=1.10,<2",
+    "python-crfsuite>=0.9.12,<0.10",
+    "spacy>=3.8.21,<3.9",
+]
+ui = [
+    "fastapi>=0.168,<1",
+    "uvicorn>=0.56,<1",
+    "jinja2>=3.1.6,<4",
+    "python-multipart>=0.0.34,<1",
 ]
 
 [project.scripts]
@@ -51,6 +80,9 @@ dev = [
     "pyyaml>=6",
     "types-pyyaml",
     "respx>=0.23",
+    "reportlab>=5.1.3,<6",
+    "python-docx>=1.2,<2",
+    "pdfplumber>=0.11.11,<0.12",
     "pytest-xdist>=3.9.0",
 ]
 
@@ -75,6 +107,15 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "T20", "PT", "
 "tests/**" = ["S101", "S105", "S106"]
 # Spec FR-3 names these errors without an Error suffix.
 "src/odyssean/domain/errors.py" = ["N818"]
+# CV text uses real dash and bullet glyphs; they are the data these parsers must recognise.
+"src/odyssean/cv/dates.py" = ["RUF001"]
+"src/odyssean/cv/extractors.py" = ["RUF001"]
+"src/odyssean/cv/identity.py" = ["RUF001"]
+"src/odyssean/cv/protected.py" = ["RUF001"]
+# EXP-018: CV text uses real dash, bullet and quote glyphs; the tables are one-line markdown rows.
+"src/odyssean/cv/ml/*.py" = ["RUF001"]
+"scripts/cvml/run_eval.py" = ["E501"]
+"tests/unit/cv/test_profile.py" = ["S101", "RUF001"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -94,18 +135,37 @@ ignore_missing_imports = true  # datasketch ships no type stubs or py.typed mark
 module = ["opentelemetry", "opentelemetry.*"]
 ignore_missing_imports = true  # the `otel` extra is optional; its modules are absent without it
 
+[[tool.mypy.overrides]]
+module = ["reportlab", "reportlab.*"]
+ignore_missing_imports = true  # reportlab ships no type stubs; dev-only synthetic CV tooling
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true  # no py.typed marker; used only for the PDF page count (C15)
+
+[[tool.mypy.overrides]]
+module = ["gliner", "gliner.*"]
+ignore_missing_imports = true  # optional `cv` extra, imported lazily; not installed in light envs
+
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*", "pycrfsuite", "spacy", "spacy.*"]
+ignore_missing_imports = true  # optional `cv-ml-lite` extra (EXP-018), imported lazily
+
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
-pythonpath = ["scripts"]
-addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=odyssean --cov-report=term-missing --cov-fail-under=80 -m \"not perf and not docker\""
+pythonpath = ["scripts", "tests/e2e/apply"]
+addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=odyssean --cov-report=term-missing --cov-fail-under=80 -m \"not slow and not perf and not docker\""
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "threat(id): ties a test to a THREAT_MODEL control (for example T-16)",
     "postgres: needs a PostgreSQL service container",
+    "browser: drives Chromium against localhost pages only (needs `playwright install chromium`)",
+    "slow: needs a real model download or heavy extras; excluded from the default run",
     "perf: slow NFR-1 measurement on a synthetic 100k-job load; excluded from the default run",
     "docker: builds and runs the weekly image; needs a Docker daemon, run by the CI docker job",
+    "browser: drives Chromium against localhost pages only (needs `playwright install chromium`)",
 ]
 
 [tool.coverage.run]
@@ -114,3 +174,7 @@ branch = true
 
 [tool.coverage.report]
 exclude_also = ["if TYPE_CHECKING:", "\\.\\.\\."]
+
+[[tool.mypy.overrides]]
+module = ["langgraph", "langgraph.*"]
+ignore_missing_imports = true  # optional apply-langgraph extra (EXP-017); absent in light envs

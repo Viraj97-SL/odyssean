@@ -1,4 +1,4 @@
-"""Process exit codes (SPEC-001 8.3); defined in `odyssean.exit_codes` and re-exported here."""
+"""Process exit codes (SPEC-001 8.3); defined in `odyssean.exit_codes`, re-exported here."""
 
 from __future__ import annotations
 

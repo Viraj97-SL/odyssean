@@ -27,9 +27,39 @@ COMMANDS: list[list[str]] = [
     ["snapshot", "build"],
     ["snapshot", "send"],
     ["metrics", "baseline"],
+    ["metrics", "match"],
+    ["metrics", "cv-parse"],
+    ["metrics", "pii"],
+    ["metrics", "fairness"],
     ["report", "last"],
     ["reference", "status"],
     ["config", "show"],
+    ["cv", "add"],
+    ["cv", "show"],
+    ["cv", "edit"],
+    ["cv", "delete"],
+    ["cv", "redact-preview"],
+    ["profile", "skills", "add"],
+    ["profile", "skills", "remove"],
+    ["profile", "skills", "list"],
+    ["profile", "prefs", "set"],
+    ["privacy", "status"],
+    ["privacy", "preview"],
+    ["privacy", "models", "fetch"],
+    ["apply", "plan"],
+    ["apply", "approve"],
+    ["apply", "open"],
+    ["apply", "status"],
+    ["apply", "list"],
+    ["apply", "outcome"],
+    ["apply", "audit"],
+    ["apply", "mark-submitted"],
+    ["apply", "abandon"],
+    ["apply", "doctor"],
+    ["match", "dismiss"],
+    ["match", "save"],
+    ["match", "unmark"],
+    ["ui"],
 ]
 
 runner = CliRunner()
@@ -40,6 +70,7 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory
     for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(str(tmp_path))  # no stray .env is picked up
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_MATCHING", "true")  # the cv/profile groups are gated
 
 
 def test_help_root_lists_every_group() -> None:
@@ -131,3 +162,22 @@ def test_min_cell_defaults_to_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ODYSSEAN_SNAPSHOT_MIN_CELL", "35")
     result = runner.invoke(app, ["snapshot", "build"])
     assert "min_cell=35" in result.output
+
+
+def test_help_carries_the_responsible_use_disclaimer() -> None:
+    """THREAT_MODEL 7.2, NFR-9: `--help` states no affiliation, no warranty and the user's duty."""
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0
+    text = " ".join(result.output.split()).lower()
+    assert "no affiliation" in text
+    assert "no warranty" in text
+    assert "terms" in text
+
+
+def test_apply_help_states_the_human_submits() -> None:
+    """FR-26, NFR-9: `apply --help` says the tool never submits and the user clicks Submit."""
+    result = runner.invoke(app, ["apply", "--help"])
+    assert result.exit_code == 0
+    text = " ".join(result.output.split()).lower()
+    assert "never submits" in text
+    assert "you click submit" in text

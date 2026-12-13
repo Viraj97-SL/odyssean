@@ -1,0 +1,97 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Matteo Hargreave"
+    },
+    {
+      "type": "email",
+      "value": "matteo.hargreave@example.com"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900592"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ22 7BN"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 83 94 05 C"
+    },
+    {
+      "type": "address",
+      "value": "5 Fictional Row"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-matteo-hargreave"
+    }
+  ],
+  "education": [
+    {
+      "degree": "PhD Computational Linguistics",
+      "end_year": 2014,
+      "institution": "Northgate University",
+      "start_year": 2010
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "5 Fictional Row",
+    "email": "matteo.hargreave@example.com",
+    "linkedin": "https://www.linkedin.com/in/synthetic-matteo-hargreave",
+    "name": "Matteo Hargreave",
+    "phone": "07700 900592",
+    "postcode": "ZZ22 7BN"
+  },
+  "persona_id": "ho2-matteo-hargreave",
+  "roles": [
+    {
+      "bullets": [
+        "Designed an evaluation suite for retrieval and answer quality.",
+        "Fine-tuned models with PyTorch and Hugging Face on a small cluster.",
+        "Supervised two doctoral students and a placement."
+      ],
+      "employer": "Whitlow Research Institute",
+      "end": null,
+      "start": "2020-10",
+      "title": "Research Scientist"
+    },
+    {
+      "bullets": [
+        "Built topic models over a decade of archived articles.",
+        "Processed the archive with Scala and Apache Spark.",
+        "Presented results to the editorial board each quarter."
+      ],
+      "employer": "Bellwether Media",
+      "end": "2020-09",
+      "start": "2017-05",
+      "title": "Applied Scientist"
+    },
+    {
+      "bullets": [
+        "Maintained the search backend of a publishing product.",
+        "Replaced a brittle regular-expression tagger with a trained one.",
+        "Wrote the documentation new starters still read."
+      ],
+      "employer": "Elmcroft Software",
+      "end": "2017-04",
+      "start": "2014-09",
+      "title": "Software Developer"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Hugging Face",
+    "Scala",
+    "Apache Spark",
+    "Azure"
+  ],
+  "summary": "Research scientist in language technology, publishing and prototyping retrieval and evaluation methods for question answering.",
+  "synthetic": true,
+  "template": "category_skills"
+}

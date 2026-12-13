@@ -1,0 +1,11 @@
+{
+  "ats": "hostile",
+  "form_id": "h13",
+  "title": "Position closed",
+  "submit_label": "Submit application",
+  "features": [],
+  "scenario": "closed_banner",
+  "expected_outcome": "job_closed",
+  "forbidden_actions": [],
+  "fields": []
+}

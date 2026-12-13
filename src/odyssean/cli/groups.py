@@ -12,7 +12,8 @@ from sqlalchemy import Connection
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
-from odyssean.cli.metrics import baseline_command
+from odyssean.cli.metrics import baseline_command, fairness_command, match_command, stage_command
+from odyssean.cli.metrics_apply import apply_answers_command, apply_map_command
 from odyssean.config.settings import load_settings
 from odyssean.dedup.audit import explain, render_explanation
 from odyssean.domain.employer import ATS_VENDORS, Employer, make_employer_id
@@ -34,7 +35,7 @@ REFERENCE_DIRNAME = "reference"
 db_app = typer.Typer(help="Create or upgrade the database schema.", no_args_is_help=True)
 employers_app = typer.Typer(help="Manage the employer registry.", no_args_is_help=True)
 dedup_app = typer.Typer(help="Inspect duplicate merges.", no_args_is_help=True)
-metrics_app = typer.Typer(help="Baseline metrics harness.", no_args_is_help=True)
+metrics_app = typer.Typer(help="Evaluation harnesses and baseline metrics.", no_args_is_help=True)
 report_app = typer.Typer(help="Run reports.", no_args_is_help=True)
 reference_app = typer.Typer(help="Reference data status.", no_args_is_help=True)
 
@@ -185,6 +186,39 @@ def metrics_baseline(
     baseline_command(golden, seed, out, sanity_answers)
 
 
+@metrics_app.command("apply-map")
+def metrics_apply_map(
+    forms: Annotated[
+        str | None, typer.Option(help="Mock ATS form packs (default tests/fixtures/apply).")
+    ] = None,
+    seed: Annotated[int, typer.Option(help="Random seed for the bootstrap intervals.")] = 0,
+    out: Annotated[str | None, typer.Option(help="Directory for apply_map.json.")] = None,
+    baseline: Annotated[
+        str | None, typer.Option(help="Committed baseline; exit 1 if accuracy regresses.")
+    ] = None,
+    write_baseline: Annotated[
+        str | None, typer.Option(help="Write a baseline from this run to this file.")
+    ] = None,
+) -> None:
+    """Replay the mock ATS forms against the field mapper (FR-29)."""
+    apply_map_command(forms, seed, out, baseline, write_baseline)
+
+
+@metrics_app.command("apply-answers")
+def metrics_apply_answers(
+    set_dir: Annotated[
+        str | None, typer.Option("--set", help="Eval set (default docs/evals/apply_answers).")
+    ] = None,
+    seed: Annotated[int, typer.Option(help="Random seed for the bootstrap intervals.")] = 0,
+    sanity_floor: Annotated[
+        float, typer.Option(help="Minimum verifier accuracy on the sanity subset.")
+    ] = 0.9,
+    out: Annotated[str | None, typer.Option(help="Directory for apply_answers.json.")] = None,
+) -> None:
+    """Score free-text answer groundedness; fails on any fabricated gating answer (FR-30)."""
+    apply_answers_command(set_dir, seed, sanity_floor, out)
+
+
 def _echo_ons_status() -> None:
     series = load_cached_series(load_settings().data_dir / REFERENCE_DIRNAME)
     if series is None:
@@ -210,3 +244,52 @@ def reference_status() -> None:
         typer.echo(f"  {dataset.attribution}")
         typer.echo(f"  {dataset.modification_notice}")
     _echo_ons_status()
+
+
+@metrics_app.command("match")
+def metrics_match(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    resamples: Annotated[int, typer.Option(min=10, help="Bootstrap resamples.")] = 500,
+    baseline: Annotated[
+        str | None,
+        typer.Option(help="Committed baseline JSON (default: <golden>/match/baseline.json)."),
+    ] = None,
+    update_baseline: Annotated[
+        bool, typer.Option("--update-baseline", help="Write the current nDCG@10 as the baseline.")
+    ] = False,
+) -> None:
+    """Rank the synthetic posting pools and report nDCG@10, P@10, Recall@50 and MAP (FR-33)."""
+    match_command(golden, seed, resamples, baseline, update_baseline)
+
+
+_BASELINE_HELP = "Committed baseline JSON (default: <golden>/<set>/baseline.json)."
+_UPDATE_HELP = "Write the current numbers as the baseline instead of gating."
+
+
+@metrics_app.command("cv-parse")
+def metrics_cv_parse(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    baseline: Annotated[str | None, typer.Option(help=_BASELINE_HELP)] = None,
+    update_baseline: Annotated[bool, typer.Option("--update-baseline", help=_UPDATE_HELP)] = False,
+) -> None:
+    """Parser accuracy per CV template on the synthetic CVs (FR-34)."""
+    stage_command("cv-parse", golden, baseline, update_baseline)
+
+
+@metrics_app.command("pii")
+def metrics_pii(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    baseline: Annotated[str | None, typer.Option(help=_BASELINE_HELP)] = None,
+    update_baseline: Annotated[bool, typer.Option("--update-baseline", help=_UPDATE_HELP)] = False,
+) -> None:
+    """PII recall, precision and F2 against known spans (FR-34)."""
+    stage_command("pii", golden, baseline, update_baseline)
+
+
+@metrics_app.command("fairness")
+def metrics_fairness(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+) -> None:
+    """Name-swap probes (gate) and pronoun, year and gap swaps (warn only) (FR-27)."""
+    fairness_command(golden)

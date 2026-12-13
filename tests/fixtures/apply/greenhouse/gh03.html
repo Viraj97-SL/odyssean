@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applied Scientist - Quillfeather Systems</title><style>body{font:15px Georgia,serif;margin:2rem auto;max-width:44rem}.field{margin:1rem 0}.field label{display:block;font-weight:700}input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=date],textarea,select{width:100%;padding:.4rem}.help{color:#555;margin:.2rem 0}.opt{display:block}#submit_app{padding:.6rem 1.4rem}</style></head><body>
+<header><h1>Applied Scientist</h1><p>Quillfeather Systems &middot; London, UK</p></header>
+<main>
+<form id="application_form" method="post" action="submit" enctype="multipart/form-data">
+<div class="field"><label for="job_application_first_name">First Name *</label><input type="text" id="job_application_first_name" name="job_application[first_name]" required aria-required="true"></div>
+<div class="field"><label for="job_application_last_name">Last Name *</label><input type="text" id="job_application_last_name" name="job_application[last_name]" required aria-required="true"></div>
+<div class="field"><label for="job_application_email">Email *</label><input type="email" id="job_application_email" name="job_application[email]" required aria-required="true"></div>
+<div class="field"><label for="job_application_phone">Phone</label><input type="tel" id="job_application_phone" name="job_application[phone]"></div>
+<div class="field"><label for="job_application_resume">Resume/CV *</label><input type="file" id="job_application_resume" name="job_application[resume]" required aria-required="true"></div>
+<div class="field"><label for="job_application_uk_right_to_work">Are you legally authorised to work in the United Kingdom? *</label><select id="job_application_uk_right_to_work" name="job_application[uk_right_to_work]" required aria-required="true"><option value="">Select...</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+<div class="field"><label for="job_application_needs_sponsorship">Will you now or in the future require visa sponsorship? *</label><select id="job_application_needs_sponsorship" name="job_application[needs_sponsorship]" required aria-required="true"><option value="">Select...</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+<div class="field"><label for="job_application_hear_about">How did you hear about this job?</label><select id="job_application_hear_about" name="job_application[hear_about]"><option value="">Select...</option><option value="Job board">Job board</option><option value="Referral">Referral</option><option value="Company website">Company website</option><option value="Other">Other</option></select></div>
+<input type="submit" id="submit_app" value="Submit Application">
+</form>
+</main></body></html>

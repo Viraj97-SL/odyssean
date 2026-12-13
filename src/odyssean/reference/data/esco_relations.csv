@@ -1,0 +1,486 @@
+source_uri,relation,target_uri,target_label
+http://data.europa.eu/esco/skill/dba46f87-0831-49cd-a1c7-340a653c0221,broaderSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/0a9acb6b-1139-4be9-b431-3a80a959f2f4,broaderSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/8c88d336-c249-4537-b26e-d679a85c4b9b,broaderSkill,http://data.europa.eu/esco/skill/24c200e5-be20-4370-a137-ab53797f3a17,software frameworks
+http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,broaderSkill,http://data.europa.eu/esco/skill/1b70a55d-b8a4-49fc-96c6-15ab4cff2522,use data processing techniques
+http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,broaderSkill,http://data.europa.eu/esco/skill/1d6c7de4-350e-4868-a47b-333b4b0d9650,"evaluate data, information and digital content"
+http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,broaderSkill,http://data.europa.eu/esco/skill/2b92a5b2-6758-4ee3-9fb4-b6387a55cc8f,perform data analysis
+http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,broaderSkill,http://data.europa.eu/esco/skill/7dd94ad3-13d6-43fe-8b94-51fcbf67ced9,think critically
+http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,broaderSkill,http://data.europa.eu/esco/skill/81a2db2c-7e55-44d0-9cd9-74c25147d7cd,analyse test data
+http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,isEssentialForSkill,http://data.europa.eu/esco/skill/57231a22-4da7-49c8-97b8-75672feadf1e,manage quantitative data
+http://data.europa.eu/esco/skill/47a49cd6-097d-457a-9f7b-c290c14930d5,narrowerSkill,http://data.europa.eu/esco/skill/6f993130-082b-4732-b62f-52cdf2096ad9,use methods of logistical data analysis
+http://data.europa.eu/esco/skill/3e8e862d-2f1a-40c6-bb6d-d1d7eeb78854,broaderSkill,http://data.europa.eu/esco/skill/1b70a55d-b8a4-49fc-96c6-15ab4cff2522,use data processing techniques
+http://data.europa.eu/esco/skill/3e8e862d-2f1a-40c6-bb6d-d1d7eeb78854,broaderSkill,http://data.europa.eu/esco/skill/7dd94ad3-13d6-43fe-8b94-51fcbf67ced9,think critically
+http://data.europa.eu/esco/skill/3e8e862d-2f1a-40c6-bb6d-d1d7eeb78854,broaderSkill,http://data.europa.eu/esco/skill/a571ae14-3e16-4fd3-a615-5646e0b0b696,inspect data
+http://data.europa.eu/esco/skill/484d048c-a5d1-46a5-b57f-45b69c0ac552,broaderSkill,http://data.europa.eu/esco/skill/57231a22-4da7-49c8-97b8-75672feadf1e,manage quantitative data
+http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,broaderSkill,http://data.europa.eu/esco/skill/37bc4dc0-1233-4008-98db-1116d0c1cfcc,define security policies
+http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,broaderSkill,http://data.europa.eu/esco/skill/3d3ee5c3-4286-457f-9f76-1704011f7e11,comply with legal regulations
+http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,hasOptionalSkill,http://data.europa.eu/esco/skill/097c6a36-f031-4d3e-b5c1-62d6ffcb430b,respect data protection principles
+http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,hasOptionalSkill,http://data.europa.eu/esco/skill/a4346013-a967-4a58-a533-6b32ad1364c5,data protection
+http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,hasOptionalSkill,http://data.europa.eu/esco/skill/a56dec32-05ef-45de-a256-ee6741f356db,information confidentiality
+http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,narrowerSkill,http://data.europa.eu/esco/skill/50cc917d-72b0-4eda-8114-79569308f82a,ensure data protection in aviation operations
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,broaderSkill,http://data.europa.eu/esco/skill/19ba11f3-9c99-41fd-a7c9-f77e6a026186,carry out calculations
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,hasOptionalSkill,http://data.europa.eu/esco/skill/7482a123-e801-48de-9733-262125671410,task algorithmisation
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,hasOptionalSkill,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,hasOptionalSkill,http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,statistical analysis system software
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,hasOptionalSkill,http://data.europa.eu/esco/skill/ed39edd3-44d0-4a16-9796-bfb99f92baf3,ICT performance analysis methods
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,isOptionalForSkill,http://data.europa.eu/esco/skill/c2ce7fe9-203b-492a-961e-9698dce7de19,perform safety data analysis
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,narrowerSkill,http://data.europa.eu/esco/skill/d9cc828c-61fc-422d-91e7-b2e8e4aa48a5,compile statistical data for insurance purposes
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,narrowerSkill,http://data.europa.eu/esco/skill/ee8fee1a-75c1-43fb-b08d-779929f99249,apply control process statistical methods
+http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,narrowerSkill,http://data.europa.eu/esco/skill/fd6d2981-3d4a-4ce2-9741-cfc98c5b74bd,implement data warehousing techniques
+http://data.europa.eu/esco/skill/d6179c4b-ff5a-4bbb-a3c8-e0acf0de1f56,broaderSkill,http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,perform scientific research
+http://data.europa.eu/esco/skill/d6179c4b-ff5a-4bbb-a3c8-e0acf0de1f56,narrowerSkill,http://data.europa.eu/esco/skill/c605fd71-08c4-4f03-8187-9874d2401cb7,carry out meteorological research
+http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,hasOptionalSkill,http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,database development tools
+http://data.europa.eu/esco/skill/a261c61a-29b8-4b6a-a283-e5a7d5077352,broaderSkill,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics
+http://data.europa.eu/esco/skill/a261c61a-29b8-4b6a-a283-e5a7d5077352,broaderSkill,http://data.europa.eu/esco/skill/9433da85-70fa-4a25-8f96-71fa59dd1989,biology
+http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c,isOptionalForSkill,http://data.europa.eu/esco/skill/4ddf5204-95f5-4be2-ad35-571e2f493ae5,apply business acumen
+http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f,broaderSkill,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming
+http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f,isOptionalForSkill,http://data.europa.eu/esco/skill/5b9cde20-f1b9-4adc-bfb3-dbf70b14138d,use object-oriented programming
+http://data.europa.eu/esco/skill/1dabb413-18e8-48ed-a963-44978e67ad32,narrowerSkill,http://data.europa.eu/esco/skill/38d49d88-9069-467b-b29e-3cae739bdd4d,build predictive models
+http://data.europa.eu/esco/skill/1dabb413-18e8-48ed-a963-44978e67ad32,narrowerSkill,http://data.europa.eu/esco/skill/64bd4157-5df0-4166-8259-ede237dd7cdf,estimate impact of risks
+http://data.europa.eu/esco/skill/1dabb413-18e8-48ed-a963-44978e67ad32,narrowerSkill,http://data.europa.eu/esco/skill/e4a57b51-16d7-4dfc-bb47-6aa401e39b2e,analyse insurance risk
+http://data.europa.eu/esco/skill/2c6fbea1-55cc-4a64-a640-d90656b82c5c,broaderSkill,http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,perform scientific research
+http://data.europa.eu/esco/skill/2c6fbea1-55cc-4a64-a640-d90656b82c5c,hasOptionalSkill,http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,scientific research methodology
+http://data.europa.eu/esco/skill/8efa6a7a-6556-4cb8-908d-59d3b5c58d2f,broaderSkill,http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,cloud technologies
+http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,narrowerSkill,http://data.europa.eu/esco/skill/1c2978b8-bb0d-4249-9c23-877571a4dffa,cloud security and compliance
+http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0,narrowerSkill,http://data.europa.eu/esco/skill/8efa6a7a-6556-4cb8-908d-59d3b5c58d2f,cloud monitoring and reporting
+http://data.europa.eu/esco/skill/b22828a8-18e7-4639-8fbd-f2b33594382d,broaderSkill,http://data.europa.eu/esco/skill/57231a22-4da7-49c8-97b8-75672feadf1e,manage quantitative data
+http://data.europa.eu/esco/skill/b22828a8-18e7-4639-8fbd-f2b33594382d,hasOptionalSkill,http://data.europa.eu/esco/skill/4d3f3068-9b6a-4f33-bfa5-a7b298bfd303,medical statistics
+http://data.europa.eu/esco/skill/b22828a8-18e7-4639-8fbd-f2b33594382d,hasOptionalSkill,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics
+http://data.europa.eu/esco/skill/d9cc828c-61fc-422d-91e7-b2e8e4aa48a5,broaderSkill,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques
+http://data.europa.eu/esco/skill/d9cc828c-61fc-422d-91e7-b2e8e4aa48a5,hasOptionalSkill,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics
+http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,hasOptionalSkill,http://data.europa.eu/esco/skill/02c71cde-f513-43da-8952-0974763c7568,interpret circuit diagrams
+http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,hasOptionalSkill,http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,database development tools
+http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,hasEssentialSkill,http://data.europa.eu/esco/skill/5898d99a-62a4-4e10-a2e3-0d815ce44248,cyber attack counter-measures
+http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,hasEssentialSkill,http://data.europa.eu/esco/skill/a4346013-a967-4a58-a533-6b32ad1364c5,data protection
+http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,isOptionalForSkill,http://data.europa.eu/esco/skill/2a3a96a3-709e-4d60-81f6-d247d6933f13,manage system security
+http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,isOptionalForSkill,http://data.europa.eu/esco/skill/020918ef-4b55-47c1-8430-ab7b8f6a7377,migrate existing data
+http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,isOptionalForSkill,http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,perform data mining
+http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,narrowerSkill,http://data.europa.eu/esco/skill/9effa3d7-c0c4-4583-ad94-b496ba5e5f2c,data mining methods
+http://data.europa.eu/esco/skill/9effa3d7-c0c4-4583-ad94-b496ba5e5f2c,broaderSkill,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining
+http://data.europa.eu/esco/skill/9effa3d7-c0c4-4583-ad94-b496ba5e5f2c,isOptionalForSkill,http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,perform data mining
+http://data.europa.eu/esco/skill/9effa3d7-c0c4-4583-ad94-b496ba5e5f2c,isOptionalForSkill,http://data.europa.eu/esco/skill/6f993130-082b-4732-b62f-52cdf2096ad9,use methods of logistical data analysis
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isEssentialForSkill,http://data.europa.eu/esco/skill/cc9b4fbb-65f1-4c92-9229-1392d03b6e20,structure information
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isEssentialForSkill,http://data.europa.eu/esco/skill/fda917eb-0d6a-4371-8c93-2a10bf950966,manage ICT semantic integration
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isOptionalForSkill,http://data.europa.eu/esco/skill/1e77e42a-181f-4b48-8e74-201ce50ffc29,interpret current data
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isOptionalForSkill,http://data.europa.eu/esco/skill/3606bf22-1987-4356-b8c4-13e89d8f6c69,interpret extraction data
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isOptionalForSkill,http://data.europa.eu/esco/skill/55cc1f3f-69fc-46ec-b24a-9708f6bd92b4,use software tools for site modelling
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isOptionalForSkill,http://data.europa.eu/esco/skill/6f993130-082b-4732-b62f-52cdf2096ad9,use methods of logistical data analysis
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isOptionalForSkill,http://data.europa.eu/esco/skill/b64b9863-5ed3-49c7-8fd3-5324fabeda5d,interpret geophysical data
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isOptionalForSkill,http://data.europa.eu/esco/skill/d3e36164-79aa-4f14-9a8c-d88d38f84ea0,interpret automatic call distribution data
+http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,isOptionalForSkill,http://data.europa.eu/esco/skill/fbafa41f-cd05-4109-a649-8b44d306d779,create data models
+http://data.europa.eu/esco/skill/a4346013-a967-4a58-a533-6b32ad1364c5,isEssentialForSkill,http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44,cyber security
+http://data.europa.eu/esco/skill/a4346013-a967-4a58-a533-6b32ad1364c5,isOptionalForSkill,http://data.europa.eu/esco/skill/50cc917d-72b0-4eda-8114-79569308f82a,ensure data protection in aviation operations
+http://data.europa.eu/esco/skill/a4346013-a967-4a58-a533-6b32ad1364c5,isOptionalForSkill,http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,apply information security policies
+http://data.europa.eu/esco/skill/a4346013-a967-4a58-a533-6b32ad1364c5,isOptionalForSkill,http://data.europa.eu/esco/skill/df329d70-87b0-466b-a214-3431f36e2a5e,protect ICT devices
+http://data.europa.eu/esco/skill/cc7370dd-69fa-4c67-a96f-d4d135d38700,broaderSkill,http://data.europa.eu/esco/skill/c7cc6dc5-d56b-4323-8e5c-47c4022f615f,quality assurance methodologies
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isEssentialForSkill,http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,design database in the cloud
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/022dc430-872a-473a-9cf4-fed4895e58ad,define database physical structure
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,maintain freelance database
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/12b7d5a1-1ad4-45dc-b0fa-b31d1eb2c79a,maintain pricing database
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/5b776f2d-cac1-437e-badd-9871876209a5,develop geological databases
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/64db87c7-2360-4e20-88d3-d222402e477c,write database documentation
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,create database diagrams
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,balance database resources
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/a1388163-462a-4b76-8649-67470ea858a1,search databases
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/d6cdef49-b669-4507-91d1-3f959cf98e47,maintain database performance
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,isOptionalForSkill,http://data.europa.eu/esco/skill/fdc388ba-c8f4-4455-a55f-ffdf29b05f5f,use agricultural information systems and databases
+http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,narrowerSkill,http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,museum databases
+http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,isOptionalForSkill,http://data.europa.eu/esco/skill/5b776f2d-cac1-437e-badd-9871876209a5,develop geological databases
+http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,isOptionalForSkill,http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,design database scheme
+http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,isOptionalForSkill,http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,create database diagrams
+http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,isOptionalForSkill,http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,balance database resources
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,isOptionalForSkill,http://data.europa.eu/esco/skill/0c66036a-3bdd-4955-8343-985f4697af64,manage donor database
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,isOptionalForSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,isOptionalForSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,isOptionalForSkill,http://data.europa.eu/esco/skill/479944ef-8d2c-4279-b3d1-2b85c761fb30,manage radiology information system
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,isOptionalForSkill,http://data.europa.eu/esco/skill/58888680-07cd-4baa-8eb1-f846bff7e2d4,manage membership database
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,isOptionalForSkill,http://data.europa.eu/esco/skill/7369f779-4b71-4aab-8836-48b69c676eec,operate relational database management system
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,isOptionalForSkill,http://data.europa.eu/esco/skill/fdc388ba-c8f4-4455-a55f-ffdf29b05f5f,use agricultural information systems and databases
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/3cee858e-79e8-4a4b-b99f-93c7f735d58b,DB2
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/3d03c40c-1b83-4793-8902-2523f40af59e,Microsoft Access
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/43ec6db6-33f7-449b-a566-5779a7e8997a,OpenEdge Database
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/4959697d-3a24-4f46-af0c-b752318e6c54,ObjectStore
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/4da171e5-779c-4983-a76f-91c16751e99f,MySQL
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/4e6d2538-a48e-48a7-8dad-14b067cfcb8b,TripleStore
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/76ef6ed3-1658-4a1a-9593-204d799c6d0c,NoSQL
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/84251cb1-babf-4d17-a3cd-baa642c24c8d,IBM Informix
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996,PostgreSQL
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/b8eb2517-37d8-43e6-9856-9c29d5c51fde,Filemaker (database management systems)
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/c062bab3-3ea0-4291-9220-a2d8fef4bead,SQL Server
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/c5ed451b-ef39-47a3-aee7-8f5be0aa8431,CA Datacom/DB
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/d9eaf831-9348-4330-a83e-b7c099cdc8f6,Teradata Database
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/de9f85ba-e77f-48fd-8c66-f5ebaf32d655,Oracle Relational Database
+http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,narrowerSkill,http://data.europa.eu/esco/skill/e819cc1e-09d9-47f2-b418-93972852daef,MarkLogic
+http://data.europa.eu/esco/skill/b5c7e0dc-dda3-4790-a7d1-d6d8023b3089,isOptionalForSkill,http://data.europa.eu/esco/skill/3edfcb2b-2d0e-4673-87ce-f55c37eb5fca,monitor manufacturing quality standards
+http://data.europa.eu/esco/skill/b5c7e0dc-dda3-4790-a7d1-d6d8023b3089,isOptionalForSkill,http://data.europa.eu/esco/skill/60097ce1-0f58-417b-b9c2-053d96300d49,conduct evaluation of quality standards
+http://data.europa.eu/esco/skill/3cee858e-79e8-4a4b-b99f-93c7f735d58b,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/ecc4552a-92c5-4222-b18d-faf5ac841080,broaderSkill,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence
+http://data.europa.eu/esco/skill/54c9c155-9293-4329-8ed2-2e76e8b519d4,broaderSkill,http://data.europa.eu/esco/skill/22b8039c-c890-4610-9228-5527e3b98f12,set quality assurance objectives
+http://data.europa.eu/esco/skill/022dc430-872a-473a-9cf4-fed4895e58ad,hasOptionalSkill,http://data.europa.eu/esco/skill/03ff0d53-573a-47a0-a0ad-1995815a4339,information structure
+http://data.europa.eu/esco/skill/022dc430-872a-473a-9cf4-fed4895e58ad,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/022dc430-872a-473a-9cf4-fed4895e58ad,hasOptionalSkill,http://data.europa.eu/esco/skill/a7f0fbe0-c546-4f30-8e41-34a58c64567e,data storage
+http://data.europa.eu/esco/skill/f7e2eb04-3e50-4561-bce1-7e51a1fec308,hasOptionalSkill,http://data.europa.eu/esco/skill/2180bd8c-86de-4889-8165-adac902eee9d,embedded systems
+http://data.europa.eu/esco/skill/f7e2eb04-3e50-4561-bce1-7e51a1fec308,hasOptionalSkill,http://data.europa.eu/esco/skill/2450c3b3-e78e-435b-b84d-e05d984e71dc,software architecture models
+http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389,hasOptionalSkill,http://data.europa.eu/esco/skill/348b74cd-49ce-4844-8bdf-ec188b497213,visual presentation techniques
+http://data.europa.eu/esco/skill/ab67fbfb-0ca7-4345-8bf6-af8f59480212,hasOptionalSkill,http://data.europa.eu/esco/skill/47ca0da1-cae5-4395-ae6b-fd97b9ff48d3,system backup best practice
+http://data.europa.eu/esco/skill/ab67fbfb-0ca7-4345-8bf6-af8f59480212,isOptionalForSkill,http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,design database in the cloud
+http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,hasEssentialSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,hasEssentialSkill,http://data.europa.eu/esco/skill/897b393f-e7e0-4248-a40d-d77119694e83,distributed computing
+http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,hasOptionalSkill,http://data.europa.eu/esco/skill/11430d93-c835-48ed-8e70-285fa69c9ae6,design cloud architecture
+http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,hasOptionalSkill,http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,design database scheme
+http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,hasOptionalSkill,http://data.europa.eu/esco/skill/ab67fbfb-0ca7-4345-8bf6-af8f59480212,design database backup specifications
+http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,hasOptionalSkill,http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,database development tools
+http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,isOptionalForSkill,http://data.europa.eu/esco/skill/7e796b51-49d7-4e73-95af-2e7323763f15,design database in the cloud
+http://data.europa.eu/esco/skill/4f060129-8b75-4d58-a8dd-515bd8fef349,broaderSkill,http://data.europa.eu/esco/skill/19ba11f3-9c99-41fd-a7c9-f77e6a026186,carry out calculations
+http://data.europa.eu/esco/skill/4f060129-8b75-4d58-a8dd-515bd8fef349,broaderSkill,http://data.europa.eu/esco/skill/7dd94ad3-13d6-43fe-8b94-51fcbf67ced9,think critically
+http://data.europa.eu/esco/skill/4f060129-8b75-4d58-a8dd-515bd8fef349,broaderSkill,http://data.europa.eu/esco/skill/be6ab363-3de1-427f-a8ef-85d5b0250822,report facts
+http://data.europa.eu/esco/skill/4f060129-8b75-4d58-a8dd-515bd8fef349,hasOptionalSkill,http://data.europa.eu/esco/skill/4a855abe-ac5b-4e95-ac10-3c1adceeee28,international financial reporting standards
+http://data.europa.eu/esco/skill/4f060129-8b75-4d58-a8dd-515bd8fef349,hasOptionalSkill,http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,statistics
+http://data.europa.eu/esco/skill/5b776f2d-cac1-437e-badd-9871876209a5,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/5b776f2d-cac1-437e-badd-9871876209a5,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/5b776f2d-cac1-437e-badd-9871876209a5,hasOptionalSkill,http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe,database development tools
+http://data.europa.eu/esco/skill/7253d98c-4a6d-4e37-8b6c-accca9f4b639,broaderSkill,http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,plan software testing
+http://data.europa.eu/esco/skill/7253d98c-4a6d-4e37-8b6c-accca9f4b639,broaderSkill,http://data.europa.eu/esco/skill/6a322874-e32f-4cd8-9683-badce67a7f73,develop automated software tests
+http://data.europa.eu/esco/skill/7253d98c-4a6d-4e37-8b6c-accca9f4b639,hasOptionalSkill,http://data.europa.eu/esco/skill/7557f0f4-b8bc-4ac0-b91e-222ab1ba744f,tools for ICT test automation
+http://data.europa.eu/esco/skill/7253d98c-4a6d-4e37-8b6c-accca9f4b639,hasOptionalSkill,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing
+http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,broaderSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/2b1e2927-3542-48da-9063-02925e7562c1,narrowerSkill,http://data.europa.eu/esco/skill/979cf728-896f-4f2c-8fa8-2698ca0d4930,publish academic research
+http://data.europa.eu/esco/skill/2b1e2927-3542-48da-9063-02925e7562c1,narrowerSkill,http://data.europa.eu/esco/skill/c3c2420c-ce9a-4371-8eed-1db479c3a562,write scientific publications
+http://data.europa.eu/esco/skill/2b1e2927-3542-48da-9063-02925e7562c1,narrowerSkill,http://data.europa.eu/esco/skill/e6850304-e8d1-4abc-a759-8ad2e27bc946,contribute to specialised publications
+http://data.europa.eu/esco/skill/f879a418-3e81-4216-9533-aaedce55fa97,broaderSkill,http://data.europa.eu/esco/skill/7dd94ad3-13d6-43fe-8b94-51fcbf67ced9,think critically
+http://data.europa.eu/esco/skill/f879a418-3e81-4216-9533-aaedce55fa97,broaderSkill,http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,manage data
+http://data.europa.eu/esco/skill/f879a418-3e81-4216-9533-aaedce55fa97,narrowerSkill,http://data.europa.eu/esco/skill/807d89b5-3557-4259-8e2c-1b374d497fe8,analyse data for aeronautical publications
+http://data.europa.eu/esco/skill/6181f475-110c-497c-a46d-ed2e14e7bc90,broaderSkill,http://data.europa.eu/esco/skill/1de548e0-9535-4d2e-9d20-d4474c1ea813,oversee construction project
+http://data.europa.eu/esco/skill/6181f475-110c-497c-a46d-ed2e14e7bc90,broaderSkill,http://data.europa.eu/esco/skill/4932c6e3-f6c7-49bf-bf66-f8508237054f,comply with schedule
+http://data.europa.eu/esco/skill/6181f475-110c-497c-a46d-ed2e14e7bc90,broaderSkill,http://data.europa.eu/esco/skill/91abe492-18be-4cce-93c7-0dca07072363,meet deadlines
+http://data.europa.eu/esco/skill/6181f475-110c-497c-a46d-ed2e14e7bc90,broaderSkill,http://data.europa.eu/esco/skill/d9013e0e-e937-43d5-ab71-0e917ee882b8,manage time
+http://data.europa.eu/esco/skill/6181f475-110c-497c-a46d-ed2e14e7bc90,broaderSkill,http://data.europa.eu/esco/skill/ea9fc9d9-c602-4430-a7fc-edac7429a6a8,review construction projects
+http://data.europa.eu/esco/skill/6181f475-110c-497c-a46d-ed2e14e7bc90,broaderSkill,http://data.europa.eu/esco/skill/fc1a75bb-70e3-4005-881f-7709bf7b0ed4,monitor construction site
+http://data.europa.eu/esco/skill/50cc917d-72b0-4eda-8114-79569308f82a,broaderSkill,http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,apply information security policies
+http://data.europa.eu/esco/skill/50cc917d-72b0-4eda-8114-79569308f82a,broaderSkill,http://data.europa.eu/esco/skill/d2d9051a-10e1-41c5-9cfb-bbdc58016176,follow safety precautions in work practices
+http://data.europa.eu/esco/skill/50cc917d-72b0-4eda-8114-79569308f82a,hasOptionalSkill,http://data.europa.eu/esco/skill/097c6a36-f031-4d3e-b5c1-62d6ffcb430b,respect data protection principles
+http://data.europa.eu/esco/skill/50cc917d-72b0-4eda-8114-79569308f82a,hasOptionalSkill,http://data.europa.eu/esco/skill/a4346013-a967-4a58-a533-6b32ad1364c5,data protection
+http://data.europa.eu/esco/skill/7e1f9657-ab4e-407c-842f-b846197060e3,broaderSkill,http://data.europa.eu/esco/skill/d83cba15-8511-4d07-b89a-9fde0d1d8241,perform quality audits
+http://data.europa.eu/esco/skill/7e1f9657-ab4e-407c-842f-b846197060e3,hasOptionalSkill,http://data.europa.eu/esco/skill/6a536b36-c5c7-4d10-bf67-a4fb0f8549b2,audit techniques
+http://data.europa.eu/esco/skill/b8eb2517-37d8-43e6-9856-9c29d5c51fde,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/d3e9b00a-0891-4fa8-836d-8240ec3d2758,broaderSkill,http://data.europa.eu/esco/skill/fbf53f87-9192-4a7f-b3c9-92a8c395c719,EU law
+http://data.europa.eu/esco/skill/e46291c7-52b9-4174-bd59-178884861038,broaderSkill,http://data.europa.eu/esco/skill/24c200e5-be20-4370-a137-ab53797f3a17,software frameworks
+http://data.europa.eu/esco/skill/94dd823c-148e-4614-a6e8-99249b16357d,isEssentialForSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/94dd823c-148e-4614-a6e8-99249b16357d,isOptionalForSkill,http://data.europa.eu/esco/skill/3c76296d-4bbd-44ba-8eaa-95bf275f79b7,manage ICT project
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,hasEssentialSkill,http://data.europa.eu/esco/skill/94dd823c-148e-4614-a6e8-99249b16357d,ICT project management
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/00c04e40-35ea-4ed1-824c-82f936c8f876,incremental development
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/0a9acb6b-1139-4be9-b431-3a80a959f2f4,Agile project management
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/33d49d4f-31ec-473f-9b8a-b555aa5116bb,iterative development
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/4840338b-ac6c-486a-be1d-9ddfe00b8bdf,Spiral development
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/6a876489-7ad8-4a13-b09c-c9b8e97a302e,Waterfall development
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/7106b5df-e017-4c28-8c40-98814db5b775,Prince2 project management
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/96eb286a-58b7-45ff-a916-5578d0b79b8c,Rapid application development
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/d5a59ca8-2e91-472e-8571-d12ce4478679,Process-based management
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/da6393d5-a53c-4863-abc7-51f36281d74e,lean project management
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/dba46f87-0831-49cd-a1c7-340a653c0221,Agile development
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/ed1d8bd4-cd2a-4c64-b665-56d70651026c,Prototyping development
+http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,narrowerSkill,http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4,DevOps
+http://data.europa.eu/esco/skill/3ff589b7-68df-4ea5-ae41-b395bdb2378f,isEssentialForSkill,http://data.europa.eu/esco/skill/69cfc5ed-6569-4aca-a4cc-fd782ba51d9c,implement ICT risk management
+http://data.europa.eu/esco/skill/3ff589b7-68df-4ea5-ae41-b395bdb2378f,isOptionalForSkill,http://data.europa.eu/esco/skill/06358891-8424-43c5-891e-d40f226bef40,manage IT security compliances
+http://data.europa.eu/esco/skill/3ff589b7-68df-4ea5-ae41-b395bdb2378f,isOptionalForSkill,http://data.europa.eu/esco/skill/114c9698-c999-4369-8498-81bf641fe871,establish an ICT security prevention plan
+http://data.europa.eu/esco/skill/3ff589b7-68df-4ea5-ae41-b395bdb2378f,isOptionalForSkill,http://data.europa.eu/esco/skill/370ebe1f-55a5-424f-a44e-f3c19222d63b,advise on strengthening security
+http://data.europa.eu/esco/skill/3ff589b7-68df-4ea5-ae41-b395bdb2378f,isOptionalForSkill,http://data.europa.eu/esco/skill/6833e58b-eceb-4599-9375-1b7e6ec64087,ensure information security
+http://data.europa.eu/esco/skill/3ff589b7-68df-4ea5-ae41-b395bdb2378f,isOptionalForSkill,http://data.europa.eu/esco/skill/b8271c8a-cba6-4baa-80f5-6361af3f07e3,ensure adherence to organisational ICT standards
+http://data.europa.eu/esco/skill/3ff589b7-68df-4ea5-ae41-b395bdb2378f,isOptionalForSkill,http://data.europa.eu/esco/skill/fe1c2b32-7fe9-4668-affa-07ff658a68cf,identify ICT security risks
+http://data.europa.eu/esco/skill/713fb616-118e-40bc-9366-4a69879a49d5,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/713fb616-118e-40bc-9366-4a69879a49d5,hasOptionalSkill,http://data.europa.eu/esco/skill/c5e8abde-d2ba-4e8e-a65e-720b71180666,unstructured data
+http://data.europa.eu/esco/skill/713fb616-118e-40bc-9366-4a69879a49d5,narrowerSkill,http://data.europa.eu/esco/skill/2879a6f9-868b-40a1-a424-d50007ca8354,record production data for quality control
+http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,narrowerSkill,http://data.europa.eu/esco/skill/013441c1-1f13-47e9-80c4-9a53e8e1bc05,KDevelop
+http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,narrowerSkill,http://data.europa.eu/esco/skill/449d119b-2d66-43a9-9230-7d27f16afbb6,Xcode
+http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,narrowerSkill,http://data.europa.eu/esco/skill/6b6a9252-2ed7-4862-a02f-1578f4a532ea,Eclipse (integrated development environment software)
+http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,narrowerSkill,http://data.europa.eu/esco/skill/8369ede5-4200-4a44-be2e-bc60ef959259,Microsoft Visual C++
+http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389,broaderSkill,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming
+http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389,isOptionalForSkill,http://data.europa.eu/esco/skill/5b9cde20-f1b9-4adc-bfb3-dbf70b14138d,use object-oriented programming
+http://data.europa.eu/esco/skill/625b57ee-29d4-425b-bf99-9fd54dd021fe,broaderSkill,http://data.europa.eu/esco/skill/de586dcf-d7e5-4340-bf5b-d59026f1b436,penetration testing tool
+http://data.europa.eu/esco/skill/fdeabe51-1d92-4770-acfe-eff9769b3d4f,isOptionalForSkill,http://data.europa.eu/esco/skill/1f51e46a-4588-4c1d-b507-3f9ea480dde2,design landscape schemes
+http://data.europa.eu/esco/skill/fdeabe51-1d92-4770-acfe-eff9769b3d4f,isOptionalForSkill,http://data.europa.eu/esco/skill/d6f40152-c00d-44fa-a48f-55e39f08c14e,maintain landscape site
+http://data.europa.eu/esco/skill/da6393d5-a53c-4863-abc7-51f36281d74e,broaderSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/da6393d5-a53c-4863-abc7-51f36281d74e,isOptionalForSkill,http://data.europa.eu/esco/skill/1de548e0-9535-4d2e-9d20-d4474c1ea813,oversee construction project
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isEssentialForSkill,http://data.europa.eu/esco/skill/ea412de3-9d7a-4943-8d8c-c6d3c7495d0e,execute integration testing
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/446d29ed-9eaa-4798-bb91-5f196651ad0a,create game testing software
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,plan software testing
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/6a322874-e32f-4cd8-9683-badce67a7f73,develop automated software tests
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/7253d98c-4a6d-4e37-8b6c-accca9f4b639,develop ICT test suite
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/78a74fd1-efc6-49dc-adb1-1b0fbe35c22c,provide software testing documentation
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,perform software unit testing
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests
+http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,isOptionalForSkill,http://data.europa.eu/esco/skill/ff25cbf0-6978-4c4c-887e-d4b185410d74,perform software recovery testing
+http://data.europa.eu/esco/skill/3a2d5b45-56e4-4f5a-a55a-4a4a65afdc43,broaderSkill,http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,principles of artificial intelligence
+http://data.europa.eu/esco/skill/d6cdef49-b669-4507-91d1-3f959cf98e47,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/d6cdef49-b669-4507-91d1-3f959cf98e47,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/ec85cc63-4e24-4631-bf92-8789db2605c0,broaderSkill,http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,maintain freelance database
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,broaderSkill,http://data.europa.eu/esco/skill/19ba11f3-9c99-41fd-a7c9-f77e6a026186,carry out calculations
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,broaderSkill,http://data.europa.eu/esco/skill/611ed16b-99bf-4840-9cab-f55d1d286e0a,store digital data and systems
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,hasOptionalSkill,http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,museum databases
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,narrowerSkill,http://data.europa.eu/esco/skill/0af529ff-a95d-419b-ab2a-335f6894a966,maintain logistics databases
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,narrowerSkill,http://data.europa.eu/esco/skill/94758266-bb0f-4e41-bedb-349ecacfaf5c,create freight rate databases
+http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,narrowerSkill,http://data.europa.eu/esco/skill/ec85cc63-4e24-4631-bf92-8789db2605c0,maintain database security
+http://data.europa.eu/esco/skill/0af529ff-a95d-419b-ab2a-335f6894a966,broaderSkill,http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,maintain freelance database
+http://data.europa.eu/esco/skill/0af529ff-a95d-419b-ab2a-335f6894a966,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/0af529ff-a95d-419b-ab2a-335f6894a966,hasOptionalSkill,http://data.europa.eu/esco/skill/e843973c-23dd-416a-8a9c-9e89512542fb,logistics
+http://data.europa.eu/esco/skill/12b7d5a1-1ad4-45dc-b0fa-b31d1eb2c79a,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/12b7d5a1-1ad4-45dc-b0fa-b31d1eb2c79a,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/e0ae0101-ab8f-47a2-938b-ab0cc367b3b5,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/5d805ae9-0d48-423f-b1b1-6d19015e13d1,broaderSkill,http://data.europa.eu/esco/skill/045f71e6-0699-4169-8a54-9c6b96f3174d,advise others
+http://data.europa.eu/esco/skill/5d805ae9-0d48-423f-b1b1-6d19015e13d1,hasOptionalSkill,http://data.europa.eu/esco/skill/13d96098-2ff0-46b8-b326-b7c0e18cc1f1,nutrition
+http://data.europa.eu/esco/skill/5d805ae9-0d48-423f-b1b1-6d19015e13d1,hasOptionalSkill,http://data.europa.eu/esco/skill/e591f458-93c4-4cc7-a441-2340545c33f3,food policy
+http://data.europa.eu/esco/skill/d3286405-49f8-4e8a-8046-a4376b4e7963,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,hasEssentialSkill,http://data.europa.eu/esco/skill/6a536b36-c5c7-4d10-bf67-a4fb0f8549b2,audit techniques
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,hasOptionalSkill,http://data.europa.eu/esco/skill/e2d0daae-2aa1-40cc-99e2-b340b02f97d3,product data management
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,narrowerSkill,http://data.europa.eu/esco/skill/3bf7e0ee-2580-41e8-924d-9d504dc98546,manage mine site data
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,narrowerSkill,http://data.europa.eu/esco/skill/4f5c1208-62fd-4e5a-a51e-306c06947e11,manage findable accessible interoperable and reusable data
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,narrowerSkill,http://data.europa.eu/esco/skill/a80fb090-63f4-4b05-83a5-2f090deb7757,manage data collection systems
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,narrowerSkill,http://data.europa.eu/esco/skill/a89a94fb-c417-49b4-a9a9-9a22e0f12697,manage data for legal matters
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,narrowerSkill,http://data.europa.eu/esco/skill/f879a418-3e81-4216-9533-aaedce55fa97,ensure accuracy of aeronautical data
+http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f,narrowerSkill,http://data.europa.eu/esco/skill/fbafa41f-cd05-4109-a649-8b44d306d779,create data models
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,hasOptionalSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,hasOptionalSkill,http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,museum databases
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/58888680-07cd-4baa-8eb1-f846bff7e2d4,manage membership database
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/5b776f2d-cac1-437e-badd-9871876209a5,develop geological databases
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/694f1a0a-b6bd-453f-af6d-a833503da307,manage meteorological database
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/6c08403c-a5bb-4868-b8c2-b7d039c0e511,design database scheme
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,create database diagrams
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,balance database resources
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/d3286405-49f8-4e8a-8046-a4376b4e7963,manage cloud data and storage
+http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,narrowerSkill,http://data.europa.eu/esco/skill/d6cdef49-b669-4507-91d1-3f959cf98e47,maintain database performance
+http://data.europa.eu/esco/skill/0c66036a-3bdd-4955-8343-985f4697af64,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/0c66036a-3bdd-4955-8343-985f4697af64,hasOptionalSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/0c66036a-3bdd-4955-8343-985f4697af64,narrowerSkill,http://data.europa.eu/esco/skill/baecd6d9-6db9-45d7-838c-0d192561a9f1,establish contact with potential donors
+http://data.europa.eu/esco/skill/fda917eb-0d6a-4371-8c93-2a10bf950966,broaderSkill,http://data.europa.eu/esco/skill/46ec0033-3c71-415e-bcff-b065675ba2dc,integrate ICT data
+http://data.europa.eu/esco/skill/fda917eb-0d6a-4371-8c93-2a10bf950966,broaderSkill,http://data.europa.eu/esco/skill/a4a882a1-0263-4dd2-b29a-f0028cac2393,define integration strategy
+http://data.europa.eu/esco/skill/fda917eb-0d6a-4371-8c93-2a10bf950966,hasEssentialSkill,http://data.europa.eu/esco/skill/03ff0d53-573a-47a0-a0ad-1995815a4339,information structure
+http://data.europa.eu/esco/skill/fda917eb-0d6a-4371-8c93-2a10bf950966,hasEssentialSkill,http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5,data models
+http://data.europa.eu/esco/skill/fda917eb-0d6a-4371-8c93-2a10bf950966,hasOptionalSkill,http://data.europa.eu/esco/skill/e6ee5bb8-12b9-4e60-8baf-102d0c4f1da5,semantics
+http://data.europa.eu/esco/skill/e5beeff8-7c98-490a-ae2c-16fbb6a87305,broaderSkill,http://data.europa.eu/esco/skill/2a3a96a3-709e-4d60-81f6-d247d6933f13,manage system security
+http://data.europa.eu/esco/skill/58888680-07cd-4baa-8eb1-f846bff7e2d4,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/58888680-07cd-4baa-8eb1-f846bff7e2d4,hasOptionalSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/694f1a0a-b6bd-453f-af6d-a833503da307,broaderSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/694f1a0a-b6bd-453f-af6d-a833503da307,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/694f1a0a-b6bd-453f-af6d-a833503da307,hasOptionalSkill,http://data.europa.eu/esco/skill/840ea882-439c-4fa9-b219-edbe0607fe60,meteorology
+http://data.europa.eu/esco/skill/694f1a0a-b6bd-453f-af6d-a833503da307,hasOptionalSkill,http://data.europa.eu/esco/skill/b80b624d-8fa5-4a88-a12f-9d56880eddef,aviation meteorology
+http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,broaderSkill,http://data.europa.eu/esco/skill/1de548e0-9535-4d2e-9d20-d4474c1ea813,oversee construction project
+http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,broaderSkill,http://data.europa.eu/esco/skill/6a899482-8bcf-40ca-ae67-579a1cc467ab,manage engineering project
+http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,broaderSkill,http://data.europa.eu/esco/skill/75d8e5d9-bef3-418b-9011-01bff9f27207,lead others
+http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,broaderSkill,http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,perform project management
+http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,broaderSkill,http://data.europa.eu/esco/skill/fff5bc45-b506-4466-8977-4869079c1cb2,coordinate construction activities
+http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,hasOptionalSkill,http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,project management
+http://data.europa.eu/esco/skill/1af2db15-2af9-44dd-9639-bf1fc69d4c34,broaderSkill,http://data.europa.eu/esco/skill/dc72ad0a-c5dc-4abd-bc0d-ca43e82162e1,build business relationships
+http://data.europa.eu/esco/skill/1af2db15-2af9-44dd-9639-bf1fc69d4c34,narrowerSkill,http://data.europa.eu/esco/skill/477173ca-5fc2-406b-9122-95d92811f284,communicate with stakeholders
+http://data.europa.eu/esco/skill/1af2db15-2af9-44dd-9639-bf1fc69d4c34,narrowerSkill,http://data.europa.eu/esco/skill/99c4c69a-025c-464f-adda-874c7f107a31,engage with stakeholders
+http://data.europa.eu/esco/skill/e819cc1e-09d9-47f2-b418-93972852daef,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,broaderSkill,http://data.europa.eu/esco/skill/6fc6f757-6baa-49fe-9a82-6ba6a52f2e13,interpret mathematical information
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,isOptionalForSkill,http://data.europa.eu/esco/skill/1c8cf387-396b-4311-af1f-87f404bb1aa1,teach basic numeracy skills
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,isOptionalForSkill,http://data.europa.eu/esco/skill/31c69100-b612-4a61-8db5-fd314318854c,execute analytical mathematical calculations
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,isOptionalForSkill,http://data.europa.eu/esco/skill/71a6ac5f-f220-4bdc-95b7-b1b2e640fec5,teach mathematics
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,isOptionalForSkill,http://data.europa.eu/esco/skill/78e5e436-d8e2-46ce-9940-7c8f7fd915e8,use mathematical tools for managing vehicles
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,isOptionalForSkill,http://data.europa.eu/esco/skill/db77825e-0f3e-47d0-abdb-356794484272,use mathematical tools and equipment
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,narrowerSkill,http://data.europa.eu/esco/skill/1c582939-d981-4325-a2ac-f87fc6cf2315,philosophy of mathematics
+http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,narrowerSkill,http://data.europa.eu/esco/skill/ef30e7f8-1ef0-4a6f-87ac-d6a701125305,set theory
+http://data.europa.eu/esco/skill/4d3f3068-9b6a-4f33-bfa5-a7b298bfd303,isOptionalForSkill,http://data.europa.eu/esco/skill/b22828a8-18e7-4639-8fbd-f2b33594382d,collect statistics on medical records
+http://data.europa.eu/esco/skill/4d3f3068-9b6a-4f33-bfa5-a7b298bfd303,narrowerSkill,http://data.europa.eu/esco/skill/00506f28-e884-4496-800c-3477c67eb355,sport and exercise medicine
+http://data.europa.eu/esco/skill/8369ede5-4200-4a44-be2e-bc60ef959259,broaderSkill,http://data.europa.eu/esco/skill/925463a7-d51f-4d5b-9f79-4d28cf30acde,integrated development environment software
+http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,broaderSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,isOptionalForSkill,http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,maintain freelance database
+http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,isOptionalForSkill,http://data.europa.eu/esco/skill/29fb0fb5-dfc4-4098-ac9b-3a712000f48f,manage database
+http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,isOptionalForSkill,http://data.europa.eu/esco/skill/5f6fe86c-2b73-4116-9086-a38373bc9a0a,monitor museum environment
+http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,isOptionalForSkill,http://data.europa.eu/esco/skill/b52d040e-0f04-4ba5-8d1c-71db7dd7e8a6,document museum collection
+http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,isOptionalForSkill,http://data.europa.eu/esco/skill/f509c7cb-ec40-49b8-a2eb-c3bc35934bbc,maintain museum records
+http://data.europa.eu/esco/skill/76ef6ed3-1658-4a1a-9593-204d799c6d0c,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/43ec6db6-33f7-449b-a566-5779a7e8997a,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/7369f779-4b71-4aab-8836-48b69c676eec,hasOptionalSkill,http://data.europa.eu/esco/skill/4da171e5-779c-4983-a76f-91c16751e99f,MySQL
+http://data.europa.eu/esco/skill/7369f779-4b71-4aab-8836-48b69c676eec,hasOptionalSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/de9f85ba-e77f-48fd-8c66-f5ebaf32d655,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,hasOptionalSkill,http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180,data mining
+http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,hasOptionalSkill,http://data.europa.eu/esco/skill/9effa3d7-c0c4-4583-ad94-b496ba5e5f2c,data mining methods
+http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,hasOptionalSkill,http://data.europa.eu/esco/skill/c5e8abde-d2ba-4e8e-a65e-720b71180666,unstructured data
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,broaderSkill,http://data.europa.eu/esco/skill/ccfbdaad-b91d-4bfe-bd0e-d30b33587f19,keep records of work progress
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,hasOptionalSkill,http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,project management principles
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,hasOptionalSkill,http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,project management
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/1fcce318-3212-487a-ac07-4941bc85060d,carry out project activities
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,manage railway construction projects
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/2c33fda8-389d-4871-948d-46fc1eb0c161,manage artistic project
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/3c76296d-4bbd-44ba-8eaa-95bf275f79b7,manage ICT project
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/6a899482-8bcf-40ca-ae67-579a1cc467ab,manage engineering project
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/85947873-e99a-4b08-a4e3-743942710fea,manage fisheries projects
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/a8081afe-46ff-425d-9d9f-f4033b3f84f6,monitor the conformance to the project methodology
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/b514f861-985b-4aeb-bcba-9a7f8bee0e8d,manage volunteering programmes
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/c5a135be-218d-48e6-a422-5225a576dcd8,manage project metrics
+http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,narrowerSkill,http://data.europa.eu/esco/skill/d5dbc342-8e39-4998-8237-ebbe05a381ce,manage research and development projects
+http://data.europa.eu/esco/skill/c2ce7fe9-203b-492a-961e-9698dce7de19,broaderSkill,http://data.europa.eu/esco/skill/1dd23dba-dd00-45ab-abf4-642902538317,perform risk analysis
+http://data.europa.eu/esco/skill/c2ce7fe9-203b-492a-961e-9698dce7de19,broaderSkill,http://data.europa.eu/esco/skill/7dd94ad3-13d6-43fe-8b94-51fcbf67ced9,think critically
+http://data.europa.eu/esco/skill/c2ce7fe9-203b-492a-961e-9698dce7de19,hasOptionalSkill,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques
+http://data.europa.eu/esco/skill/c902a799-6b8a-4dca-87dd-be0b9b0c9c7c,broaderSkill,http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,perform scientific research
+http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,hasOptionalSkill,http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,scientific research methodology
+http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,narrowerSkill,http://data.europa.eu/esco/skill/2c6fbea1-55cc-4a64-a640-d90656b82c5c,carry out scientific research in observatory
+http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,narrowerSkill,http://data.europa.eu/esco/skill/30560a8b-e9e9-4988-8192-8bf15bac72b3,do historical research
+http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,narrowerSkill,http://data.europa.eu/esco/skill/c605fd71-08c4-4f03-8187-9874d2401cb7,carry out meteorological research
+http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,narrowerSkill,http://data.europa.eu/esco/skill/c902a799-6b8a-4dca-87dd-be0b9b0c9c7c,perform scientific experiments in space
+http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,narrowerSkill,http://data.europa.eu/esco/skill/d6179c4b-ff5a-4bbb-a3c8-e0acf0de1f56,assist scientific research
+http://data.europa.eu/esco/skill/1c582939-d981-4325-a2ac-f87fc6cf2315,broaderSkill,http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,mathematics
+http://data.europa.eu/esco/skill/1c582939-d981-4325-a2ac-f87fc6cf2315,broaderSkill,http://data.europa.eu/esco/skill/967b60c2-4657-4ffc-bcaf-aab565793f97,philosophy
+http://data.europa.eu/esco/skill/1c582939-d981-4325-a2ac-f87fc6cf2315,isOptionalForSkill,http://data.europa.eu/esco/skill/5bd0ae67-9614-4498-9e08-e3f7914279dd,teach philosophy
+http://data.europa.eu/esco/skill/1c582939-d981-4325-a2ac-f87fc6cf2315,isOptionalForSkill,http://data.europa.eu/esco/skill/71a6ac5f-f220-4bdc-95b7-b1b2e640fec5,teach mathematics
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,hasOptionalSkill,http://data.europa.eu/esco/skill/7557f0f4-b8bc-4ac0-b91e-222ab1ba744f,tools for ICT test automation
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,hasOptionalSkill,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,narrowerSkill,http://data.europa.eu/esco/skill/446d29ed-9eaa-4798-bb91-5f196651ad0a,create game testing software
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,narrowerSkill,http://data.europa.eu/esco/skill/6a322874-e32f-4cd8-9683-badce67a7f73,develop automated software tests
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,narrowerSkill,http://data.europa.eu/esco/skill/7253d98c-4a6d-4e37-8b6c-accca9f4b639,develop ICT test suite
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,narrowerSkill,http://data.europa.eu/esco/skill/7961413f-61d0-4722-9cd9-20a050a29899,perform software unit testing
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,narrowerSkill,http://data.europa.eu/esco/skill/913e7e83-b8f8-4574-b1ca-1b38f3fd974a,execute software tests
+http://data.europa.eu/esco/skill/5d74614d-32c8-4ca4-9818-6980e52424b1,narrowerSkill,http://data.europa.eu/esco/skill/ff25cbf0-6978-4c4c-887e-d4b185410d74,perform software recovery testing
+http://data.europa.eu/esco/skill/7106b5df-e017-4c28-8c40-98814db5b775,broaderSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,narrowerSkill,http://data.europa.eu/esco/skill/3a2d5b45-56e4-4f5a-a55a-4a4a65afdc43,machine learning
+http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,narrowerSkill,http://data.europa.eu/esco/skill/5608d5a0-6d5e-43b7-be37-616501729bb4,artificial neural networks
+http://data.europa.eu/esco/skill/e465a154-93f7-4973-9ce1-31659fe16dd2,narrowerSkill,http://data.europa.eu/esco/skill/ecc4552a-92c5-4222-b18d-faf5ac841080,deep learning
+http://data.europa.eu/esco/skill/d5a59ca8-2e91-472e-8571-d12ce4478679,broaderSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/d5a59ca8-2e91-472e-8571-d12ce4478679,isOptionalForSkill,http://data.europa.eu/esco/skill/940a70fa-7c58-423b-8d03-34920b59f0f7,manage processes
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isEssentialForSkill,http://data.europa.eu/esco/skill/1fcce318-3212-487a-ac07-4941bc85060d,carry out project activities
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/25a713ba-cbc0-4388-80ca-dad1b7629533,manage railway construction projects
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/2c33fda8-389d-4871-948d-46fc1eb0c161,manage artistic project
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/3c76296d-4bbd-44ba-8eaa-95bf275f79b7,manage ICT project
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/6a899482-8bcf-40ca-ae67-579a1cc467ab,manage engineering project
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/85947873-e99a-4b08-a4e3-743942710fea,manage fisheries projects
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/c881ddd2-9c0e-4743-bd24-36be650493dd,manage several projects
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,perform project management
+http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388,isOptionalForSkill,http://data.europa.eu/esco/skill/d5dbc342-8e39-4998-8237-ebbe05a381ce,manage research and development projects
+http://data.europa.eu/esco/skill/802e6973-3270-4cf0-86e4-a6835caf1ba6,hasEssentialSkill,http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,project management principles
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isEssentialForSkill,http://data.europa.eu/esco/skill/802e6973-3270-4cf0-86e4-a6835caf1ba6,project management methodology (PM²)
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isOptionalForSkill,http://data.europa.eu/esco/skill/22902bf9-cc3f-495b-811a-c441e28e23f6,manage project information
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isOptionalForSkill,http://data.europa.eu/esco/skill/2c33fda8-389d-4871-948d-46fc1eb0c161,manage artistic project
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isOptionalForSkill,http://data.europa.eu/esco/skill/3c76296d-4bbd-44ba-8eaa-95bf275f79b7,manage ICT project
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isOptionalForSkill,http://data.europa.eu/esco/skill/6a899482-8bcf-40ca-ae67-579a1cc467ab,manage engineering project
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isOptionalForSkill,http://data.europa.eu/esco/skill/85947873-e99a-4b08-a4e3-743942710fea,manage fisheries projects
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isOptionalForSkill,http://data.europa.eu/esco/skill/c881ddd2-9c0e-4743-bd24-36be650493dd,manage several projects
+http://data.europa.eu/esco/skill/237db40b-4600-47c0-837f-4a2c4f3014ab,isOptionalForSkill,http://data.europa.eu/esco/skill/cd5efa8c-e44d-4cbc-91c6-796018dbed68,perform project management
+http://data.europa.eu/esco/skill/fa642fc3-5cc5-41cf-8926-6617a8b976a7,broaderSkill,http://data.europa.eu/esco/skill/7d9bace0-63d0-4848-ac87-350a98082c12,participate actively in civic life
+http://data.europa.eu/esco/skill/78a74fd1-efc6-49dc-adb1-1b0fbe35c22c,broaderSkill,http://data.europa.eu/esco/skill/2636b3d3-843e-46a9-8b4c-a9d6ca3f5a2d,provide technical documentation
+http://data.europa.eu/esco/skill/78a74fd1-efc6-49dc-adb1-1b0fbe35c22c,broaderSkill,http://data.europa.eu/esco/skill/385479b7-5da5-4367-9763-0d15b41bb65b,provide user documentation
+http://data.europa.eu/esco/skill/78a74fd1-efc6-49dc-adb1-1b0fbe35c22c,hasOptionalSkill,http://data.europa.eu/esco/skill/85f46538-ae70-498a-bfbc-b8ddafe96c7d,levels of software testing
+http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,broaderSkill,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming
+http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d,isOptionalForSkill,http://data.europa.eu/esco/skill/5ef0c719-5bcb-49f8-b8eb-824388225333,use scripting programming
+http://data.europa.eu/esco/skill/88ec9e5e-8798-475d-81a3-dd5ea7e96215,broaderSkill,http://data.europa.eu/esco/skill/6eff134b-e34f-4d6e-a6e8-5e47cf2228d0,risk management
+http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b,broaderSkill,http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,statistical analysis system software
+http://data.europa.eu/esco/skill/2879a6f9-868b-40a1-a424-d50007ca8354,broaderSkill,http://data.europa.eu/esco/skill/1a3660c2-011c-4e96-9b1d-529afc305428,inspect quality of products
+http://data.europa.eu/esco/skill/2879a6f9-868b-40a1-a424-d50007ca8354,broaderSkill,http://data.europa.eu/esco/skill/713fb616-118e-40bc-9366-4a69879a49d5,implement data quality processes
+http://data.europa.eu/esco/skill/2879a6f9-868b-40a1-a424-d50007ca8354,broaderSkill,http://data.europa.eu/esco/skill/c5efe5ad-c5e3-4bd1-9c8b-4a514940f4d6,record production data
+http://data.europa.eu/esco/skill/2879a6f9-868b-40a1-a424-d50007ca8354,broaderSkill,http://data.europa.eu/esco/skill/feceacee-d425-4e73-821a-02dfb85084db,control production
+http://data.europa.eu/esco/skill/2879a6f9-868b-40a1-a424-d50007ca8354,hasOptionalSkill,http://data.europa.eu/esco/skill/8af372fa-7b85-4bab-ab20-3f2eb980c400,total quality control
+http://data.europa.eu/esco/skill/2879a6f9-868b-40a1-a424-d50007ca8354,narrowerSkill,http://data.europa.eu/esco/skill/29431e90-435e-4a3b-9eb5-c89f6d7f4fea,record malting cycle data
+http://data.europa.eu/esco/skill/097c6a36-f031-4d3e-b5c1-62d6ffcb430b,broaderSkill,http://data.europa.eu/esco/skill/33a82b83-c838-4889-ae62-fae1317481eb,protect personal data and privacy
+http://data.europa.eu/esco/skill/097c6a36-f031-4d3e-b5c1-62d6ffcb430b,broaderSkill,http://data.europa.eu/esco/skill/bc0b0b5d-f6be-405a-b224-b6902a4dbe97,manage digital identity
+http://data.europa.eu/esco/skill/097c6a36-f031-4d3e-b5c1-62d6ffcb430b,isOptionalForSkill,http://data.europa.eu/esco/skill/50cc917d-72b0-4eda-8114-79569308f82a,ensure data protection in aviation operations
+http://data.europa.eu/esco/skill/097c6a36-f031-4d3e-b5c1-62d6ffcb430b,isOptionalForSkill,http://data.europa.eu/esco/skill/86d2e2ea-1ba2-4aa6-b465-8a1f9abc81b8,apply information security policies
+http://data.europa.eu/esco/skill/bb99af26-71ff-4dca-bde7-1eb1f6194426,broaderSkill,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming
+http://data.europa.eu/esco/skill/04f1b938-d4d4-4cb1-a863-982af76b9d93,broaderSkill,http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97,computer programming
+http://data.europa.eu/esco/skill/04f1b938-d4d4-4cb1-a863-982af76b9d93,broaderSkill,http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,statistical analysis system software
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isEssentialForSkill,http://data.europa.eu/esco/skill/485cdafb-3c7f-4104-ab1c-773e6131a39a,conduct scholarly research
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isEssentialForSkill,http://data.europa.eu/esco/skill/f88cb903-83a2-44a3-98a8-e72180ec37a9,plan research process
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isOptionalForSkill,http://data.europa.eu/esco/skill/2c6fbea1-55cc-4a64-a640-d90656b82c5c,carry out scientific research in observatory
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isOptionalForSkill,http://data.europa.eu/esco/skill/30560a8b-e9e9-4988-8192-8bf15bac72b3,do historical research
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isOptionalForSkill,http://data.europa.eu/esco/skill/36ff57b0-637d-4a83-a0e8-d14f86f9f078,analyse scientific data
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isOptionalForSkill,http://data.europa.eu/esco/skill/4fabca9a-7435-4f33-b1da-3cdb00340fdc,perform scientific research
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isOptionalForSkill,http://data.europa.eu/esco/skill/979cf728-896f-4f2c-8fa8-2698ca0d4930,publish academic research
+http://data.europa.eu/esco/skill/ed3f3dba-3a35-4ed5-b113-67f4d10ef4c8,isOptionalForSkill,http://data.europa.eu/esco/skill/c544a9f3-5945-4b54-afed-de0697852817,report analysis results
+http://data.europa.eu/esco/skill/a1388163-462a-4b76-8649-67470ea858a1,broaderSkill,http://data.europa.eu/esco/skill/1d6c7de4-350e-4868-a47b-333b4b0d9650,"evaluate data, information and digital content"
+http://data.europa.eu/esco/skill/a1388163-462a-4b76-8649-67470ea858a1,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/a1388163-462a-4b76-8649-67470ea858a1,broaderSkill,http://data.europa.eu/esco/skill/ba93b71b-c433-4a01-8246-ed2daa85a9a2,conduct web searches
+http://data.europa.eu/esco/skill/a1388163-462a-4b76-8649-67470ea858a1,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/2450c3b3-e78e-435b-b84d-e05d984e71dc,isOptionalForSkill,http://data.europa.eu/esco/skill/2857540c-180b-4208-9127-e94a01871966,align software with system architectures
+http://data.europa.eu/esco/skill/2450c3b3-e78e-435b-b84d-e05d984e71dc,isOptionalForSkill,http://data.europa.eu/esco/skill/f7e2eb04-3e50-4561-bce1-7e51a1fec308,define software architecture
+http://data.europa.eu/esco/skill/2450c3b3-e78e-435b-b84d-e05d984e71dc,narrowerSkill,http://data.europa.eu/esco/skill/7193cb6d-8334-494f-86e5-21e6d03a47c3,unified modelling language
+http://data.europa.eu/esco/skill/af7ae54f-4649-4c16-87c7-59ba41d4d57f,broaderSkill,http://data.europa.eu/esco/skill/24c200e5-be20-4370-a137-ab53797f3a17,software frameworks
+http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742,broaderSkill,http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586,query languages
+http://data.europa.eu/esco/skill/c062bab3-3ea0-4291-9220-a2d8fef4bead,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/6f7512ab-d46d-402a-8c30-a8878d7c1f88,broaderSkill,http://data.europa.eu/esco/skill/9d0d89be-bffa-4393-b6f6-8d05bea49051,"data extraction, transformation and loading tools"
+http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,isOptionalForSkill,http://data.europa.eu/esco/skill/2b92a5b2-6758-4ee3-9fb4-b6387a55cc8f,perform data analysis
+http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,isOptionalForSkill,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques
+http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,isOptionalForSkill,http://data.europa.eu/esco/skill/bb165899-d95f-4433-95f2-173fefd716d2,develop statistical software
+http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,isOptionalForSkill,http://data.europa.eu/esco/skill/c95c29fe-3971-46b7-80e9-1f7e75ba99b3,use specific data analysis software
+http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,narrowerSkill,http://data.europa.eu/esco/skill/04f1b938-d4d4-4cb1-a863-982af76b9d93,SAS language
+http://data.europa.eu/esco/skill/ad59afe4-6f8a-4bc4-acfd-0f228277508a,narrowerSkill,http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b,R
+http://data.europa.eu/esco/skill/e2fea4d5-f1f4-4dea-89bb-43b1d07658af,isOptionalForSkill,http://data.europa.eu/esco/skill/41a3240f-58ba-44e2-a688-edeb21ea5c16,conduct quality control analysis
+http://data.europa.eu/esco/skill/e2fea4d5-f1f4-4dea-89bb-43b1d07658af,isOptionalForSkill,http://data.europa.eu/esco/skill/5d34adde-0b78-42b4-9d3d-69e9388d8398,oversee quality control
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/06670261-ea6b-4b52-a915-c7d4ff837f74,identify statistical patterns
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/08ee68b2-0a6d-4bdf-a870-a36c0dc8064e,produce statistical financial records
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/4f060129-8b75-4d58-a8dd-515bd8fef349,develop financial statistics reports
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/b22828a8-18e7-4639-8fbd-f2b33594382d,collect statistics on medical records
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/bb165899-d95f-4433-95f2-173fefd716d2,develop statistical software
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/be727774-46d7-43d7-aee9-1a51b5cd8c71,carry out statistical forecasts
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/d9cc828c-61fc-422d-91e7-b2e8e4aa48a5,compile statistical data for insurance purposes
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,isOptionalForSkill,http://data.europa.eu/esco/skill/ee8fee1a-75c1-43fb-b08d-779929f99249,apply control process statistical methods
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,narrowerSkill,http://data.europa.eu/esco/skill/0c77bcd5-b94a-475d-98e9-5a4327e4d726,statistical process control
+http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833,narrowerSkill,http://data.europa.eu/esco/skill/a261c61a-29b8-4b6a-a283-e5a7d5077352,biostatistics
+http://data.europa.eu/esco/skill/7482a123-e801-48de-9733-262125671410,isOptionalForSkill,http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c,apply statistical analysis techniques
+http://data.europa.eu/esco/skill/71a6ac5f-f220-4bdc-95b7-b1b2e640fec5,hasOptionalSkill,http://data.europa.eu/esco/skill/1c582939-d981-4325-a2ac-f87fc6cf2315,philosophy of mathematics
+http://data.europa.eu/esco/skill/71a6ac5f-f220-4bdc-95b7-b1b2e640fec5,hasOptionalSkill,http://data.europa.eu/esco/skill/21dfab2e-f954-49ab-8fb6-18cc98cf10bb,geometry
+http://data.europa.eu/esco/skill/71a6ac5f-f220-4bdc-95b7-b1b2e640fec5,hasOptionalSkill,http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,mathematics
+http://data.europa.eu/esco/skill/d9eaf831-9348-4330-a83e-b7c099cdc8f6,broaderSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/0d168770-4d9c-4096-b048-a6577818d306,Apache Maven
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/2f04bb71-d476-43b3-a60b-5df1d05f5681,Octopus Deploy
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/49f85a99-086c-45b6-a6fa-eb90305af7b1,Chef (tools for software configuration management)
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/55c16653-343c-4d02-a9de-7d8e864a4592,Codenvy
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/6417a4cc-6f61-4459-a114-761a7fa0279d,Puppet (tools for software configuration management)
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/69f0167e-75d9-46cf-847f-72a592880ebb,STAF
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/6b3afb82-c4ea-4f14-be54-a757fb762663,Vagrant
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/6f8a40d6-f9ce-43ec-a72f-d4213a53f3ed,Ansible
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/c7451027-8249-405a-bb1b-342ff0f3fb3b,Salt (tools for software configuration management)
+http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f,narrowerSkill,http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da,Jenkins (tools for software configuration management)
+http://data.europa.eu/esco/skill/5da73370-f6b9-417d-a94c-09bf01f84aa2,hasOptionalSkill,http://data.europa.eu/esco/skill/70b0bc44-6751-4530-ac5c-a893d4241aeb,building's electronic access equipment
+http://data.europa.eu/esco/skill/5da73370-f6b9-417d-a94c-09bf01f84aa2,hasOptionalSkill,http://data.europa.eu/esco/skill/a56dec32-05ef-45de-a256-ee6741f356db,information confidentiality
+http://data.europa.eu/esco/skill/5da73370-f6b9-417d-a94c-09bf01f84aa2,hasOptionalSkill,http://data.europa.eu/esco/skill/ca73ac82-867a-4afa-9732-834aebe896ff,ICT system user requirements
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,hasOptionalSkill,http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f,database management systems
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/0121ac3b-775b-4faf-b86d-0078623674bc,develop terminology databases
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/0af529ff-a95d-419b-ab2a-335f6894a966,maintain logistics databases
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/0c66036a-3bdd-4955-8343-985f4697af64,manage donor database
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/0df2e216-68ae-4952-b9dc-3c2f2bc04fe3,maintain freelance database
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/12b7d5a1-1ad4-45dc-b0fa-b31d1eb2c79a,maintain pricing database
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/1b70a55d-b8a4-49fc-96c6-15ab4cff2522,use data processing techniques
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/2832382f-fa74-439f-a85e-6ff2d03c9cd0,take pharmaceutical inventory
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/4216e465-7baa-4884-a241-54b197bb9278,perform data mining
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/479944ef-8d2c-4279-b3d1-2b85c761fb30,manage radiology information system
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/64db87c7-2360-4e20-88d3-d222402e477c,write database documentation
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/694f1a0a-b6bd-453f-af6d-a833503da307,manage meteorological database
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/713fb616-118e-40bc-9366-4a69879a49d5,implement data quality processes
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/84f58e3d-8669-4d83-8c1d-5dd1e73a654f,create database diagrams
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/906323f4-00c4-4c3b-ab5a-8af77be3456e,create data sets
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/94758266-bb0f-4e41-bedb-349ecacfaf5c,create freight rate databases
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/9ba8fd27-275d-4bad-8c48-f668aa99a578,balance database resources
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/a1388163-462a-4b76-8649-67470ea858a1,search databases
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/a46743b7-ff8c-49b6-99f7-7fa5bc241771,use electronic health records in nursing
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/a89a94fb-c417-49b4-a9a9-9a22e0f12697,manage data for legal matters
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/b863df64-7556-461b-ba0d-d2f293dcec3f,process incoming optical supplies
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/c1b4aa1e-bc42-49e4-952a-0cbd45f1d57b,museum databases
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/c796e1fa-cbbd-4639-b8d9-cbcdc130c7a2,process incoming electrical supplies
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/db54a4d7-9ea9-4c3d-9bd9-9169e6c1fb4f,change power distribution systems
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/e0ae0101-ab8f-47a2-938b-ab0cc367b3b5,maintain warehouse database
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/f399a9c1-be41-4117-bf86-a64b503c4cfd,supervise data entry
+http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,narrowerSkill,http://data.europa.eu/esco/skill/fdc388ba-c8f4-4455-a55f-ffdf29b05f5f,use agricultural information systems and databases
+http://data.europa.eu/esco/skill/db77825e-0f3e-47d0-abdb-356794484272,broaderSkill,http://data.europa.eu/esco/skill/19ba11f3-9c99-41fd-a7c9-f77e6a026186,carry out calculations
+http://data.europa.eu/esco/skill/db77825e-0f3e-47d0-abdb-356794484272,hasOptionalSkill,http://data.europa.eu/esco/skill/4339176e-3acd-4f7f-a5d9-445bee3d23f2,mathematics
+http://data.europa.eu/esco/skill/75f839c2-fd9a-4ad3-8921-6e734608568d,broaderSkill,http://data.europa.eu/esco/skill/bf4d884f-c848-402a-b130-69c266b04164,apply basic programming skills
+http://data.europa.eu/esco/skill/6a876489-7ad8-4a13-b09c-c9b8e97a302e,broaderSkill,http://data.europa.eu/esco/skill/bec4359e-cb92-468f-a997-8fb28e32fba9,ICT project management methodologies
+http://data.europa.eu/esco/skill/64db87c7-2360-4e20-88d3-d222402e477c,broaderSkill,http://data.europa.eu/esco/skill/2636b3d3-843e-46a9-8b4c-a9d6ca3f5a2d,provide technical documentation
+http://data.europa.eu/esco/skill/64db87c7-2360-4e20-88d3-d222402e477c,broaderSkill,http://data.europa.eu/esco/skill/4463a721-69f3-413d-8321-43e3af13a4f1,use databases
+http://data.europa.eu/esco/skill/64db87c7-2360-4e20-88d3-d222402e477c,hasOptionalSkill,http://data.europa.eu/esco/skill/43ae58b9-5e56-4524-b45a-b422777a0576,database

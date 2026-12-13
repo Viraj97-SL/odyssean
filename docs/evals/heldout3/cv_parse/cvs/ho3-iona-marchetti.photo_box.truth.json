@@ -1,0 +1,103 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Iona Marchetti"
+    },
+    {
+      "type": "email",
+      "value": "iona.marchetti@example.net"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900721"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ12 3KD"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 14 25 36 C"
+    },
+    {
+      "type": "address",
+      "value": "8 Placeholder Row"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-iona-marchetti"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Statistics",
+      "end_year": 2016,
+      "institution": "St Aldric's University",
+      "start_year": 2014
+    },
+    {
+      "degree": "BSc Mathematics",
+      "end_year": 2014,
+      "institution": "Penrose Polytechnic",
+      "start_year": 2011
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "8 Placeholder Row",
+    "email": "iona.marchetti@example.net",
+    "linkedin": "https://www.linkedin.com/in/synthetic-iona-marchetti",
+    "name": "Iona Marchetti",
+    "phone": "07700 900721",
+    "postcode": "ZZ12 3KD"
+  },
+  "persona_id": "ho3-iona-marchetti",
+  "roles": [
+    {
+      "bullets": [
+        "Ran the experimentation programme for a subscription product.",
+        "Built uplift models in Python and published results in dbt models.",
+        "Coached analysts on power calculations and sequential testing."
+      ],
+      "employer": "Cathcart and Wynn LLP",
+      "end": null,
+      "start": "2021-06",
+      "title": "Senior Data Scientist"
+    },
+    {
+      "bullets": [
+        "Designed surveys and weighted the results for client reports.",
+        "Automated report production with R and SQL.",
+        "Trained two junior colleagues on regression diagnostics."
+      ],
+      "employer": "Grey Heron Analytics",
+      "end": "2021-05",
+      "start": "2018-09",
+      "title": "Statistician"
+    },
+    {
+      "bullets": [
+        "Cleaned housing and transport records for the planning team.",
+        "Published open datasets with documentation and a changelog.",
+        "Built a Git-based review process for data releases."
+      ],
+      "employer": "Larkfield Council",
+      "end": "2018-08",
+      "start": "2016-10",
+      "title": "Data Wrangler"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "R",
+    "SQL",
+    "Snowflake",
+    "dbt",
+    "Git"
+  ],
+  "summary": "Statistician turned data scientist, five years of experimentation and causal inference work for subscription and marketplace products.",
+  "synthetic": true,
+  "template": "photo_box"
+}

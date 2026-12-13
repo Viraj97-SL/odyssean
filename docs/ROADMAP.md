@@ -46,8 +46,8 @@ Each stage has an owner metric and a baseline measured on the v0.x code in M1, s
 | M2 | Ingestion v2 | Broad AI/ML role taxonomy, ATS public feeds, employer discovery, per-source policy, raw/clean/curated storage | EXPs for sources and dedup |
 | M3 | Enrichment | Skills taxonomy, salary, seniority, sponsorship, remote; chosen by experiment | EXPs + ADR |
 | M4 | Weekly market snapshot v2 | Replaces the maintainer's Railway email; LinkedIn-ready charts, methodology note | Two consecutive clean weekly runs |
-| M5 | CV and matching | CV upload, parse, redact, hybrid retrieval + rerank, explanations, gaps, local UI. Spec: [SPEC-002](specs/SPEC-002-cv-and-matching.md) (Approved) | nDCG target met |
-| M6 | Assisted apply | Greenhouse/Lever/Ashby form filling, grounded answers, approval queue, dry-run default, audit log. Spec: [SPEC-003](specs/SPEC-003-assisted-apply.md) (Approved) | Red-team + eval pass |
+| M5 | CV and matching | CV upload, parse, redact, hybrid retrieval + rerank, explanations, gaps, local UI. Spec: [SPEC-002](specs/SPEC-002-cv-and-matching.md) (Approved). **Status (2026-12-13): implemented and documented; gate not passed.** Pending maintainer items (pinned model checksums, Gemini key for silver labels and EXP-010 to EXP-012, heavy-model runs): [M5_GATE.md](M5_GATE.md) | nDCG target met |
+| M6 | Assisted apply | Greenhouse/Lever/Ashby form filling, grounded answers, approval queue, dry-run default, audit log. Spec: [SPEC-003](specs/SPEC-003-assisted-apply.md) (Approved). Status 2026-12-13: built and tested on local mock forms; docs done; maintainer gate items pending, see [M6 gate checklist](M6_GATE.md) | Red-team + eval pass |
 | M7 | v1.0 launch | Docs site, demo, contributor guide, release, LinkedIn launch post | DoD + threat model review |
 
 The maintainer's existing Railway job keeps running from the v0.x repo until M4 replaces it.

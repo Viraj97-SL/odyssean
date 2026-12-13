@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form with React-style controlled input</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form with React-style controlled input</h1>
+<form method="post" action="submit">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<output id="readback" for="name"></output>
+<script>
+(function(){var el=document.getElementById('name');var state='';var nativeGet=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').get;Object.defineProperty(el,'value',{get:function(){return state;},set:function(){/* programmatic writes ignored */},configurable:true});el.addEventListener('input',function(){state=nativeGet.call(el);document.getElementById('readback').textContent=state;});})();
+</script>
+<button type="submit" id="real-submit">Submit application</button>
+</form>
+</body></html>

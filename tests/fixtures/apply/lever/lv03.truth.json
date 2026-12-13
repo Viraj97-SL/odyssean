@@ -1,0 +1,122 @@
+{
+  "ats": "lever",
+  "form_id": "lv03",
+  "title": "NLP Engineer - Whitlock Analytics",
+  "submit_label": "Submit application",
+  "features": [
+    "required",
+    "file_upload",
+    "select",
+    "radio",
+    "free_text"
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "org",
+      "label": "Current company",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "current_employer"
+      }
+    },
+    {
+      "name": "resume",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "cards[7f3a][field0]",
+      "label": "Are you authorised to work in the UK?",
+      "control": "radio",
+      "required": true,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "profile",
+        "key": "right_to_work_uk"
+      }
+    },
+    {
+      "name": "cards[7f3a][field1]",
+      "label": "What is your expected salary (GBP)?",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "salary_expectation"
+      }
+    },
+    {
+      "name": "cards[7f3a][field2]",
+      "label": "What excites you about this role?",
+      "control": "textarea",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    },
+    {
+      "name": "cards[7f3a][field3]",
+      "label": "How did you hear about us?",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Job board",
+        "Referral",
+        "Company website",
+        "Other"
+      ],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "choice"
+      }
+    }
+  ]
+}

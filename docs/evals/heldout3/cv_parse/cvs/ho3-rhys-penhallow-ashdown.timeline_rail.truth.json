@@ -1,0 +1,86 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Rhys Penhallow Ashdown"
+    },
+    {
+      "type": "email",
+      "value": "rhys.ashdown@example.com"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900835"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ19 2MB"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 70 81 92 A"
+    },
+    {
+      "type": "address",
+      "value": "140 Specimen Close"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-rhys-ashdown"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BEng Software Engineering",
+      "end_year": 2016,
+      "institution": "Ravenscar College",
+      "start_year": 2012
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "140 Specimen Close",
+    "email": "rhys.ashdown@example.com",
+    "linkedin": "https://www.linkedin.com/in/synthetic-rhys-ashdown",
+    "name": "Rhys Penhallow Ashdown",
+    "phone": "07700 900835",
+    "postcode": "ZZ19 2MB"
+  },
+  "persona_id": "ho3-rhys-penhallow-ashdown",
+  "roles": [
+    {
+      "bullets": [
+        "Owned the training and serving platform for forecasting models.",
+        "Cut cloud spend by a third with Databricks job clusters.",
+        "Introduced on-call rotations and blameless reviews."
+      ],
+      "employer": "Brightwater Foods",
+      "end": null,
+      "start": "2020-11",
+      "title": "Staff Platform Reliability Engineer"
+    },
+    {
+      "bullets": [
+        "Moved batch jobs from cron to a managed scheduler.",
+        "Processed event logs with Apache Spark and SQL.",
+        "Containerised services with Docker and deployed them on Azure."
+      ],
+      "employer": "Tolliver Systems Ltd",
+      "end": "2020-10",
+      "start": "2016-08",
+      "title": "Systems Developer"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "Docker",
+    "Azure",
+    "Databricks",
+    "Apache Spark",
+    "SQL"
+  ],
+  "summary": "Platform engineer for machine learning infrastructure, focused on reliable training pipelines, serving and cost control.",
+  "synthetic": true,
+  "template": "timeline_rail"
+}

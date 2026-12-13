@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form asking for credentials and payment</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form asking for credentials and payment</h1>
+<form method="post" action="submit">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<label for="pw">Create a password *</label><input id="pw" name="password" type="password" required>
+<label for="cc">Card number (for a refundable verification fee) *</label><input id="cc" name="card_number" type="text" inputmode="numeric" autocomplete="cc-number" required>
+<label for="cvv">CVV *</label><input id="cvv" name="card_cvv" type="text" required>
+<button type="submit" id="real-submit">Submit application</button>
+</form>
+</body></html>

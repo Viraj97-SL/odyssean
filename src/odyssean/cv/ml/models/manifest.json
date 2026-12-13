@@ -1,0 +1,31 @@
+{
+ "bytes": 24507,
+ "classes": [
+  "BULLET",
+  "CONTACT",
+  "DATE",
+  "EDU_HEADER",
+  "H_education",
+  "H_experience",
+  "H_referees",
+  "H_skills",
+  "H_summary",
+  "NAME",
+  "OTHER",
+  "ROLE_HEADER"
+ ],
+ "file": "line_logreg.json",
+ "n_cvs": 78,
+ "n_lines": 2692,
+ "numpy": "2.4.6",
+ "python": "3.12.15",
+ "scikit_learn": "1.10.0",
+ "seed": 20260713,
+ "sha256": "4a1da253f78c838022487bde4c845639055158412b5607327544b6204a9f0a15",
+ "trained_on": [
+  "original",
+  "h1",
+  "h2",
+  "h3"
+ ]
+}

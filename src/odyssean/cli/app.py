@@ -4,14 +4,35 @@ from __future__ import annotations
 
 import typer
 
-from odyssean.cli import groups, pipeline, runs, snapshot, sources
+from odyssean.cli import (
+    apply,
+    cv,
+    groups,
+    match,
+    pipeline,
+    privacy,
+    profile,
+    runs,
+    snapshot,
+    sources,
+    ui,
+)
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.cli.gating import FeatureGatedGroup
 from odyssean.config.logging import configure_logging
 from odyssean.config.settings import load_settings
 
+DISCLAIMER = (
+    "Odyssean has no affiliation with any job source or employer and comes with no warranty. "
+    "You are responsible for following each source's terms of service and the law that applies "
+    "to you. Assisted apply never submits an application: you click Submit yourself."
+)
+
 app = typer.Typer(
     name="odyssean",
+    cls=FeatureGatedGroup,
     help="Self-hosted UK/London AI/ML job toolkit and weekly market snapshot.",
+    epilog=DISCLAIMER,
     no_args_is_help=True,
     add_completion=False,
 )
@@ -44,3 +65,9 @@ groups.report_app.command("last")(pipeline.report_last)
 app.add_typer(groups.report_app, name="report")
 app.add_typer(groups.reference_app, name="reference")
 app.add_typer(snapshot.config_app, name="config")
+app.add_typer(cv.cv_app, name="cv")
+app.add_typer(profile.profile_app, name="profile")
+app.add_typer(match.match_app, name="match")
+app.add_typer(privacy.privacy_app, name="privacy")
+app.add_typer(apply.apply_app, name="apply")
+app.command("ui")(ui.ui)

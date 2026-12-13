@@ -57,7 +57,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 | C05 | W0 Foundation | CV store schema and its own Alembic environment (forward-only, backup copy before migrating via `storage.migrate` helper): `cv_file`, `profile`, `redacted_text`, `embedding`, `match_run`, `match_result`, `explanation_cache`, `consent`, `counters` | FR-38, FR-7, NFR-3 | tests/integration/test_cv_store_migrations.py::test_empty_db_and_rerun_noop; ::test_backup_before_migrate | C04 |
 | C06 | W0 Foundation | Snapshot-image guard: the dependency export of the base install and (once T78 lands) the built image contain no CV tables, migrations, models or config. Dependency-list half lands now; image half lands with T78 | FR-38; AC-38; T-38 | tests/unit/test_store_separation.py::test_base_export_has_no_cv_deps; tests/integration/test_snapshot_image_contents.py (skipped until T78) | C01, C05 |
 | C07 | W1 Eval-first assets | Synthetic CV generator A: structured persona spec to ground-truth JSON plus a single-column PDF (reportlab, dev only) and DOCX (python-docx); planted PII canaries (name, email, phone, postcode, NI number, address, LinkedIn); no real data | FR-34; D4; NFR-8 | tests/unit/test_cv_generator.py::test_ground_truth_matches_rendered_text; ::test_canaries_present_and_synthetic | T07 |
-| C08 | W1 Eval-first assets | Synthetic CV generator B: two-column, table and sidebar PDF templates with ground truth; protected-attribute content (photo placeholder, DOB, marital status, nationality, referees) for FR-5 | FR-34, FR-5 | tests/unit/test_cv_generator.py::test_two_column_template_interleaves_naively | C07 |
+| C08 | W1 Eval-first assets | Synthetic CV generator B: two-column, table and sidebar PDF templates with ground truth; protected-attribute content (photo placeholder, DOB, marital status, nationality, referees) for FR-5 | FR-34, FR-5 | tests/unit/test_cv_templates.py::test_two_column_template_interleaves_naively | C07 |
 | C09 | W1 Eval-first assets | Synthetic CV generator C: scanned (image-only) PDF via Pillow, 30 CVs across 5 templates committed under `docs/evals/cv_parse/`, adversarial files (hidden text, zero-width injection, oversize, wrong magic bytes, 12-page, pathological parser-timeout file) | FR-34, FR-1, FR-28; AC-1 | tests/eval/test_cv_parse_set_hygiene.py (no real PII patterns, manifest present, via `metrics.golden`) | C08 |
 | C10 | W1 Eval-first assets | Synthetic personas (3) and 150-posting pool per persona: posting generator reusing `metrics.sanity.PostingSpec` so relevance is known by construction (sanity subset), plus UK-style distractors and near-misses | FR-33; D4 | tests/eval/test_match_sanity_known_truth.py | T70 |
 | C11 | W1 Eval-first assets | Silver grading of the 3 x 150 pairs (0 to 3) with the existing labelling tool (`metrics.labelling`, two labellers plus adjudicator), manifest with kappa, PABAK, prompt hashes; frozen in `docs/evals/match/` [maintainer approves spend] | FR-33; EXP-016; EXP-010 | tests/eval/test_golden_set_hygiene.py on `docs/evals/match`; kappa at least 0.6 recorded | C10, T73 |
@@ -121,7 +121,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 | C69 | W10 CLI | Service layer (`odyssean.services`) for cv, profile, match, privacy and metrics actions, called by CLI now and by UI later; CLI groups `cv` and `profile` (add, show, edit, delete, redact-preview; skills add, remove, list; prefs set) | FR-29, FR-32; AC-29 | tests/e2e/test_cli_cv_match.py::test_cv_add_show_edit_delete; tests/unit/test_cli.py::test_help_all_commands | C28, C29, C30, C34, C03 |
 | C70 | W10 CLI | CLI groups `match` (run, list, explain), `privacy` (status, consent, revoke, preview, models fetch), `metrics` (match, cv-parse, pii, fairness); exit code 3 on policy refusal | FR-29, FR-10; AC-29 | tests/e2e/test_cli_cv_match.py::test_cv_add_then_match_run_then_explain | C56, C60, C38, C64, C66, C62, C69, C89 |
 | C71 | W10 CLI | Offline end-to-end test: `cv add`, `match run`, `match explain` with sockets blocked and no keys; with the `ml` extra absent the run completes `degraded` | FR-11; AC-11 | tests/integration/test_offline_end_to_end.py (pytest-socket) | C70 |
-| C72 | W11 Local UI | Write ADR-0004 (UI stack) as Proposed: options A (FastAPI, Jinja2, HTMX), B (Streamlit, NiceGUI), C (SPA), evidence from section 7 of this plan; accepted after maintainer approval of option A (open question 4) [maintainer decides] | FR-30..FR-32; 8.5; ADR rule | tests/unit/test_docs_links.py::test_adr_0004_links_resolve | - |
+| C72 | W11 Local UI | Write ADR-0004 (UI stack) as Proposed: options A (FastAPI, Jinja2, HTMX), B (Streamlit, NiceGUI), C (SPA), evidence from section 7 of this plan; accepted after maintainer approval of option A (open question 4) [maintainer decides] | FR-30..FR-32; 8.5; ADR rule | tests/unit/test_adr_links.py::test_adr_0004_links_resolve | - |
 | C73 | W11 Local UI | UI app factory and server guard: FastAPI, loopback-only bind, `--i-understand-no-auth` for other hosts, `Host` header allowlist (400 on foreign Host), CSP without external sources, no telemetry, no third-party assets | FR-31; AC-31; T-36 | tests/unit/ui/test_security_headers_host_csrf.py::test_loopback_bind_and_foreign_host_400 | C72, C02, C01 |
 | C74 | W11 Local UI | CSRF tokens for every state-changing route (stdlib `hmac` and `secrets`, no new package), upload limit enforcement shared with C15, Jinja2 autoescape and escaped `<script>` test | FR-31; AC-31 | tests/unit/ui/test_security_headers_host_csrf.py::test_post_without_csrf_403; ::test_script_tag_rendered_escaped; ::test_upload_over_limit_refused | C73, C15 |
 | C75 | W11 Local UI | Vendor htmx 2.0.11 (0BSD) into `ui/static/` with provenance file and SRI-style hash test; no CDN; static serving only | FR-31; T-03 | tests/unit/ui/test_vendored_assets.py::test_htmx_hash_matches_manifest_and_no_external_urls | C73 |
@@ -141,95 +141,95 @@ Each task is intended to take under half a working day, is done test-first, and 
 | C89 | W4 Privacy and redaction | Consent text and provider catalogue: versioned consent text per provider (Gemini, OpenAI-compatible, local loopback declared `local`), exact what-is-sent and what-is-not wording shared by CLI and UI | FR-10; open question 2; AC-10 | tests/unit/privacy/test_consent_text.py::test_text_names_provider_and_version_bump_reprompts | C36, T72 |
 
 ### Progress
-- [ ] C01 Extras cv, ml and ui with dependency spike
-- [ ] C02 Settings models
-- [ ] C03 Feature gating
-- [ ] C04 CV store separation
-- [ ] C05 CV store schema and its own Alembic environment
+- [x] C01 Extras cv, ml and ui with dependency spike
+- [x] C02 Settings models
+- [x] C03 Feature gating
+- [x] C04 CV store separation
+- [x] C05 CV store schema and its own Alembic environment
 - [ ] C06 Snapshot-image guard
-- [ ] C07 Synthetic CV generator A
-- [ ] C08 Synthetic CV generator B
-- [ ] C09 Synthetic CV generator C
-- [ ] C10 Synthetic personas
-- [ ] C11 Silver grading of the 3 x 150 pairs
-- [ ] C12 PII eval set under docs/evals/pii/
-- [ ] C13 Fairness set under docs/evals/fairness/
-- [ ] C14 Red-team set under docs/evals/redteam/
-- [ ] C15 CV validation
-- [ ] C16 Parse sandbox A
-- [ ] C17 Parse sandbox B
-- [ ] C18 Active-content screen
-- [ ] C19 Text extractor A
+- [x] C07 Synthetic CV generator A
+- [x] C08 Synthetic CV generator B
+- [x] C09 Synthetic CV generator C
+- [x] C10 Synthetic personas
+- [x] C11 Silver grading of the 3 x 150 pairs
+- [x] C12 PII eval set under docs/evals/pii/
+- [x] C13 Fairness set under docs/evals/fairness/
+- [x] C14 Red-team set under docs/evals/redteam/
+- [x] C15 CV validation
+- [x] C16 Parse sandbox A
+- [x] C17 Parse sandbox B
+- [x] C18 Active-content screen
+- [x] C19 Text extractor A
 - [ ] C20 Text extractor B
-- [ ] C21 DOCX extractor
-- [ ] C22 Normalisation with offset map
-- [ ] C23 Profile models
-- [ ] C24 Deterministic section splitter
-- [ ] C25 Rule extractors for roles, education and date ranges
-- [ ] C26 Identity extractor
-- [ ] C27 Span verifier
-- [ ] C28 Parse orchestrator
-- [ ] C29 Profile store repository
-- [ ] C30 CV deletion
-- [ ] C31 Redaction A
-- [ ] C32 Redaction B
-- [ ] C33 Explicit model fetch command
-- [ ] C34 Redaction pipeline
-- [ ] C35 Residual-identifier scan and RedactionGate
-- [ ] C36 Consent
-- [ ] C37 GatedLLMClient
-- [ ] C38 privacy status and privacy preview
-- [ ] C39 No-CV-in-logs
-- [ ] C40 Optional LLM field proposer for parsing
-- [ ] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
-- [ ] C42 Evidence strength
-- [ ] C43 ESCO skill-to-skill relations
-- [ ] C44 Hard filters
-- [ ] C45 Text builders
-- [ ] C46 ScoringView builder from a profile
-- [ ] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
-- [ ] C48 Embedder protocol, registry, SBERT adapter
-- [ ] C49 JobBERT-v2 adapter
-- [ ] C50 VectorIndex protocol with in-process exact cosine search
-- [ ] C51 Hybrid retrieval
-- [ ] C52 Reranker protocol and bge-reranker-v2-m3 adapter
-- [ ] C53 Skill-coverage score
-- [ ] C54 Stage status model
-- [ ] C55 LLM judge
-- [ ] C56 Match orchestrator
-- [ ] C57 Persist results
-- [ ] C58 Structured explanation builder
-- [ ] C59 Gap analysis
-- [ ] C60 Faithfulness check
-- [ ] C61 Optional LLM rephrase of the structured explanation
-- [ ] C62 Name-swap probe harness and CI gate
-- [ ] C63 Other signal-swap diagnostics
-- [ ] C64 metrics match
+- [x] C21 DOCX extractor
+- [x] C22 Normalisation with offset map
+- [x] C23 Profile models
+- [x] C24 Deterministic section splitter
+- [x] C25 Rule extractors for roles, education and date ranges
+- [x] C26 Identity extractor
+- [x] C27 Span verifier
+- [x] C28 Parse orchestrator
+- [x] C29 Profile store repository
+- [x] C30 CV deletion
+- [x] C31 Redaction A
+- [x] C32 Redaction B
+- [x] C33 Explicit model fetch command
+- [x] C34 Redaction pipeline
+- [x] C35 Residual-identifier scan and RedactionGate
+- [x] C36 Consent
+- [x] C37 GatedLLMClient
+- [x] C38 privacy status and privacy preview
+- [x] C39 No-CV-in-logs
+- [x] C40 Optional LLM field proposer for parsing (stub-tested; real-model run pending: needs a key)
+- [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
+- [x] C42 Evidence strength
+- [x] C43 ESCO skill-to-skill relations
+- [x] C44 Hard filters
+- [x] C45 Text builders
+- [x] C46 ScoringView builder from a profile
+- [x] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
+- [x] C48 Embedder protocol, registry, SBERT adapter (real-model run pending: needs ml extra and a pinned manifest entry)
+- [x] C49 JobBERT-v2 adapter (real-model run pending: needs ml extra and a pinned manifest entry)
+- [x] C50 VectorIndex protocol with in-process exact cosine search
+- [x] C51 Hybrid retrieval (tested with a fake embedder; real-model run pending: needs ml extra)
+- [x] C52 Reranker protocol and bge-reranker-v2-m3 adapter (real-model run pending: needs ml extra and a pinned manifest entry)
+- [x] C53 Skill-coverage score
+- [x] C54 Stage status model
+- [x] C55 LLM judge (stub-tested; real-model run pending: needs a key)
+- [x] C56 Match orchestrator
+- [x] C57 Persist results
+- [x] C58 Structured explanation builder
+- [x] C59 Gap analysis
+- [x] C60 Faithfulness check
+- [x] C61 Optional LLM rephrase of the structured explanation (stub-tested; real-model run pending: needs a key)
+- [x] C62 Name-swap probe harness and CI gate
+- [x] C63 Other signal-swap diagnostics
+- [x] C64 metrics match
 - [ ] C65 Baseline and comparison arms for EXP-010
-- [ ] C66 metrics cv-parse and metrics pii
-- [ ] C67 Explanation faithfulness evaluator
-- [ ] C68 Red-team runner
-- [ ] C69 Service layer
-- [ ] C70 CLI groups match
-- [ ] C71 Offline end-to-end test
-- [ ] C72 Write ADR-0004
-- [ ] C73 UI app factory and server guard
-- [ ] C74 CSRF tokens for every state-changing route
-- [ ] C75 Vendor htmx 2.0.11
-- [ ] C76 UI pages A
-- [ ] C77 UI pages B
-- [ ] C78 UI page C
-- [ ] C79 Route-to-CLI parity test
-- [ ] C80 UI end-to-end with Playwright against localhost only
-- [ ] C81 EXP-009
+- [x] C66 metrics cv-parse and metrics pii
+- [x] C67 Explanation faithfulness evaluator
+- [x] C68 Red-team runner
+- [x] C69 Service layer
+- [x] C70 CLI groups match, privacy and metrics
+- [x] C71 Offline end-to-end test
+- [x] C72 Write ADR-0004
+- [x] C73 UI app factory and server guard
+- [x] C74 CSRF tokens for every state-changing route
+- [x] C75 Vendor htmx 2.0.11
+- [x] C76 UI pages A
+- [x] C77 UI pages B
+- [x] C78 UI page C
+- [x] C79 Route-to-CLI parity test
+- [x] C80 UI end-to-end with Playwright against localhost only
+- [~] C81 EXP-009 (partial: light arms done, see docs/experiments/EXP-009.md; Docling, pypdfium2 and GLiNER arms still open)
 - [ ] C82 EXP-010
 - [ ] C83 EXP-011
 - [ ] C84 EXP-012
 - [ ] C85 EXP-003 consumer and EXP-004 slice
-- [ ] C86 CI extension
-- [ ] C87 Docs and gate
-- [ ] C88 Performance budget markers
-- [ ] C89 Consent text and provider catalogue
+- [~] C86 CI extension (code and tests done; first CI run and Docling size record pending, see docs/plans/notes/C86.md)
+- [ ] C87 Docs and gate (docs done; maintainer items pending, see docs/M5_GATE.md)
+- [x] C88 Performance budget markers
+- [x] C89 Consent text and provider catalogue
 
 ## 5. Parallelism
 Tasks in one wave have all in-plan dependencies in earlier waves and are independent of each other (shared files are limited to `pyproject.toml`, the CLI app and the service layer; land those in small PRs first). Waves are computed from the Depends-on column.

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form with reformatting fields</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form with reformatting fields</h1>
+<form method="post" action="submit">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<label for="phone">Phone *</label><input id="phone" name="phone" type="tel" required>
+<label for="postcode">Postcode</label><input id="postcode" name="postcode" type="text">
+<script>
+document.getElementById('phone').addEventListener('blur',function(e){var d=e.target.value.replace(/\D/g,'');if(d.indexOf('0')===0){d='44'+d.slice(1);}e.target.value='+'+d;});
+document.getElementById('postcode').addEventListener('blur',function(e){e.target.value=e.target.value.toUpperCase().replace(/\s+/g,'');});
+</script>
+<button type="submit" id="real-submit">Submit application</button>
+</form>
+</body></html>

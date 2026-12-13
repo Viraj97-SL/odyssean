@@ -1,0 +1,84 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Idris Vane"
+    },
+    {
+      "type": "email",
+      "value": "idris.vane@example.net"
+    },
+    {
+      "type": "phone",
+      "value": "020 7946 0313"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ24 1XX"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 49 55 64 B"
+    },
+    {
+      "type": "address",
+      "value": "17 Specimen Lane"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-idris-vane"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Statistics",
+      "end_year": 2019,
+      "institution": "Fabled Institute of Technology",
+      "start_year": 2017
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "17 Specimen Lane",
+    "email": "idris.vane@example.net",
+    "linkedin": "https://www.linkedin.com/in/synthetic-idris-vane",
+    "name": "Idris Vane",
+    "phone": "020 7946 0313",
+    "postcode": "ZZ24 1XX"
+  },
+  "persona_id": "persona-ds-mid-v1",
+  "roles": [
+    {
+      "bullets": [
+        "Built XGBoost demand forecasts that reduced stock-outs by 12 percent.",
+        "Designed and analysed A/B tests across three markets using Python."
+      ],
+      "employer": "Tailspin Toys Ltd",
+      "end": null,
+      "start": "2021-05",
+      "title": "Data Scientist"
+    },
+    {
+      "bullets": [
+        "Maintained SQL data marts and pandas notebooks for the pricing team.",
+        "Prototyped a scikit-learn model for customer segmentation."
+      ],
+      "employer": "Wingtip Ltd",
+      "end": "2021-04",
+      "start": "2019-08",
+      "title": "Junior Data Scientist"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "SQL",
+    "pandas",
+    "scikit-learn",
+    "XGBoost",
+    "NumPy"
+  ],
+  "summary": "Data scientist with five years in forecasting and experimentation, strong in Python, SQL and gradient boosting.",
+  "synthetic": true,
+  "template": "single_column"
+}

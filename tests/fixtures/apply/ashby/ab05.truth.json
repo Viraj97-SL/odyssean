@@ -1,0 +1,117 @@
+{
+  "ats": "ashby",
+  "form_id": "ab05",
+  "title": "ML Engineer - Bellwether Health",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "eeo",
+    "consent"
+  ],
+  "fields": [
+    {
+      "name": "_systemfield_name",
+      "label": "Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "_systemfield_email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "_systemfield_phone",
+      "label": "Phone number",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "_systemfield_resume",
+      "label": "Resume",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "consent_gdpr",
+      "label": "I agree to the privacy notice",
+      "control": "checkbox",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "consent"
+      }
+    },
+    {
+      "name": "survey_gender",
+      "label": "Gender",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Female",
+        "Male",
+        "Non-binary",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "survey_ethnicity",
+      "label": "Ethnicity",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Asian",
+        "Black",
+        "Mixed",
+        "White",
+        "Other",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "survey_disability",
+      "label": "Disability",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Yes",
+        "No",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    }
+  ]
+}

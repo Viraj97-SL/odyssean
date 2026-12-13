@@ -1,0 +1,56 @@
+{
+  "ats": "ashby",
+  "form_id": "ab01",
+  "title": "Machine Learning Engineer - Larkspur Technologies",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload"
+  ],
+  "fields": [
+    {
+      "name": "_systemfield_name",
+      "label": "Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "_systemfield_email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "_systemfield_phone",
+      "label": "Phone number",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "_systemfield_resume",
+      "label": "Resume",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    }
+  ]
+}

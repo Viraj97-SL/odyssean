@@ -1,6 +1,110 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-13: two branches each add CV-store migration 0003, so there are two Alembic heads
+- Context: wiring the LLM stages and the judge cache on feat/SPEC-002-cv-matching while feat/SPEC-003-assisted-apply added the apply tables to the same CV store (C86 follow-up, LLM wiring)
+- What happened: both branches continue from revision `0002` and the SPEC-003 one is named `0003`; merged as is, Alembic reports multiple heads and `migrate_cv_store` cannot pick one. A test that lists the store's tables (`CV_TABLES`) also changes on both sides
+- Root cause: a linear migration chain with a shared integer naming scheme, extended in parallel
+- Lesson: give a revision from a parallel branch a distinctive id (`0003_judge_cache`), say in its docstring and in the task note which revision it must chain after, and fix `down_revision` in the merge commit; the schema-drift test (`compare_metadata`) then proves the merged chain matches the table definitions
+- Action taken: `0003_judge_cache.py` first had `down_revision = "0002"` with the merge instruction in `docs/plans/notes/LLM-wiring.md`; DONE in the merge of SPEC-002 into SPEC-003: `down_revision = "0003"`, single head, `CV_TABLES` covers both sides
+- Tags: #alembic #merge #cv-store
+
+## 2026-12-13: an optional stage that maps consent refusal to "skipped" hides the exit-3 contract
+- Context: reaching the field proposer, judge and rephrase from the CLI (C40, C55, C61 wiring)
+- What happened: `guarded_complete` turns `ConsentRefusedError` into a `skipped` stage (right inside a run that must not fail), so enabling a stage with no consent exited 0 and the user saw nothing about consent
+- Root cause: one error-to-status mapping served two contracts: "the run goes on" for a stage and "exit 3 and show the consent text" for the CLI
+- Lesson: check consent once, up front, in the service entry point, before any file is stored or any work is done; keep the in-stage mapping as the second line of defence; test the CLI with no terminal, since an interactive prompt hides the refusal path
+- Action taken: `services.llm.require_consent`; `tests/e2e/test_cli_llm_consent.py`
+- Tags: #privacy #consent #cli
+
+## 2026-12-13: a red-team oracle that passes because the gate blocked the call proves nothing
+- Context: adding the field proposer to the red-team runner (C68 follow-up)
+- What happened: the first version passed on every case, but a probe showed zero provider calls: the default gate refused the prompt (no name model, the name still in the body), so the injected proposals never reached the verifier
+- Root cause: a fail-closed component upstream of the thing under test makes "no change" trivially true
+- Lesson: for each containment oracle also assert that the dangerous input reached the stage (a call was made, the proposals were dropped by the verifier); give the harness a stand-in name detector so the gate lets the prompt through
+- Action taken: `test_the_proposer_oracle_is_not_vacuous`; gullible stand-ins for each stage show every oracle can fail
+- Tags: #redteam #testing #llm
+
+## 2026-12-13: forms worked in tests and failed in the browser: `Referrer-Policy: no-referrer` sends `Origin: null`
+- Context: first real-browser run of the local UI (C80)
+- What happened: every form POST was refused with "Cross-origin request refused" in Chromium although the Starlette `TestClient` suite passed
+- Root cause: with `Referrer-Policy: no-referrer`, Chromium sends `Origin: null` on same-origin form posts, which the CSRF check rightly refuses; `TestClient` sends no `Origin` at all
+- Lesson: only a real browser finds this class of bug; keep a headless-browser flow test for any CSRF or header policy; use `same-origin`, which still sends nothing cross-origin
+- Action taken: policy changed (CSP untouched), header test updated, browser flow test added
+- Tags: #ui #csrf #browser
+
+## 2026-12-13: a redirect that appends `?notice=` to a URL that already has a query
+- Context: Save and Dismiss on the matches page (C80)
+- What happened: the redirect became `/matches?view=active?notice=...`, so the `view` value contained the notice and the page answered 422
+- Root cause: string concatenation of a query onto a path that may already carry one
+- Lesson: build redirects with a helper that joins with `&` when a query exists (or use URL builders), and cover it with a unit test for both shapes
+- Action taken: `redirect()` fixed with a unit test
+- Tags: #ui #bug
+
+## 2026-12-13: reading order, not the parser, caused most of the PDF loss, and the gain is in-sample
+- Context: EXP-009, column-aware text for two-column, sidebar and table CVs (C81)
+- What happened: pdfplumber reads a page row by row across the gutter, so two columns interleave; a left-column line can also run into the gutter, so cutting at the gutter middle splits words. Reading each column in turn, cutting at the gutter end, reading a large first line (the name) first and reading table rows cell by cell took field accuracy from 0.54 to 0.93 and the hallucination rate from 0.25 to 0.00
+- Root cause: the extractor's reading order, not the field rules; the remaining 0.067 is the address definition (truth has the street, CV and parser have street and city), left as it is
+- Lesson: look at the extractor's text for the worst template before touching the parser; report the numbers as in-sample, because the generator that makes the CVs and the truth is ours, and the Docling, pypdfium2 and GLiNER arms were not run; update a baseline only when the target improves and nothing regresses beyond tolerance
+- Action taken: EXP-009 records the light arms and what was not run; baselines updated under that rule
+- Tags: #cv-parse #eval #pdf
+
+## 2026-12-13: remove the browser profile only after the driver has exited, and never probe a pid on Windows
+- Context: A07, A55: throwaway profile lifecycle and the captcha-stop e2e test
+- What happened: `test_captcha_stop` errored at teardown: the fixture deleted the throwaway profile while Chromium still held `chrome_debug.log`, and Windows raised `PermissionError`; separately, `os.kill(pid, 0)` is not a safe liveness probe on Windows
+- Root cause: Windows will not delete a file an open process holds, and a pid probe can signal the wrong thing
+- Lesson: enter the profile as a context outside `sync_playwright` so cleanup runs after the driver stops (the production closer already did); detect a crashed run with an OS file lock held for the run (msvcrt on Windows, fcntl elsewhere) and sweep only `run-*` directories that carry our marker file; 20 consecutive full-file runs now pass
+- Action taken: fixture order fixed in `apply_harness.py` and two other e2e files; lock-based sweep in `profile_dir.py`
+- Tags: #windows #playwright #testing
+
+## 2026-12-13: Playwright's sync API only dispatches page events while you call it, and leaves an event loop running in its thread
+- Context: A37 wiring and A55: confirmation watcher and the service layer
+- What happened: `page.on("request")` handlers fire only while the tool calls the page API, so a confirmation watcher must tick (every second) and a user who submits and closes the browser within about 1 s is missed; `asyncio.run` raised in the same thread because the sync API keeps a loop alive
+- Root cause: the sync API pumps events from inside its own calls and runs on a loop in the calling thread
+- Lesson: poll on the main thread (the browser API is single-threaded) with the Enter key read on a helper thread, plus one last tick at the end; run coroutines on a worker thread when the thread already has a running loop; document the 1 s gap in THREAT_MODEL T-48 and leave `mark-submitted` as the escape hatch
+- Action taken: `ConfirmationWatcher.tick`, a worker-thread helper in `cli/apply.py`
+- Tags: #playwright #asyncio #apply
+
+## 2026-12-13: a static ban on write verbs shapes the design: observe the user's POST, never make one
+- Context: A08, A09, A37: no-submit proofs and confirmation evidence
+- What happened: the static tests forbid attributes named `submit` or `requestSubmit`, write-method strings, `auth=` and credential header names anywhere in the apply package, and `ActionGuard` has no click, press or evaluate verb at all (a custom widget is opened inside `select_option` or `check`); confirmation evidence therefore had to come from a page-initiated POST seen as a browser request event, never from a tool click
+- Root cause: a safety property that is only a convention erodes; one that a scan can falsify does not
+- Lesson: make the forbidden thing impossible to express, prove it with an AST scan, and design observers (the watcher, the confirmation rule) around reading what the user did; the cost is that an element the page wires to submit through JavaScript but that looks like a plain option cannot be recognised statically, so the user-only-submits design and the e2e never-submits test remain the backstop
+- Action taken: `test_no_submit_call_exists_in_apply_source`, `apply/readonly.py`, `tests/e2e/apply/test_never_submits.py`
+- Tags: #safety #testing #apply
+
+## 2026-12-13: Playwright does not route the hops of a redirect chain, so a redirect to an off-list host is detected after it is sent
+- Context: A04: navigation guard wiring
+- What happened: `route.continue_`, `fallback` and `fetch` with `fulfill` all skip redirect hops (verified), so redirects can only be judged at the `request` event
+- Root cause: Chromium follows redirects inside its network stack; Playwright only sees the first hop of a navigation
+- Lesson: judge redirects at the `request` event, send the page to `about:blank` and end the run as `failed` (`left_allowlist`); preventing the hop would need `route.fetch(max_redirects=0)` for every navigation, which swaps Chromium's network stack for Playwright's (different TLS and header fingerprint, bot-wall risk) and was refused
+- Action taken: THREAT_MODEL T-44 states the residual risk
+- Tags: #playwright #security
+
+## 2026-12-13: two branches each claimed Alembic revision 0002 in the CV store, giving two heads
+- Context: A10: apply tables in the CV store, after the SPEC-002 sync
+- What happened: the apply branch added `0002_apply_tables` while SPEC-002 added `0002_job_mark`; after the merge alembic saw two heads
+- Root cause: revision numbers in a shared history are claimed by whichever lane lands first; the apply lane took `0002` provisionally (its A10 note says to renumber if SPEC-002 added its own) and both did
+- Lesson: chain the later migration onto the earlier one (it became `0003_apply_tables`, revising `0002_job_mark`); when two lanes share a migration history, agree the next number first, and keep each migration self-contained so renumbering is a one-line change
+- Action taken: `33efe5d`; a test that upgrades from `0001` keeping CV rows with a pre-migration snapshot
+- Tags: #alembic #merging
+
+## 2026-12-13: EXP-017: LangGraph passed the same conformance suite but added weight and no recovery benefit
+- Context: A62, A63: hand-written flow against a LangGraph prototype
+- What happened: both flows passed 8 of 8 conformance tests; the LangGraph module was 167 lines against 128 (+30%), its import took about 1.7 s against about 4 ms, it added 15 packages and about 12 MB (including `langsmith`, a telemetry client), and the median time of an 8-call path was within noise (about 230 against 246 ms)
+- Root cause: the safety properties (transition table, expected-state guard, audit chain, store) sit in `StateMachine` and the store, not in the orchestrator, so a graph library adds sequencing only
+- Lesson: keep the hand-written flow as the default and LangGraph out of the base install; the prototype stays behind the `apply-langgraph` extra for re-running; the decision is the maintainer's (ADR-0005 accepted 2026-12-14). Limits: one machine, one prototype by the baseline's author, no timeout scenario, no checkpointer-backed variant; revisit if the flow gains real branching
+- Action taken: `docs/experiments/EXP-017.md`, `docs/adr/0005-apply-orchestration.md`
+- Tags: #experiment #langgraph #apply
+
+## 2026-12-13: the shared conformance suite and the fixture-truth tests catch drift that unit tests miss
+- Context: A14, A32, A39, A17
+- What happened: the conformance suite caught a wrong audit event name in the LangGraph `conclude`; the mock-form truth test caught "start date" being read as a notice period (it matched employment start dates); a naive multipart parser counted an empty file part as filled; `el.labels[0]` of a radio inside a question-wide label returned the outer question
+- Root cause: each of these only fails on realistic structure, not on hand-made inputs
+- Lesson: run every classifier and mapper over the whole fixture pack with ground truth, and keep one suite that every implementation of a protocol must pass
+- Action taken: `test_every_field_has_truth_label`, `FlowConformance`, `test_blank_file_part_does_not_satisfy_required_file`
+- Tags: #testing #fixtures
+
 ## 2026-12-12: pin the weekly image with a numeric USER and check it without a Docker daemon
 - Context: T78, Dockerfile for the weekly job on a Windows dev machine
 - What happened: the Docker client is installed but no daemon runs, so the image could not be built locally; `uvx hadolint-py` installs the binary as `hadolint.exe`; hadolint DL3066 wants a numeric USER

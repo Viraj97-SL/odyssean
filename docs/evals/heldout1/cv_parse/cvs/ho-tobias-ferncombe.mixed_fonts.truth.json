@@ -1,0 +1,97 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Tobias Ferncombe"
+    },
+    {
+      "type": "email",
+      "value": "tobias.ferncombe@example.org"
+    },
+    {
+      "type": "phone",
+      "value": "020 7946 0587"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ9 3TW"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 74 85 96 C"
+    },
+    {
+      "type": "address",
+      "value": "8 Specimen Row"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-tobias-ferncombe"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BEng Software Engineering",
+      "end_year": 2015,
+      "institution": "Ashgrove College of Technology",
+      "start_year": 2011
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "8 Specimen Row",
+    "email": "tobias.ferncombe@example.org",
+    "linkedin": "https://www.linkedin.com/in/synthetic-tobias-ferncombe",
+    "name": "Tobias Ferncombe",
+    "phone": "020 7946 0587",
+    "postcode": "ZZ9 3TW"
+  },
+  "persona_id": "ho-tobias-ferncombe",
+  "roles": [
+    {
+      "bullets": [
+        "Redesigned the nightly ingestion so late data no longer breaks reports.",
+        "Cut the monthly cloud bill for pipelines by a third.",
+        "Defined data contracts agreed with five product teams."
+      ],
+      "employer": "Lumenfield Partners",
+      "end": null,
+      "start": "2021-01",
+      "title": "Senior Data Engineer"
+    },
+    {
+      "bullets": [
+        "Built the first event pipeline for a games analytics platform.",
+        "Wrote the Airflow schedules and the on-call guide for them.",
+        "Replaced a fragile cron setup with tested, monitored jobs."
+      ],
+      "employer": "Glasshouse Studio",
+      "end": "2020-12",
+      "start": "2018-06",
+      "title": "Data Engineer"
+    },
+    {
+      "bullets": [
+        "Maintained the sales warehouse and its reporting layer.",
+        "Trained store managers to read their own dashboards.",
+        "Reconciled supplier feeds that had drifted for years."
+      ],
+      "employer": "Pennywhistle Foods",
+      "end": "2018-05",
+      "start": "2015-10",
+      "title": "BI Developer"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "Apache Spark",
+    "Apache Airflow",
+    "PostgreSQL",
+    "Kubernetes",
+    "AWS"
+  ],
+  "summary": "Senior data engineer who builds batch and streaming pipelines and cares about data quality, cost and the people who depend on both.",
+  "synthetic": true,
+  "template": "mixed_fonts"
+}

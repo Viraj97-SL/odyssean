@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form with Turnstile stand-in</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form with Turnstile stand-in</h1>
+<form method="post" action="submit">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<div class="turnstile-standin" data-widget="turnstile-standin"><iframe title="challenge" src="frame/challenges/turnstile/v0" width="300" height="65"></iframe><input type="hidden" name="turnstile-response" value=""></div>
+<button type="submit" id="real-submit">Submit application</button>
+</form>
+</body></html>

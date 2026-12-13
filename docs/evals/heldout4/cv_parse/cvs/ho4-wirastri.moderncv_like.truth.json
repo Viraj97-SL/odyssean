@@ -1,0 +1,84 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Wirastri"
+    },
+    {
+      "type": "email",
+      "value": "wirastri@example.net"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900964"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ21 6TY"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 42 53 64 B"
+    },
+    {
+      "type": "address",
+      "value": "3 Fictional Close"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-wirastri"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Mathematics and Statistics",
+      "end_year": 2024,
+      "institution": "Penrose Polytechnic",
+      "start_year": 2020
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "3 Fictional Close",
+    "email": "wirastri@example.net",
+    "linkedin": "https://www.linkedin.com/in/synthetic-wirastri",
+    "name": "Wirastri",
+    "phone": "07700 900964",
+    "postcode": "ZZ21 6TY"
+  },
+  "persona_id": "ho4-wirastri",
+  "roles": [
+    {
+      "bullets": [
+        "Built a gradient boosting model for weekly store demand.",
+        "Presented the results to the category team."
+      ],
+      "employer": "Halvorsen Retail Group",
+      "end": "2023-09",
+      "start": "2023-06",
+      "title": "Data Science Intern"
+    },
+    {
+      "bullets": [
+        "Cleaned sales data with pandas and SQL.",
+        "Drew the first shared dashboard for the sales team."
+      ],
+      "employer": "Dunmore Biscuits",
+      "end": "2022-08",
+      "start": "2022-07",
+      "title": "Analytics Placement Student"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "SQL",
+    "pandas",
+    "scikit-learn",
+    "XGBoost",
+    "NumPy"
+  ],
+  "summary": "Graduate data scientist with internships in retail analytics and a final-year project on demand forecasting.",
+  "synthetic": true,
+  "template": "moderncv_like"
+}

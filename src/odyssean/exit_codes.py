@@ -1,4 +1,8 @@
-"""Process exit codes (SPEC-001 8.3), importable without loading the CLI package."""
+"""Process exit codes (SPEC-001 8.3).
+
+Kept outside `odyssean.cli` so library modules (consent, pipeline report) can use the codes
+without importing the CLI package, which imports the services and would form an import cycle.
+"""
 
 from __future__ import annotations
 

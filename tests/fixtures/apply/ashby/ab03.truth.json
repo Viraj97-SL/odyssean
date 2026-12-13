@@ -1,0 +1,90 @@
+{
+  "ats": "ashby",
+  "form_id": "ab03",
+  "title": "Research Engineer - Ostler Research",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "checkbox_group",
+    "select"
+  ],
+  "fields": [
+    {
+      "name": "_systemfield_name",
+      "label": "Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "_systemfield_email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "_systemfield_phone",
+      "label": "Phone number",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "_systemfield_resume",
+      "label": "Resume",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "areas[]",
+      "label": "Which areas interest you?",
+      "control": "checkbox_group",
+      "required": true,
+      "options": [
+        "Machine learning",
+        "Data engineering",
+        "Research",
+        "MLOps"
+      ],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "multi_choice"
+      }
+    },
+    {
+      "name": "hear",
+      "label": "How did you hear about us?",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Job board",
+        "Referral",
+        "Company website",
+        "Other"
+      ],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "choice"
+      }
+    }
+  ]
+}

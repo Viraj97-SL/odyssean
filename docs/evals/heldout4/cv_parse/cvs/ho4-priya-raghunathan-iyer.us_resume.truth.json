@@ -1,0 +1,130 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Priya Raghunathan-Iyer"
+    },
+    {
+      "type": "email",
+      "value": "priya.raghunathan.iyer@example.net"
+    },
+    {
+      "type": "phone",
+      "value": "020 7946 0286"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ9 2LN"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 53 64 75 C"
+    },
+    {
+      "type": "address",
+      "value": "42 Fictional Row"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-priya-raghunathan-iyer"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Software Engineering",
+      "end_year": 2016,
+      "institution": "Ravenscar College",
+      "start_year": 2014
+    },
+    {
+      "degree": "BEng Computer Engineering",
+      "end_year": 2014,
+      "institution": "Stonebridge University",
+      "start_year": 2010
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "42 Fictional Row",
+    "email": "priya.raghunathan.iyer@example.net",
+    "linkedin": "https://www.linkedin.com/in/synthetic-priya-raghunathan-iyer",
+    "name": "Priya Raghunathan-Iyer",
+    "phone": "020 7946 0286",
+    "postcode": "ZZ9 2LN"
+  },
+  "persona_id": "ho4-priya-raghunathan-iyer",
+  "roles": [
+    {
+      "bullets": [
+        "Rebuilt the nightly ingestion on Apache Airflow with tested tasks.",
+        "Introduced Terraform modules for the warehouse and its access roles."
+      ],
+      "employer": "Quillfeather Mutual",
+      "end": null,
+      "start": "2024-02",
+      "title": "Data Platform Engineer"
+    },
+    {
+      "bullets": [
+        "Moved tenancy data from spreadsheets into a governed warehouse.",
+        "Wrote Apache Spark jobs for rent arrears reporting."
+      ],
+      "employer": "Ashgrove Housing",
+      "end": "2023-12",
+      "start": "2023-06",
+      "title": "Data Engineer"
+    },
+    {
+      "bullets": [
+        "Modelled sales and wastage data in SQL for the finance team.",
+        "Set up data quality checks that page the on-call analyst."
+      ],
+      "employer": "Brightwater Foods",
+      "end": "2023-05",
+      "start": "2022-09",
+      "title": "Analytics Engineer"
+    },
+    {
+      "bullets": [
+        "Replaced a fragile nightly export with a monitored Python pipeline.",
+        "Documented every table and its owner."
+      ],
+      "employer": "Larkfield Council",
+      "end": "2022-08",
+      "start": "2022-01",
+      "title": "ETL Developer"
+    },
+    {
+      "bullets": [
+        "Built an AWS data lake for factory sensor readings.",
+        "Trained the in-house team to operate it."
+      ],
+      "employer": "Dunmore Biscuits",
+      "end": "2021-12",
+      "start": "2021-04",
+      "title": "Data Engineer"
+    },
+    {
+      "bullets": [
+        "Delivered sales dashboards from a new reporting layer.",
+        "Reconciled revenue figures between three systems."
+      ],
+      "employer": "Fernhollow Audio",
+      "end": "2021-03",
+      "start": "2020-10",
+      "title": "Business Intelligence Developer"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "SQL",
+    "Apache Spark",
+    "Apache Airflow",
+    "AWS",
+    "Terraform"
+  ],
+  "summary": "Independent data engineer taking short contracts that build or rescue analytics platforms for retailers and public bodies.",
+  "synthetic": true,
+  "template": "us_resume"
+}

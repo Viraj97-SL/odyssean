@@ -1,0 +1,608 @@
+{
+ "cost": {
+  "employer": {
+   "mentions": 299,
+   "rate": 0.1706,
+   "tagged": 51
+  },
+  "institution": {
+   "mentions": 141,
+   "rate": 0.0071,
+   "tagged": 1
+  },
+  "job title": {
+   "mentions": 447,
+   "rate": 0.0268,
+   "tagged": 12
+  },
+  "other (not in truth)": {
+   "mentions": 103,
+   "rate": 1.9417,
+   "tagged": 200
+  },
+  "skill": {
+   "mentions": 1028,
+   "rate": 0.0895,
+   "tagged": 92
+  }
+ },
+ "families": {
+  "h1": 27,
+  "h2": 12,
+  "h3": 15,
+  "h4": 25,
+  "original": 24
+ },
+ "folds": {
+  "lofo-h1": {
+   "crf_bytes": 32004,
+   "crf_examples": 240,
+   "name": "lofo-h1",
+   "seconds": {
+    "A0 rules": 0.27,
+    "A1 lines override (logreg)": 0.34,
+    "A1a lines add-only (logreg)": 0.31,
+    "A1g lines override (gboost)": 1.15,
+    "A2 crf header": 0.24,
+    "A3 ner name (alone)": 0.29,
+    "A3u rules+ner name": 0.26,
+    "A4a lines add + crf + rules+ner": 0.33,
+    "A4b lines override + crf + rules+ner": 0.34,
+    "A4c lines add + rules+ner": 0.33
+   },
+   "test_families": [
+    "h1"
+   ],
+   "train_families": [
+    "h2",
+    "h3",
+    "h4",
+    "original"
+   ],
+   "train_seconds": 3.95
+  },
+  "lofo-h2": {
+   "crf_bytes": 30868,
+   "crf_examples": 270,
+   "name": "lofo-h2",
+   "seconds": {
+    "A0 rules": 0.06,
+    "A1 lines override (logreg)": 0.07,
+    "A1a lines add-only (logreg)": 0.07,
+    "A1g lines override (gboost)": 0.29,
+    "A2 crf header": 0.11,
+    "A3 ner name (alone)": 0.11,
+    "A3u rules+ner name": 0.12,
+    "A4a lines add + crf + rules+ner": 0.13,
+    "A4b lines override + crf + rules+ner": 0.15,
+    "A4c lines add + rules+ner": 0.13
+   },
+   "test_families": [
+    "h2"
+   ],
+   "train_families": [
+    "h1",
+    "h3",
+    "h4",
+    "original"
+   ],
+   "train_seconds": 3.85
+  },
+  "lofo-h3": {
+   "crf_bytes": 23000,
+   "crf_examples": 260,
+   "name": "lofo-h3",
+   "seconds": {
+    "A0 rules": 0.07,
+    "A1 lines override (logreg)": 0.08,
+    "A1a lines add-only (logreg)": 0.09,
+    "A1g lines override (gboost)": 0.36,
+    "A2 crf header": 0.11,
+    "A3 ner name (alone)": 0.14,
+    "A3u rules+ner name": 0.14,
+    "A4a lines add + crf + rules+ner": 0.15,
+    "A4b lines override + crf + rules+ner": 0.13,
+    "A4c lines add + rules+ner": 0.12
+   },
+   "test_families": [
+    "h3"
+   ],
+   "train_families": [
+    "h1",
+    "h2",
+    "h4",
+    "original"
+   ],
+   "train_seconds": 3.8
+  },
+  "lofo-h4": {
+   "crf_bytes": 24224,
+   "crf_examples": 248,
+   "name": "lofo-h4",
+   "seconds": {
+    "A0 rules": 0.09,
+    "A1 lines override (logreg)": 0.13,
+    "A1a lines add-only (logreg)": 0.11,
+    "A1g lines override (gboost)": 0.57,
+    "A2 crf header": 0.15,
+    "A3 ner name (alone)": 0.19,
+    "A3u rules+ner name": 0.21,
+    "A4a lines add + crf + rules+ner": 0.27,
+    "A4b lines override + crf + rules+ner": 0.23,
+    "A4c lines add + rules+ner": 0.2
+   },
+   "test_families": [
+    "h4"
+   ],
+   "train_families": [
+    "h1",
+    "h2",
+    "h3",
+    "original"
+   ],
+   "train_seconds": 2.59
+  },
+  "lofo-original": {
+   "crf_bytes": 32092,
+   "crf_examples": 278,
+   "name": "lofo-original",
+   "seconds": {
+    "A0 rules": 0.09,
+    "A1 lines override (logreg)": 0.11,
+    "A1a lines add-only (logreg)": 0.12,
+    "A1g lines override (gboost)": 0.56,
+    "A2 crf header": 0.16,
+    "A3 ner name (alone)": 1.3,
+    "A3u rules+ner name": 0.19,
+    "A4a lines add + crf + rules+ner": 0.28,
+    "A4b lines override + crf + rules+ner": 0.28,
+    "A4c lines add + rules+ner": 0.21
+   },
+   "test_families": [
+    "original"
+   ],
+   "train_families": [
+    "h1",
+    "h2",
+    "h3",
+    "h4"
+   ],
+   "train_seconds": 4.44
+  },
+  "o12-to-h3": {
+   "crf_bytes": 13708,
+   "crf_examples": 184,
+   "name": "o12-to-h3",
+   "seconds": {
+    "A0 rules": 0.06,
+    "A1 lines override (logreg)": 0.07,
+    "A1a lines add-only (logreg)": 0.07,
+    "A1g lines override (gboost)": 0.33,
+    "A2 crf header": 0.1,
+    "A3 ner name (alone)": 0.12,
+    "A3u rules+ner name": 0.11,
+    "A4a lines add + crf + rules+ner": 0.14,
+    "A4b lines override + crf + rules+ner": 0.13,
+    "A4c lines add + rules+ner": 0.13
+   },
+   "test_families": [
+    "h3"
+   ],
+   "train_families": [
+    "h1",
+    "h2",
+    "original"
+   ],
+   "train_seconds": 2.4
+  },
+  "o12-to-h4": {
+   "crf_bytes": 13708,
+   "crf_examples": 184,
+   "name": "o12-to-h4",
+   "seconds": {
+    "A0 rules": 0.12,
+    "A1 lines override (logreg)": 0.14,
+    "A1a lines add-only (logreg)": 0.12,
+    "A1g lines override (gboost)": 0.51,
+    "A2 crf header": 0.13,
+    "A3 ner name (alone)": 0.17,
+    "A3u rules+ner name": 0.21,
+    "A4a lines add + crf + rules+ner": 0.23,
+    "A4b lines override + crf + rules+ner": 0.25,
+    "A4c lines add + rules+ner": 0.26
+   },
+   "test_families": [
+    "h4"
+   ],
+   "train_families": [
+    "h1",
+    "h2",
+    "original"
+   ],
+   "train_seconds": 2.92
+  }
+ },
+ "names": {
+  "all/ner alone": {
+   "found": 79,
+   "lenient_hits": 136,
+   "lenient_precision": 0.2798,
+   "names": 108,
+   "precision": 0.1626,
+   "recall": 0.7315,
+   "span_hits": 79,
+   "spans": 486,
+   "stray_sample": [
+    "Manchester ZZ1",
+    "PyTorch",
+    "Ray",
+    "PyTorch",
+    "Manchester ZZ1",
+    "PyTorch",
+    "Ray",
+    "PyTorch",
+    "PyTorch",
+    "Ray",
+    "PyTorch",
+    "PyTorch"
+   ],
+   "trap_spans": 92
+  },
+  "all/rules": {
+   "found": 95,
+   "lenient_hits": 74,
+   "lenient_precision": 0.961,
+   "names": 108,
+   "precision": 0.961,
+   "recall": 0.8796,
+   "span_hits": 74,
+   "spans": 77,
+   "stray_sample": [
+    "she/her",
+    "she/her",
+    "she/her"
+   ],
+   "trap_spans": 0
+  },
+  "all/rules + ner": {
+   "found": 100,
+   "lenient_hits": 145,
+   "lenient_precision": 0.5292,
+   "names": 108,
+   "precision": 0.3212,
+   "recall": 0.9259,
+   "span_hits": 88,
+   "spans": 274,
+   "stray_sample": [
+    "Manchester ZZ1",
+    "Manchester ZZ1",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Edinburgh ZZ3 3CC",
+    "Edinburgh ZZ3 3CC"
+   ],
+   "trap_spans": 0
+  },
+  "h1/ner alone": {
+   "found": 15,
+   "lenient_hits": 27,
+   "lenient_precision": 0.216,
+   "names": 18,
+   "precision": 0.12,
+   "recall": 0.8333,
+   "span_hits": 15,
+   "spans": 125,
+   "stray_sample": [
+    "Placeholder Close",
+    "MLflow",
+    "Ray",
+    "Docker",
+    "MLflow",
+    "Keras",
+    "Placeholder Close",
+    "MLflow",
+    "Ray",
+    "Docker",
+    "MLflow",
+    "Keras"
+   ],
+   "trap_spans": 19
+  },
+  "h1/rules": {
+   "found": 15,
+   "lenient_hits": 15,
+   "lenient_precision": 1.0,
+   "names": 18,
+   "precision": 1.0,
+   "recall": 0.8333,
+   "span_hits": 15,
+   "spans": 15,
+   "stray_sample": [],
+   "trap_spans": 0
+  },
+  "h1/rules + ner": {
+   "found": 17,
+   "lenient_hits": 29,
+   "lenient_precision": 0.617,
+   "names": 18,
+   "precision": 0.3617,
+   "recall": 0.9444,
+   "span_hits": 17,
+   "spans": 47,
+   "stray_sample": [
+    "Placeholder Close",
+    "Placeholder Close",
+    "Placeholder Close",
+    "Placeholder Close",
+    "Placeholder Close",
+    "Placeholder Close",
+    "Bristol ZZ9 3TW",
+    "Lumenfield Partners\n",
+    "Bristol ZZ9 3TW",
+    "Lumenfield Partners\n",
+    "Lumenfield Partners\n",
+    "Bristol ZZ9 3TW"
+   ],
+   "trap_spans": 0
+  },
+  "h2/ner alone": {
+   "found": 11,
+   "lenient_hits": 19,
+   "lenient_precision": 0.2209,
+   "names": 15,
+   "precision": 0.1279,
+   "recall": 0.7333,
+   "span_hits": 11,
+   "spans": 86,
+   "stray_sample": [
+    "Tel",
+    "Specimen Close",
+    "Ray",
+    "Docker",
+    "Specimen Close",
+    "Ray",
+    "Docker",
+    "Specimen Close",
+    "Ray",
+    "Docker",
+    "Specimen Close",
+    "Ray"
+   ],
+   "trap_spans": 13
+  },
+  "h2/rules": {
+   "found": 15,
+   "lenient_hits": 12,
+   "lenient_precision": 1.0,
+   "names": 15,
+   "precision": 1.0,
+   "recall": 1.0,
+   "span_hits": 12,
+   "spans": 12,
+   "stray_sample": [],
+   "trap_spans": 0
+  },
+  "h2/rules + ner": {
+   "found": 15,
+   "lenient_hits": 20,
+   "lenient_precision": 0.3704,
+   "names": 15,
+   "precision": 0.2222,
+   "recall": 1.0,
+   "span_hits": 12,
+   "spans": 54,
+   "stray_sample": [
+    "Tel",
+    "Specimen Close",
+    "Specimen Close",
+    "Specimen Close",
+    "Specimen Close",
+    "Tel",
+    "Placeholder Lane",
+    "Manchester",
+    "Meridian Labs\nSep",
+    "Platform Engineer",
+    "Corvid Logistics",
+    "Dunmore Biscuits\nJun"
+   ],
+   "trap_spans": 0
+  },
+  "h3/ner alone": {
+   "found": 18,
+   "lenient_hits": 21,
+   "lenient_precision": 0.2283,
+   "names": 21,
+   "precision": 0.1739,
+   "recall": 0.8571,
+   "span_hits": 16,
+   "spans": 92,
+   "stray_sample": [
+    "Wynn LLP\nJun",
+    "Statistician",
+    "Data Wrangler",
+    "Ray",
+    "MSc Statistics",
+    "Git\n",
+    "Wynn LLP\nJun",
+    "Statistician",
+    "Data Wrangler",
+    "Ray",
+    "MSc Statistics",
+    "Git\n"
+   ],
+   "trap_spans": 16
+  },
+  "h3/rules": {
+   "found": 21,
+   "lenient_hits": 15,
+   "lenient_precision": 0.8333,
+   "names": 21,
+   "precision": 0.8333,
+   "recall": 1.0,
+   "span_hits": 15,
+   "spans": 18,
+   "stray_sample": [
+    "she/her",
+    "she/her",
+    "she/her"
+   ],
+   "trap_spans": 0
+  },
+  "h3/rules + ner": {
+   "found": 21,
+   "lenient_hits": 20,
+   "lenient_precision": 0.3175,
+   "names": 21,
+   "precision": 0.2381,
+   "recall": 1.0,
+   "span_hits": 15,
+   "spans": 63,
+   "stray_sample": [
+    "Wynn LLP\nJun",
+    "Statistician",
+    "Data Wrangler",
+    "MSc Statistics",
+    "Git\n",
+    "Wynn LLP\nJun",
+    "Statistician",
+    "Data Wrangler",
+    "MSc Statistics",
+    "Git\n",
+    "Wynn LLP\nJun",
+    "Statistician"
+   ],
+   "trap_spans": 0
+  },
+  "h4/ner alone": {
+   "found": 15,
+   "lenient_hits": 41,
+   "lenient_precision": 0.3254,
+   "names": 30,
+   "precision": 0.1349,
+   "recall": 0.5,
+   "span_hits": 17,
+   "spans": 126,
+   "stray_sample": [
+    "Leicester ZZ4 7QP",
+    "Graduate Analyst",
+    "Git",
+    "Ray",
+    "PyTorch",
+    "Docker",
+    "Git\n",
+    "Leicester ZZ4 7QP",
+    "Graduate Analyst",
+    "Git",
+    "Ray",
+    "PyTorch"
+   ],
+   "trap_spans": 31
+  },
+  "h4/rules": {
+   "found": 20,
+   "lenient_hits": 20,
+   "lenient_precision": 1.0,
+   "names": 30,
+   "precision": 1.0,
+   "recall": 0.6667,
+   "span_hits": 20,
+   "spans": 20,
+   "stray_sample": [],
+   "trap_spans": 0
+  },
+  "h4/rules + ner": {
+   "found": 23,
+   "lenient_hits": 48,
+   "lenient_precision": 0.6154,
+   "names": 30,
+   "precision": 0.3077,
+   "recall": 0.7667,
+   "span_hits": 24,
+   "spans": 78,
+   "stray_sample": [
+    "Leicester ZZ4 7QP",
+    "Graduate Analyst",
+    "Git\n",
+    "Leicester ZZ4 7QP",
+    "Graduate Analyst",
+    "Git\n",
+    "Leicester ZZ4 7QP",
+    "Graduate Analyst",
+    "Git\n",
+    "Leicester ZZ4 7QP",
+    "Graduate Analyst",
+    "Git\n"
+   ],
+   "trap_spans": 0
+  },
+  "original/ner alone": {
+   "found": 20,
+   "lenient_hits": 28,
+   "lenient_precision": 0.4912,
+   "names": 24,
+   "precision": 0.3509,
+   "recall": 0.8333,
+   "span_hits": 20,
+   "spans": 57,
+   "stray_sample": [
+    "Manchester ZZ1",
+    "PyTorch",
+    "Ray",
+    "PyTorch",
+    "Manchester ZZ1",
+    "PyTorch",
+    "Ray",
+    "PyTorch",
+    "PyTorch",
+    "Ray",
+    "PyTorch",
+    "PyTorch"
+   ],
+   "trap_spans": 13
+  },
+  "original/rules": {
+   "found": 24,
+   "lenient_hits": 12,
+   "lenient_precision": 1.0,
+   "names": 24,
+   "precision": 1.0,
+   "recall": 1.0,
+   "span_hits": 12,
+   "spans": 12,
+   "stray_sample": [],
+   "trap_spans": 0
+  },
+  "original/rules + ner": {
+   "found": 24,
+   "lenient_hits": 28,
+   "lenient_precision": 0.875,
+   "names": 24,
+   "precision": 0.625,
+   "recall": 1.0,
+   "span_hits": 20,
+   "spans": 32,
+   "stray_sample": [
+    "Manchester ZZ1",
+    "Manchester ZZ1",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Specimen Lane",
+    "MSc Statistics",
+    "Edinburgh ZZ3 3CC",
+    "Edinburgh ZZ3 3CC"
+   ],
+   "trap_spans": 0
+  }
+ },
+ "wall_seconds": 66.0
+}
