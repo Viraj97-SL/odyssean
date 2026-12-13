@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# T-29: least-privilege default token; jobs widen only where needed.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  PYTHONUTF8: "1"
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: uv sync --all-extras
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy src tests scripts
+      - name: Tests with coverage
+        run: uv run pytest -q --cov --cov-report=xml
+      - name: Changed-line coverage (90%)
+        if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest'
+        run: uv run diff-cover coverage.xml --compare-branch=origin/${{ github.base_ref }} --fail-under=90
+      - name: Dependency audit
+        run: uv run pip-audit --skip-editable
+      - name: Stealth tooling guard (ADR-0003)
+        run: uv run python scripts/check_no_stealth_extras.py
+      - name: Licence gate (no GPL/AGPL)
+        shell: bash
+        run: uv export --no-dev --no-hashes --no-emit-project | uv run python scripts/licence_gate.py
+
+  base-install:
+    name: base install only (no extras, no dev group)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install base only
+        run: uv sync --no-dev
+      - name: Stealth tooling guard (ADR-0003)
+        run: uv run --no-sync python scripts/check_no_stealth_extras.py
+      - name: Import the package
+        run: uv run --no-sync python -c "import odyssean; print(odyssean.__version__)"
+
+  docker:
+    name: weekly image builds and runs (T78)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --all-extras
+      - name: Lint the Dockerfile
+        run: uvx --from hadolint-py hadolint Dockerfile
+      - name: Build the image and run it as non-root with no keys
+        run: uv run pytest -q -m docker --no-cov tests/e2e/test_docker_weekly_dry_run.py
+
+  postgres:
+    name: storage tests on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: odyssean_test
+          POSTGRES_DB: odyssean_test
+          POSTGRES_HOST_AUTH_METHOD: trust  # throwaway CI container, not reachable from outside
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U odyssean_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ODYSSEAN_TEST_POSTGRES_URL: postgresql://odyssean_test@localhost:5432/odyssean_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --all-extras
+      - name: Storage suite on PostgreSQL
+        run: uv run pytest -q -m postgres --no-cov
+
+  secrets:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

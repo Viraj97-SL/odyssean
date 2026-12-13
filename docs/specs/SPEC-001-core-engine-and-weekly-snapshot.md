@@ -19,9 +19,9 @@ The maintainer's v0.x pipeline (private repo) works but cannot be open-sourced o
 Who is hurt: the maintainer (cannot safely open-source or evolve), future self-hosting users (no clean engine to build on), and readers of the weekly snapshot (source bias and small-sample numbers are not disclosed).
 
 ## 2. Goals and success metrics
-- G1: A self-hoster can run `atalanta run` with SQLite and no paid API keys and get deduplicated, enriched UK AI/ML postings from the default-on sources. Metric: the acceptance run in AC-45 passes in CI with recorded fixtures, and manually against live sources on a clean machine.
+- G1: A self-hoster can run `odyssean run` with SQLite and no paid API keys and get deduplicated, enriched UK AI/ML postings from the default-on sources. Metric: the acceptance run in AC-45 passes in CI with recorded fixtures, and manually against live sources on a clean machine.
 - G2: Every source declares its policy; no connector can run, and no snapshot can publish, outside that policy. Metric: 100% of registered connectors pass the metadata validation test (FR-4); the snapshot excludes 100% of sources that its `use` setting does not permit (`never` always; `aggregate_noncommercial` unless `use: noncommercial`) in tests (FR-40).
-- G3: Every pipeline stage in the ROADMAP stage map for stages 1-6 and 12 has a recorded baseline number. Metric: `atalanta metrics baseline` produces a report with all metrics in FR-34 on the v0.x-equivalent baseline configuration.
+- G3: Every pipeline stage in the ROADMAP stage map for stages 1-6 and 12 has a recorded baseline number. Metric: `odyssean metrics baseline` produces a report with all metrics in FR-34 on the v0.x-equivalent baseline configuration.
 - G4: The snapshot v2 replaces the Railway job (ROADMAP M4 gate). Metric: two consecutive clean weekly runs of the new job (definition in section 12).
 - G5: No personal data enters the repo or the published snapshot. Metric: PII-strip test suite (FR-15) passes; gitleaks and fixture review clean; snapshot contains no cell with n<20.
 
@@ -61,7 +61,7 @@ Priority: P0 = needed for the MVP and the M4 gate; P1 = needed for a good v0.1 r
 | FR-8 | The system MUST maintain an employer registry (company name, ATS vendor, board slug, optional Companies House number, `active` flag) that ATS connectors read. The user MUST be able to add, import (CSV) and list employers. A small seed list of employers with public boards MUST ship, containing only company and board slug (no personal data). | P0 |
 | FR-9 | The system MUST ship the Home Office sponsor register as a default-on reference connector that loads the licensed-sponsor list into a sponsor table, with a cache and a refresh interval. | P0 |
 | FR-10 | The system SHOULD ship a default-on HN "Who is hiring" connector that applies FR-15 before storing anything. | P1 |
-| FR-11 | The system SHOULD ship a default-on DWP Work Hub connector limited to a low request rate and personal-use configuration, with `publication=aggregate_noncommercial` and the DWP attribution text. | P2 |
+| FR-11 | The system SHOULD ship an opt-in DWP Work Hub connector (changed from default-on on 2026-12-12: the site returned HTTP 403 to our honestly identified User-Agent, and we do not disguise clients; see LEARNINGS) limited to a low request rate and personal-use configuration, with `publication=aggregate_noncommercial` and the DWP attribution text. | P2 |
 | FR-12 | The system MUST bundle ESCO and O*NET data with attribution and use them as reference vocabularies, and MUST bundle ONS vacancy statistics as context series (fetched at run time or cached) with attribution. | P1 |
 | FR-13 | The system SHOULD ship opt-in connectors for Adzuna and Reed (ported from v0.x, requiring the user's own key), disabled until configured, each with `publication=aggregate_noncommercial` and its attribution text. Other opt-in sources listed in R-03 (Companies House, The Muse, JobSpy, search-proxy connectors, Workday cxs, Recruitee, Teamtailor RSS, Lightcast) MAY ship later and MUST follow the same interface. | P1 |
 | FR-14 | Every HTTP fetch MUST go through one shared client that sets an identifying User-Agent, enforces the connector's `rate_limit`, honours HTTP 429/`Retry-After`, caches with conditional requests (ETag/If-Modified-Since) where supported, and checks robots.txt for non-API (HTML/RSS) sources. | P0 |
@@ -83,27 +83,27 @@ Priority: P0 = needed for the MVP and the M4 gate; P1 = needed for a good v0.1 r
 | FR-27 | Each enrichment output MUST record `enrichment_version` and a confidence or provenance field so that later methods (EXP-003) can be compared and stored side by side. | P1 |
 | **Storage** | | |
 | FR-28 | The system MUST persist data in three layers: `raw` (source payload after PII stripping, per fetch), `clean` (normalised and deduplicated `Job` rows), and `curated` (enriched jobs plus aggregates used by the snapshot). Each layer MUST be rebuildable from the layer below. | P0 |
-| FR-29 | The system MUST support SQLite (default, no server) and PostgreSQL through one SQLAlchemy data layer, with versioned migrations applied by `atalanta db migrate`. All queries MUST be parameterised. | P0 |
-| FR-30 | The system MUST support reprocessing: `atalanta process --from raw` or `--from clean` rebuilds downstream layers without network access. | P1 |
+| FR-29 | The system MUST support SQLite (default, no server) and PostgreSQL through one SQLAlchemy data layer, with versioned migrations applied by `odyssean db migrate`. All queries MUST be parameterised. | P0 |
+| FR-30 | The system MUST support reprocessing: `odyssean process --from raw` or `--from clean` rebuilds downstream layers without network access. | P1 |
 | FR-31 | The system MUST record job lifecycle (`first_seen_at`, `last_seen_at`, `closed_at` when a posting disappears from a complete fetch of its source) so posting persistence can be computed. | P1 |
 | **CLI and run report** | | |
 | FR-32 | The system MUST provide a Typer CLI with the commands in section 8.3, working from a clean install with `--help` for every command. The default of every command that can send email or write outside the data directory MUST be dry-run. | P0 |
 | FR-33 | Every run MUST produce a machine-readable run report (JSON) and a human summary: per-source status (ok / degraded / failed / skipped with reason), counts per stage (fetched, rejected, deduped, enriched), duration, retries, LLM calls and cost, and policy warnings (for example ToS review overdue). | P0 |
 | **Weekly snapshot** | | |
-| FR-34 | The system MUST provide a baseline metrics harness (`atalanta metrics baseline`) that measures and records, per stage: source coverage against a labelled sample, fetch success %, freshness lag, cost per 1k jobs, schema-valid %, field completeness %, dedup pairwise precision/recall/F1 on a labelled pair set, enrichment accuracy or F1 on a golden set (role family, seniority, remote, salary, sponsorship), reprocess time and query p95. Labelled sets are silver (AI-labelled, decision D4): reports MUST say "vs silver labels", MUST include the labelling agreement (kappa, PABAK) recorded in the set manifest, and MUST report accuracy on the synthetic sanity subset of FR-35 separately. Output MUST be JSON plus a Markdown report, with pinned inputs (data snapshot ID, seed, config hash, command). | P0 |
+| FR-34 | The system MUST provide a baseline metrics harness (`odyssean metrics baseline`) that measures and records, per stage: source coverage against a labelled sample, fetch success %, freshness lag, cost per 1k jobs, schema-valid %, field completeness %, dedup pairwise precision/recall/F1 on a labelled pair set, enrichment accuracy or F1 on a golden set (role family, seniority, remote, salary, sponsorship), reprocess time and query p95. Labelled sets are silver (AI-labelled, decision D4): reports MUST say "vs silver labels", MUST include the labelling agreement (kappa, PABAK) recorded in the set manifest, and MUST report accuracy on the synthetic sanity subset of FR-35 separately. Output MUST be JSON plus a Markdown report, with pinned inputs (data snapshot ID, seed, config hash, command). | P0 |
 | FR-35 | The harness MUST accept golden sets from `docs/evals/` in a documented format. Sets are labelled by two different LLMs independently, with a third LLM adjudicating disagreements and no human adjudication (decision D4); they are named "silver (AI-labelled)" in every doc and report, and the manifest records labeller and adjudicator model versions, prompt hashes, kappa and PABAK. Each stage set MUST also carry a small fixed `sanity/` subset that is synthetic with ground truth known by construction (generated from structured specs) and checkable by hand. Golden sets committed to the repo MUST be synthetic or from public non-personal sources only. | P0 |
 | FR-36 | CV tailoring MUST exist only as a feature flag `features.cv_tailoring` that defaults to false. When false the system MUST NOT import tailoring code, read CV files, or call any LLM for tailoring. When true in SPEC-001 builds the system MUST exit with a clear "not implemented in this version" error. | P0 |
-| FR-37 | The system MUST build a weekly snapshot (`atalanta snapshot build`) that computes aggregates only: counts and shares by role family, seniority, work model, location, top skills, rising/cooling skills, salary percentiles, sponsor-licensed share, week-over-week deltas. It MUST NOT include any job description text, individual job rows, personal data, or employer-identifying lists beyond what FR-39 allows. | P0 |
-| FR-38 | The snapshot MUST suppress any cell with n<20 (threshold configurable, not lowerable below 20 without an explicit override that is recorded in the manifest), replacing it with a "suppressed" marker, and MUST apply complementary suppression where a total would allow reversing a suppressed cell. Percentile and median figures MUST NOT be shown below the minimum sample. | P0 |
+| FR-37 | The system MUST build a weekly snapshot (`odyssean snapshot build`) that computes aggregates only, over the OPEN roles of the ISO week (canonical postings live at any point in the week: first seen on or before its last day and not closed before its first day; Amended 2026-12-12 (ADR-0008): previously new postings), with new postings in the week as a secondary figure: counts and shares by role family, seniority, work model, location, top skills, rising/cooling skills, salary percentiles, sponsor-licensed share, week-over-week deltas (open versus open, new versus new). It MUST NOT include any job description text, individual job rows, personal data, or employer-identifying lists beyond what FR-39 allows. | P0 |
+| FR-38 | The snapshot MUST suppress any cell with n<20 (threshold configurable, not lowerable below 20 without an explicit override that is recorded in the manifest), replacing it with a "suppressed" marker, and MUST apply complementary suppression where a total would allow reversing a suppressed cell. Percentile and median figures MUST NOT be shown below the minimum sample. Amended 2026-12-12 (ADR-0008): there is no fixed total floor (`ODYSSEAN_SNAPSHOT_MIN_TOTAL` is deprecated and ignored); the email and LinkedIn text render the sections that clear this rule and the email names the ones left out, and publication is refused (exit 3) only when no section clears it. | P0 |
 | FR-39 | The snapshot MUST include source attribution for every source that contributed (text from `SourcePolicy.attribution`), a statement that the snapshot is a non-commercial publication whenever any `aggregate_noncommercial` source is used, and a methodology note stating the source mix, date range, deduplication, and suppression rule. Top-hiring-company lists MAY appear only as counts of postings by company for companies at or above the threshold. | P0 |
-| FR-40 | The snapshot builder MUST gate every source on `SourcePolicy.publication`: `aggregate_ok` is always eligible; `aggregate_noncommercial` is eligible only when configuration sets `snapshot.use = noncommercial` (env `JOBFORGE_SNAPSHOT_USE`; no default, so the gate fails closed); `never` is never eligible. Rows from ineligible sources MUST be excluded and listed in the manifest with the reason, and a source with an empty attribution MUST be excluded. If a run explicitly requests (`--sources`) an ineligible source it MUST exit with code 3 and write nothing. The manifest MUST record the `use` value. | P0 |
+| FR-40 | The snapshot builder MUST gate every source on `SourcePolicy.publication`: `aggregate_ok` is always eligible; `aggregate_noncommercial` is eligible only when configuration sets `snapshot.use = noncommercial` (env `ODYSSEAN_SNAPSHOT_USE`; no default, so the gate fails closed); `never` is never eligible. Rows from ineligible sources MUST be excluded and listed in the manifest with the reason, and a source with an empty attribution MUST be excluded. If a run explicitly requests (`--sources`) an ineligible source it MUST exit with code 3 and write nothing. The manifest MUST record the `use` value. | P0 |
 | FR-41 | The snapshot MUST produce: (a) an HTML plus plain-text email, (b) chart PNGs sized for LinkedIn carousel use with labelled axes, n and source footer, and (c) a LinkedIn-ready summary text file under a configured character limit. Email delivery MUST be via SMTP or Resend configured by environment, and `snapshot send` MUST default to dry-run. | P0 |
 | FR-42 | The snapshot MUST pass a validation gate before any output is written: no NaN/inf in chart inputs, no label collisions or empty cards (ported from v0.x), salary weekly-versus-rolling divergence flagged above a configurable threshold, and failure of any check MUST stop publication and return a non-zero exit. | P1 |
 | FR-43 | The snapshot SHOULD write a manifest (JSON) with data cut-off, `use` setting, input row counts per source (included and excluded, with reasons), parameter values, code version, and content hash, so a published number can be reproduced. | P1 |
 | FR-44 | The snapshot SHOULD report per-source series next to the combined series and state the source mix, so that source bias is visible (R-04 executive summary item 8). A fixed-source-weight index and trend tests are left to a later EXP. | P1 |
 | FR-45 | The system SHOULD ship a Dockerfile and a scheduler-agnostic entry command so the snapshot can run as a weekly cron job on Railway or any host. | P1 |
 | **Configuration and LLM** | | |
-| FR-46 | All configuration MUST come from environment variables or a `.env` file via pydantic-settings, with `.env.example` kept current. `atalanta config show` MUST print the effective configuration with secrets redacted. | P0 |
+| FR-46 | All configuration MUST come from environment variables or a `.env` file via pydantic-settings, with `.env.example` kept current. `odyssean config show` MUST print the effective configuration with secrets redacted. | P0 |
 | FR-47 | The system MUST define a provider-agnostic `LLMClient` protocol with a no-op implementation, per-run token and cost accounting, and a hard per-run cap. No P0 pipeline stage may require an LLM; any stage that can use one MUST have a deterministic path. No adapter that sends data to a third-party provider may be selected by default (decision D2; CV-specific rules land in SPEC-002). | P0 |
 
 Count: 47 functional requirements (P0: 32, P1: 13, P2: 2).
@@ -140,7 +140,7 @@ Count: 47 functional requirements (P0: 32, P1: 13, P2: 2).
 - AC-29 (FR-29): Given the same test suite run against SQLite and a Postgres test container, When executed, Then all storage tests pass on both; and `db migrate` on an empty database creates the current schema, and re-running it is a no-op.
 - AC-30 (FR-30): Given raw data from a previous run and the network disabled, When `process --from raw` runs, Then clean and curated layers are rebuilt and no connector is called.
 - AC-31 (FR-31): Given a complete fetch of a source that no longer lists a previously seen job, When processed, Then that job gets `closed_at`; and Given a failed or partial fetch, Then no job is closed.
-- AC-32 (FR-32): Given a clean environment, When `atalanta --help` and each subcommand with `--help` run, Then each exits 0 with help text; and `snapshot send` with no flag sends nothing and prints what it would send.
+- AC-32 (FR-32): Given a clean environment, When `odyssean --help` and each subcommand with `--help` run, Then each exits 0 with help text; and `snapshot send` with no flag sends nothing and prints what it would send.
 - AC-33 (FR-33): Given a run where one source fails and one is skipped, When the run ends, Then the exit code is 0 for degraded (configurable), the JSON report lists both with reasons, and the human summary names them first.
 - AC-34 (FR-34): Given the baseline configuration and a pinned golden set, When `metrics baseline` runs twice with the same seed, Then both reports contain every metric listed in FR-34 and the numbers are identical; each metric names its dataset snapshot ID.
 - AC-35 (FR-35): Given a golden-set file in `docs/evals/`, When loaded, Then it validates against the documented schema (including `label_quality: silver_ai|synthetic_known`, labeller and adjudicator model ids, kappa and PABAK), a `sanity/` subset exists per stage set with `label_quality: synthetic_known`, and a check test fails if any file matches the PII patterns of FR-15 or lacks a `provenance: synthetic|public` field.
@@ -153,9 +153,9 @@ Count: 47 functional requirements (P0: 32, P1: 13, P2: 2).
 - AC-42 (FR-42): Given chart input containing NaN or a weekly median differing from the rolling median by more than the threshold, When validation runs, Then the build stops with non-zero exit and names the failing check, and no output files are left behind.
 - AC-43 (FR-43): Given a build, When the manifest is read, Then it holds cut-off date, `use`, per-source row counts (included and excluded with reasons), parameters, code version and content hash, and re-running on the same data produces the same hash.
 - AC-44 (FR-44): Given two sources with different salary medians, When built, Then the output shows each source's figure, its n, and the combined figure with the source mix.
-- AC-45 (FR-45): Given the Docker image built from the repo, When `docker run ... atalanta run --weekly --dry-run` is executed with SQLite and no keys, Then it exits 0 and produces a run report.
+- AC-45 (FR-45): Given the Docker image built from the repo, When `docker run ... odyssean run --weekly --dry-run` is executed with SQLite and no keys, Then it exits 0 and produces a run report.
 - AC-46 (FR-46): Given a `.env` with a secret value, When `config show` runs, Then the secret appears as `***`, and a test asserts that every setting read by code is documented in `.env.example`.
-- AC-47 (FR-47): Given no LLM key, When `atalanta run` executes, Then it succeeds with `llm_calls=0`; and Given an LLM-using stage and a cap of 5 calls, When 10 would be needed, Then it stops at 5, falls back to the deterministic path, and records the cap hit in the run report.
+- AC-47 (FR-47): Given no LLM key, When `odyssean run` executes, Then it succeeds with `llm_calls=0`; and Given an LLM-using stage and a cap of 5 calls, When 10 would be needed, Then it stops at 5, falls back to the deterministic path, and records the cap hit in the run report.
 
 ## 7. Non-functional requirements
 | ID | Category | Requirement |
@@ -251,24 +251,24 @@ class Connector(Protocol):
 
 Initial policy assignments (decision D1, to be confirmed by the quarterly review, NFR-8): ATS feeds, sponsor register, ONS and Companies House `aggregate_ok`; Adzuna, Reed, DWP Work Hub, HN, The Muse and the search-proxy connectors `aggregate_noncommercial`; JobSpy and Lightcast `never` (JobSpy scrapes boards directly and Lightcast data is licence-restricted; both are the author's conservative inference). The snapshot is non-commercial (the maintainer's personal LinkedIn posts and email, no revenue); `snapshot.use = noncommercial` is the operator's assertion of that and is recorded in every manifest. Residual risk (provider terms can change and no provider has confirmed this reading in writing) is recorded in ADR-0002.
 
-### 8.3 CLI commands (Typer; entry point `atalanta`)
+### 8.3 CLI commands (Typer; entry point `odyssean`)
 | Command | Purpose |
 |---|---|
-| `atalanta db init` / `db migrate` | Create or upgrade the schema |
-| `atalanta sources list` | Tier, enabled state, ToS review age, rate limit, publication policy |
-| `atalanta sources enable <id>` / `disable <id>` | Opt-in management (refuses `avoid`) |
-| `atalanta sources check [<id>]` | Fetch a tiny sample and report health (no storage) |
-| `atalanta employers add` / `import <csv>` / `list` | Employer registry |
-| `atalanta ingest [--source ID ...] [--dry-run]` | Fetch to raw (PII stripped) |
-| `atalanta process [--from raw\|clean]` | Normalise, dedup, enrich |
-| `atalanta run [--weekly] [--dry-run]` | ingest + process (+ snapshot with `--weekly`) |
-| `atalanta dedup explain <job_id>` | Show merge evidence |
-| `atalanta snapshot build [--week YYYY-Www] [--out DIR]` | Build email, PNGs, LinkedIn text, manifest |
-| `atalanta snapshot send [--confirm]` | Send email; dry-run unless `--confirm` |
-| `atalanta metrics baseline [--golden DIR] [--seed N]` | Baseline harness (FR-34) |
-| `atalanta report last` | Print the latest run report |
-| `atalanta reference status` | ESCO/O*NET/ONS versions and attribution |
-| `atalanta config show` | Effective configuration, secrets redacted |
+| `odyssean db init` / `db migrate` | Create or upgrade the schema |
+| `odyssean sources list` | Tier, enabled state, ToS review age, rate limit, publication policy |
+| `odyssean sources enable <id>` / `disable <id>` | Opt-in management (refuses `avoid`) |
+| `odyssean sources check [<id>]` | Fetch a tiny sample and report health (no storage) |
+| `odyssean employers add` / `import <csv>` / `list` | Employer registry |
+| `odyssean ingest [--source ID ...] [--dry-run]` | Fetch to raw (PII stripped) |
+| `odyssean process [--from raw\|clean]` | Normalise, dedup, enrich |
+| `odyssean run [--weekly] [--dry-run]` | ingest + process (+ snapshot with `--weekly`) |
+| `odyssean dedup explain <job_id>` | Show merge evidence |
+| `odyssean snapshot build [--week YYYY-Www] [--out DIR]` | Build email, PNGs, LinkedIn text, manifest |
+| `odyssean snapshot send [--confirm]` | Send email; dry-run unless `--confirm` |
+| `odyssean metrics baseline [--golden DIR] [--seed N]` | Baseline harness (FR-34) |
+| `odyssean report last` | Print the latest run report |
+| `odyssean reference status` | ESCO/O*NET/ONS versions and attribution |
+| `odyssean config show` | Effective configuration, secrets redacted |
 
 Exit codes: 0 success or degraded (configurable to fail), 1 hard failure, 2 usage error, 3 policy refusal (ineligible source for the snapshot, avoid-tier enable, validation gate).
 
@@ -284,7 +284,7 @@ Exit codes: 0 success or degraded (configurable to fail), 1 hard failure, 2 usag
 - Stripping removes too much (company name that looks like a person): strip operates on fields and patterns, never on `company_name`; a test covers this.
 - Sponsor register page layout change or very large file: parse failure keeps the previous table and warns.
 - Prompt injection in a posting: no LLM is used in the P0 path; any future LLM stage must treat text as untrusted (CLAUDE.md).
-- Snapshot week with fewer jobs than the minimum: build proceeds, suppresses cells, and the headline states the low sample instead of failing, unless total n is under a floor (default 200), in which case it refuses to publish.
+- Snapshot week with fewer jobs than the minimum: build proceeds, suppresses cells, and the headline states the low sample instead of failing. Amended 2026-12-12 (ADR-0008): the fixed floor (default 200) is removed; it refuses to publish (exit 3) only when no section clears the cell rule.
 - SMTP failure: snapshot files are kept, send exits non-zero, nothing is retried silently.
 - Disk full or DB locked (SQLite): transaction rolls back; error reported with the stage.
 
@@ -327,53 +327,53 @@ Exit codes: 0 success or degraded (configurable to fail), 1 hard failure, 2 usag
 ## 13. Traceability
 | Requirement | Acceptance criteria | Tests | Status |
 |---|---|---|---|
-| FR-1 | AC-1 | tests/unit/test_job_schema.py::test_job_from_each_connector_fixture | Planned |
-| FR-2 | AC-2 | tests/unit/test_normalise.py::test_invalid_records_go_to_rejects | Planned |
-| FR-3 | AC-3 | tests/unit/connectors/test_errors.py::test_503_raises_source_unavailable | Planned |
-| FR-4 | AC-4 | tests/unit/test_source_policy.py::test_registration_requires_valid_policy | Planned |
-| FR-5 | AC-5 | tests/unit/test_registry.py::test_avoid_tier_cannot_be_enabled; tests/unit/test_cli_sources.py::test_sources_list_tiers | Planned |
-| FR-6 | AC-6 | tests/unit/connectors/test_greenhouse.py, test_lever.py, test_ashby.py | Planned |
-| FR-7 | AC-7 | tests/unit/connectors/test_smartrecruiters.py, test_workable.py, test_personio.py | Planned |
-| FR-8 | AC-8 | tests/unit/test_employers.py::test_import_dedups_and_active_filter | Planned |
-| FR-9 | AC-9 | tests/unit/connectors/test_sponsor_register.py::test_cache_and_layout_change | Planned |
-| FR-10 | AC-10 | tests/unit/connectors/test_hn.py::test_emails_and_handles_stripped | Planned |
-| FR-11 | AC-11 | tests/unit/connectors/test_dwp.py::test_rate_and_publication_policy | Planned |
-| FR-12 | AC-12 | tests/unit/test_reference_data.py::test_attribution_present | Planned |
-| FR-13 | AC-13 | tests/unit/connectors/test_adzuna_reed.py::test_skipped_without_key | Planned |
-| FR-14 | AC-14 | tests/unit/test_http_client.py::test_retry_after_and_rate_limit; ::test_robots_disallow | Planned |
-| FR-15 | AC-15 | tests/unit/test_pii_strip.py (incl. hypothesis property tests); tests/integration/test_no_pii_in_storage.py | Planned |
-| FR-16 | AC-16 | tests/unit/test_normalise.py::test_html_cap_and_company_norm | Planned |
-| FR-17 | AC-17 | tests/integration/test_dedup_exact.py::test_repeat_sighting_updates_last_seen | Planned |
-| FR-18 | AC-18 | tests/unit/test_dedup_fuzzy.py::test_reworded_title_clusters; ::test_different_body_not_clustered | Planned |
-| FR-19 | AC-19 | tests/integration/test_dedup_explain.py | Planned |
-| FR-20 | AC-20 | tests/unit/test_agency_flag.py | Planned |
-| FR-21 | AC-21 | tests/unit/enrich/test_role_family.py | Planned |
-| FR-22 | AC-22 | tests/unit/enrich/test_seniority.py | Planned |
-| FR-23 | AC-23 | tests/unit/enrich/test_salary.py (incl. hypothesis) | Planned |
-| FR-24 | AC-24 | tests/unit/enrich/test_work_model.py::test_structured_beats_text | Planned |
-| FR-25 | AC-25 | tests/unit/enrich/test_sponsorship.py::test_register_join_independent_of_text | Planned |
-| FR-26 | AC-26 | tests/unit/enrich/test_skills.py | Planned |
-| FR-27 | AC-27 | tests/unit/enrich/test_provenance.py | Planned |
-| FR-28 | AC-28 | tests/integration/test_layers.py::test_rebuild_curated_identical | Planned |
-| FR-29 | AC-29 | tests/integration/test_storage_backends.py (SQLite, Postgres marker); tests/integration/test_migrations.py | Planned |
-| FR-30 | AC-30 | tests/integration/test_reprocess_offline.py | Planned |
-| FR-31 | AC-31 | tests/integration/test_lifecycle.py::test_partial_fetch_does_not_close | Planned |
-| FR-32 | AC-32 | tests/unit/test_cli.py::test_help_all_commands; ::test_send_defaults_to_dry_run | Planned |
-| FR-33 | AC-33 | tests/integration/test_run_report.py | Planned |
-| FR-34 | AC-34 | tests/eval/test_baseline_harness.py::test_all_metrics_and_determinism | Planned |
+| FR-1 | AC-1 | tests/unit/test_job_schema.py::test_job_from_each_connector_fixture | Implemented |
+| FR-2 | AC-2 | tests/unit/test_normalise.py::test_invalid_records_go_to_rejects | Implemented |
+| FR-3 | AC-3 | tests/unit/connectors/test_errors.py::test_503_raises_source_unavailable | Implemented |
+| FR-4 | AC-4 | tests/unit/test_source_policy.py::test_registration_requires_valid_policy | Implemented |
+| FR-5 | AC-5 | tests/unit/test_registry.py::test_avoid_tier_cannot_be_enabled; tests/unit/test_cli_sources.py::test_sources_list_tiers | Implemented |
+| FR-6 | AC-6 | tests/unit/connectors/test_greenhouse.py, test_lever.py, test_ashby.py | Implemented |
+| FR-7 | AC-7 | tests/unit/connectors/test_smartrecruiters.py, test_workable.py, test_personio.py | Implemented |
+| FR-8 | AC-8 | tests/unit/test_employers.py::test_import_dedups_and_active_filter | Implemented |
+| FR-9 | AC-9 | tests/unit/connectors/test_sponsor_register.py::test_cache_and_layout_change | Implemented |
+| FR-10 | AC-10 | tests/unit/connectors/test_hn.py::test_emails_and_handles_stripped | Implemented |
+| FR-11 | AC-11 | tests/unit/connectors/test_dwp.py::test_rate_and_publication_policy | Implemented |
+| FR-12 | AC-12 | tests/unit/test_reference_data.py::test_attribution_present | Implemented |
+| FR-13 | AC-13 | tests/unit/connectors/test_adzuna_reed.py::test_skipped_without_key | Implemented |
+| FR-14 | AC-14 | tests/unit/test_http_client.py::test_retry_after_and_rate_limit; ::test_robots_disallow | Implemented |
+| FR-15 | AC-15 | tests/unit/test_pii_strip.py (incl. hypothesis property tests); tests/integration/test_no_pii_in_storage.py | Implemented |
+| FR-16 | AC-16 | tests/unit/test_normalise.py::test_html_cap_and_company_norm | Implemented |
+| FR-17 | AC-17 | tests/integration/test_dedup_exact.py::test_repeat_sighting_updates_last_seen | Implemented |
+| FR-18 | AC-18 | tests/unit/test_dedup_fuzzy.py::test_reworded_title_clusters; ::test_different_body_not_clustered | Implemented |
+| FR-19 | AC-19 | tests/integration/test_dedup_explain.py | Implemented |
+| FR-20 | AC-20 | tests/unit/test_agency_flag.py | Implemented |
+| FR-21 | AC-21 | tests/unit/enrich/test_role_family.py | Implemented |
+| FR-22 | AC-22 | tests/unit/enrich/test_seniority.py | Implemented |
+| FR-23 | AC-23 | tests/unit/enrich/test_salary.py (incl. hypothesis) | Implemented |
+| FR-24 | AC-24 | tests/unit/enrich/test_work_model.py::test_structured_beats_text | Implemented |
+| FR-25 | AC-25 | tests/unit/enrich/test_sponsorship.py::test_register_join_independent_of_text | Implemented |
+| FR-26 | AC-26 | tests/unit/enrich/test_skills.py | Implemented |
+| FR-27 | AC-27 | tests/unit/enrich/test_provenance.py | Implemented |
+| FR-28 | AC-28 | tests/integration/test_layers.py::test_rebuild_curated_identical | Implemented |
+| FR-29 | AC-29 | tests/integration/test_storage_backends.py (SQLite, Postgres marker); tests/integration/test_migrations.py | Implemented |
+| FR-30 | AC-30 | tests/integration/test_reprocess_offline.py | Implemented |
+| FR-31 | AC-31 | tests/integration/test_lifecycle.py::test_partial_fetch_does_not_close | Implemented |
+| FR-32 | AC-32 | tests/unit/test_cli.py::test_help_all_commands; ::test_send_defaults_to_dry_run | Implemented |
+| FR-33 | AC-33 | tests/integration/test_run_report.py | Implemented |
+| FR-34 | AC-34 | tests/eval/test_baseline_harness.py::test_all_metrics_and_determinism | Implemented |
 | FR-35 | AC-35 | tests/eval/test_golden_set_hygiene.py; tests/eval/test_sanity_subsets_known_truth.py | Planned |
-| FR-36 | AC-36 | tests/unit/test_feature_flags.py::test_tailoring_not_imported_by_default | Planned |
-| FR-37 | AC-37 | tests/integration/test_snapshot_aggregates_only.py | Planned |
-| FR-38 | AC-38 | tests/unit/snapshot/test_suppression.py (incl. hypothesis complementary suppression) | Planned |
-| FR-39 | AC-39 | tests/unit/snapshot/test_attribution_methodology.py | Planned |
-| FR-40 | AC-40 | tests/unit/snapshot/test_publication_gate.py (incl. `use` unset fails closed) | Planned |
-| FR-41 | AC-41 | tests/integration/test_snapshot_outputs.py; tests/unit/test_email_send.py | Planned |
-| FR-42 | AC-42 | tests/unit/snapshot/test_validation_gate.py | Planned |
-| FR-43 | AC-43 | tests/integration/test_snapshot_manifest.py | Planned |
-| FR-44 | AC-44 | tests/unit/snapshot/test_per_source_series.py | Planned |
+| FR-36 | AC-36 | tests/unit/test_feature_flags.py::test_tailoring_not_imported_by_default | Implemented |
+| FR-37 | AC-37 | tests/integration/test_snapshot_aggregates_only.py | Implemented |
+| FR-38 | AC-38 | tests/unit/snapshot/test_suppression.py (incl. hypothesis complementary suppression) | Implemented |
+| FR-39 | AC-39 | tests/unit/snapshot/test_attribution_methodology.py | Implemented |
+| FR-40 | AC-40 | tests/unit/snapshot/test_publication_gate.py (incl. `use` unset fails closed) | Implemented |
+| FR-41 | AC-41 | tests/integration/test_snapshot_outputs.py; tests/unit/test_email_send.py | Implemented |
+| FR-42 | AC-42 | tests/unit/snapshot/test_validation_gate.py | Implemented |
+| FR-43 | AC-43 | tests/integration/test_snapshot_manifest.py | Implemented |
+| FR-44 | AC-44 | tests/unit/snapshot/test_per_source_series.py | Implemented |
 | FR-45 | AC-45 | tests/e2e/test_docker_weekly_dry_run.py | Planned |
-| FR-46 | AC-46 | tests/unit/test_settings.py::test_redaction; ::test_env_example_complete | Planned |
-| FR-47 | AC-47 | tests/unit/test_llm_protocol.py::test_noop_and_cost_cap | Planned |
+| FR-46 | AC-46 | tests/unit/test_settings.py::test_redaction; ::test_env_example_complete | Implemented |
+| FR-47 | AC-47 | tests/unit/test_llm_protocol.py::test_noop_and_cost_cap | Implemented |
 | NFR-1 | n/a | tests/eval/test_perf_budget.py (marker `perf`, report from EXP-001) | Planned |
 | NFR-2 | AC-15 | tests/integration/test_no_pii_in_storage.py; CI gitleaks and pip-audit; licence check | Planned |
 | NFR-3 | AC-3, AC-14, AC-31, AC-33 | tests/integration/test_failure_isolation.py::test_one_source_down | Planned |

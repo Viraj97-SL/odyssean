@@ -1,0 +1,1249 @@
+{
+ "version": "2026.12.1",
+ "description": "Curated AI/ML skill aliases for FR-26. 'aliases' match case-insensitively on whole words; 'cased_aliases' only with this exact capitalisation (ambiguous words). ESCO links are to the bundled ESCO extract.",
+ "skills": {
+  "python": {
+   "label": "Python",
+   "esco_uri": "http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d"
+  },
+  "sql": {
+   "label": "SQL",
+   "esco_uri": "http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742"
+  },
+  "r": {
+   "label": "R",
+   "esco_uri": "http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b"
+  },
+  "java": {
+   "label": "Java",
+   "esco_uri": "http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389"
+  },
+  "scala": {
+   "label": "Scala",
+   "esco_uri": null
+  },
+  "cpp": {
+   "label": "C++",
+   "esco_uri": "http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f"
+  },
+  "csharp": {
+   "label": "C#",
+   "esco_uri": null
+  },
+  "rust": {
+   "label": "Rust",
+   "esco_uri": null
+  },
+  "go": {
+   "label": "Go",
+   "esco_uri": null
+  },
+  "julia": {
+   "label": "Julia",
+   "esco_uri": null
+  },
+  "javascript": {
+   "label": "JavaScript",
+   "esco_uri": null
+  },
+  "typescript": {
+   "label": "TypeScript",
+   "esco_uri": null
+  },
+  "bash": {
+   "label": "Bash",
+   "esco_uri": null
+  },
+  "dotnet": {
+   "label": ".NET",
+   "esco_uri": null
+  },
+  "pytorch": {
+   "label": "PyTorch",
+   "esco_uri": null
+  },
+  "tensorflow": {
+   "label": "TensorFlow",
+   "esco_uri": null
+  },
+  "keras": {
+   "label": "Keras",
+   "esco_uri": null
+  },
+  "jax": {
+   "label": "JAX",
+   "esco_uri": null
+  },
+  "scikit-learn": {
+   "label": "scikit-learn",
+   "esco_uri": null
+  },
+  "xgboost": {
+   "label": "XGBoost",
+   "esco_uri": null
+  },
+  "lightgbm": {
+   "label": "LightGBM",
+   "esco_uri": null
+  },
+  "catboost": {
+   "label": "CatBoost",
+   "esco_uri": null
+  },
+  "gradient-boosting": {
+   "label": "Gradient boosting",
+   "esco_uri": null
+  },
+  "huggingface": {
+   "label": "Hugging Face",
+   "esco_uri": null
+  },
+  "onnx": {
+   "label": "ONNX",
+   "esco_uri": null
+  },
+  "tensorrt": {
+   "label": "TensorRT",
+   "esco_uri": null
+  },
+  "opencv": {
+   "label": "OpenCV",
+   "esco_uri": null
+  },
+  "spacy": {
+   "label": "spaCy",
+   "esco_uri": null
+  },
+  "nltk": {
+   "label": "NLTK",
+   "esco_uri": null
+  },
+  "pandas": {
+   "label": "pandas",
+   "esco_uri": null
+  },
+  "numpy": {
+   "label": "NumPy",
+   "esco_uri": null
+  },
+  "scipy": {
+   "label": "SciPy",
+   "esco_uri": null
+  },
+  "polars": {
+   "label": "Polars",
+   "esco_uri": null
+  },
+  "dask": {
+   "label": "Dask",
+   "esco_uri": null
+  },
+  "ray": {
+   "label": "Ray",
+   "esco_uri": null
+  },
+  "spark": {
+   "label": "Apache Spark",
+   "esco_uri": null
+  },
+  "matplotlib": {
+   "label": "Matplotlib",
+   "esco_uri": null
+  },
+  "seaborn": {
+   "label": "Seaborn",
+   "esco_uri": null
+  },
+  "plotly": {
+   "label": "Plotly",
+   "esco_uri": null
+  },
+  "statsmodels": {
+   "label": "statsmodels",
+   "esco_uri": null
+  },
+  "optuna": {
+   "label": "Optuna",
+   "esco_uri": null
+  },
+  "shap": {
+   "label": "SHAP",
+   "esco_uri": null
+  },
+  "pydantic": {
+   "label": "Pydantic",
+   "esco_uri": null
+  },
+  "llm": {
+   "label": "Large language models",
+   "esco_uri": null
+  },
+  "genai": {
+   "label": "Generative AI",
+   "esco_uri": null
+  },
+  "rag": {
+   "label": "Retrieval-augmented generation",
+   "esco_uri": null
+  },
+  "langchain": {
+   "label": "LangChain",
+   "esco_uri": null
+  },
+  "langgraph": {
+   "label": "LangGraph",
+   "esco_uri": null
+  },
+  "llamaindex": {
+   "label": "LlamaIndex",
+   "esco_uri": null
+  },
+  "vllm": {
+   "label": "vLLM",
+   "esco_uri": null
+  },
+  "ollama": {
+   "label": "Ollama",
+   "esco_uri": null
+  },
+  "llamacpp": {
+   "label": "llama.cpp",
+   "esco_uri": null
+  },
+  "tgi": {
+   "label": "Text Generation Inference",
+   "esco_uri": null
+  },
+  "triton": {
+   "label": "NVIDIA Triton",
+   "esco_uri": null
+  },
+  "deepspeed": {
+   "label": "DeepSpeed",
+   "esco_uri": null
+  },
+  "openai-api": {
+   "label": "OpenAI API",
+   "esco_uri": null
+  },
+  "anthropic": {
+   "label": "Anthropic Claude",
+   "esco_uri": null
+  },
+  "gemini": {
+   "label": "Google Gemini",
+   "esco_uri": null
+  },
+  "llama-models": {
+   "label": "Llama",
+   "esco_uri": null
+  },
+  "mistral": {
+   "label": "Mistral",
+   "esco_uri": null
+  },
+  "prompt-engineering": {
+   "label": "Prompt engineering",
+   "esco_uri": null
+  },
+  "fine-tuning": {
+   "label": "Fine-tuning",
+   "esco_uri": null
+  },
+  "peft": {
+   "label": "LoRA and PEFT",
+   "esco_uri": null
+  },
+  "rlhf": {
+   "label": "RLHF",
+   "esco_uri": null
+  },
+  "embeddings": {
+   "label": "Embeddings",
+   "esco_uri": null
+  },
+  "vector-db": {
+   "label": "Vector databases",
+   "esco_uri": null
+  },
+  "pinecone": {
+   "label": "Pinecone",
+   "esco_uri": null
+  },
+  "weaviate": {
+   "label": "Weaviate",
+   "esco_uri": null
+  },
+  "milvus": {
+   "label": "Milvus",
+   "esco_uri": null
+  },
+  "qdrant": {
+   "label": "Qdrant",
+   "esco_uri": null
+  },
+  "chroma": {
+   "label": "Chroma",
+   "esco_uri": null
+  },
+  "faiss": {
+   "label": "FAISS",
+   "esco_uri": null
+  },
+  "pgvector": {
+   "label": "pgvector",
+   "esco_uri": null
+  },
+  "ai-agents": {
+   "label": "AI agents",
+   "esco_uri": null
+  },
+  "mcp": {
+   "label": "Model Context Protocol",
+   "esco_uri": null
+  },
+  "crewai": {
+   "label": "CrewAI",
+   "esco_uri": null
+  },
+  "autogen": {
+   "label": "AutoGen",
+   "esco_uri": null
+  },
+  "dspy": {
+   "label": "DSPy",
+   "esco_uri": null
+  },
+  "semantic-kernel": {
+   "label": "Semantic Kernel",
+   "esco_uri": null
+  },
+  "llm-evals": {
+   "label": "LLM evaluation",
+   "esco_uri": null
+  },
+  "guardrails": {
+   "label": "LLM guardrails",
+   "esco_uri": null
+  },
+  "transformers": {
+   "label": "Transformer models",
+   "esco_uri": null
+  },
+  "diffusion": {
+   "label": "Diffusion models",
+   "esco_uri": null
+  },
+  "multimodal": {
+   "label": "Multimodal models",
+   "esco_uri": null
+  },
+  "mlops": {
+   "label": "MLOps",
+   "esco_uri": null
+  },
+  "mlflow": {
+   "label": "MLflow",
+   "esco_uri": null
+  },
+  "kubeflow": {
+   "label": "Kubeflow",
+   "esco_uri": null
+  },
+  "wandb": {
+   "label": "Weights & Biases",
+   "esco_uri": null
+  },
+  "dvc": {
+   "label": "DVC",
+   "esco_uri": null
+  },
+  "airflow": {
+   "label": "Apache Airflow",
+   "esco_uri": null
+  },
+  "prefect": {
+   "label": "Prefect",
+   "esco_uri": null
+  },
+  "dagster": {
+   "label": "Dagster",
+   "esco_uri": null
+  },
+  "dbt": {
+   "label": "dbt",
+   "esco_uri": null
+  },
+  "feast": {
+   "label": "Feature store",
+   "esco_uri": null
+  },
+  "bentoml": {
+   "label": "BentoML",
+   "esco_uri": null
+  },
+  "seldon": {
+   "label": "Seldon",
+   "esco_uri": null
+  },
+  "kserve": {
+   "label": "KServe",
+   "esco_uri": null
+  },
+  "sagemaker": {
+   "label": "Amazon SageMaker",
+   "esco_uri": null
+  },
+  "vertex-ai": {
+   "label": "Vertex AI",
+   "esco_uri": null
+  },
+  "azure-ml": {
+   "label": "Azure Machine Learning",
+   "esco_uri": null
+  },
+  "bedrock": {
+   "label": "Amazon Bedrock",
+   "esco_uri": null
+  },
+  "databricks": {
+   "label": "Databricks",
+   "esco_uri": null
+  },
+  "snowflake": {
+   "label": "Snowflake",
+   "esco_uri": null
+  },
+  "model-serving": {
+   "label": "Model serving",
+   "esco_uri": null
+  },
+  "model-monitoring": {
+   "label": "Model monitoring",
+   "esco_uri": null
+  },
+  "data-validation": {
+   "label": "Data validation",
+   "esco_uri": "http://data.europa.eu/esco/skill/cc7370dd-69fa-4c67-a96f-d4d135d38700"
+  },
+  "ab-testing": {
+   "label": "A/B testing",
+   "esco_uri": null
+  },
+  "cicd": {
+   "label": "CI/CD",
+   "esco_uri": null
+  },
+  "docker": {
+   "label": "Docker",
+   "esco_uri": null
+  },
+  "kubernetes": {
+   "label": "Kubernetes",
+   "esco_uri": null
+  },
+  "terraform": {
+   "label": "Terraform",
+   "esco_uri": null
+  },
+  "git": {
+   "label": "Git",
+   "esco_uri": null
+  },
+  "devops": {
+   "label": "DevOps",
+   "esco_uri": "http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4"
+  },
+  "gpu": {
+   "label": "GPU computing",
+   "esco_uri": null
+  },
+  "aws": {
+   "label": "AWS",
+   "esco_uri": null
+  },
+  "azure": {
+   "label": "Azure",
+   "esco_uri": null
+  },
+  "gcp": {
+   "label": "Google Cloud",
+   "esco_uri": null
+  },
+  "cloud": {
+   "label": "Cloud computing",
+   "esco_uri": "http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0"
+  },
+  "postgres": {
+   "label": "PostgreSQL",
+   "esco_uri": null
+  },
+  "mysql": {
+   "label": "MySQL",
+   "esco_uri": null
+  },
+  "mongodb": {
+   "label": "MongoDB",
+   "esco_uri": null
+  },
+  "redis": {
+   "label": "Redis",
+   "esco_uri": null
+  },
+  "elasticsearch": {
+   "label": "Elasticsearch",
+   "esco_uri": null
+  },
+  "cassandra": {
+   "label": "Cassandra",
+   "esco_uri": null
+  },
+  "neo4j": {
+   "label": "Neo4j",
+   "esco_uri": null
+  },
+  "nosql": {
+   "label": "NoSQL",
+   "esco_uri": "http://data.europa.eu/esco/skill/76ef6ed3-1658-4a1a-9593-204d799c6d0c"
+  },
+  "kafka": {
+   "label": "Apache Kafka",
+   "esco_uri": null
+  },
+  "flink": {
+   "label": "Apache Flink",
+   "esco_uri": null
+  },
+  "hadoop": {
+   "label": "Hadoop",
+   "esco_uri": "http://data.europa.eu/esco/skill/e46291c7-52b9-4174-bd59-178884861038"
+  },
+  "redshift": {
+   "label": "Amazon Redshift",
+   "esco_uri": null
+  },
+  "delta-lake": {
+   "label": "Delta Lake",
+   "esco_uri": null
+  },
+  "parquet": {
+   "label": "Parquet",
+   "esco_uri": null
+  },
+  "etl": {
+   "label": "ETL",
+   "esco_uri": null
+  },
+  "data-warehouse": {
+   "label": "Data warehousing",
+   "esco_uri": "http://data.europa.eu/esco/skill/3ec2e4d6-7000-4905-bf1a-c5b1679416de"
+  },
+  "big-data": {
+   "label": "Big data",
+   "esco_uri": null
+  },
+  "tableau": {
+   "label": "Tableau",
+   "esco_uri": null
+  },
+  "powerbi": {
+   "label": "Power BI",
+   "esco_uri": null
+  },
+  "looker": {
+   "label": "Looker",
+   "esco_uri": null
+  },
+  "bi": {
+   "label": "Business intelligence",
+   "esco_uri": "http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c"
+  },
+  "dataviz": {
+   "label": "Data visualisation",
+   "esco_uri": null
+  },
+  "streamlit": {
+   "label": "Streamlit",
+   "esco_uri": null
+  },
+  "fastapi": {
+   "label": "FastAPI",
+   "esco_uri": null
+  },
+  "flask": {
+   "label": "Flask",
+   "esco_uri": null
+  },
+  "django": {
+   "label": "Django",
+   "esco_uri": null
+  },
+  "rest-api": {
+   "label": "REST APIs",
+   "esco_uri": null
+  },
+  "microservices": {
+   "label": "Microservices",
+   "esco_uri": null
+  },
+  "pytest": {
+   "label": "pytest",
+   "esco_uri": null
+  },
+  "machine-learning": {
+   "label": "Machine learning",
+   "esco_uri": "http://data.europa.eu/esco/skill/3a2d5b45-56e4-4f5a-a55a-4a4a65afdc43"
+  },
+  "deep-learning": {
+   "label": "Deep learning",
+   "esco_uri": "http://data.europa.eu/esco/skill/ecc4552a-92c5-4222-b18d-faf5ac841080"
+  },
+  "nlp": {
+   "label": "Natural language processing",
+   "esco_uri": "http://data.europa.eu/esco/skill/fff0e2cd-d0bd-4b02-9daf-158b79d9688a"
+  },
+  "cv": {
+   "label": "Computer vision",
+   "esco_uri": "http://data.europa.eu/esco/skill/7b0d5000-00da-4864-b776-6de49a87a669"
+  },
+  "speech": {
+   "label": "Speech recognition",
+   "esco_uri": "http://data.europa.eu/esco/skill/2af29864-c941-40a5-ae7b-2b6c4b92c0d7"
+  },
+  "rl": {
+   "label": "Reinforcement learning",
+   "esco_uri": null
+  },
+  "statistics": {
+   "label": "Statistics",
+   "esco_uri": "http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833"
+  },
+  "bayesian": {
+   "label": "Bayesian methods",
+   "esco_uri": null
+  },
+  "causal": {
+   "label": "Causal inference",
+   "esco_uri": null
+  },
+  "time-series": {
+   "label": "Time series",
+   "esco_uri": null
+  },
+  "recsys": {
+   "label": "Recommender systems",
+   "esco_uri": null
+  },
+  "anomaly": {
+   "label": "Anomaly detection",
+   "esco_uri": null
+  },
+  "feature-eng": {
+   "label": "Feature engineering",
+   "esco_uri": null
+  },
+  "optimisation": {
+   "label": "Optimisation",
+   "esco_uri": null
+  },
+  "data-mining": {
+   "label": "Data mining",
+   "esco_uri": "http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180"
+  },
+  "data-science": {
+   "label": "Data science",
+   "esco_uri": "http://data.europa.eu/esco/skill/edebd83d-35f6-4ed5-a940-6c203d178c01"
+  },
+  "graph-ml": {
+   "label": "Graph machine learning",
+   "esco_uri": null
+  },
+  "quantisation": {
+   "label": "Model compression",
+   "esco_uri": null
+  },
+  "ai-ethics": {
+   "label": "Responsible AI",
+   "esco_uri": null
+  },
+  "privacy": {
+   "label": "Data privacy",
+   "esco_uri": "http://data.europa.eu/esco/skill/d3e9b00a-0891-4fa8-836d-8240ec3d2758"
+  },
+  "security": {
+   "label": "Cyber security",
+   "esco_uri": "http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44"
+  },
+  "agile": {
+   "label": "Agile",
+   "esco_uri": "http://data.europa.eu/esco/skill/dba46f87-0831-49cd-a1c7-340a653c0221"
+  },
+  "project-mgmt": {
+   "label": "Project management",
+   "esco_uri": "http://data.europa.eu/esco/skill/7111b95d-0ce3-441a-9d92-4c75d05c4388"
+  },
+  "robotics": {
+   "label": "Robotics",
+   "esco_uri": null
+  },
+  "edge-ml": {
+   "label": "Edge ML",
+   "esco_uri": null
+  },
+  "jupyter": {
+   "label": "Jupyter",
+   "esco_uri": null
+  },
+  "excel": {
+   "label": "Excel",
+   "esco_uri": null
+  },
+  "linux": {
+   "label": "Linux",
+   "esco_uri": null
+  }
+ },
+ "aliases": {
+  "python": "python",
+  "python3": "python",
+  "python 3": "python",
+  "sql": "sql",
+  "t-sql": "sql",
+  "pl/sql": "sql",
+  "plsql": "sql",
+  "R programming": "r",
+  "R language": "r",
+  "RStudio": "r",
+  "tidyverse": "r",
+  "ggplot2": "r",
+  "ggplot": "r",
+  "java": "java",
+  "scala": "scala",
+  "c++": "cpp",
+  "cpp": "cpp",
+  "c#": "csharp",
+  "csharp": "csharp",
+  "golang": "go",
+  "Go programming": "go",
+  "Go language": "go",
+  "julialang": "julia",
+  "julia language": "julia",
+  "Julia programming": "julia",
+  "javascript": "javascript",
+  "node.js": "javascript",
+  "nodejs": "javascript",
+  "typescript": "typescript",
+  "bash": "bash",
+  "shell scripting": "bash",
+  "shell script": "bash",
+  ".net": "dotnet",
+  "asp.net": "dotnet",
+  "pytorch": "pytorch",
+  "torch": "pytorch",
+  "pytorch lightning": "pytorch",
+  "torchvision": "pytorch",
+  "tensorflow": "tensorflow",
+  "tf.keras": "tensorflow",
+  "tensorboard": "tensorflow",
+  "keras": "keras",
+  "jax": "jax",
+  "flax": "jax",
+  "scikit-learn": "scikit-learn",
+  "sklearn": "scikit-learn",
+  "xgboost": "xgboost",
+  "lightgbm": "lightgbm",
+  "catboost": "catboost",
+  "gradient boosting": "gradient-boosting",
+  "gradient boosted trees": "gradient-boosting",
+  "gbdt": "gradient-boosting",
+  "hugging face": "huggingface",
+  "huggingface": "huggingface",
+  "hf transformers": "huggingface",
+  "hugging face transformers": "huggingface",
+  "onnx": "onnx",
+  "onnx runtime": "onnx",
+  "tensorrt": "tensorrt",
+  "opencv": "opencv",
+  "spacy": "spacy",
+  "nltk": "nltk",
+  "pandas": "pandas",
+  "numpy": "numpy",
+  "scipy": "scipy",
+  "polars": "polars",
+  "dask": "dask",
+  "ray serve": "ray",
+  "ray tune": "ray",
+  "ray train": "ray",
+  "ray data": "ray",
+  "anyscale": "ray",
+  "apache spark": "spark",
+  "pyspark": "spark",
+  "spark sql": "spark",
+  "spark streaming": "spark",
+  "spark mllib": "spark",
+  "matplotlib": "matplotlib",
+  "seaborn": "seaborn",
+  "plotly": "plotly",
+  "plotly dash": "plotly",
+  "statsmodels": "statsmodels",
+  "optuna": "optuna",
+  "shap": "shap",
+  "shapley values": "shap",
+  "pydantic": "pydantic",
+  "llm": "llm",
+  "llms": "llm",
+  "large language model": "llm",
+  "large language models": "llm",
+  "foundation models": "llm",
+  "foundation model": "llm",
+  "generative ai": "genai",
+  "genai": "genai",
+  "gen ai": "genai",
+  "generative artificial intelligence": "genai",
+  "retrieval augmented generation": "rag",
+  "langchain": "langchain",
+  "langgraph": "langgraph",
+  "llamaindex": "llamaindex",
+  "llama index": "llamaindex",
+  "vllm": "vllm",
+  "ollama": "ollama",
+  "llama.cpp": "llamacpp",
+  "llamacpp": "llamacpp",
+  "gguf": "llamacpp",
+  "text generation inference": "tgi",
+  "triton inference server": "triton",
+  "nvidia triton": "triton",
+  "deepspeed": "deepspeed",
+  "openai api": "openai-api",
+  "openai": "openai-api",
+  "chatgpt": "openai-api",
+  "gpt": "openai-api",
+  "gpt-4": "openai-api",
+  "gpt-4o": "openai-api",
+  "gpt4": "openai-api",
+  "anthropic": "anthropic",
+  "claude api": "anthropic",
+  "gemini api": "gemini",
+  "google gemini": "gemini",
+  "vertex gemini": "gemini",
+  "llama": "llama-models",
+  "llama 2": "llama-models",
+  "llama 3": "llama-models",
+  "llama2": "llama-models",
+  "llama3": "llama-models",
+  "mistral ai": "mistral",
+  "mixtral": "mistral",
+  "prompt engineering": "prompt-engineering",
+  "prompt design": "prompt-engineering",
+  "prompting": "prompt-engineering",
+  "prompt tuning": "prompt-engineering",
+  "few-shot prompting": "prompt-engineering",
+  "chain-of-thought": "prompt-engineering",
+  "fine-tuning": "fine-tuning",
+  "finetuning": "fine-tuning",
+  "instruction tuning": "fine-tuning",
+  "supervised fine-tuning": "fine-tuning",
+  "lora": "peft",
+  "qlora": "peft",
+  "peft": "peft",
+  "parameter-efficient fine-tuning": "peft",
+  "rlhf": "rlhf",
+  "reinforcement learning from human feedback": "rlhf",
+  "preference optimisation": "rlhf",
+  "preference optimization": "rlhf",
+  "embeddings": "embeddings",
+  "embedding models": "embeddings",
+  "sentence embeddings": "embeddings",
+  "sentence-transformers": "embeddings",
+  "text embeddings": "embeddings",
+  "vector database": "vector-db",
+  "vector databases": "vector-db",
+  "vector store": "vector-db",
+  "vector stores": "vector-db",
+  "vector search": "vector-db",
+  "semantic search": "vector-db",
+  "pinecone": "pinecone",
+  "weaviate": "weaviate",
+  "milvus": "milvus",
+  "qdrant": "qdrant",
+  "chromadb": "chroma",
+  "chroma db": "chroma",
+  "faiss": "faiss",
+  "pgvector": "pgvector",
+  "ai agents": "ai-agents",
+  "ai agent": "ai-agents",
+  "agentic": "ai-agents",
+  "agentic ai": "ai-agents",
+  "agentic workflows": "ai-agents",
+  "llm agents": "ai-agents",
+  "multi-agent": "ai-agents",
+  "multi-agent systems": "ai-agents",
+  "tool calling": "ai-agents",
+  "function calling": "ai-agents",
+  "model context protocol": "mcp",
+  "crewai": "crewai",
+  "crew ai": "crewai",
+  "autogen": "autogen",
+  "dspy": "dspy",
+  "semantic kernel": "semantic-kernel",
+  "llm evaluation": "llm-evals",
+  "llm evals": "llm-evals",
+  "evals": "llm-evals",
+  "model evaluation": "llm-evals",
+  "ragas": "llm-evals",
+  "llm-as-a-judge": "llm-evals",
+  "guardrails": "guardrails",
+  "llm safety": "guardrails",
+  "ai safety": "guardrails",
+  "red teaming": "guardrails",
+  "transformer models": "transformers",
+  "transformer architecture": "transformers",
+  "transformers": "transformers",
+  "bert": "transformers",
+  "attention mechanism": "transformers",
+  "self-attention": "transformers",
+  "diffusion models": "diffusion",
+  "stable diffusion": "diffusion",
+  "text-to-image": "diffusion",
+  "multimodal": "multimodal",
+  "multi-modal": "multimodal",
+  "vision-language models": "multimodal",
+  "mlops": "mlops",
+  "ml ops": "mlops",
+  "machine learning operations": "mlops",
+  "llmops": "mlops",
+  "ml platform": "mlops",
+  "ml infrastructure": "mlops",
+  "mlflow": "mlflow",
+  "kubeflow": "kubeflow",
+  "weights & biases": "wandb",
+  "wandb": "wandb",
+  "w&b": "wandb",
+  "dvc": "dvc",
+  "data version control": "dvc",
+  "airflow": "airflow",
+  "apache airflow": "airflow",
+  "prefect": "prefect",
+  "dagster": "dagster",
+  "dbt": "dbt",
+  "feature store": "feast",
+  "feature stores": "feast",
+  "feast": "feast",
+  "tecton": "feast",
+  "bentoml": "bentoml",
+  "seldon": "seldon",
+  "kserve": "kserve",
+  "sagemaker": "sagemaker",
+  "amazon sagemaker": "sagemaker",
+  "aws sagemaker": "sagemaker",
+  "vertex ai": "vertex-ai",
+  "google vertex ai": "vertex-ai",
+  "azure ml": "azure-ml",
+  "azure machine learning": "azure-ml",
+  "azureml": "azure-ml",
+  "azure openai": "azure-ml",
+  "azure ai foundry": "azure-ml",
+  "bedrock": "bedrock",
+  "amazon bedrock": "bedrock",
+  "aws bedrock": "bedrock",
+  "databricks": "databricks",
+  "mosaic ai": "databricks",
+  "unity catalog": "databricks",
+  "snowflake": "snowflake",
+  "snowpark": "snowflake",
+  "model serving": "model-serving",
+  "model deployment": "model-serving",
+  "inference serving": "model-serving",
+  "model inference": "model-serving",
+  "low-latency inference": "model-serving",
+  "inference optimisation": "model-serving",
+  "inference optimization": "model-serving",
+  "model monitoring": "model-monitoring",
+  "drift detection": "model-monitoring",
+  "data drift": "model-monitoring",
+  "evidently": "model-monitoring",
+  "observability for ml": "model-monitoring",
+  "llm observability": "model-monitoring",
+  "langfuse": "model-monitoring",
+  "langsmith": "model-monitoring",
+  "arize": "model-monitoring",
+  "whylabs": "model-monitoring",
+  "great expectations": "data-validation",
+  "data validation": "data-validation",
+  "data quality": "data-validation",
+  "a/b testing": "ab-testing",
+  "ab testing": "ab-testing",
+  "a/b tests": "ab-testing",
+  "experimentation": "ab-testing",
+  "controlled experiments": "ab-testing",
+  "online experiments": "ab-testing",
+  "ci/cd": "cicd",
+  "cicd": "cicd",
+  "continuous integration": "cicd",
+  "continuous delivery": "cicd",
+  "continuous deployment": "cicd",
+  "github actions": "cicd",
+  "gitlab ci": "cicd",
+  "jenkins": "cicd",
+  "circleci": "cicd",
+  "docker": "docker",
+  "containerisation": "docker",
+  "containerization": "docker",
+  "kubernetes": "kubernetes",
+  "k8s": "kubernetes",
+  "helm": "kubernetes",
+  "eks": "kubernetes",
+  "gke": "kubernetes",
+  "aks": "kubernetes",
+  "terraform": "terraform",
+  "infrastructure as code": "terraform",
+  "pulumi": "terraform",
+  "cloudformation": "terraform",
+  "git": "git",
+  "github": "git",
+  "gitlab": "git",
+  "devops": "devops",
+  "sre": "devops",
+  "site reliability": "devops",
+  "cuda": "gpu",
+  "gpu": "gpu",
+  "gpus": "gpu",
+  "triton kernels": "gpu",
+  "distributed training": "gpu",
+  "mixed precision": "gpu",
+  "aws": "aws",
+  "amazon web services": "aws",
+  "ec2": "aws",
+  "azure": "azure",
+  "microsoft azure": "azure",
+  "gcp": "gcp",
+  "google cloud": "gcp",
+  "google cloud platform": "gcp",
+  "bigquery": "gcp",
+  "cloud computing": "cloud",
+  "cloud platforms": "cloud",
+  "cloud infrastructure": "cloud",
+  "cloud-native": "cloud",
+  "postgresql": "postgres",
+  "postgres": "postgres",
+  "mysql": "mysql",
+  "mariadb": "mysql",
+  "mongodb": "mongodb",
+  "mongo db": "mongodb",
+  "redis": "redis",
+  "elasticsearch": "elasticsearch",
+  "opensearch": "elasticsearch",
+  "elastic search": "elasticsearch",
+  "cassandra": "cassandra",
+  "neo4j": "neo4j",
+  "graph database": "neo4j",
+  "graph databases": "neo4j",
+  "knowledge graph": "neo4j",
+  "knowledge graphs": "neo4j",
+  "nosql": "nosql",
+  "no-sql": "nosql",
+  "kafka": "kafka",
+  "apache kafka": "kafka",
+  "kinesis": "kafka",
+  "event streaming": "kafka",
+  "flink": "flink",
+  "apache flink": "flink",
+  "hadoop": "hadoop",
+  "hdfs": "hadoop",
+  "apache hive": "hadoop",
+  "mapreduce": "hadoop",
+  "redshift": "redshift",
+  "delta lake": "delta-lake",
+  "apache iceberg": "delta-lake",
+  "iceberg": "delta-lake",
+  "lakehouse": "delta-lake",
+  "data lakehouse": "delta-lake",
+  "parquet": "parquet",
+  "apache arrow": "parquet",
+  "avro": "parquet",
+  "etl": "etl",
+  "elt": "etl",
+  "data pipelines": "etl",
+  "data pipeline": "etl",
+  "data ingestion": "etl",
+  "data warehouse": "data-warehouse",
+  "data warehousing": "data-warehouse",
+  "data warehouses": "data-warehouse",
+  "big data": "big-data",
+  "tableau": "tableau",
+  "power bi": "powerbi",
+  "powerbi": "powerbi",
+  "looker": "looker",
+  "lookml": "looker",
+  "business intelligence": "bi",
+  "data visualisation": "dataviz",
+  "data visualization": "dataviz",
+  "dashboards": "dataviz",
+  "dashboarding": "dataviz",
+  "streamlit": "streamlit",
+  "gradio": "streamlit",
+  "fastapi": "fastapi",
+  "flask": "flask",
+  "django": "django",
+  "rest api": "rest-api",
+  "rest apis": "rest-api",
+  "restful": "rest-api",
+  "restful apis": "rest-api",
+  "api design": "rest-api",
+  "graphql": "rest-api",
+  "grpc": "rest-api",
+  "microservices": "microservices",
+  "microservice architecture": "microservices",
+  "pytest": "pytest",
+  "unit testing": "pytest",
+  "test-driven development": "pytest",
+  "tdd": "pytest",
+  "machine learning": "machine-learning",
+  "ml": "machine-learning",
+  "deep learning": "deep-learning",
+  "neural networks": "deep-learning",
+  "neural network": "deep-learning",
+  "cnn": "deep-learning",
+  "rnn": "deep-learning",
+  "lstm": "deep-learning",
+  "natural language processing": "nlp",
+  "nlp": "nlp",
+  "text mining": "nlp",
+  "named entity recognition": "nlp",
+  "text classification": "nlp",
+  "information extraction": "nlp",
+  "computer vision": "cv",
+  "image recognition": "cv",
+  "object detection": "cv",
+  "image segmentation": "cv",
+  "image classification": "cv",
+  "speech recognition": "speech",
+  "speech-to-text": "speech",
+  "text-to-speech": "speech",
+  "asr": "speech",
+  "reinforcement learning": "rl",
+  "multi-armed bandits": "rl",
+  "contextual bandits": "rl",
+  "statistics": "statistics",
+  "statistical analysis": "statistics",
+  "statistical modelling": "statistics",
+  "statistical modeling": "statistics",
+  "hypothesis testing": "statistics",
+  "regression analysis": "statistics",
+  "multivariate analysis": "statistics",
+  "bayesian": "bayesian",
+  "bayesian inference": "bayesian",
+  "bayesian statistics": "bayesian",
+  "probabilistic programming": "bayesian",
+  "pymc": "bayesian",
+  "causal inference": "causal",
+  "causal modelling": "causal",
+  "causal modeling": "causal",
+  "uplift modelling": "causal",
+  "uplift modeling": "causal",
+  "time series": "time-series",
+  "forecasting": "time-series",
+  "demand forecasting": "time-series",
+  "arima": "time-series",
+  "recommender systems": "recsys",
+  "recommendation systems": "recsys",
+  "recommender system": "recsys",
+  "recommendation engines": "recsys",
+  "learning to rank": "recsys",
+  "ranking models": "recsys",
+  "anomaly detection": "anomaly",
+  "fraud detection": "anomaly",
+  "outlier detection": "anomaly",
+  "feature engineering": "feature-eng",
+  "feature selection": "feature-eng",
+  "operations research": "optimisation",
+  "mathematical optimisation": "optimisation",
+  "mathematical optimization": "optimisation",
+  "linear programming": "optimisation",
+  "combinatorial optimisation": "optimisation",
+  "data mining": "data-mining",
+  "data science": "data-science",
+  "graph neural networks": "graph-ml",
+  "gnn": "graph-ml",
+  "gnns": "graph-ml",
+  "graph ml": "graph-ml",
+  "quantisation": "quantisation",
+  "quantization": "quantisation",
+  "model compression": "quantisation",
+  "knowledge distillation": "quantisation",
+  "model pruning": "quantisation",
+  "responsible ai": "ai-ethics",
+  "ai ethics": "ai-ethics",
+  "ai governance": "ai-ethics",
+  "explainability": "ai-ethics",
+  "explainable ai": "ai-ethics",
+  "xai": "ai-ethics",
+  "model fairness": "ai-ethics",
+  "gdpr": "privacy",
+  "data protection": "privacy",
+  "privacy-preserving": "privacy",
+  "differential privacy": "privacy",
+  "federated learning": "privacy",
+  "cyber security": "security",
+  "cybersecurity": "security",
+  "information security": "security",
+  "agile": "agile",
+  "scrum": "agile",
+  "kanban": "agile",
+  "project management": "project-mgmt",
+  "robotics": "robotics",
+  "autonomous vehicles": "robotics",
+  "edge ai": "edge-ml",
+  "tinyml": "edge-ml",
+  "on-device ml": "edge-ml",
+  "on-device inference": "edge-ml",
+  "embedded ml": "edge-ml",
+  "jupyter": "jupyter",
+  "jupyter notebooks": "jupyter",
+  "colab": "jupyter",
+  "excel": "excel",
+  "microsoft excel": "excel",
+  "google sheets": "excel",
+  "spreadsheets": "excel",
+  "linux": "linux",
+  "unix": "linux"
+ },
+ "cased_aliases": {
+  "Rust": "rust",
+  "RAG": "rag",
+  "TGI": "tgi",
+  "SFT": "fine-tuning",
+  "DPO": "rlhf",
+  "MCP": "mcp",
+  "BI": "bi"
+ },
+ "esco_exclude": [
+  "algorithms",
+  "data models",
+  "database",
+  "mathematics",
+  "AJAX Framework",
+  "ICT encryption",
+  "DB2",
+  "MarkLogic",
+  "OpenEdge Database",
+  "Teradata Database",
+  "SQL Server",
+  "Kali Linux",
+  "SPARK",
+  "SAP R3",
+  "SAS language",
+  "R",
+  "Microsoft Visual C++",
+  "levels of software testing",
+  "landscape analysis",
+  "project commissioning",
+  "smart city features",
+  "task algorithmisation",
+  "Process-based management",
+  "physical medicine",
+  "medical statistics",
+  "biostatistics",
+  "philosophy of mathematics"
+ ]
+}

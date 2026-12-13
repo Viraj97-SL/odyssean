@@ -1,0 +1,253 @@
+{
+  "years": [
+    {
+      "date": "2023",
+      "value": "927",
+      "label": "2023",
+      "year": "2023",
+      "month": "",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2025-04-14T23:00:00.000Z"
+    },
+    {
+      "date": "2024",
+      "value": "786",
+      "label": "2024",
+      "year": "2024",
+      "month": "",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-01-20T00:00:00.000Z"
+    },
+    {
+      "date": "2025",
+      "value": "686",
+      "label": "2025",
+      "year": "2025",
+      "month": "",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-11-17T00:00:00.000Z"
+    }
+  ],
+  "quarters": [
+    {
+      "date": "2025 Q3",
+      "value": "671",
+      "label": "2025 Q3",
+      "year": "2025",
+      "month": "",
+      "quarter": "Q3",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-10-19T23:00:00.000Z"
+    },
+    {
+      "date": "2025 Q4",
+      "value": "684",
+      "label": "2025 Q4",
+      "year": "2025",
+      "month": "",
+      "quarter": "Q4",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-04-20T23:00:00.000Z"
+    },
+    {
+      "date": "2026 Q1",
+      "value": "653",
+      "label": "2026 Q1",
+      "year": "2026",
+      "month": "",
+      "quarter": "Q1",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-07-20T23:00:00.000Z"
+    },
+    {
+      "date": "2026 Q2",
+      "value": "650",
+      "label": "2026 Q2",
+      "year": "2026",
+      "month": "",
+      "quarter": "Q2",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-08-17T23:00:00.000Z"
+    },
+    {
+      "date": "2026 Q3",
+      "value": "640",
+      "label": "2026 Q3",
+      "year": "2026",
+      "month": "",
+      "quarter": "Q3",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-11-17T00:00:00.000Z"
+    }
+  ],
+  "months": [
+    {
+      "date": "2025 AUG",
+      "value": "665",
+      "label": "2025 JUL-SEP",
+      "year": "2025",
+      "month": "August",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-10-19T23:00:00.000Z"
+    },
+    {
+      "date": "2025 SEP",
+      "value": "666",
+      "label": "2025 AUG-OCT",
+      "year": "2025",
+      "month": "September",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-11-17T00:00:00.000Z"
+    },
+    {
+      "date": "2025 OCT",
+      "value": "673",
+      "label": "2025 SEP-NOV",
+      "year": "2025",
+      "month": "October",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-04-20T23:00:00.000Z"
+    },
+    {
+      "date": "2025 NOV",
+      "value": "684",
+      "label": "2025 OCT-DEC",
+      "year": "2025",
+      "month": "November",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-04-20T23:00:00.000Z"
+    },
+    {
+      "date": "2025 DEC",
+      "value": "668",
+      "label": "2025 NOV-JAN",
+      "year": "2025",
+      "month": "December",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-05-18T23:00:00.000Z"
+    },
+    {
+      "date": "2026 JAN",
+      "value": "662",
+      "label": "2025 DEC-FEB",
+      "year": "2026",
+      "month": "January",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-06-17T23:00:00.000Z"
+    },
+    {
+      "date": "2026 FEB",
+      "value": "659",
+      "label": "2026 JAN-MAR",
+      "year": "2026",
+      "month": "February",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-07-20T23:00:00.000Z"
+    },
+    {
+      "date": "2026 MAR",
+      "value": "658",
+      "label": "2026 FEB-APR",
+      "year": "2026",
+      "month": "March",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-07-20T23:00:00.000Z"
+    },
+    {
+      "date": "2026 APR",
+      "value": "658",
+      "label": "2026 MAR-MAY",
+      "year": "2026",
+      "month": "April",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-07-20T23:00:00.000Z"
+    },
+    {
+      "date": "2026 MAY",
+      "value": "647",
+      "label": "2026 APR-JUN",
+      "year": "2026",
+      "month": "May",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-08-17T23:00:00.000Z"
+    },
+    {
+      "date": "2026 JUN",
+      "value": "650",
+      "label": "2026 MAY-JUL",
+      "year": "2026",
+      "month": "June",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-11-17T00:00:00.000Z"
+    },
+    {
+      "date": "2026 JUL",
+      "value": "650",
+      "label": "2026 JUN-AUG",
+      "year": "2026",
+      "month": "July",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-11-17T00:00:00.000Z"
+    },
+    {
+      "date": "2026 AUG",
+      "value": "643",
+      "label": "2026 JUL-SEP",
+      "year": "2026",
+      "month": "August",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-11-17T00:00:00.000Z"
+    },
+    {
+      "date": "2026 SEP",
+      "value": "640",
+      "label": "2026 AUG-OCT",
+      "year": "2026",
+      "month": "September",
+      "quarter": "",
+      "sourceDataset": "LMS",
+      "updateDate": "2026-11-17T00:00:00.000Z"
+    }
+  ],
+  "sourceDatasets": [],
+  "relatedDatasets": [
+    {
+      "uri": "/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/labourmarketstatistics"
+    }
+  ],
+  "relatedDocuments": [],
+  "versions": [],
+  "type": "timeseries",
+  "uri": "/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ap2y/lms",
+  "description": {
+    "title": "UK Vacancies (thousands) - Total",
+    "releaseDate": "2026-11-17T00:00:00.000Z",
+    "nextRelease": "15 December 2026",
+    "datasetId": "LMS",
+    "datasetUri": "/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/labourmarketstatistics",
+    "cdid": "AP2Y",
+    "unit": "",
+    "preUnit": "",
+    "source": "",
+    "monthLabelStyle": "three month average",
+    "date": "2026 SEP",
+    "number": "640",
+    "sampleSize": "0"
+  }
+}

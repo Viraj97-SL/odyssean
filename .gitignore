@@ -31,3 +31,9 @@ user_data/
 Thumbs.db
 .idea/
 .vscode/
+
+# Agent worktrees
+.claude/worktrees/
+
+# Labelling answer cache (T76)
+.odyssean-cache/

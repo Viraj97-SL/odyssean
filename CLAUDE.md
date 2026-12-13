@@ -1,7 +1,7 @@
 # CLAUDE.md: Project Constitution
 
 ## Project context
-- Name: Atalanta (toolkit); weekly snapshot brand: "The Ravenry". Python package: `atalanta`.
+- Name: Odyssean (toolkit); weekly snapshot brand: "Westwatch". Python package: `odyssean`.
 - Purpose: An open-source, self-hosted toolkit that finds UK/London AI/ML jobs, matches them to your CV with explanations, helps you apply with human approval, and publishes a weekly AI/ML job-market snapshot.
 - Distribution: open source on GitHub (Apache-2.0). Users clone and run it themselves. **We do not host a service for others.** The only thing the maintainer operates is the weekly market-snapshot job.
 - Stack (current, revisit via ADR): Python 3.12, uv, pydantic / pydantic-settings, LangGraph, provider-agnostic LLM layer, SQLite (local) / PostgreSQL + pgvector, Playwright, Docker, Railway (maintainer's weekly snapshot only).
@@ -77,8 +77,8 @@ Any choice of method, model, source or threshold that affects quality is decided
 - Commit secrets or personal data, disable lint/type rules inline without a justification comment, weaken tests, push directly to main, add dependencies silently, submit a job application without human approval, or report a check as passing without evidence.
 
 ## Commands
-- Install: uv sync
-- Test: uv run pytest -q --cov
-- Lint/type: uv run ruff check . && uv run ruff format --check . && uv run mypy src
-- Security: uv run pip-audit && gitleaks detect
-- Run locally: uv run atalanta --help (CLI to be defined in SPEC-001)
+- Install: uv sync --all-extras
+- Test: uv run --all-extras pytest -q --cov
+- Lint/type: uv run --all-extras ruff check . && uv run --all-extras ruff format --check . && uv run --all-extras mypy src
+- Security: uv run --all-extras pip-audit && gitleaks detect
+- Run locally: uv run --all-extras odyssean --help (CLI to be defined in SPEC-001)

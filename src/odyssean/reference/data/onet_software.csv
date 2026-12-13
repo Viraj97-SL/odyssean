@@ -1,0 +1,1579 @@
+example,categories,hot_technology,in_demand,occupation_count
+24SevenOffice Project,Project management software,N,N,1
+2AB iLock Security Services,Access software,N,N,1
+3D graphic design software,Graphics or photo imaging software,N,N,1
+3D graphics software,Graphics or photo imaging software,N,N,1
+3M Post-it App,Word processing software,N,N,10
+5AM Glassbox Translational Research,Data base user interface and query software,N,N,1
+A mathematical programming language AMPL,Analytical or scientific software,N,N,1
+A programming language APL,Development environment software,N,N,3
+Ab Initio,Enterprise resource planning ERP software,N,N,2
+ABC Compiler,Development environment software,N,N,3
+ABC: the AspectBench Compiler for AspectJ,Object or component oriented development software,N,N,3
+Access management software,Access software,N,N,7
+AccessData FTK,Network monitoring software,N,N,2
+AcmeStudio,Requirements analysis and system architecture software,N,N,1
+Acresso InstallAnywhere,Object or component oriented development software,N,N,1
+Acronis Recovery Expert,Backup or archival software,N,N,2
+ACT! Premium,Customer relationship management CRM software,N,N,1
+Actano Rplan,Project management software,N,N,1
+Active directory software,Internet directory services software,N,N,5
+Actuate Eclipse BIRT,Data base reporting software,N,N,1
+Ada,Development environment software,N,N,5
+Adaptive Metadata Manager,Metadata management software,N,N,1
+Ademero Content Central,Document management software,N,N,1
+Adeptia ETL Suite,Development environment software,N,N,2
+Adexa eGPS Suite,Enterprise resource planning ERP software,N,N,1
+ADO.NET,Data base management system software|Data base user interface and query software,N,N,5
+Adobe Acrobat,Document management software,Y,N,16
+Adobe ActionScript,Development environment software,N,N,16
+Adobe After Effects,Video creation and editing software,Y,N,7
+Adobe AIR,Development environment software,N,N,1
+Adobe ColdFusion,Web platform development software,N,N,3
+Adobe Creative Cloud software,Graphics or photo imaging software,Y,Y,10
+Adobe Director,Video creation and editing software,N,N,1
+Adobe Distiller,Desktop publishing software,N,N,2
+Adobe Dreamweaver,Web page creation and editing software,N,N,16
+Adobe Experience Manager (AEM),Web page creation and editing software,N,N,1
+Adobe Flex,Web platform development software,N,N,8
+Adobe FrameMaker,Desktop publishing software,N,N,1
+Adobe FreeHand MX,Graphics or photo imaging software,N,N,1
+Adobe Illustrator,Graphics or photo imaging software,Y,Y,11
+Adobe InDesign,Desktop publishing software,Y,N,8
+Adobe Macromedia HomeSite,Web page creation and editing software,N,N,1
+Adobe PageMaker,Desktop publishing software,N,N,1
+Adobe Photoshop,Graphics or photo imaging software,Y,Y,14
+Adobe PostScript,Development environment software,N,N,1
+Adobe XD,Graphics or photo imaging software,N,Y,1
+ADP Workforce Now,Human resources software,N,N,1
+Advanced business application programming ABAP,Object or component oriented development software,N,N,18
+Advanced numerical software,Analytical or scientific software,N,N,1
+Advanced Processing and Imaging OptiView ECM,Document management software,N,N,1
+AEC Software FastTrack Schedule,Project management software,N,N,1
+Agronomic modeling software,Analytical or scientific software,N,N,1
+AirMagnet Enterprise,Network monitoring software,N,N,1
+Airtable,Data base user interface and query software,N,N,6
+AJAX,Web platform development software,Y,N,16
+Alfresco Software Alfresco,Document management software,N,N,1
+Algae,Analytical or scientific software,N,N,1
+Algorithmic language ALGOL,Development environment software,N,N,3
+Algorithmic software,Analytical or scientific software,N,N,1
+Allaire ColdFusion,Web platform development software,N,N,2
+Allscripts healthcare automation software,Medical software,N,N,1
+Allscripts Professional EHR,Medical software,N,N,1
+Allscripts Sunrise,Medical software,N,N,1
+Alpha Four,Data base management system software,N,N,1
+Alteryx software,Business intelligence and data analysis software,Y,N,3
+Altia Design,Graphical user interface development software,N,N,1
+Altova MapForce,Metadata management software,N,N,2
+Amazon Data Pipeline,Data base management system software,N,N,2
+Amazon DynamoDB,Data base management system software,Y,N,16
+Amazon Elastic Compute Cloud EC2,Data base user interface and query software,Y,N,17
+Amazon Elastic Container Service ECS,Application server software,N,N,1
+Amazon Kinesis,Data base management system software,N,N,8
+Amazon Redshift,Data base user interface and query software,Y,Y,20
+Amazon Simple Storage Service S3,Storage networking software,N,N,16
+Amazon Web Services AWS CloudFormation,Cloud-based management software,Y,Y,15
+Amazon Web Services AWS SageMaker,Cloud-based management software,N,Y,2
+Amazon Web Services AWS software,Data base user interface and query software,Y,Y,26
+American National Standards Institute ANSI C,Development environment software,N,N,3
+Amkai AmkaiCharts,Medical software,N,N,1
+AMPL,Analytical or scientific software,N,N,1
+AMS REALTIME Projects,Project management software,N,N,1
+Analyse-it,Analytical or scientific software,N,N,1
+Analysis and Visualization of Time Sequences AVTS,Analytical or scientific software,N,N,1
+Angoss KnowledgeSEEKER,Data mining software,N,N,1
+Ansible software,Expert system software,Y,Y,19
+AnthillPro,Development environment software,N,N,1
+Anti-phishing software,Transaction security and virus protection software,N,N,1
+Anti-spyware software,Transaction security and virus protection software,N,N,3
+Anti-Trojan software,Transaction security and virus protection software,N,N,1
+Antivirus software,Transaction security and virus protection software,N,N,3
+Aonix Software Through Pictures,Development environment software,N,N,1
+Apache Airflow,Procedure management software,Y,Y,6
+Apache Ant,Development environment software,N,N,16
+Apache Avro,Information retrieval or search software,N,N,4
+Apache Cassandra,Data base management system software,Y,N,19
+Apache Continuum,Development environment software,N,N,1
+Apache Flume,Data base management system software,N,N,5
+Apache Groovy,Object or component oriented development software|Web platform development software,N,N,16
+Apache Gump,Development environment software,N,N,1
+Apache Hadoop,Data base management system software,Y,Y,22
+Apache HBase,Data base management system software,N,N,4
+Apache Hive,Data base management system software|Data base user interface and query software,Y,N,19
+Apache HTTP Server,Application server software|Portal server software,N,N,19
+Apache JMeter,Object or component oriented development software,N,Y,1
+Apache Kafka,Development environment software,Y,Y,20
+Apache Mahout,Expert system software,N,N,2
+Apache Maven,Development environment software,Y,N,15
+Apache MXNet,Industrial control software,N,N,1
+Apache Oozie,Data base management system software,N,N,4
+Apache Pig,Data base management system software,N,N,21
+Apache Solr,Data base management system software,N,N,18
+Apache Spark,Business intelligence and data analysis software|Object or component oriented development software,Y,Y,18
+Apache Sqoop,Data base management system software,N,N,4
+Apache Struts,Web platform development software,N,N,16
+Apache Subversion SVN,Development environment software|File versioning software,Y,N,17
+Apache Tomcat,Web platform development software,Y,N,19
+Apatar,Metadata management software,N,N,2
+Apfloat,Analytical or scientific software,N,N,1
+Appium,Program testing software,N,Y,1
+Apple Cocoa,Object or component oriented development software,N,N,3
+Apple Final Cut Pro,Video creation and editing software,N,N,6
+Apple iMovie,Video creation and editing software,N,N,1
+Apple iOS,Operating system software,Y,Y,7
+Apple iWork Keynote,Presentation software,N,N,1
+Apple iWork Numbers,Spreadsheet software,N,N,1
+Apple iWork Pages,Word processing software,N,N,1
+Apple Keynote,Presentation software,N,N,2
+Apple macOS,Operating system software,Y,Y,21
+Apple Safari,Internet browser software,Y,N,2
+Apple Shazam,Analytical or scientific software,N,N,1
+Application management software,Configuration management software,N,N,4
+Appraisal software,Financial analysis software,N,N,1
+Aptech Systems GAUSS,Analytical or scientific software,N,N,2
+ArcGIS Web AppBuilder,Development environment software,N,N,1
+Architecture description language ADL,Requirements analysis and system architecture software,N,N,1
+ArcSight Enterprise Threat and Risk Management,Risk management data and analysis software,N,N,2
+ARfit,Analytical or scientific software,N,N,1
+ARMON Technologies XLActuary,Financial analysis software,N,N,1
+Arping,Network monitoring software,N,N,1
+Aruba Networks AirWave,Administration software,N,N,1
+Ascensio Systems TeamLab,Project management software,N,N,1
+ASG Technologies ASG-Zeke,Data base reporting software,N,N,2
+Assembla,Project management software,N,N,1
+Asset management administration software,Administration software,N,N,1
+Aster Data nCluster,Clustering software,N,N,1
+Atlassian Bamboo,Enterprise application integration software,N,N,15
+Atlassian Bitbucket,Application server software,Y,N,4
+Atlassian Confluence,Project management software,Y,Y,18
+Atlassian HipChat,Instant messaging software,N,N,1
+Atlassian JIRA,Content workflow software|Project management software,Y,Y,23
+AtTask,Project management software,N,N,1
+Augmint,Analytical or scientific software,N,N,1
+Autocoders,Categorization or classification software,N,N,1
+Autodesk 3ds Max,Video creation and editing software,N,N,1
+Autodesk AutoCAD,Computer aided design CAD software,Y,Y,8
+Autodesk Land Desktop,Computer aided design CAD software,N,N,1
+Autodesk MapGuide,Web platform development software,N,N,1
+Autodesk Maya,Graphics or photo imaging software,N,Y,1
+Autodesk Navisworks,Computer aided design CAD software,N,Y,1
+Autodesk Revit,Computer aided design CAD software,Y,Y,7
+Autodesk Scaleform,Development environment software,N,N,1
+Autodesk Topobase,Data base user interface and query software,N,N,1
+Automated audit trail analysis software,Network monitoring software,N,N,1
+Automated document generation software,Development environment software,N,N,1
+Automated installation software,Configuration management software,N,N,8
+Automated media tracking software,Network monitoring software,N,N,1
+Automatic Forecasting Systems Autobox,Analytical or scientific software,N,N,1
+Automation Centre TrackerSuite.Net,Project management software,N,N,1
+Autonomy iManage WorkSite,Document management software,N,N,1
+Avaya Identity Engines,Access software,N,N,2
+AWK,Development environment software,N,N,3
+Axure RP,Web page creation and editing software,N,N,1
+Aztec,Analytical or scientific software,N,N,1
+B&W Port Scanner,Network monitoring software,N,N,1
+B-Method,Development environment software,N,N,3
+Backbone.js,Web platform development software,N,N,11
+Backup and archival software,Backup or archival software,N,N,3
+Balsamiq Studios Balsamiq Mockups,Graphics or photo imaging software,N,N,1
+Basecamp,Project management software,N,N,2
+Bash,Operating system software,Y,Y,25
+Basic Local Alignment Search Tool BLAST,Analytical or scientific software,N,N,1
+Basis BBx VisualPRO/5,Graphical user interface development software,N,N,1
+BEA Tuxedo,Transaction server software,N,N,1
+Beginner's all-purpose symbolic instruction code BASIC,Development environment software,N,N,3
+Bentley MicroStation,Computer aided design CAD software,Y,N,5
+Bentley Systems ProjectWise,Project management software,N,N,1
+Berkeley Internet Domain Name BIND,Internet directory services software,N,N,3
+Bidirectional encoder representations from transformers (BERT),Analytical or scientific software,N,N,1
+Bigloo Scheme,Development environment software,N,N,3
+BigQuery,Data base user interface and query software,N,N,1
+Billing software,Billing and invoicing software,N,N,1
+Bioconductor,Analytical or scientific software,N,N,1
+BitWizard B.V. mtr,Network monitoring software,N,N,1
+Bizmatics PrognoCIS EMR,Medical software,N,N,1
+Blackbaud The Raiser's Edge,Customer relationship management CRM software,N,N,11
+BlackBerry Enterprise Server,Operating system software,N,N,1
+Blackboard software,Computer based training software|Data base user interface and query software,N,N,13
+Blink,Instant messaging software,N,N,9
+BMC Software Change Manager,Data base management system software,N,N,2
+BMC Software Control-M,Enterprise application integration software,N,N,3
+BMC Software Recovery Manager RMAN,Backup or archival software,N,N,2
+BMC Software Remedy IT Service Management Suite,Helpdesk or call center software,N,N,1
+Bootstrap,Web platform development software,Y,N,4
+Border Gateway Protocol BGP,Switch or router software,Y,Y,8
+Borland Paradox,Object or component oriented development software,N,N,1
+Borland SilkTest,Program testing software,N,N,1
+Borland VisiBroker,Development environment software,N,N,1
+Bourne Shell,Operating system software,N,N,1
+Bowtie,Analytical or scientific software,N,N,1
+BrightWork pmPoint,Project management software,N,N,1
+BroadSoft BroadWorks,Desktop communications software,N,N,1
+BroadVision software,Web platform development software,N,N,1
+Bugzilla,Program testing software,N,N,1
+Burrows-Wheeler Aligner BWA,Analytical or scientific software,N,N,1
+Business Forecast Systems Forecast Pro,Financial analysis software,N,N,1
+Business intelligence software,Business intelligence and data analysis software,N,N,1
+Business intelligence system software,Business intelligence and data analysis software,N,N,1
+Business Objects Data Integrator,Development environment software,N,N,1
+Business process management BPM software,Enterprise resource planning ERP software,N,N,1
+Business software applications,Office suite software,N,N,1
+C,Development environment software,Y,Y,28
+C for Graphics cg,Development environment software,N,N,1
+C shell,Operating system software,N,N,1
+C#,Object or component oriented development software,Y,Y,28
+C++,Object or component oriented development software,Y,Y,32
+CA Easytrieve Report Generator,Manufacturing execution system MES software,N,N,2
+CA eTrust,Transaction security and virus protection software,N,N,1
+CA IDMS,Data base management system software,N,N,2
+CA SiteMinder,Network security or virtual private network VPN management software,N,N,1
+CA Technologies CA Clarity PPM for IT Governance,Project management software,N,N,1
+CA Technologies ERWin Data Modeler,Metadata management software,N,N,1
+Cabinet NG CNG-SAFE,Document management software,N,N,1
+Call accounting software,Helpdesk or call center software,N,N,1
+Call center software,Helpdesk or call center software,N,N,1
+Call-processing language CPL,Development environment software,N,N,3
+Camfit Data Limited Microfit,Analytical or scientific software,N,N,1
+Canonical Launchpad,Data base user interface and query software,N,N,1
+Canu,Development environment software,N,N,4
+Capacity planning software,Requirements analysis and system architecture software,N,N,1
+CAPSYS Capture,Analytical or scientific software,N,N,1
+Cascading style sheets CSS,Web platform development software,Y,Y,15
+Cash flow software,Financial analysis software,N,N,1
+CAST SQL Builder,Data base management system software,N,N,1
+Catalog navigation software,Data base management system software,N,N,2
+CDA International Manifold System,Map creation software,N,N,1
+Central Desktop,Project management software,N,N,2
+Cerner Millennium,Medical software,N,N,1
+Cerner PowerChart,Medical software,N,N,1
+Charm++,Object or component oriented development software,N,N,1
+ChartWare EMR,Medical software,N,N,1
+Chatbot software,Industrial control software,N,Y,3
+Check Point Next Generation Secure Web Gateway,Transaction security and virus protection software,N,N,1
+Chef,Configuration management software,Y,N,16
+Cisco IOS,Operating system software,N,N,8
+Cisco Systems Cisco NetFlow Collection Engine,Network monitoring software,N,N,2
+Cisco Systems Cisco Traffic Analyzer,Network monitoring software,N,N,2
+Cisco Systems Cisco Web Cache Communication Protocol WCCP,Switch or router software,N,N,1
+Cisco Systems CiscoWorks,Administration software,N,N,5
+Cisco Systems CiscoWorks LAN Management Solution,Administration software,N,N,2
+Cisco Systems Gateway Load Balancing Protocol GLBP,Switch or router software,N,N,1
+Cisco Systems Hot Standby Router Protocol HSRP,Switch or router software,N,N,1
+Cisco Systems WAN Manager,Software defined networking/ virtualization software,N,N,1
+Cisco Systems Wireless Control System WCS,Administration software,N,N,1
+Cisco Webex,Video conferencing software,Y,N,12
+Citrix cloud computing software,Access software,N,N,18
+Citrix XenApp,Application server software,N,N,2
+Clarified Networks Clarified Analyzer,Network monitoring software,N,N,1
+Claritas PRIZM NE,Analytical or scientific software,N,N,1
+Clarity Systems IBM Clarity,Enterprise resource planning ERP software,N,N,2
+Clarizen,Project management software,N,N,1
+ClearTrial,Data base user interface and query software,N,N,1
+Clinical trial management software,Data base user interface and query software,N,N,1
+Clinical trials database software,Data base user interface and query software,N,N,1
+Clipper,Development environment software,N,N,1
+Cloudera Impala,Data base user interface and query software,N,N,2
+CloverETL,Development environment software,N,N,2
+ClustalW,Analytical or scientific software,N,N,1
+Cluster server software,Clustering software,N,N,2
+Clustermatic,Clustering software,N,N,1
+CMake,Development environment software,N,N,1
+Code generator software,Compiler and decompiler software,N,N,1
+Code hosting software,Application server software,N,N,1
+Code munger software,Development environment software,N,N,1
+CodeFutures dbShards,Data base management system software,N,N,1
+CoffeeCup The HTML Editor,Web page creation and editing software,N,N,1
+Coglin Mill RODIN,Metadata management software,N,N,2
+Colasoft Capsa Enterprise,Network monitoring software,N,N,1
+Colasoft Capsa Free,Network monitoring software,N,N,1
+Collaborative application lifecycle management ALM software,Enterprise resource planning ERP software,N,N,1
+Collaborative Application Markup Language CAML,Object or component oriented development software,N,N,3
+Collaborative editing software,Word processing software,N,N,1
+Command interpreters,Compiler and decompiler software,N,N,2
+Common business oriented language COBOL,Development environment software,N,N,18
+Common gateway interface CGI,Enterprise application integration software,N,N,3
+Common Lisp Object System CLOS,Object or component oriented development software,N,N,3
+Compaq Insight Manager,Network monitoring software,N,N,1
+Compatibility testing software,Program testing software,N,N,1
+Compilers,Compiler and decompiler software,N,N,1
+Compliance testing software,Compliance software,N,N,1
+Component object model COM software,Object or component oriented development software,N,N,3
+Component-based Scalable Logical Architecture CSLA,Object or component oriented development software,N,N,2
+Computational statistics software,Analytical or scientific software,N,N,1
+Computer aided design and drafting CADD software,Computer aided design CAD software,N,N,5
+Computer aided design and drafting software CADD,Computer aided design CAD software,N,N,1
+Computer aided software engineering CASE tools,Object or component oriented development software,N,N,1
+Computer Algebra System for Algebraic Geometry CASA,Analytical or scientific software,N,N,1
+Computer Associates ArcServ Backup,Backup or archival software,N,N,1
+Computer Associates integrated data management system CA-IDMS,Data base management system software,N,N,3
+Computer Associates Log Analyzer,Program testing software,N,N,2
+Computer forensic software,Filesystem software,N,N,2
+Computer intrusion detection systems,Network security or virtual private network VPN management software,N,N,1
+Computer On-line Real-time Applications Language CORAL 66,Development environment software,N,N,3
+Computer system diagnostics software,Program testing software,N,N,1
+Computerized physician order entry CPOE software,Medical software,N,N,1
+Computhink ViewWise,Document management software,N,N,1
+Compuware ClientVantage Agentless Monitoring,Network monitoring software,N,N,1
+Conarc iChannel,Document management software,N,N,1
+Concurrency control software,Data base management system software,N,N,2
+Conformance and validation testing software,Program testing software,N,N,1
+Congruity Technologies Inspector,Network monitoring software,N,N,1
+Connectivity software,Platform interconnectivity software,N,N,1
+Content filter software,Network security and virtual private network VPN equipment software,N,N,1
+Content management systems CMS,Web page creation and editing software,N,Y,1
+Continuous integration software,File versioning software,N,N,1
+Coordinate geometry COGO software,Analytical or scientific software,N,N,1
+Corel CorelDraw Graphics Suite,Graphics or photo imaging software,N,N,2
+Corel WordPerfect Office Suite,Office suite software,N,N,1
+Cost estimating software,Financial analysis software,N,N,1
+Couchbase Server,Data base management system software,N,N,2
+Countersoft Gemini,Project management software,N,N,1
+CrossTec NetOp Remote Control,Desktop communications software,N,N,2
+CruiseControl,Development environment software,N,N,2
+Cryptographic key management software,Network security and virtual private network VPN equipment software,N,N,1
+CS Odessa ConceptDraw Project,Project management software,N,N,1
+Cufflinks,Analytical or scientific software,N,N,1
+Customer information control system CICS,Transaction server software,N,N,19
+Cytel StatXact,Analytical or scientific software,N,N,1
+Daptiv PPM,Data base user interface and query software,N,N,1
+Dartware InterMapper,Network monitoring software,N,N,4
+Dassault Systemes CATIA,Computer aided design CAD software,N,N,10
+Dassault Systemes SolidWorks,Computer aided design CAD software,Y,N,4
+Data analysis software,Analytical or scientific software,N,N,2
+Data definition language DDL,Data base management system software,N,N,5
+Data dictionary software,Metadata management software,N,N,2
+Data entry software,Data base user interface and query software,N,N,2
+Data manipulation language DML,Data base management system software,N,N,5
+Data mapping software,Metadata management software,N,N,2
+Data modeling software,Metadata management software,N,N,3
+Data Recovery Software SQL Server Data Recovery,Backup or archival software,N,N,1
+Data transformation services DTS software,Data base management system software,N,N,2
+Data validation software,Information retrieval or search software,N,N,2
+Data visualization software,Analytical or scientific software,N,N,4
+Data warehouse software,Data mining software,N,N,1
+Database capacity planning software,Requirements analysis and system architecture software,N,N,2
+Database cloning software,Backup or archival software,N,N,2
+Database design software,Data base management system software,N,N,2
+Database management software,Data base management system software,N,N,1
+Database management systems,Data base management system software,N,N,2
+Database security software,Network security or virtual private network VPN management software,N,N,2
+Database software,Data base user interface and query software,N,N,7
+Database testing software,Program testing software,N,N,2
+DataDescription DataDesk,Analytical or scientific software,N,N,2
+DataVision,Data base reporting software,N,N,2
+Day Software CQ5 Web Content Management,Document management software,N,N,1
+DB Tech RAS,Document management software,N,N,1
+dBASE,Data base user interface and query software,N,N,1
+dBASE Plus,Data base user interface and query software,N,N,2
+DBTools Software DBManager Professional,Data base management system software,N,N,1
+Debugging software,Program testing software,N,N,1
+Debugview,Program testing software,N,N,1
+Decompilers,Compiler and decompiler software,N,N,1
+Defect tracking software,Program testing software,N,N,4
+Delphi Technology,Financial analysis software,N,N,13
+Deployment software,Configuration management software,N,N,5
+Desktop partitioning software,Filesystem software,N,N,1
+Diagramming software,Pattern design software,N,N,3
+Diameter,Authentication server software,N,N,1
+DifEqu,Analytical or scientific software,N,N,1
+Dig,Network monitoring software,N,N,1
+Digital Crew Teamwork Project Manager,Project management software,N,N,1
+Disarea 5pm,Project management software,N,N,1
+Disaster recovery software,Backup or archival software,N,N,1
+Discrete Dynamics Lab DDLab,Analytical or scientific software,N,N,1
+Discrete event simulation software,Analytical or scientific software,N,N,1
+Disk operating system DOS,Operating system software,N,N,2
+Distributed component object model DCOM software,Object or component oriented development software,N,N,3
+Distributed database management software,Data base management system software,N,N,2
+Django,Web platform development software,Y,N,16
+Doc.It DM,Document management software,N,N,1
+Docker,Application server software,Y,Y,20
+Document imaging software,Document management software,N,N,1
+Document indexing software,Document management software,N,N,1
+Document management system software,Document management software,N,N,4
+Document Object Model DOM Scripting,Object or component oriented development software,N,N,2
+DocuSign eSignature,Document management software,N,N,1
+Domain name system DNS,Internet directory services software,N,N,4
+DOS shell script,Operating system software,N,N,2
+dotProject,Project management software,N,N,1
+Doxygen,Development environment software,N,N,1
+Dropbox,Cloud-based data access and sharing software,N,N,6
+Drug coding software,Categorization or classification software,N,N,1
+Drupal,Web platform development software,N,Y,18
+DSP Development DADiSP,Analytical or scientific software,N,N,1
+Dynamic analysis software,Program testing software,N,N,3
+Dynamic host configuration protocol DHCP,Administration software,N,N,1
+Dynamic hypertext markup language DHTML,Web platform development software,N,N,16
+Dynamic modeling software,Analytical or scientific software,N,N,2
+Dynatrace,Network monitoring software,N,N,1
+DZS Software Solutions ClinPlus,Data base user interface and query software,N,N,1
+E++ pattern language,Object or component oriented development software,N,N,3
+e-MDs software,Medical software,N,N,1
+easyCIS,Development environment software,N,N,1
+eClinicalWorks EHR software,Medical software,Y,N,1
+Eclipse IDE,Development environment software,Y,N,18
+Eclipse Jersey,Web platform development software,N,N,1
+Econometric Software LIMDEP,Analytical or scientific software,N,N,1
+Edgewell Trac,Data base user interface and query software,N,N,1
+Edulastic,Computer based training software,N,N,1
+Eiffel,Object or component oriented development software,N,N,5
+ej-technologies JProfiler,Program testing software,N,N,1
+Eko,Desktop communications software,N,N,3
+Elasticsearch,Data base management system software,Y,N,18
+ElectricCloud ElectricCommander,Development environment software,N,N,1
+Electronic data capture EDC software,Analytical or scientific software,N,N,1
+Electronic design automation EDA software,Computer aided design CAD software,N,N,1
+Electronic medical administration record eMAR software,Medical software,N,N,1
+Element management software,Administration software,N,N,4
+Element Software Copper,Project management software,N,N,1
+EleSoft Research,Analytical or scientific software,N,N,1
+Ellucian Banner ERP,Enterprise resource planning ERP software,N,N,2
+Email management software,Communications server software,N,N,1
+Email software,Electronic mail software,N,N,2
+eMASS,Risk management data and analysis software,N,Y,1
+Embarcadero Delphi,Object or component oriented development software,N,N,5
+Embarcadero ER/Studio XE,Metadata management software,N,N,1
+Embarcadero JBuilder,Development environment software,N,N,4
+Embarcadero Technologies DBArtisan,Data base management system software,N,N,2
+Embedded systems development software,Development environment software,N,N,2
+EMC Captiva,Analytical or scientific software,N,N,1
+EMC Document Sciences xPression,Document management software,N,N,1
+EMC Documentum,Document management software,N,N,1
+EMC Ionix Network Configuration Manager,Configuration management software,N,N,1
+EMC NetWorker,Backup or archival software,N,N,3
+EMC Smarts Network Protocol Manager,Network operating system enhancement software,N,N,1
+EMC Symmetrix DMX,Storage networking software,N,N,1
+Emerald Software Group Emerald Green Office,Content workflow software,N,N,3
+Encryption software,Transaction security and virus protection software,N,N,8
+End-to-end encryption software,Transaction security and virus protection software,N,N,1
+Endeavour Agile ALM,Project management software,N,N,1
+Enhanced Interior Gateway Routing Protocol EIGRP,Switch or router software,N,N,1
+Enterprise application integration EAI software,Enterprise application integration software,N,Y,8
+Enterprise JavaBeans,Web platform development software,N,N,17
+Enterprise report management ERM software,Document management software,N,N,1
+ePharmaSolutions eMVR,Data base user interface and query software,N,N,1
+Epic Systems,Medical software,Y,Y,14
+EpicCare Ambulatory Electronic Medical Records (EMR) software,Medical software,N,N,1
+ESRI ArcEditor,Geographic information system,N,N,1
+ESRI ArcExplorer,Geographic information system,N,N,1
+Esri ArcGIS,Geographic information system,N,N,1
+ESRI ArcGIS ArcPy,Analytical or scientific software,N,Y,1
+ESRI ArcGIS Geostatistical Analyst,Geographic information system,N,N,1
+ESRI ArcGIS software,Geographic information system|Map creation software,Y,Y,19
+ESRI ArcGIS Spatial Analyst,Geographic information system,N,N,1
+ESRI ArcGIS Survey 123,Analytical or scientific software,N,Y,1
+ESRI ArcIMS,Geographic information system,N,N,1
+ESRI ArcInfo,Geographic information system,N,N,1
+ESRI ArcPad,Geographic information system,N,N,1
+ESRI ArcSDE,Geographic information system,N,N,1
+ESRI ArcView,Geographic information system,N,N,1
+Ethereal,Network monitoring software,N,N,4
+Ettercap NG,Network monitoring software,N,N,1
+Event log monitor software,Operating system software,N,N,1
+Event-driven State-machines Programming,Development environment software,N,N,3
+Ever Team EverSuite Content Management,Document management software,N,N,1
+Evernote,Word processing software,N,N,4
+Experience in Software Project KickStart,Project management software,N,N,1
+Ext JS,Web platform development software,N,N,14
+Extensible hypertext markup language XHTML,Web platform development software,N,N,17
+Extensible markup language XML,Enterprise application integration software,Y,Y,28
+Extensible stylesheet language transformations XSLT,Web platform development software,N,N,5
+Extensible stylesheet language XSL,Enterprise application integration software,N,N,4
+Fabasoft Folio,Document management software,N,N,1
+Facebook,Web page creation and editing software,Y,N,4
+FaceTime,Video conferencing software,N,N,2
+Fault testing software,Program testing software,N,N,2
+Feng Office Collaboration Platform,Data base user interface and query software,N,N,1
+Figma,Graphical user interface development software,Y,Y,3
+File compression software,Data compression software,N,N,1
+File server software,Filesystem software,N,N,3
+File system software,Filesystem software,N,N,1
+File transfer protocol FTP software,Filesystem software,N,N,1
+FileHold Systems FileHold,Document management software,N,N,1
+FileMaker Pro,Data base user interface and query software,N,N,16
+FileMon,Program testing software,N,N,1
+FileVision,Document management software,N,N,1
+FinalBuilder,Development environment software,N,N,1
+Firewall software,Network security and virtual private network VPN equipment software,N,Y,14
+FitNesse,Program testing software,N,N,1
+Flask,Development environment software,N,N,1
+Flat File Checker,Metadata management software,N,N,2
+FlexBox,Web platform development software,N,N,2
+Flipgrid,Video creation and editing software,N,N,5
+Flow chart software,Process mapping and design software,N,N,1
+Fluke Networks Enterprise LANMeter,Network monitoring software,N,N,1
+Fog Creek Software FogBugz,Development environment software,N,N,1
+Formula translation/translator FORTRAN,Development environment software,N,N,9
+Forth,Development environment software,N,N,3
+Fortress Medical Clindex,Data base user interface and query software,N,N,1
+Forum One Communications ProjectSpaces,Project management software,N,N,1
+Functional testing software,Program testing software,N,N,3
+Fund accounting software,Accounting software,N,N,5
+Gambit Scheme,Development environment software,N,N,3
+GanttProject,Project management software,N,N,1
+GE Healthcare Centricity EMR,Medical software,N,N,1
+General algebraic modeling system GAMS,Analytical or scientific software,N,N,1
+Genome Analysis Toolkit GATK,Analytical or scientific software,N,N,1
+GENSCAN,Analytical or scientific software,N,N,1
+Geographic information system GIS software,Geographic information system,N,Y,16
+Geographic information system GIS systems,Geographic information system,N,Y,4
+Geomview,Analytical or scientific software,N,N,1
+GGY AXIS,Financial analysis software,N,N,1
+Ghidra,Computer aided design CAD software,N,N,1
+Git,File versioning software,Y,Y,23
+GitHub,Application server software,Y,Y,22
+GitLab,Application server software,Y,N,4
+Glasscubes,Cloud-based data access and sharing software,N,N,1
+Global positioning system GPS software,Mobile location based services software,N,N,1
+GNU Image Manipulation Program GIMP,Graphics or photo imaging software,N,N,2
+GNU Octave,Analytical or scientific software,N,N,1
+Go,Development environment software,Y,Y,22
+Google Ads,Sales and marketing software,N,N,8
+Google Analytics,Analytical or scientific software|Data mining software,Y,Y,15
+Google Android,Operating system software,Y,N,7
+Google Angular,Web platform development software,Y,Y,15
+Google Classroom,Project management software,N,N,1
+Google Cloud software,Cloud-based management software,N,N,6
+Google Docs,Word processing software,Y,N,10
+Google Drive,Cloud-based data access and sharing software,N,N,8
+Google Earth Pro,Geographic information system,N,N,1
+Google Gmail,Electronic mail software,N,N,2
+Google Looker Analytics,Business intelligence and data analysis software,Y,N,3
+Google Meet,Video conferencing software,N,N,9
+Google Sheets,Spreadsheet software,Y,N,2
+Google Sites,Web page creation and editing software,N,N,10
+Google Slides,Presentation software,N,N,6
+Google Workspace software,Office suite software,Y,N,2
+Gradle,Object or component oriented development software,N,N,1
+Grafana Labs Grafana Cloud,Graphical user interface development software,Y,Y,4
+Grails,Web platform development software,N,N,1
+Graphical user interface GUI builder software,Graphical user interface development software,N,N,2
+Graphical user interface GUI design software,Graphical user interface development software,N,N,5
+Graphics pipelines,Graphics or photo imaging software,N,N,1
+Graphics Programming Environment GRAPE,Analytical or scientific software,N,N,1
+Graphics software,Graphics or photo imaging software,N,N,1
+GraphPad Software GraphPad Prism,Analytical or scientific software,N,N,2
+GraphQL,Data base user interface and query software,Y,Y,3
+Greatis Object Inspector,Object or component oriented development software,N,N,1
+Greenhills Ada compilers,Compiler and decompiler software,N,N,1
+Greenplum Database,Data base management system software,N,N,3
+GroupMe,Instant messaging software,N,N,2
+Guidance Software EnCase Enterprise,Analytical or scientific software,N,N,1
+Guidance Software EnCase Forensic,Network monitoring software,N,N,1
+HashiCorp Vagrant,Web platform development software,N,N,2
+Haskell,Development environment software,N,N,3
+Healthcare common procedure coding system HCPCS,Medical software,N,N,3
+Healthcare management system,Medical software,N,N,1
+Help desk software,Helpdesk or call center software,N,N,6
+Hewlett Packard Exstream Dialogue,Document management software,N,N,1
+Hewlett Packard HP Project Portfolio Management Solution,Data base user interface and query software,N,N,1
+Hewlett Packard HP-UX,Operating system software,N,N,20
+Hewlett Packard LoadRunner,Program testing software,N,N,14
+Hewlett-Packard HP Network Node Manager,Administration software,N,N,2
+Hewlett-Packard HP QuickTest Professional,Program testing software,N,N,1
+Hewlett-Packard HP TestDirector for Quality Center,Program testing software,N,N,1
+Hewlett-Packard HP WinRunner,Program testing software,N,N,1
+Hex-Rays IDA Pro,Compiler and decompiler software,N,N,1
+Hibernate ORM,Object oriented data base management software,Y,N,14
+Hierarchical simulation program with integrated circuit emphasis HSPICE,Analytical or scientific software,N,N,1
+High-performance software libraries,Development environment software,N,N,1
+HiT Software Allora,Metadata management software,N,N,2
+Honeypot,Transaction security and virus protection software,N,N,2
+HP DataProtector,Backup or archival software,N,N,2
+HP Fortify,Network security or virtual private network VPN management software,N,N,1
+HP WebInspect,Transaction security and virus protection software,N,N,2
+HubSpot software,Sales and marketing software,Y,N,2
+Hugging Face,Development environment software,N,Y,1
+Human resource management software HRMS,Human resources software,N,N,14
+Hydrological modeling software,Analytical or scientific software,N,N,1
+Hyland Software OnBase,Document management software,N,N,1
+Hyperion Solutions Hyperion Intelligence,Analytical or scientific software,N,N,1
+HyperOffice Collaboration Suite,Project management software,N,N,1
+HyperSpace,Configuration management software,N,N,1
+Hypertext markup language HTML,Web platform development software,Y,Y,23
+i-lign,Project management software,N,N,1
+IBM ADSTAR,Backup or archival software,N,N,2
+IBM AIX,Operating system software,N,N,6
+IBM BPM Blueprint,Enterprise resource planning ERP software,N,N,1
+IBM Clarity Systems Clarity,Enterprise resource planning ERP software,N,N,1
+IBM Cognos Impromptu,Business intelligence and data analysis software,N,N,19
+IBM Content Manager,Document management software,N,N,1
+IBM DB2,Data base user interface and query software,Y,N,12
+IBM Director,Network monitoring software,N,N,1
+IBM Domino,Communications server software,N,N,21
+IBM FileNet Content Manager,Content workflow software,N,N,1
+IBM ILOG,Object or component oriented development software,N,N,1
+IBM Informix,Data base user interface and query software|Object oriented data base management software,N,N,4
+IBM InfoSphere DataStage,Enterprise application integration software,N,N,17
+IBM Infosphere Information Server,Data base management system software,N,N,1
+IBM InfoSphere Warehouse,Data mining software,N,N,1
+IBM Interactive System Productivity Facility ISPF,Data base management system software,N,N,2
+IBM iSeries Access,Platform interconnectivity software,N,N,1
+IBM Lotus 1-2-3,Spreadsheet software,N,N,1
+IBM Lotus Notes,Electronic mail software,N,N,1
+IBM Lotus SameTime,Network conferencing software,N,N,1
+IBM Middleware,Transaction server software,N,N,5
+IBM MVS,Operating system software,N,N,1
+IBM Netezza TwinFin,Data base reporting software,N,N,1
+IBM NetView,Network monitoring software,N,N,1
+IBM Notes,Electronic mail software,N,N,19
+IBM Power Systems software,Enterprise system management software,N,N,18
+IBM QRadar SIEM,Network monitoring software,N,N,4
+IBM Rational Apex,Configuration management software,N,N,1
+IBM Rational Application Developer,Development environment software,N,N,1
+IBM Rational Build Forge,Configuration management software|Development environment software,N,N,2
+IBM Rational ClearCase,Configuration management software,N,N,5
+IBM Rational ClearQuest,Development environment software,N,N,3
+IBM Rational Data Architect,Metadata management software,N,N,2
+IBM Rational PurifyPlus,Program testing software,N,N,3
+IBM Rational Requirements Composer,Requirements analysis and system architecture software,N,N,1
+IBM Rational RequisitePro,Requirements analysis and system architecture software,N,N,2
+IBM Rational Robot,Program testing software,N,N,1
+IBM Rational Rose XDE,Development environment software,N,N,7
+IBM Rational System Architect,Metadata management software,N,N,1
+IBM Resource Access Control Facility RACF,Network security or virtual private network VPN management software,N,N,1
+IBM Security Network Intrusion Prevention System,Network security or virtual private network VPN management software,N,N,1
+IBM Software Configuration and Library Manager SCLM,Configuration management software,N,N,1
+IBM SPSS Amos,Analytical or scientific software,N,N,2
+IBM SPSS AnswerTree,Analytical or scientific software,N,N,1
+IBM SPSS Statistics,Analytical or scientific software,Y,Y,23
+IBM Terraform,Configuration management software,Y,Y,9
+IBM Tivoli Access Management TAM,Access software,N,N,1
+IBM Tivoli Identity Management TIM,Authentication server software,N,N,1
+IBM Tivoli NetView Distribution Manager,Filesystem software,N,N,1
+IBM Tivoli software,Access software,N,N,2
+IBM Unica Enterprise,Financial analysis software,N,N,1
+IBM WebSphere,Cloud-based management software,N,N,20
+IBM WebSphere MQ,Cloud-based management software,Y,N,6
+IBM z/OS operating systems,Network operation system software,N,N,2
+ICON programming language,Development environment software,N,N,3
+IEA Software Emerald,Data base user interface and query software,N,N,3
+ifconfig,Administration software,N,N,1
+iGrafx,Risk management data and analysis software,N,N,1
+ILOG OPL-CPLEX Development System,Analytical or scientific software,N,N,1
+Imagine That Extend OR,Analytical or scientific software,N,N,1
+Imperva SecureSphere,Network security and virtual private network VPN equipment software,N,N,1
+Incremental compiler software,Compiler and decompiler software,N,N,1
+Index tuning software,Data base management system software,N,N,2
+Infoblox NetMRI,Network operating system enhancement software,N,N,1
+Infoblox security and networking software,Administration software,N,N,1
+Infobright Community Edition ICE,Analytical or scientific software,N,N,1
+Infor ERP Baan,Enterprise resource planning ERP software,N,N,1
+Informatica Big Data,Data base management system software,N,N,2
+Informatica Corporation PowerCenter,Enterprise resource planning ERP software|Metadata management software,N,N,3
+Informatica Data Explorer,Data mining software,N,N,1
+Informatica PowerCenter,Metadata management software,N,N,2
+Informatica software,Metadata management software,Y,Y,5
+Information Builders WebFOCUS,Data base reporting software,N,N,1
+Information systems integration software,Information retrieval or search software,N,N,1
+InforSense InforSense,Data base user interface and query software,N,N,1
+Inline code expander software,Compiler and decompiler software,N,N,1
+InLoox,Project management software,N,N,1
+InScribe,Computer based training software,N,N,1
+Insightful S-PLUS,Analytical or scientific software,N,N,5
+InstallShield,Configuration management software,N,N,1
+Insureware ICRFS-ELRF,Financial analysis software,N,N,1
+Integrated development environment IDE software,Development environment software,N,N,18
+Integration testing software,Program testing software,N,N,3
+Integrity verification software,Network monitoring software,N,N,1
+Intel Data Migration Software,Storage media loading software,N,N,1
+Intel Integrated Performance Primitives,Development environment software,N,N,1
+Intel Math Kernel Library,Analytical or scientific software,N,N,1
+Intellisys Project Desktop,Project management software,N,N,1
+Interactive Mathematical Proof System IMPS,Analytical or scientific software,N,N,1
+Interface Computers Data Loader,Metadata management software,N,N,1
+Interface definition language IDL,Development environment software,N,N,3
+Intermediate System to Intermediate System IS-IS,Switch or router software,N,N,1
+InterMine,Data base management system software,N,N,1
+Internet Protocol Security IPSEC,Network security or virtual private network VPN management software,N,N,1
+Interoperability testing software,Program testing software,N,N,3
+Interpreter software,Compiler and decompiler software,N,N,1
+Interstate connection ICON,Development environment software,N,N,3
+Intland Software codeBeamer,Project management software,N,N,1
+Intrusion detection system IDS,Network security or virtual private network VPN management software,N,N,4
+Intrusion prevention system IPS,Network security or virtual private network VPN management software,N,N,4
+Invicti Acunetix,Transaction security and virus protection software,N,N,1
+InVision software,Process mapping and design software,N,N,2
+Invivo Data EPX ePRO Management System,Data base user interface and query software,N,N,1
+IONA Orbix,Development environment software,N,N,1
+ipconfig,Administration software,N,N,1
+IpFilter,Network security and virtual private network VPN equipment software,N,N,1
+iPro,Data base user interface and query software,N,N,1
+Ipswitch WhatsUp Gold,Network monitoring software,N,N,1
+IpTables,Network security and virtual private network VPN equipment software,N,N,1
+ISS RealSecure,Network security or virtual private network VPN management software,N,N,1
+Issue tracking system software,Data base user interface and query software,N,N,1
+ITT Visual Information Solutions ENVI,Map creation software,N,N,1
+J,Development environment software,N,N,4
+JACAL,Analytical or scientific software,N,N,1
+JamBoard,Graphics or photo imaging software,N,N,5
+JavaScript,Web platform development software,Y,Y,28
+JavaScript framework software,Web platform development software,N,Y,2
+JavaScript Object Notation JSON,Web platform development software,Y,Y,18
+Jekyll,Web platform development software,N,N,2
+Jenkins CI,Enterprise application integration software,Y,Y,10
+Jest,Program testing software,N,N,1
+JetBrains IntelliJ IDEA,Development environment software,N,N,1
+JetBrains PhpStorm,Web platform development software,N,N,2
+JetBrains Team City,Development environment software,N,N,1
+JFrog Artifactory,Development environment software,N,N,1
+Jitterbit,Cloud-based management software,N,N,2
+Job control language JCL,Operating system software,N,N,20
+Joomla,Web platform development software,N,N,1
+jQuery,Object or component oriented development software|Web platform development software,Y,Y,16
+Julia,Development environment software,N,N,1
+Juniper Networks NetScreen-Security Manager,Network security and virtual private network VPN equipment software,N,N,2
+JUnit,Program testing software,Y,N,12
+Jupyter Notebook,Object or component oriented development software,N,N,14
+Jupyter software,Object or component oriented development software,N,N,1
+Just-in-time compiler,Compiler and decompiler software,N,N,1
+K2 Business Process Automation,Development environment software,N,N,1
+Kali Linux,Program testing software,N,Y,3
+Kalido Information Engine,Data base management system software,N,N,1
+KANT,Analytical or scientific software,N,N,1
+Kapwing,Video creation and editing software,N,N,2
+Keras,Operating system software,N,N,1
+Keystroke monitoring software,Network monitoring software,N,N,1
+Kforge,Enterprise system management software,N,N,1
+Kidasa Milestones Professional,Project management software,N,N,1
+KIKA Veracity,Data base user interface and query software,N,N,1
+KOffice.org Kplato,Project management software,N,N,1
+KommandCore,Project management software,N,N,1
+KornShell,Operating system software,N,N,20
+Kotlin,Development environment software,N,N,2
+KSEG,Analytical or scientific software,N,N,1
+Kubeflow,Analytical or scientific software,N,N,1
+Kubernetes,Application server software,Y,Y,11
+LAMP Stack,Web platform development software,N,N,18
+Landmark Graphics GeoGraphix,Analytical or scientific software,N,N,1
+LangChain,Object or component oriented development software,N,Y,1
+Langlais Computer Consultants CalMan,Data base user interface and query software,N,N,1
+Laserfiche Rio,Document management software,N,N,1
+Lavalys Everest,Network monitoring software,N,N,1
+Learning management system LMS,Computer based training software,N,N,1
+Leica Geosystems ERDAS IMAGINE,Map creation software,N,N,1
+Lewis & Ellis LEAPPS,Financial analysis software,N,N,1
+LexisNexis,Information retrieval or search software,N,N,11
+LibreOffice,Office suite software,N,N,2
+LINDO Systems LINDO API,Analytical or scientific software,N,N,1
+LINDO Systems LINGO,Analytical or scientific software,N,N,1
+Link encryption software,Transaction security and virus protection software,N,N,1
+LinkedIn,Web page creation and editing software,N,N,3
+Linux,Operating system software,Y,Y,34
+LiquidPlanner,Project management software,N,N,1
+List processing language LISP,Development environment software,N,N,5
+Load testing software,Program testing software,N,N,4
+Local area network LAN software,LAN software,N,N,3
+Logic Software Easy Projects.NET,Project management software,N,N,1
+Logical partition LPAR software,Configuration management software,N,N,1
+LogMatrix NerveCenter,Network monitoring software,N,N,2
+LogMeIn GoToMeeting,Video conferencing software,N,N,6
+LogMeIn GoToWebinar,Network conferencing software,N,N,5
+Logo design software,Development environment software,N,N,1
+LogRhythm,Network security or virtual private network VPN management software,N,N,1
+Loom,Video creation and editing software,N,N,2
+Low-level debugger software,Program testing software,N,N,1
+Low-level virtual machine LLVM compilers,Compiler and decompiler software,N,N,2
+Lua,Object or component oriented development software,N,N,1
+Lucent VitalSuite,Administration software,N,N,1
+Lucid IQ CMP,Data base user interface and query software,N,N,1
+LuntBuild,Development environment software,N,N,1
+Mac HelpMate,Access software,N,N,3
+MacKichan Software Scientific WorkPlace,Analytical or scientific software,N,N,1
+Madrigal Soft Tools Delegator,Project management software,N,N,1
+Magellan Firmware,Operating system software,N,N,4
+Magma Design Automation software,Analytical or scientific software,N,N,1
+Management information base MIB software,Network operating system enhancement software,N,N,1
+Management information systems MIS,Enterprise resource planning ERP software,N,N,7
+MantisBT,Data base user interface and query software,N,N,1
+Maplesoft Maple,Analytical or scientific software,N,N,1
+MapR Converged Data Platform,Data base management system software,N,N,2
+MapReduce big data software,Business intelligence and data analysis software,N,N,1
+MariaDB,Data base management system software,N,N,2
+Marketo Marketing Automation,Sales and marketing software,Y,N,10
+MarkLogic,Data base user interface and query software,N,N,2
+MatchWare MindView,Pattern design software,N,N,1
+Mathematical software,Analytical or scientific software,N,N,2
+Mathsoft Mathcad,Analytical or scientific software|Computer aided design CAD software,N,N,2
+MathWorks Simulink,Analytical or scientific software,N,N,3
+Maxima Software,Analytical or scientific software,N,N,1
+Maximal Software MPL Modeling System,Analytical or scientific software,N,N,1
+McAfee,Transaction security and virus protection software,N,N,18
+McAfee Enterprise Security Manager,Risk management data and analysis software,N,N,1
+McAfee VirusScan,Transaction security and virus protection software,N,N,2
+McKesson ANSOS One-Staff,Calendar and scheduling software,N,N,1
+Media storage management software,Storage networking software,N,N,1
+Medical condition coding software,Medical software,N,N,2
+Medical procedure coding software,Medical software,N,N,2
+Medidata Rave Data Management,Data base user interface and query software,N,N,1
+MEDITECH Healthcare Information System HCIS,Medical software,N,N,1
+MEDITECH software,Medical software,Y,N,6
+Mediware ClosedLoop Clinical Systems,Medical software,N,N,1
+Mediware Information Systems MediCOE,Medical software,N,N,1
+Medscribbler Enterprise,Medical software,N,N,1
+Merge Healthcare eTrials,Data base user interface and query software,N,N,1
+Mesquite Software CSIM,Analytical or scientific software,N,N,1
+Metasploit,Transaction security and virus protection software,N,Y,3
+MeteorJS,Web platform development software,N,N,2
+Micosoft SQL Server Analysis Services SSAS,Business intelligence and data analysis software,N,N,2
+Micro Focus OpenView,Network monitoring software,N,N,2
+MicroFour PracticeStudio.NET EMR,Medical software,N,N,1
+Micromuse NetCool,Network monitoring software,N,N,1
+MicroPress VTeX,Desktop publishing software,N,N,1
+Microservices Architecture,Application server software,N,N,5
+Microsoft .NET Framework,Development environment software,Y,N,20
+Microsoft Access,Data base user interface and query software,Y,Y,32
+Microsoft Active Directory,Internet directory services software,Y,Y,11
+Microsoft Active Server Pages ASP,Web platform development software,Y,N,18
+Microsoft ActiveX,Object or component oriented development software,N,N,16
+Microsoft ASP.NET,Web platform development software,Y,N,16
+Microsoft ASP.NET Core MVC,Web platform development software,N,N,13
+Microsoft Azure Data Factory,Cloud-based management software,N,Y,1
+Microsoft Azure DevOps Services,Development environment software,N,Y,4
+Microsoft Azure Sentinel,Network monitoring software,N,N,1
+Microsoft Azure software,Development environment software,Y,Y,26
+Microsoft Business Contact Manager,Customer relationship management CRM software,N,N,1
+Microsoft Commerce Server,Web platform development software,N,N,2
+Microsoft Defender Antivirus,Transaction security and virus protection software,N,N,2
+Microsoft DirectX,Device drivers or system software,N,N,3
+Microsoft DNS Server,Internet directory services software,N,N,1
+Microsoft Dynamics,Enterprise resource planning ERP software,N,N,22
+Microsoft Dynamics AX,Enterprise resource planning ERP software,N,N,1
+Microsoft Dynamics CRM,Customer relationship management CRM software,N,N,1
+Microsoft Dynamics GP,Enterprise resource planning ERP software,N,N,12
+Microsoft Dynamics NAV,Enterprise resource planning ERP software,N,N,1
+Microsoft Entourage,Calendar and scheduling software,N,N,1
+Microsoft ESP SDK,Development environment software,N,N,3
+Microsoft Excel,Spreadsheet software,Y,Y,36
+Microsoft Exchange,Electronic mail software,N,N,18
+Microsoft Expression Blend,Graphical user interface development software,N,N,1
+Microsoft Extensible Application Markup Language (XAML),Development environment software,N,N,1
+Microsoft Forefront Identify Manager,Authentication server software,N,N,1
+Microsoft Forefront Threat Management Gateway,Network security or virtual private network VPN management software,N,N,1
+Microsoft FrontPage,Web page creation and editing software,N,N,3
+Microsoft High Level Shader Language HLSL,Development environment software,N,N,1
+Microsoft Hyper-V Server,Operating system software,N,N,2
+Microsoft Internet Explorer,Internet browser software,N,N,3
+Microsoft Internet Information Services (IIS),Transaction server software,N,Y,8
+Microsoft Internet Information Services (IIS) Manager,Transaction server software,N,Y,1
+Microsoft MapPoint,Map creation software,N,N,1
+Microsoft Network Monitor,Network monitoring software,N,N,1
+Microsoft Office Document Imaging,Analytical or scientific software,N,N,1
+Microsoft Office software,Office suite software,Y,Y,36
+Microsoft OneNote,Word processing software,N,N,5
+Microsoft Outlook,Electronic mail software,Y,Y,21
+Microsoft Playwright,Program testing software,N,Y,1
+Microsoft Power Automate,Enterprise application integration software,Y,N,2
+Microsoft Power BI,Business intelligence and data analysis software,Y,Y,11
+Microsoft Power Platform software,Enterprise application integration software,Y,N,3
+Microsoft PowerPoint,Presentation software,Y,Y,33
+Microsoft PowerShell,Development environment software,Y,Y,20
+Microsoft Proclarity,Data base reporting software,N,N,1
+Microsoft Project,Project management software,Y,N,27
+Microsoft Publisher,Desktop publishing software,N,N,13
+Microsoft Security Esssentials,Transaction security and virus protection software,N,N,1
+Microsoft SharePoint,Document management software,Y,Y,26
+Microsoft SharePoint Server,Document management software,N,N,3
+Microsoft Silverlight,Web platform development software,N,N,1
+Microsoft SQL Server,Data base management system software|Data base user interface and query software,Y,Y,33
+Microsoft SQL Server Integration Services SSIS,Enterprise application integration software,Y,Y,16
+Microsoft SQL Server Reporting Services SSRS,Data base reporting software|Object or component oriented development software,Y,N,20
+Microsoft Systems Management Server,Enterprise system management software,N,N,1
+Microsoft Team Foundation Server,Development environment software|Project management software,Y,N,4
+Microsoft Teams,Project management software,Y,N,10
+Microsoft transact-structural query language T-SQL,Data base management system software,N,N,2
+Microsoft Virtual Server,Application server software,N,N,1
+Microsoft Visio,Graphics or photo imaging software|Process mapping and design software,Y,Y,28
+Microsoft Visual Basic,Development environment software,Y,N,26
+Microsoft Visual Basic for Applications VBA,Development environment software,Y,Y,19
+Microsoft Visual Basic Scripting Edition VBScript,Development environment software,N,N,24
+Microsoft Visual Basic.NET,Object or component oriented development software,N,N,9
+Microsoft Visual C# .NET,Object or component oriented development software,N,N,9
+Microsoft Visual FoxPro,Object oriented data base management software,N,N,5
+Microsoft Visual InterDev,Web platform development software,N,N,2
+Microsoft Visual SourceSafe,Development environment software,N,N,3
+Microsoft Visual Studio,Development environment software,Y,Y,23
+Microsoft Visual Studio.NET,Development environment software,N,N,1
+Microsoft Volume Shadow Copy Service,Backup or archival software,N,N,1
+Microsoft Windows,Operating system software,Y,Y,25
+Microsoft Windows PowerShell,Operating system software,N,N,1
+Microsoft Windows Pre-installation Environment,Operating system software,N,N,1
+Microsoft Windows SDK,Development environment software,N,N,1
+Microsoft Windows Server,Application server software|Operating system software,Y,Y,20
+Microsoft Windows Sysprep,Configuration management software,N,N,2
+Microsoft Windows Terminal Services Access Manager,Gateway software,N,N,1
+Microsoft Windows XP,Operating system software,N,N,1
+Microsoft Word,Word processing software,Y,Y,27
+MicroStrategy,Business intelligence and data analysis software,N,N,19
+Migration software,Platform interconnectivity software,N,N,3
+Migration testing software,Program testing software,N,N,3
+Milliman Corporate Affinity,Financial analysis software,N,N,1
+Milliman ReservePro,Financial analysis software,N,N,1
+Mind mapping software,Pattern design software,N,N,1
+MindGenius,Pattern design software,N,N,1
+Minitab,Analytical or scientific software,N,N,15
+MinuteMan Systems MinuteMan Project Management Software,Project management software,N,N,1
+MITRE ATT&CK software,Program testing software,N,Y,3
+Mixed code generator,Compiler and decompiler software,N,N,1
+Mixed integer optimizer MINTO,Analytical or scientific software,N,N,1
+Mlflow,Analytical or scientific software,N,N,1
+Mobile wireless network infrastructure software,Wireless software,N,N,1
+ModelKinetix ModelMaker,Analytical or scientific software,N,N,1
+Modula,Object or component oriented development software,N,N,3
+MongoDB,Data base management system software,Y,Y,21
+Moodle,Computer based training software,N,N,6
+Mozilla Firefox,Internet browser software,Y,N,2
+MPI Micro Planner X-Pert,Pattern design software,N,N,1
+MuleSoft software,Enterprise application integration software,N,N,1
+Multi-router traffic grapher MRTG software,Network monitoring software,N,N,2
+Multidimensional Expressions MDX,Data base management system software,N,N,1
+Multipath Corporation Fast Matrix Solver FMS,Analytical or scientific software,N,N,1
+Multiprotocol Label Switching MPLS,Internet protocol IP multimedia subsystem software,N,N,1
+Multisensory data representation software,Analytical or scientific software,N,N,1
+MUMPS M,Development environment software,N,N,3
+Mutation testing software,Program testing software,N,N,3
+Muthen & Muthen Mplus,Analytical or scientific software,N,N,1
+MySQL,Data base management system software|Data base user interface and query software,Y,Y,26
+Nagios,Network monitoring software,N,N,19
+National Instruments LabVIEW,Development environment software,N,N,10
+National Land Cover Database NLCD,Data base user interface and query software,N,N,1
+NavisWorks Jetstream,Computer aided design CAD software,N,Y,1
+nbtstat,Network monitoring software,N,N,1
+NCR Teradata Warehouse Miner,Data mining software,N,N,1
+NCSS Power Analysis and Sample Size PASS,Analytical or scientific software,N,N,1
+Nearpod,Multi-media educational software,N,N,4
+Neo4j,Data base user interface and query software,N,N,1
+NetIQ,Administration software,N,N,1
+Netreo OmniCenter,Administration software,N,N,1
+Netscape Navigator,Internet browser software,N,N,1
+NetScout InfinitiStream Console,Network monitoring software,N,N,1
+NetScout Sniffer Global Analyzer,Network monitoring software,N,N,1
+NetScout Sniffer Portable Professional Analyzer,Network monitoring software,N,N,1
+Netsmart Technologies CareNet,Medical software,N,N,1
+netstat,Network monitoring software,N,N,1
+NetSuite ERP,Enterprise resource planning ERP software,N,N,16
+Network address management software,Administration software,N,N,1
+Network addressable storage NAS software,Internet directory services software,N,N,1
+Network and application load and performance testing software,Network monitoring software,N,N,2
+Network and component performance analysis software,Network monitoring software,N,N,2
+Network and system vulnerability assessment software,Network security or virtual private network VPN management software,N,N,4
+Network architecture design software,Requirements analysis and system architecture software,N,N,1
+Network availability monitoring software,Network monitoring software,N,N,2
+Network bridge software,Bridge software,N,N,1
+Network design software,Computer aided design CAD software,N,N,1
+Network directory services software,Internet directory services software,N,N,4
+Network documentation software,Administration software,N,N,2
+Network Instruments Observer Standard,Network monitoring software,N,N,1
+Network intrusion detection software,Network security and virtual private network VPN equipment software,N,N,4
+Network intrusion prevention systems NIPS,Network monitoring software,N,N,6
+Network management software,Administration software,N,N,2
+"Network modeling, mapping, and analysis software",Network monitoring software,N,N,2
+Network reporting software,Data base reporting software,N,N,1
+Network security auditing software,Network security or virtual private network VPN management software,N,N,1
+Network shutdown software,Administration software,N,N,1
+Network storage software,Storage networking software,N,N,1
+Network traffic flow monitoring and analysis software,Network monitoring software,N,N,2
+Network traffic probe software,Network monitoring software,N,N,2
+"Network, hardware, and software auditing software",Network monitoring software,N,N,1
+"Network, server and operating system optimization software",Network operating system enhancement software,N,N,2
+Newgen Software Technologies OmniDocs,Document management software,N,N,1
+NextGen Healthcare Information Systems EMR,Medical software,N,N,1
+ngrep,Network monitoring software,N,N,1
+NIKSUN NetDetector,Network security or virtual private network VPN management software,N,N,1
+Ninian Huddle,Project management software,N,N,1
+Nmap,Transaction security and virus protection software,N,Y,1
+Node.js,Web platform development software,Y,Y,18
+Norton AntiVirus,Transaction security and virus protection software,N,N,2
+NortonLifeLock cybersecurity software,Transaction security and virus protection software,N,N,18
+NoSQL,Data base management system software,Y,Y,21
+NovaMind Merlin Project Manager,Pattern design software,N,N,1
+NovaStor NovaBACKUP,Backup or archival software,N,N,2
+Novell eDirectory,Internet directory services software,N,N,1
+Novell NetWare Management Station,Network monitoring software,N,N,1
+Nslookup,Network monitoring software,N,N,1
+Numeritek NUMERICA,Analytical or scientific software,N,N,1
+NumPy,Data base user interface and query software,N,Y,1
+NUnit,Program testing software,N,N,1
+Nunjucks,Web platform development software,N,N,2
+O3spaces Workplace,Document management software,N,N,1
+Oak Mountain Software AnnuityValue,Financial analysis software,N,N,1
+Oberon,Object or component oriented development software,N,N,3
+Object database management system ODBMS,Object oriented data base management software,N,N,2
+Object Management Group Object Request Broker,Transaction server software,N,N,2
+Object oriented development environment software,Object or component oriented development software,N,N,2
+Objectif Lune PlanetPress Suite,Document management software,N,N,1
+Objective C,Object or component oriented development software,N,N,14
+Objective Caml,Object or component oriented development software,N,N,3
+Objective Decision Contactizer Pro,Data base user interface and query software,N,N,1
+Objective Electronic Document Management,Document management software,N,N,1
+Office Gemini Diamond Vision,Analytical or scientific software,N,N,1
+OfficeWork Software TurboProject,Project management software,N,N,1
+Omni Group OmniGraffle,Pattern design software,N,N,1
+One pass compiler software,Compiler and decompiler software,N,N,1
+Online traffic calculator software,Network monitoring software,N,N,2
+Open Dynamics Collabtive,Project management software,N,N,1
+Open Graphics Library OpenGL,Graphics or photo imaging software,N,N,3
+Open Shortest Path First OSPF,Internet protocol IP multimedia subsystem software,N,N,1
+Open source routing protocols OSPF,Internet protocol IP multimedia subsystem software,N,N,1
+Open Text Web Solutions,Document management software,N,N,1
+OpenAI ChatGPT,Development environment software,N,N,5
+OpenClinica,Data base user interface and query software,N,N,1
+OpenDocMan,Document management software,N,N,1
+OpenGL,Graphics or photo imaging software,N,N,1
+OpenMake Software Meister,Development environment software,N,N,1
+OpenMake Software Mojo,Development environment software,N,N,1
+OpenService Open NerveCenter,Network security or virtual private network VPN management software,N,N,1
+OpenText Livelink ECM,Content workflow software,N,N,1
+OpenVAS,Transaction security and virus protection software,N,N,1
+Operating system monitoring software,Operating system software,N,N,1
+Operating system process control software,Network operating system enhancement software,N,N,1
+Operating system shells,Operating system software,N,N,2
+Operational Data Store ODS software,Data base user interface and query software,N,Y,1
+OPNET APMXpert,Network operating system enhancement software,N,N,1
+OPNET SP Sentinel,Network monitoring software,N,N,1
+Optical character recognition OCR software,Optical character reader OCR or scanning software,N,N,1
+Optimization software,Analytical or scientific software,N,N,1
+Oracle Application Express APEX,Web platform development software,N,N,2
+Oracle Application Server,Application server software,N,N,5
+Oracle Business Intelligence Discoverer,Data base reporting software,N,N,3
+Oracle Business Intelligence Enterprise Edition,Business intelligence and data analysis software,N,N,20
+Oracle Business Intelligence Suite,Data base reporting software,N,N,3
+Oracle Clinical,Data base user interface and query software,N,N,1
+Oracle Cloud software,Cloud-based management software,Y,N,4
+Oracle Data Guard,Backup or archival software,N,N,2
+Oracle Data Integrator,Enterprise application integration software,N,N,1
+Oracle Database,Data base management system software|Data base user interface and query software,Y,Y,21
+Oracle Designer,Web platform development software,N,N,2
+Oracle E-Business Suite,Enterprise resource planning ERP software,N,N,1
+Oracle E-Business Suite Financials,Financial analysis software,N,N,15
+Oracle Eloqua,Customer relationship management CRM software,N,N,12
+Oracle Enterprise Manager,Data base management system software,N,N,2
+Oracle Enterprise Manager Cloud Control,Data base management system software,N,N,2
+Oracle Essbase,Data base user interface and query software,N,N,1
+Oracle Fusion Applications,Enterprise resource planning ERP software,N,N,18
+Oracle Fusion Middleware,Enterprise application integration software,N,N,16
+Oracle Golden Gate,Data base management system software,N,N,2
+Oracle Hyperion,Enterprise resource planning ERP software,N,N,16
+Oracle iPlanet Web Server,Portal server software,N,N,1
+Oracle Java,Object or component oriented development software,Y,Y,34
+Oracle Java 2 Platform Enterprise Edition J2EE,Development environment software,Y,N,9
+Oracle Java Enterprise Edition EE,Development environment software,N,N,1
+Oracle Java Message Service JMS,Object or component oriented development software,N,N,2
+Oracle JavaServer Pages JSP,Web platform development software,N,N,17
+Oracle JD Edwards EnterpriseOne,Enterprise resource planning ERP software,N,N,17
+Oracle JDBC,Data base user interface and query software,N,N,16
+Oracle Jdeveloper,Development environment software,N,N,1
+Oracle Learning Management,Human resources software,N,N,1
+Oracle Master Data Management MDM Suite,Metadata management software,N,N,1
+Oracle Migration Workbench,Data base management system software,N,N,1
+Oracle Net Manager,Network monitoring software,N,N,2
+Oracle PeopleSoft,Enterprise resource planning ERP software,Y,N,16
+Oracle PeopleSoft Financials,Enterprise resource planning ERP software,N,N,11
+Oracle PL/SQL,Data base management system software,Y,Y,18
+Oracle Primavera Enterprise Project Portfolio Management,Project management software,Y,N,12
+Oracle Primavera P6 Professional Project Management,Project management software,N,N,1
+Oracle Primavera Systems,Project management software,N,N,1
+Oracle Real Application Cluster RAC,Clustering software,N,N,2
+Oracle Recovery Manager,Backup or archival software,N,N,1
+Oracle Remote Data Capture,Analytical or scientific software,N,N,1
+Oracle Reports,Data base reporting software,N,N,4
+Oracle Siebel Marketing Resource Management,Customer relationship management CRM software,N,N,1
+Oracle Siebel Server Sync,Customer relationship management CRM software,N,N,1
+Oracle Solaris,Operating system software,N,N,21
+Oracle SQL Developer,Development environment software,Y,N,6
+Oracle SQL Loader,Data base reporting software,N,N,4
+Oracle SQL Plus,Data base reporting software,N,N,2
+Oracle Taleo,Human resources software,N,N,8
+Oracle Unified Directory,Internet directory services software,N,N,1
+Oracle Universal Content Management,Document management software,N,N,1
+Oracle Warehouse Builder,Metadata management software,N,N,1
+Oracle WebLogic Server,Application server software,N,N,19
+OrCAD Capture,Computer aided design CAD software,N,N,1
+Packet analysis software,Network monitoring software,N,N,1
+Packet analyzers,Network monitoring software,N,N,1
+Packet filter software,Transaction security and virus protection software,N,N,3
+Packet tracing software,Network monitoring software,N,N,2
+Palbridge Ubidesk,Project management software,N,N,1
+Palo Alto Networks Next-Generation Security Platform,Network security and virtual private network VPN equipment software,N,N,1
+pandas,Data base user interface and query software,N,Y,2
+Panorama NovaView,Data base reporting software,N,N,1
+ParAccel Analytic Database,Data base management system software,N,N,1
+Parallel systems software,Clustering software,N,N,1
+ParentSquare,Desktop communications software,N,N,2
+PARI/GP,Analytical or scientific software,N,N,1
+Partial class generator software,Compiler and decompiler software,N,N,1
+Pascal,Development environment software,N,N,3
+Password cracker software,Transaction security and virus protection software,N,N,1
+Password management software,Authentication server software,N,N,3
+Patch and update management software,Configuration management software,N,N,5
+Patch management software,Configuration management software,N,N,3
+Patient monitoring systems,Data base user interface and query software,N,N,1
+Patient tracking software,Data base user interface and query software,N,N,1
+Pegasus software,Electronic mail software,N,N,1
+Pegasystems SmartBPM,Enterprise resource planning ERP software,N,N,1
+Penetration testing software,Transaction security and virus protection software,N,N,2
+Pentaho Kettle,Metadata management software,N,N,3
+Perceptive Software ImageNow,Analytical or scientific software,N,N,1
+PercipEnz Technologies OnCore-Clinical Research Management OnCore-CRM,Data base user interface and query software,N,N,1
+Perforce Helix software,Configuration management software,N,N,17
+Perforce software,Metadata management software,N,Y,2
+Perforce Software Configuration Management System,Configuration management software,N,N,1
+Performance Solutions Technology ManagePro,Customer relationship management CRM software,N,N,1
+Perl,Object or component oriented development software,Y,N,33
+Perl shell,Operating system software,N,N,1
+Personable Workflow DMS,Document management software,N,N,1
+Personal computer diagnostic software,Program testing software,N,N,2
+PhantomJS,Web platform development software,N,N,2
+Phase Forward Clintrial,Data base user interface and query software,N,N,1
+PHP,Web platform development software,Y,Y,25
+PHYLIP,Analytical or scientific software,N,N,1
+Picis CareSuite,Medical software,N,N,1
+Pilgrim Quality Solutions SmartSolve,Compliance software,N,N,1
+Ping Identity,Transaction security and virus protection software,N,N,4
+Planbox,Project management software,N,N,1
+Planisware,Data base user interface and query software,N,N,1
+Planview Process Builder,Enterprise resource planning ERP software,N,N,1
+Platform as a service PaaS,Cloud-based data access and sharing software,N,N,3
+Plug-in file software,Web page creation and editing software,N,N,1
+pm ase QuickBuild,Development environment software,N,N,1
+Polaris parallelizing compilers,Compiler and decompiler software,N,N,1
+Polhemus Fasttrack System,Analytical or scientific software,N,N,1
+Poll Everywhere,Presentation software,N,N,1
+Polymath Software POLYMATH,Analytical or scientific software,N,N,1
+PolySystems Asset Delphi,Financial analysis software,N,N,1
+Popkin System Architect,Requirements analysis and system architecture software,N,N,1
+Port scanners,Network monitoring software,N,N,1
+Portswigger BurP Suite,Transaction security and virus protection software,N,Y,3
+PostgreSQL,Object oriented data base management software,Y,Y,22
+Postman,Operating system software,N,Y,1
+PowerSoft PowerBuilder,Object or component oriented development software,N,N,1
+PPD eLoader,Data base user interface and query software,N,N,1
+Pricing software,Financial analysis software,N,N,1
+Program checksumming software,Transaction security and virus protection software,N,N,1
+Programming language one PL/I,Development environment software,N,N,3
+Progress OpenEdge ABL,Development environment software,N,N,2
+Progress OpenEdge Application Server,Application server software,N,N,1
+Progress OpenEdge Fathom Replication software,Data base management system software,N,N,1
+Progress Sonic ESB,Enterprise application integration software,N,N,2
+Progress WebSpeed Workshop,Web platform development software,N,N,2
+Project Manager Online ProjectManager.com,Project management software,N,N,1
+Project planning software,Project management software,N,N,1
+Project portfolio management PPM software,Enterprise resource planning ERP software,N,N,1
+Project scheduling software,Project management software,N,N,1
+Project-Open,Project management software,N,N,1
+Project.net,Enterprise resource planning ERP software,N,N,1
+ProjectLibre,Project management software,N,N,1
+Projecturf,Project management software,N,N,1
+Prolog,Development environment software,N,N,6
+Prometheus,Data base user interface and query software,Y,Y,3
+ProModel,Process mapping and design software,N,N,1
+Provalis Research Simstat,Analytical or scientific software,N,N,1
+PTC Creo Parametric,Computer aided design CAD software,N,N,4
+Puppet,Configuration management software,Y,N,17
+PuTTY,Access software,N,N,2
+PySpark,Data base user interface and query software,N,Y,2
+Python,Object or component oriented development software,Y,Y,35
+PyTorch,Data base user interface and query software,Y,Y,3
+QGIS,Geographic information system,N,Y,1
+Qlik software,Business intelligence and data analysis software,N,N,1
+Qlik Tech QlikView,Business intelligence and data analysis software,N,N,23
+QNX,Operating system software,N,N,2
+QSM SLIM Suite,Data base user interface and query software,N,N,1
+QUALCOMM Eudora,Electronic mail software,N,N,1
+Qualys Cloud Platform,Cloud-based protection or security software,N,Y,2
+Quantitative Micro Software EViews,Analytical or scientific software,N,N,1
+Quest BigBrother,Network monitoring software,N,N,2
+Quest Central,Data base management system software,N,N,2
+Quest Erwin Data Modeler,Metadata management software,N,N,17
+Quest Foglight,Network monitoring software,N,N,1
+Quest SharePlex,Data base management system software,N,N,2
+Quest SQL Optimizer for Oracle,Development environment software,N,N,1
+QuickBase business management software,Data base user interface and query software,N,N,1
+R,Object or component oriented development software,Y,Y,25
+RabbitMQ,Object or component oriented development software,N,N,2
+Rapid-I RapidMiner,Data mining software,N,N,2
+Rapid7 Nexpose,Transaction security and virus protection software,N,N,2
+Rapid7 software,Transaction security and virus protection software,N,N,1
+Rapide,Object or component oriented development software,N,N,1
+RAT-STATS,Analytical or scientific software,N,N,1
+React,Web platform development software,Y,Y,12
+React Native,Web platform development software,N,N,1
+React Redux,Web platform development software,N,N,2
+Real time operating system RTOS software,Operating system software,N,N,2
+Records management software,Document management software,N,N,1
+Recovery testing software,Program testing software,N,N,3
+ReCrystallize Crystal Reports,Data base reporting software,N,N,3
+Red Hat Ansible Engine,Configuration management software,N,N,4
+Red Hat Enterprise Linux,Operating system software,Y,Y,20
+Red Hat OpenShift,Application server software,Y,N,13
+Red Hat WildFly,Application server software,N,N,17
+Redgate SQL Server,Administration software,N,N,2
+Redis,Data base management system software,Y,N,4
+Redmine,Project management software,N,N,1
+RegMon,Program testing software,N,N,1
+Regression testing software,Program testing software,N,N,3
+Relational database management software,Data base management system software,N,N,20
+Relational database management system RDMS,Data base management system software,N,N,1
+Relational database management system software,Data base management system software,N,Y,4
+Relational database software,Data base user interface and query software,N,N,1
+Remote access software,Access software,N,N,1
+Remote authentication dial-in user service RADIUS software,Authentication server software,N,N,1
+Remote control software,Desktop communications software,N,N,3
+Remote desktop control software,Access software,N,N,1
+Remote install server software,Network operation system software,N,N,1
+Remote monitoring software,Network monitoring software,N,N,1
+Reporting software,Data base reporting software,N,N,3
+RequireJS,Web platform development software,N,N,2
+Requirements analysis software,Requirements analysis and system architecture software,N,N,1
+Requirements management software,Requirements analysis and system architecture software,N,N,5
+Resource management software,Mobile location based services software,N,N,1
+REST Assured,Program testing software,N,Y,1
+RESTful API,Web platform development software,N,Y,9
+Restructured extended executor REXX,Development environment software,N,N,5
+Retargetable compiler,Compiler and decompiler software,N,N,1
+Revision control software,Configuration management software,N,N,2
+Rice Simulator for ILP Multiprocessors RSIM,Analytical or scientific software,N,N,1
+Risk assessment software,Network security or virtual private network VPN management software,N,N,1
+Riverbed Technology,Administration software,N,N,1
+RockWare ArcMap,Map creation software,N,Y,1
+Rockwell Automation Arena,Analytical or scientific software,N,N,1
+Rogue Wave Software IMSL Numerical Libraries,Analytical or scientific software,N,N,1
+Root cause analysis software,Analytical or scientific software,N,N,2
+Root kit detection software,Transaction security and virus protection software,N,N,3
+Route,Network monitoring software,N,N,1
+Router software,Switch or router software,N,N,1
+Roxio Retrospect,Backup or archival software,N,N,1
+Ruby,Development environment software,Y,N,22
+Ruby on Rails,Web platform development software,N,N,18
+Rust programming language,Development environment software,N,Y,2
+S-Plus software,Analytical or scientific software,N,N,1
+Safe Software FME,Analytical or scientific software,N,N,2
+Sage 50 Accounting,Accounting software,N,N,1
+Sage Accounting Software,Analytical or scientific software,N,N,1
+Salesforce Marketing Cloud,Web page creation and editing software,N,N,1
+Salesforce software,Customer relationship management CRM software,Y,Y,15
+Salesforce Visualforce,Graphical user interface development software,N,N,11
+Samba,Filesystem software,N,N,1
+SAND,Data base management system software,N,N,1
+SAP Adaptive Server Enterprise,Data base management system software,N,N,7
+SAP Business Intelligence,Data base reporting software,N,N,2
+SAP Business Objects,Data base reporting software|Enterprise resource planning ERP software,N,N,18
+SAP BusinessObjects Crystal Reports,Data base reporting software,N,N,3
+SAP BusinessObjects Data Integrator,Enterprise application integration software,N,N,3
+SAP BusinessObjects Desktop Intelligence,Data base user interface and query software,N,N,2
+SAP Crystal Reports,Data base reporting software,N,N,18
+SAP DMS,Document management software,N,N,1
+SAP ERP,Enterprise resource planning ERP software,Y,N,4
+SAP ERP Financials,Enterprise resource planning ERP software,N,N,1
+SAP IQ,Data base management system software,N,N,1
+SAP Master Data Management MDM,Metadata management software,N,N,1
+SAP NetWeaver,Enterprise application integration software,N,N,3
+SAP NetWeaver BW,Data mining software|Enterprise application integration software,N,N,4
+SAP PowerBuilder,Object or component oriented development software,N,N,7
+SAP PowerDesigner,Metadata management software,N,N,2
+SAP Replication Server,Data base management system software,N,N,2
+SAP software,Enterprise resource planning ERP software,Y,Y,22
+Saperion ECM,Document management software,N,N,1
+SAS,Analytical or scientific software,Y,Y,28
+SAS Data Integration Server,Metadata management software,N,N,1
+SAS Data Integration Studio,Enterprise application integration software,N,N,1
+SAS Enterprise Miner,Data mining software,N,N,1
+SAS JMP,Analytical or scientific software,N,Y,2
+SAS/CONNECT,Enterprise application integration software,N,N,1
+SAS/STAT,Analytical or scientific software,N,N,1
+Scala,Object or component oriented development software,Y,Y,17
+Scheduling software,Calendar and scheduling software,N,N,1
+Scheme,Development environment software,N,N,4
+Schoology,Computer based training software,N,N,1
+Scientific Software International SSI Hierarchical Linear and Non-Linear Modeling HLM,Analytical or scientific software,N,N,1
+Scientific Software International SSI LISREL,Analytical or scientific software,N,N,1
+Sciforma,Project management software,N,N,1
+Scikit-learn,Development environment software,N,Y,2
+SciPy,Object or component oriented development software,N,N,1
+Screencast-O-Matic,Video creation and editing software,N,N,3
+Screencastify,Video creation and editing software,N,N,4
+Scriptella,Metadata management software,N,N,2
+Secure internet filtering software,Transaction security and virus protection software,N,N,1
+Secure shell SSH software,Desktop communications software,N,N,2
+Security assertion markup language SAML,Web platform development software,N,N,3
+Security incident management software,Network security or virtual private network VPN management software,N,N,4
+Security risk assessment software,Transaction security and virus protection software,N,N,1
+Security testing software,Program testing software,N,N,3
+Seesaw,Multi-media educational software,N,N,1
+Segue SilkPerformer,Program testing software,N,N,1
+Seimens Healthineers,Medical software,N,N,1
+Selenium,Program testing software,Y,Y,12
+SentryOne SQL Sentry,Data base management system software,N,N,2
+ServiceNow,Data base user interface and query software,Y,Y,11
+Session Initiation Protocol SIP,Internet protocol IP multimedia subsystem software,N,N,1
+SharedPlan Software SharedPlan Pro,Project management software,N,N,1
+Shell script,Operating system software,Y,Y,27
+Shiny,Object or component oriented development software,N,N,1
+Siemens Teamcenter,Project management software,N,N,1
+Sierra Scientific Software CRIS,Data base user interface and query software,N,N,1
+Silver Peak,Network operating system enhancement software,N,N,1
+Simple API for XML SAX,Object or component oriented development software,N,N,2
+Simple DirectMedia Layer SDL,Development environment software,N,N,1
+Simple mail transfer protocol SMTP,Operating system software,N,N,1
+Simple network management protocol SNMP software,Administration software,N,N,2
+Simulation program with integrated circuit emphasis SPICE,Analytical or scientific software,N,N,3
+Simulation software,Analytical or scientific software,N,N,1
+Single sign-on SSO,Authentication server software,N,Y,3
+SiSense Prism,Data base reporting software,N,N,1
+Sitecore CMS,Content workflow software,N,N,2
+SiteMaster SiteSmart,Data base user interface and query software,N,N,1
+Skype,Desktop communications software,N,N,13
+Slack,Cloud-based data access and sharing software,Y,N,9
+Slido interaction software,Network conferencing software,N,N,1
+Smalltalk,Object or component oriented development software,N,N,5
+Smart card management software,Point of sale POS software,N,N,1
+SmartBear Software Automated Build Studio,Development environment software,N,N,1
+SmartBear Software AutomatedQA TestComplete,Program testing software,N,N,1
+Smartsheet,Project management software,N,N,1
+SMSi Twister Data Integrator,Enterprise application integration software,N,N,2
+SmugMug Flickr,Graphics or photo imaging software,N,N,5
+Sniffer Investigator,Network monitoring software,N,N,1
+Snort,Network monitoring software,N,N,8
+Snowflake,Data mining software,Y,Y,6
+SOAPware EMR,Medical software,N,N,1
+Social media sites,Web page creation and editing software,N,N,4
+Software as a service SaaS,Cloud-based data access and sharing software,N,N,3
+Software asset management SAM software,Data base user interface and query software,N,N,2
+Software development tools,Development environment software,N,Y,6
+Software distribution management software,Administration software,N,N,2
+Software distribution software,Configuration management software,N,N,2
+Software libraries,Development environment software,N,N,6
+Soil Survey Geographic SSURGO,Data base user interface and query software,N,N,1
+SolarWinds,Cloud-based protection or security software,N,N,7
+Solidity,Development environment software,N,Y,1
+SonarQube,Program testing software,N,N,1
+Sonicwall SonicOS Enhanced,Network security or virtual private network VPN management software,N,N,1
+Sony Sound Forge,Music or sound editing software,N,N,1
+Sorenson Media Sorenson Squeeze,Video creation and editing software,N,N,1
+Sound development software,Video creation and editing software,N,N,1
+Source code editor software,Program testing software,N,N,4
+Source code management SCM software,Development environment software,N,N,1
+Source code migration software,Development environment software,N,N,1
+spaCy,Object or component oriented development software,N,N,1
+Sparta Systems TrackWise,Compliance software,N,N,1
+SpectraQuest,Computer aided design CAD software,N,N,1
+Splunk Enterprise,Cloud-based management software|Enterprise system management software,Y,Y,25
+Spring Boot,Application server software,Y,Y,13
+Spring Framework,Web platform development software,Y,Y,15
+SS&C PTS,Financial analysis software,N,N,1
+Stac Software ReachOut,Desktop communications software,N,N,2
+Stack smashing protection SSP software,Transaction security and virus protection software,N,N,1
+Standpipe Studios Vertabase,Project management software,N,N,1
+Stanford Business Software MINOS,Analytical or scientific software,N,N,1
+Stanford Business Software SNOPT,Analytical or scientific software,N,N,1
+STAT! Systems QD Clinical,Medical software,N,N,1
+Stat-Ease Design-Ease,Analytical or scientific software,N,N,1
+Stat-Ease Design-Expert,Analytical or scientific software,N,N,1
+StataCorp Stata,Analytical or scientific software,N,Y,19
+StatCom Patient Flow Logistics Enterprise Suite,Medical software,N,N,1
+State Soil Geographic STATSGO Database,Data base user interface and query software,N,N,1
+Static analysis software,Program testing software,N,N,3
+STATISTICA,Analytical or scientific software,N,N,3
+Statistical software,Analytical or scientific software,N,Y,4
+Statistical Solutions BMDP,Analytical or scientific software,N,N,1
+StatPoint STATGRAPHICS Centurion,Analytical or scientific software,N,N,1
+Storage area network SAN software,Storage networking software,N,N,9
+Storage management software,Backup or archival software|Storage networking software,N,N,3
+Strategic Reporting Systems ReportSmith,Data base reporting software,N,N,1
+Stress testing software,Program testing software,N,N,3
+String oriented symbolic language SNOBOL,Development environment software,N,N,3
+Structure prediction software,Analytical or scientific software,N,N,1
+Structured query language SQL,Data base user interface and query software,Y,Y,36
+Structured Query Report SQR,Data base management system software,N,N,3
+StudyManager Sponsor Edition,Data base user interface and query software,N,N,1
+Stylite eGroupWare,Project management software,N,N,1
+Sun Microsystems Java,Object or component oriented development software,N,N,3
+Sun Microsystems Java Persistence API,Object or component oriented development software,N,N,1
+Sun Microsystems Java Servlet API,Object or component oriented development software,N,N,1
+Sun Microsystems Sun ONE,Transaction server software,N,N,1
+SuperANOVA,Analytical or scientific software,N,N,2
+Supervisory control and data acquisition SCADA software,Industrial control software,N,N,11
+Swift,Object or component oriented development software,Y,N,16
+Switch software,Switch or router software,N,N,1
+Symantec Blue Coat Data Loss Prevention,Network monitoring software,N,N,1
+Symantec Endpoint Protection,Transaction security and virus protection software,N,N,1
+Symantec Ghost Solution Suite,Computer imaging software,N,N,1
+Symantec Intruder Alert,Network monitoring software,N,N,1
+Symantec LiveState,Backup or archival software,N,N,1
+Symantec Norton Utilities,Filesystem software,N,N,1
+Symantec pcAnywhere,Desktop communications software,N,N,3
+Symantec Veritas File System,Filesystem software,N,N,1
+Symantec Veritas NetBackup,Backup or archival software,N,N,1
+Symantec Veritas Volume Manager,Filesystem software,N,N,1
+Symantec Visual Cafe,Development environment software,N,N,4
+Symark PowerBroker,Access software,N,N,1
+Symbolic debugger software,Program testing software,N,N,1
+SyMetric Sciences SyMetric,Data base user interface and query software,N,N,1
+Symmetrica,Analytical or scientific software,N,N,1
+SynaMed EMR,Medical software,N,N,1
+Syntactically awesome style sheets SASS,Web platform development software,N,N,1
+Systat Software SigmaPlot,Analytical or scientific software,N,N,2
+Systat Software SigmaStat,Analytical or scientific software,N,N,1
+System and data disaster recovery software,Backup or archival software,N,N,4
+System testing software,Program testing software,N,N,8
+Systems and application deployment and migration software,Configuration management software,N,N,1
+Systems and applications migration software,Development environment software,N,N,2
+Systems and data disaster recovery software,Backup or archival software,N,N,2
+Systems integration software,Enterprise application integration software,N,N,1
+Systemware,Document management software,N,N,1
+Tableau,Business intelligence and data analysis software,Y,Y,25
+Talend Big Data Integration,Data base management system software,N,N,4
+Talend Data Fabric,Metadata management software,N,N,4
+Talend Open Studio,Enterprise application integration software,N,N,2
+TalendForge,Data base management system software,N,N,1
+Tanium software,Enterprise system management software,N,N,1
+Tape backup system software,Backup or archival software,N,N,1
+TaskJuggler,Project management software,N,N,1
+Tax software,Accounting software,N,N,7
+Tcpdump,Network monitoring software,N,N,5
+TeamDynamixHE,Project management software,N,N,1
+Telelogic System Architect,Analytical or scientific software,N,N,1
+Telnet programs software,Network connectivity terminal emulation software,N,N,1
+Tenable Nessus,Transaction security and virus protection software,N,Y,4
+Tenrox Project Workforce Management,Project management software,N,N,1
+TensorFlow,Analytical or scientific software,Y,Y,3
+Teradata Active Enterprise Data Warehouse,Data base user interface and query software,N,N,2
+Teradata BTEQ,Data base user interface and query software,N,N,1
+Teradata Database,Data base management system software,Y,N,25
+Teradata FastExport,Document management software,N,N,1
+Teradata FastLoad,Data mining software,N,N,1
+Teradata Parallel Transporter,Data mining software,N,N,1
+Teradata Tpump,Data mining software,N,N,1
+Test data generator software,Analytical or scientific software,N,N,2
+Test design software,Program testing software,N,N,3
+Test implementation software,Program testing software,N,N,3
+TestNG,Program testing software,N,Y,1
+Texas Medical Software SpringCharts EMR,Medical software,N,N,1
+The MathWizards MathViews,Analytical or scientific software,N,N,1
+The MathWorks MATLAB,Analytical or scientific software,Y,Y,24
+The Omni Group OmniPlan,Project management software,N,N,1
+Thermo Fisher Scientific Ion Reporter,Analytical or scientific software,N,N,1
+Thomson Reuters FileCabinet CS,Document management software,N,N,1
+Thomson Reuters GoFileRoom,Content workflow software,N,N,1
+ThoughtWorks Studio Mingle,Project management software,N,N,1
+Threaded code compiler,Compiler and decompiler software,N,N,1
+Tibco S-PLUS,Analytical or scientific software,N,N,1
+TIBCO Spotfire,Business intelligence and data analysis software,N,N,1
+Ticket information tracking software,Helpdesk or call center software,N,N,1
+Tier generator software,Development environment software,N,N,1
+Tigris Cabie,Development environment software,N,N,1
+Time reporting software,Time accounting software,N,N,1
+Time sharing option TSO software,Compiler and decompiler software,N,N,1
+TKSoftware RCM software,Graphical user interface development software,N,N,2
+ToadSoft Toad,Development environment software,N,N,1
+Tool command language Tcl,Development environment software,N,N,1
+TOPAZ Enterprise Software Suite,Data base user interface and query software,N,N,1
+TopHat,Analytical or scientific software,N,N,1
+Towers Perrin MoSes,Financial analysis software,N,N,1
+Traceroute,Network monitoring software,N,N,1
+Traffic shapers,Network operating system enhancement software,N,N,1
+Transact-SQL,Data base user interface and query software|Object oriented data base management software,Y,Y,17
+Transparent Interconnection of Lots of Links TRILL,Switch or router software,N,N,1
+Travis,Program testing software,N,N,2
+Treeno Software Treeno Content Server,Document management software,N,N,1
+Trend Micro TippingPoint,Network security and virtual private network VPN equipment software,N,N,1
+Trimble Pathfinder Office,Map creation software,N,N,1
+Trimble SketchUp Pro,Graphics or photo imaging software,Y,N,8
+Twiki,Content workflow software,N,N,1
+TypeScript,Object or component oriented development software,Y,Y,7
+Ubuntu,Operating system software,N,N,19
+Unawave,Project management software,N,N,1
+Unified modeling language UML,Requirements analysis and system architecture software,N,N,19
+UNISTAT Statistical Package,Analytical or scientific software,N,N,2
+Unit testing software,Program testing software,N,N,3
+Unity Technologies Unity,Development environment software,N,Y,1
+UNIX,Operating system software,Y,Y,32
+UNIX Shell,Operating system software,Y,N,20
+Unreal Technology Unreal Engine,Development environment software,N,Y,1
+Usability testing software,Program testing software,N,N,3
+User interface design software,Program testing software,N,N,1
+UserZoom,Program testing software,N,N,1
+Vector 35 Binary Ninja,Compiler and decompiler software,N,N,1
+Vector database software,Data base management system software,N,Y,1
+Verilog,Development environment software,N,N,7
+Veritas NetBackup,Backup or archival software,N,N,17
+Version control software,File versioning software,N,Y,6
+Vertafore ImageRight,Data base user interface and query software,N,N,1
+Video editing software,Video creation and editing software,N,N,1
+Videoconferencing software,Video conferencing software,N,N,1
+Vignette Content Management,Content workflow software,N,N,1
+Vignette Portal,Portal server software,N,N,1
+Virage VS Archive,Document management software,N,N,1
+Virtual Battlespace 2 VBS2,Analytical or scientific software,N,N,1
+Virtual local area network management software,Network security or virtual private network VPN management software,N,N,2
+Virtual network computing VNC software,Platform interconnectivity software,N,N,1
+Virtual private networking VPN software,Network security and virtual private network VPN equipment software|Network security or virtual private network VPN management software,N,N,16
+Virtual Router Redundancy Protocol VRRP,Switch or router software,N,N,1
+Virus scanning software,Transaction security and virus protection software,N,N,4
+Visible Razor,Configuration management software,N,N,2
+VISICU eICU Program,Medical software,N,N,1
+Visual Numerics TS-WAVE,Analytical or scientific software,N,N,1
+Visual Paradigm DB Visual ARCHITECT,Process mapping and design software,N,N,2
+Vitria M3O Operational Intelligence,Enterprise resource planning ERP software,N,N,1
+VME PowerPC VxWorks,Operating system software,N,N,1
+VMware,Clustering software,N,N,15
+VMWare ESX Server,Application server software,N,N,3
+VMWare Workstation,Operating system software,N,N,1
+Voice over internet protocol VoIP system software,Internet protocol IP multimedia subsystem software,N,N,12
+Vormetric Application Encryption,Network security or virtual private network VPN management software,N,N,1
+VSCOnline VPMi,Project management software,N,N,1
+Vue.js,Web platform development software,Y,Y,3
+Vulkan Graphics API,Video creation and editing software,N,N,1
+Waikato Environment for Knowledge Analysis Weka,Graphical user interface development software,N,N,1
+Watir,Program testing software,N,N,1
+WBS Goplan,Project management software,N,N,1
+Web application framework software,Web platform development software,N,Y,1
+Web application software,Development environment software,N,Y,7
+Web browser software,Internet browser software,N,N,8
+Web content management system CMS software,Web page creation and editing software,N,N,2
+Web design software,Web page creation and editing software,N,N,1
+Web framework software,Web platform development software,N,N,1
+Web server software,Transaction server software,N,Y,7
+Web service definition language WDSL,Development environment software,N,N,3
+web2project,Project management software,N,N,1
+WebFOCUS,Enterprise application integration software,N,N,1
+webpack,Web platform development software,N,N,1
+Websense Data Loss Prevention,Network security or virtual private network VPN management software,N,N,2
+WebTrends Analytics,Analytical or scientific software,N,N,1
+Westbrook Fortis,Document management software,N,N,1
+WeVideo,Video creation and editing software,N,N,2
+Wide area network WAN optimization software,Network operating system enhancement software,N,N,1
+Wide area network WAN software,WAN switching software and firmware,N,N,2
+WildPackets OmniPeek Network Analyzer,Network monitoring software,N,N,1
+Win CE,Operating system software,N,N,2
+Wind River Systems VxWorks,Operating system software,N,N,1
+Wind River VxWorks,Operating system software,N,N,2
+WinMerge,File versioning software,N,N,1
+Wireshark,Network monitoring software,N,N,21
+WisdomForce DatabaseSync System,Metadata management software,N,N,2
+Wise Solutions Wise for Windows Installer,Configuration management software,N,N,1
+Wolfram Research Mathematica,Analytical or scientific software,N,N,5
+WordPress,Web page creation and editing software,Y,Y,3
+Workday software,Enterprise resource planning ERP software,Y,N,1
+Workflow software,Content workflow software,N,N,2
+Wrike,Cloud-based data access and sharing software,N,N,1
+Xcode,Development environment software,N,N,2
+Xerces2 Java Parser,Development environment software,N,N,1
+Xerox DocuShare,Document management software,N,N,1
+XGBoost,Development environment software,N,N,1
+XGobi,Analytical or scientific software,N,N,1
+XLISP-STAT,Analytical or scientific software,N,N,1
+XML Path Language XPATH,Development environment software,N,N,2
+Xplanner,Data base user interface and query software,N,N,1
+xQuery,Data base user interface and query software,N,N,1
+Xythos Enterprise Document Management Suite,Document management software,N,N,1
+Yardi software,Data base user interface and query software,Y,N,1
+YourKit Java Profiler,Program testing software,N,N,1
+YouTube,Video creation and editing software,N,N,7
+Zabbix,Network monitoring software,N,N,4
+Zend Framework,Web platform development software,N,N,2
+Zephyr EXTRA! Terminal Emulation,Network connectivity terminal emulation software,N,N,1
+Zmanda Amanda,Backup or archival software,N,N,1
+Zoho Projects,Project management software,N,N,1
+Zoom,Video conferencing software,Y,N,3

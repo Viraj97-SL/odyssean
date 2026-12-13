@@ -1,0 +1,48 @@
+name,ats_vendor,board_slug,companies_house_number,active
+Baseten,ashby,baseten,,true
+Cognition,ashby,cognition,,true
+Cohere,ashby,cohere,,true
+Decagon,ashby,decagon,,true
+Deepgram,ashby,deepgram,,true
+ElevenLabs,ashby,elevenlabs,,true
+Faculty,ashby,faculty,,true
+Fireworks AI,ashby,fireworks,,true
+Granola,ashby,granola,,true
+Harvey,ashby,harvey,,true
+Helsing,ashby,helsing,,true
+LangChain,ashby,langchain,,true
+Legora,ashby,legora,,true
+Lovable,ashby,lovable,,true
+Mercor,ashby,mercor,,true
+Modal Labs,ashby,modal,,true
+OpenAI,ashby,openai,,true
+Perplexity,ashby,perplexity,,true
+Poolside,ashby,poolside,,true
+Replit,ashby,replit,,true
+Sierra,ashby,sierra,,true
+Snowflake,ashby,snowflake,,true
+Speechmatics,ashby,speechmatics,,true
+Synthesia,ashby,synthesia,,true
+Wayve,ashby,wayve,,true
+Writer,ashby,writer,,true
+Anthropic,greenhouse,anthropic,,true
+Canonical,greenhouse,canonical,,true
+Cloudflare,greenhouse,cloudflare,,true
+Databricks,greenhouse,databricks,,true
+Datadog,greenhouse,datadog,,true
+Deliveroo,greenhouse,deliveroo,,true
+Elastic,greenhouse,elastic,,true
+GoCardless,greenhouse,gocardless,,true
+Graphcore,greenhouse,graphcore,,true
+Isomorphic Labs,greenhouse,isomorphiclabs,,true
+MongoDB,greenhouse,mongodb,,true
+Monzo,greenhouse,monzo,,true
+Scale AI,greenhouse,scaleai,,true
+Stripe,greenhouse,stripe,,true
+Palantir Technologies,lever,palantir,,true
+Personio,personio,personio,,true
+Canva,smartrecruiters,Canva,,true
+Experian,smartrecruiters,Experian,,true
+Wise,smartrecruiters,Wise,,true
+Hugging Face,workable,huggingface,,true
+Lyst,workable,lyst,,true

@@ -1,0 +1,71 @@
+{
+  "id": "744000164793960",
+  "name": "Staff Platform Reliability Engineer (Observability)",
+  "uuid": "7a42fb29-0000-4000-8000-000000000001",
+  "jobId": "6cac6a31-0000-4000-8000-000000000003",
+  "jobAdId": "3e877eae-0000-4000-8000-000000000001",
+  "defaultJobAd": false,
+  "refNumber": "REF0001A",
+  "company": {
+    "name": "Cobalt Harbour Ltd",
+    "identifier": "cobalt-harbour"
+  },
+  "location": {
+    "city": "Poland",
+    "region": "Remote",
+    "country": "pl",
+    "remote": true,
+    "hybrid": false,
+    "fullLocation": "Poland, Remote, Poland"
+  },
+  "releasedDate": "2026-12-02T13:23:09.172Z",
+  "postingUrl": "https://jobs.smartrecruiters.test/cobalt-harbour/744000164793960-staff",
+  "applyUrl": "https://jobs.smartrecruiters.test/cobalt-harbour/744000164793960-staff?oga=true",
+  "jobAd": {
+    "sections": {
+      "companyDescription": {
+        "title": "Company Description",
+        "text": "<p>Cobalt Harbour is an invented software company. This section was written for a test fixture and does not describe a real employer. We pretend to build tools that help ship operators plan port calls.</p>"
+      },
+      "jobDescription": {
+        "title": "Job Description",
+        "text": "<p>Our Engineering (R&amp;D) organisation is a small, invented group of platform teams. You would coach those teams on delivery habits, improve reliability practices and report to a fictional head of engineering.</p>"
+      },
+      "qualifications": {
+        "title": "Qualifications",
+        "text": "<ul><li>&#xa0;</li><li>Experience improving delivery and reliability in software teams.</li></ul>"
+      },
+      "additionalInformation": {
+        "title": "Additional Information",
+        "text": ""
+      }
+    }
+  },
+  "active": true,
+  "visibility": "PUBLIC",
+  "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+  },
+  "function": {
+    "id": "information_technology",
+    "label": "Information Technology"
+  },
+  "department": {
+    "id": 9000001,
+    "label": "Engineering"
+  },
+  "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+  },
+  "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+  },
+  "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+  }
+}

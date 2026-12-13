@@ -1,6 +1,126 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-12: pin the weekly image with a numeric USER and check it without a Docker daemon
+- Context: T78, Dockerfile for the weekly job on a Windows dev machine
+- What happened: the Docker client is installed but no daemon runs, so the image could not be built locally; `uvx hadolint-py` installs the binary as `hadolint.exe`; hadolint DL3066 wants a numeric USER
+- Root cause: local tooling cannot run the build, and Windows names the binary differently
+- Lesson: lint the Dockerfile with hadolint and structural tests locally; run the real build in CI (`pytest -m docker`); use a numeric USER (uid 10001)
+- Action taken: CI `docker` job added (not yet run on GitHub)
+- Tags: #docker #ci #windows
+
+## 2026-12-12: an API key can be rejected on the first call; test the pipeline with fakes until it is proven
+- Context: T76, freezing silver golden sets with the legacy project's Gemini key
+- What happened: the first call returned `400 API_KEY_INVALID`; the value had the usual shape and carriage returns were already stripped, so it looks revoked or rotated; the same session found `test_unimplemented_command_exits_one` stale (it fails on the base commit too)
+- Root cause: the key is rejected by the API, not by our code; a stub-exit test breaks when its stub is implemented
+- Lesson: validate a provider key with a cheap call (model listing) before building on it; build and test labelling with fake models; freeze only after a live run; when a stub is implemented, move its exit test to a command that is still a stub
+- Action taken: frozen sets not created; blocked on a maintainer key; the stale test is not changed
+- Tags: #llm #eval #testing
+
+## 2026-12-12: a naive synthetic load can merge almost everything
+- Context: T79, 100k-job perf load for NFR-1
+- What happened: the first generator repeated company, role and city combinations, so dedup merged 99% of jobs and the run was discarded
+- Root cause: the synthetic data contained far more real duplicates than the planted ones
+- Lesson: check the merge rate of a synthetic load before timing it; plant duplicates deliberately (here every tenth repeats the one before) and assert the merged count exactly (10,000)
+- Action taken: generator rewritten; 100k run recorded in PLAN section 12 item 81
+- Tags: #perf #dedup
+
+## 2026-12-12: the employer name leaks into skills, and the dedup signature misses location
+- Context: T74, baseline metrics harness on the sanity subsets
+- What happened: postings say "X is hiring" and the skills extractor reads the employer name ("Snowflake Analytics Ltd" yields Snowflake); dedup merged same-role postings in different cities (pair precision 0.75, 4 of 4 false merges) because shingles cover company plus the first 200 description characters
+- Root cause: enrichment text includes the employer name; the shingle window does not include location
+- Lesson: mask the employer name before skill extraction and test location in the dedup signature (EXP-001 to decide); keep a leak counter in the harness
+- Action taken: the harness reports skills F1 as extracted and with the name removed, plus `skills_employer_leak_count`; no code change yet
+- Tags: #enrichment #dedup #metrics
+
+## 2026-12-12: matplotlib keeps out-of-range tick labels, and batch charts need no pyplot
+- Context: T64 and T66, snapshot charts and validation
+- What happened: tick labels for ticks outside the axis limits are never drawn but still report as visible, so a naive overlap check flags false collisions; building `Figure` without pyplot and rendering with `FigureCanvasAgg` works headless with no global state
+- Root cause: matplotlib keeps layout objects that are not rendered
+- Lesson: exclude out-of-range ticks before an overlap check; build figures without pyplot for batch output
+- Action taken: check excludes out-of-range ticks; `test_real_charts_pass_the_gate` runs on real charts
+- Tags: #charts #matplotlib
+
+## 2026-12-12: one Jinja environment for HTML and text
+- Context: T65, email and LinkedIn templates
+- What happened: an autoescaping environment for HTML also escapes the plain-text version, so `&` shows as `&amp;`
+- Root cause: escaping is an environment setting, not a template setting
+- Lesson: use separate HTML (autoescape on) and text (autoescape off) environments; use `StrictUndefined` so a missing variable fails the build instead of rendering blank
+- Action taken: both environments in the snapshot renderer
+- Tags: #email #jinja2
+
+## 2026-12-12: per-tenant hosts come from the employer list, not a fixed allowlist
+- Context: T57, CLI wiring of the runner and Personio
+- What happened: Personio tenants are `<slug>.jobs.personio.de`, so no fixed host list works; the runner refused the connector for lacking `allowed_hosts`; CLI tests needed the same fake web
+- Root cause: the host set depends on configured employers
+- Lesson: let a connector derive its hosts from the employers (`hosts_for`); reuse `tests/web_fixtures.py::RecordedWeb` (fake clock) for CLI tests instead of the network; `make_http_client` is the test seam
+- Action taken: additive runner change; tests in `test_cli_pipeline.py`
+- Tags: #connectors #testing
+
+## 2026-12-12: raw rows double as the per-run seen record, so raw retention must outlast the run cadence
+- Context: T47, job lifecycle
+- What happened: `raw_posting` is written per sighting, so the previous run's rows show what was seen; with retention shorter than the run cadence the previous run disappears and large drops stay held back
+- Root cause: a stage uses raw rows as history
+- Lesson: keep raw retention longer than the run cadence when a stage reads raw history; holding back is the safe failure
+- Action taken: noted as a follow-up; large drops fail safe
+- Tags: #lifecycle #storage
+
+## 2026-12-12: registry credential check does not see keys that live only in .env
+- Context: T40, opt-in Adzuna and Reed connectors
+- What happened: the registry reports `needs_credentials` for a key set only in `.env`, because the registry reads `os.environ` while `Settings` also reads `.env`
+- Root cause: two configuration readers with different sources
+- Lesson: pass the merged environment (settings plus `.env`) to the registry, and test the case where a key is only in `.env`
+- Action taken: done in T57; `wiring.credential_environ` merges the `.env` values into the registry environment
+- Tags: #config #connectors
+
+## 2026-12-12: a feed can return empty descriptions when the language parameter is missing
+- Context: T35, recording the Personio XML feed fixture
+- What happened: without `language`, the recorded tenant returned empty `<jobDescriptions>` (44 KB against 570 KB), so omitting the parameter loses descriptions, not only the language
+- Root cause: the feed's content depends on a request parameter that its output never states
+- Lesson: request the language explicitly and record it; let enrichment language detection decide the real language, since a German tenant can still answer in German
+- Action taken: the connector sends `language=en` and stores `payload["language_requested"]="en"`
+- Tags: #connectors #personio #data
+
+## 2026-12-12: ats-scrapers hides detail-fetch errors, including policy violations
+- Context: T33, SmartRecruiters, where the listing has no description and each posting needs a detail GET
+- What happened: the library swallows `ScraperError` (including our `BridgeError`) on per-posting detail fetches, so a 404, rate limit or PolicyViolation yields a posting with no description rather than a failed fetch
+- Root cause: the library treats detail fetches as optional
+- Lesson: acceptable for description bodies, but it also hides a PolicyViolation on that path, so test that path separately
+- Action taken: accepted and noted; extends the T29 entry above
+- Tags: #connectors #ats-scrapers
+
+## 2026-12-12: structured workplace type must win over the remote flag
+- Context: T30 (Greenhouse) and T32 (Ashby), mapping vendor fields onto `RawPosting`
+- What happened: `workplace_type_raw` falls back to `remote` when only `is_remote` is set, but Ashby can report `workplaceType` Hybrid with `isRemote` true; `work_model` reads only `workplace_type_raw`
+- Root cause: two vendor fields can disagree, and the fallback applies only when the structured value is missing
+- Lesson: prefer the structured workplace type; use the remote flag only when it is absent; `isRemote: false` carries no information and is not sent
+- Action taken: `mapping.job_fields` (shared by the ATS connectors) implements this; T31 and T32 reuse it
+- Tags: #connectors #ats #work-model
+
+## 2026-12-12: Workable redirects and empty 200 responses
+- Context: T34, Workable connector
+- What happened: `www.workable.com/api/accounts/{sub}` redirects to the widget host; many unknown slugs answer 200 with a tiny empty body instead of 404 (`trustpilot`, `monzo`); hidden widget places are dropped, so a location may be country-only or missing
+- Root cause: vendor behaviour differs from what its API suggests
+- Lesson: on sources with a host allowlist, never follow redirects; treat a 200 with an empty body as an empty board, not a found one
+- Action taken: the connector calls `apply.workable.com` directly; the base marks such boards incomplete
+- Tags: #connectors #workable
+
+## 2026-12-12: CI can only be validated structurally before the first push
+- Context: T03, writing the GitHub Actions workflow with no remote
+- What happened: nothing can execute the workflow locally. Floating tags (`@v4`) are not acceptable for supply-chain reasons (T-29), and several actions had newer majors than remembered.
+- Root cause: action versions drift quickly; annotated tags need a second API call to reach the commit SHA
+- Lesson: resolve tags with `gh api repos/<o>/<r>/releases/latest` then `git/ref/tags/<tag>` (and `git/tags/<sha>` when the type is `tag`); validate with `uvx --from actionlint-py actionlint.exe` plus a pytest that asserts jobs, steps and SHA pins
+- Action taken: `tests/unit/test_ci_workflow.py`, plan section 12 item 6
+- Tags: #ci #supply-chain
+
+## 2026-12-12: pre-commit hooks on Windows (gitleaks, mypy, ruff alias)
+- Context: T02, running `pre-commit run --all-files` on a Windows dev machine
+- What happened: the gitleaks hook is `language: golang`; pre-commit downloaded a Go toolchain and compiled it, which worked but took about 10 minutes on first run (cached afterwards). The upstream `ruff` hook id is a legacy alias for `ruff-check`. The `mirrors-mypy` hook runs in an isolated env without pydantic, so strict mypy would fail on the pydantic plugin.
+- Root cause: hook environments are isolated from the project's venv
+- Lesson: use `ruff-check`, and run mypy as a `repo: local` hook through `uv run` so it sees project dependencies. CI also runs gitleaks as an action, so the local hook is a convenience, not the only gate.
+- Action taken: `.pre-commit-config.yaml` updated accordingly
+- Tags: #tooling #windows
+
 ## 2026-07 (carried over from JobForge v0.x): fuzzy dedup must exclude title from shingles
 - Context: MinHash near-duplicate detection across boards
 - What happened: including the job title in shingles pushed Jaccard for true duplicates below threshold
@@ -13,6 +133,34 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - What happened: `jobforge.X` and `src.jobforge.X` were imported as separate modules, breaking test DB isolation
 - Lesson: one import root only (src layout, installed package); enforce with ruff/pytest config
 - Tags: #testing #python
+
+## 2026-12-12: BeautifulSoup tree edits are quadratic on deep nesting
+- Context: HTML-to-text for untrusted postings (T23)
+- What happened: Inserting separators with `insert_after` on 10,000 nested tags took 11 s and 29 s at 20,000; parsing and `get_text` were fast
+- Lesson: Test hostile nesting depth for every parser of untrusted input; prefer the stdlib event parser for text extraction
+- Tags: #python
+
+## 2026-12-12: Alembic autogenerate bakes in the dialect it ran on
+- Context: baseline migration (T17), generated against an empty SQLite database
+- What happened: Boolean `server_default=true()` was rendered as `sa.text('1')` and the custom `UtcDateTime` as a reference to `odyssean.storage.types`; the first would fail on PostgreSQL (boolean column, integer default) and the second ties the baseline to application code
+- Lesson: Treat autogenerate output as a draft: use `sa.true()`/`sa.false()` and plain SQLAlchemy types in migrations, and keep a test that diffs the migrated schema against the table metadata so drift is caught
+- Tags: #alembic #postgres
+
+## 2026-12-12: ats-scrapers retries and swallows exceptions we route through it
+- Context: bridging the library onto our shared HTTP client (T29)
+- What happened: Any exception raised by a custom transport that is not a `ScraperError` is retried three times by the library's own loop (on top of our retries) and then wrapped; some of its helpers also swallow errors on purpose (HEAD page checks, the Greenhouse board-name lookup). `LeverScraper` does not even accept `transport` in its constructor.
+- Root cause: The library assumes it owns retries and treats everything outside its hierarchy as a network blip.
+- Lesson: Carry our typed errors inside a `ScraperError` subclass and map them back at the adapter boundary; set `transport` as an attribute; read each scraper's source for extra hosts and methods before declaring `allowed_hosts`.
+- Action taken: `BridgeError` and `map_error` in `connectors/ats/bridge.py`; GET-only bridge so unsupported calls fail closed.
+- Tags: #connectors #ats-scrapers
+
+## 2026-12-12: pg8000 reports CHECK violations as ProgrammingError
+- Context: running the storage suite on PostgreSQL for the first time (T18)
+- What happened: 38 of 41 PostgreSQL tests passed unchanged, but a test expecting `IntegrityError` for a violated CHECK constraint failed: pg8000 maps only SQLSTATE 23505 (unique) to IntegrityError and everything else, including 23514 (check), to ProgrammingError.
+- Root cause: driver-specific exception mapping, not a database difference.
+- Lesson: assert on the constraint name and accept both classes in cross-backend tests; do not catch these classes in application code to mean "constraint violated".
+- Action taken: the test accepts both and matches on `pii_stripped`.
+- Tags: #postgres #testing
 
 ## Template
 ## YYYY-MM-DD: <short title>
