@@ -122,3 +122,7 @@ class ProfileNotFound(OdysseanError):
 
 class ProfileEditConflict(OdysseanError):
     """A re-parse would replace user edits; it needs `confirm_overwrite` (FR-6)."""
+
+
+class MatchRunAborted(OdysseanError):
+    """The CV a match run was reading was deleted while it ran; the run stops (FR-7)."""

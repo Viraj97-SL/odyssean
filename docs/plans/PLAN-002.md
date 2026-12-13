@@ -170,7 +170,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C27 Span verifier
 - [x] C28 Parse orchestrator
 - [ ] C29 Profile store repository
-- [ ] C30 CV deletion
+- [x] C30 CV deletion
 - [ ] C31 Redaction A
 - [ ] C32 Redaction B
 - [ ] C33 Explicit model fetch command

@@ -67,8 +67,9 @@ def test_flag_false_does_not_block(monkeypatch: pytest.MonkeyPatch) -> None:
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "odyssean"
 CV_PACKAGES = ("cv", "match", "explain", "ui")
-# Only these modules may write to the CV store: FR-1 (ingest) and FR-7 (profile persistence).
-CV_STORE_WRITERS = frozenset({"cv/ingest.py", "cv/profile_store.py"})
+# Only these modules may write to the CV store: FR-1 (ingest), profile persistence, and FR-7
+# (deletion).
+CV_STORE_WRITERS = frozenset({"cv/ingest.py", "cv/profile_store.py", "cv/delete.py"})
 CV_STORE_MODULES = frozenset({"odyssean.storage.cv_store", "odyssean.storage.cv_tables"})
 FILE_WRITE_CALLS = frozenset({"write_bytes", "write_text", "unlink", "rmtree", "copyfile", "copy2"})
 
