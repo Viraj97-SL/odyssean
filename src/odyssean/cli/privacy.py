@@ -5,15 +5,22 @@ from __future__ import annotations
 
 from typing import Annotated
 
+import httpx
 import typer
 
 from odyssean.cli.cv_errors import exit_on_domain_error
+from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.config.settings import load_settings
+from odyssean.privacy.model_fetch import ModelFetchError, fetch_model, load_catalogue
+from odyssean.privacy.model_manifest import ModelIntegrityError
 from odyssean.services import privacy as privacy_service
 
 privacy_app = typer.Typer(
     help="Consent, redaction and what would be sent to a model.", no_args_is_help=True
 )
+
+models_app = typer.Typer(help="Download redaction models (explicit only).", no_args_is_help=True)
+privacy_app.add_typer(models_app, name="models")
 
 CvIdOption = Annotated[str | None, typer.Option("--cv-id", help="CV id (default: the latest).")]
 
@@ -24,6 +31,10 @@ def privacy_status() -> None:
     status = privacy_service.privacy_status(load_settings())
     typer.echo(f"configured provider: {status.configured_provider}")
     typer.echo(f"redaction: {status.redactor_version}")
+    for model in status.models:
+        typer.echo(f"model: {model.model_id}@{model.revision} ({model.licence}), verified")
+    if not status.models:
+        typer.echo("model: none installed (names are not redacted; see `privacy models fetch`)")
     for p in status.providers:
         consent = "n/a (local)" if p.kind == "local" else "none"
         if p.kind == "cloud" and p.consent_granted_at is not None:
@@ -48,3 +59,24 @@ def privacy_preview(cv_id: CvIdOption = None) -> None:
     if result.blocked_reason:
         kinds = f" ({', '.join(result.blocked_kinds)})" if result.blocked_kinds else ""
         typer.echo(f"blocked: {result.blocked_reason}{kinds}; a real call would be refused.")
+
+
+@models_app.command("fetch")
+def models_fetch(
+    model_id: Annotated[str, typer.Argument(help="A model id from the pinned manifest.")],
+) -> None:
+    """Download one model over HTTPS, verify its pinned checksums and install it locally.
+
+    This is the only command that downloads a model; nothing fetches one at run time.
+    """
+    entry = next((m for m in load_catalogue().models if m.model_id == model_id), None)
+    if entry is None:
+        typer.echo(f"error: {model_id} is not in the pinned manifest.", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE)
+    typer.echo(f"fetching {entry.model_id}@{entry.revision} (licence: {entry.licence}) ...")
+    try:
+        installed = fetch_model(load_settings(), entry)
+    except (ModelFetchError, ModelIntegrityError, httpx.HTTPError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE) from exc
+    typer.echo(f"installed and verified: {installed.path}")

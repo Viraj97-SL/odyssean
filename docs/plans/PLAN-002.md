@@ -173,7 +173,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C30 CV deletion
 - [ ] C31 Redaction A
 - [ ] C32 Redaction B
-- [ ] C33 Explicit model fetch command
+- [x] C33 Explicit model fetch command
 - [ ] C34 Redaction pipeline
 - [ ] C35 Residual-identifier scan and RedactionGate
 - [ ] C36 Consent

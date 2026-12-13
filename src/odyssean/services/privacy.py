@@ -14,6 +14,7 @@ from datetime import datetime
 from odyssean.config.settings import Settings
 from odyssean.privacy.consent import ConsentStatus, ConsentStore, cloud_flag_allows, consent_text
 from odyssean.privacy.gate import GateBlockedError, RedactionGate
+from odyssean.privacy.model_fetch import InstalledModel, installed_models
 from odyssean.privacy.providers import CATALOGUE, ProviderEntry
 from odyssean.privacy.redaction import Redactor
 from odyssean.services import cv as cv_service
@@ -35,6 +36,7 @@ class PrivacyStatus:
     configured_provider: str
     providers: tuple[ProviderStatus, ...]
     redactor_version: str
+    models: tuple[InstalledModel, ...]  # redaction models present locally and verified
 
 
 @dataclass(frozen=True)
@@ -79,6 +81,7 @@ def privacy_status(settings: Settings) -> PrivacyStatus:
         configured_provider=settings.llm.provider,
         providers=tuple(_provider_status(settings, e, records) for e in CATALOGUE.values()),
         redactor_version=Redactor().version,
+        models=installed_models(settings),
     )
 
 
