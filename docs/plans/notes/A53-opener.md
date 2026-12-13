@@ -1,0 +1,6 @@
+# A53 follow-up: the real BrowserOpener
+
+CHANGELOG: Add the real browser opener for `apply open --fill`: a headed Chromium (headless only for the localhost test harness) on a throwaway profile that is deleted when the session closes or the launch fails.
+Design: `apply/browser.py::PlaywrightOpener(ProfileFactory, playwright_factory=...)` is a `BrowserOpener`. It takes everything from `LaunchSpec` (A06: `playwright_kwargs()` only, so no UA, proxy, fingerprint or init script) and the profile from `ProfileFactory.create(host)` (A07: bound to the start host, denied permissions). It returns a `BrowserSession(page, close, context)`; `close` is idempotent, closes the context, stops Playwright and deletes the profile. A failed launch stops Playwright, deletes the profile and re-raises (`open_and_fill` then ends the application `failed`). `tests/unit/apply/test_browser_opener.py` uses a launch spy, so no browser starts. The navigation guard (A04) is installed by `open_and_fill` on `session.context`, not by the opener.
+Deviations: none. The pure-function tasks A03, A06 and A07 are ticked here because their named tests already exist and pass.
+Follow-ups: A55 constructs `PlaywrightOpener(ProfileFactory(<data_dir>/profiles))` in the CLI and keeps the session open until the user is done.

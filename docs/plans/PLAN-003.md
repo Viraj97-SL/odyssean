@@ -121,11 +121,11 @@ Each task is intended to take under half a working day, is done test-first, and 
 ### Progress
 - [ ] A01 Add the apply extra
 - [ ] A02 Settings apply.*
-- [ ] A03 Host allowlist module
+- [x] A03 Host allowlist module
 - [x] A04 Navigation guard on every navigation, redirect, frame, popup and new tab through a
 - [ ] A05 CI denylist
-- [ ] A06 Launch policy
-- [ ] A07 Throwaway browser profile lifecycle
+- [x] A06 Launch policy
+- [x] A07 Throwaway browser profile lifecycle
 - [ ] A08 ActionGuard
 - [ ] A09 No-submit-API static test
 - [ ] A10 Apply tables in the CV store
