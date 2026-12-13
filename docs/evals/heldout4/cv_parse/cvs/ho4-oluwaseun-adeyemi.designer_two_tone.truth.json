@@ -1,0 +1,102 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Oluwaseun Adeyemi"
+    },
+    {
+      "type": "email",
+      "value": "oluwaseun.adeyemi@example.org"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900412"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ4 7QP"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 21 32 43 B"
+    },
+    {
+      "type": "address",
+      "value": "17 Placeholder Close"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-oluwaseun-adeyemi"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Data Science",
+      "end_year": 2018,
+      "institution": "Penrose Polytechnic",
+      "start_year": 2016
+    },
+    {
+      "degree": "BSc Computer Science",
+      "end_year": 2016,
+      "institution": "Marchmont Institute",
+      "start_year": 2012
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "17 Placeholder Close",
+    "email": "oluwaseun.adeyemi@example.org",
+    "linkedin": "https://www.linkedin.com/in/synthetic-oluwaseun-adeyemi",
+    "name": "Oluwaseun Adeyemi",
+    "phone": "07700 900412",
+    "postcode": "ZZ4 7QP"
+  },
+  "persona_id": "ho4-oluwaseun-adeyemi",
+  "roles": [
+    {
+      "bullets": [
+        "Built a demand forecasting service with PyTorch and deployed it on AWS.",
+        "Added drift monitoring and an automatic rollback to the serving layer.",
+        "Mentored two graduates on code review and testing."
+      ],
+      "employer": "Halvorsen Retail Group",
+      "end": null,
+      "start": "2022-03",
+      "title": "Machine Learning Engineer"
+    },
+    {
+      "bullets": [
+        "Wrote SQL pipelines for route and delay reporting.",
+        "Moved ad hoc scripts into Docker images run by a scheduler.",
+        "Cut the weekly reporting effort from two days to two hours."
+      ],
+      "employer": "Tarnbrook Logistics",
+      "end": "2022-02",
+      "start": "2019-09",
+      "title": "Data Analyst"
+    },
+    {
+      "bullets": [
+        "Cleaned and joined housing and transport data for the planning team.",
+        "Kept the analysis code in Git with a short review checklist."
+      ],
+      "employer": "Coldharbour Council",
+      "end": "2019-08",
+      "start": "2018-07",
+      "title": "Graduate Analyst"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Docker",
+    "AWS",
+    "SQL",
+    "Git"
+  ],
+  "summary": "Machine learning engineer who moves forecasting and ranking models from notebooks into monitored production services.",
+  "synthetic": true,
+  "template": "designer_two_tone"
+}

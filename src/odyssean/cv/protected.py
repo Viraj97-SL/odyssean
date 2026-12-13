@@ -33,7 +33,11 @@ _PATTERNS: Final[dict[str, re.Pattern[str]]] = {
         r"|^\s*(?:single|married|divorced|widowed|separated|civil\s+partnership)\s*$",
         _FLAGS,
     ),
-    "gender": re.compile(rf"^\s*(?:gender|sex|pronouns?){_LABEL_END}", _FLAGS),
+    "gender": re.compile(
+        rf"^\s*(?:gender|sex|pronouns?){_LABEL_END}"
+        r"|^\s*(?:she|he|they|it|ze|xe)\s*/\s*[a-z]+(?:\s*/\s*[a-z]+)?\s*$",  # `she/her` alone
+        _FLAGS,
+    ),
     "nationality": re.compile(
         rf"^\s*(?:nationality|citizenship|national\s+origin){_LABEL_END}"
         r"|^\s*[a-z]+\s+(?:national|citizen)\s*$",

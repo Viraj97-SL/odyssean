@@ -1,0 +1,103 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Zoë Okonkwo-Reyes"
+    },
+    {
+      "type": "email",
+      "value": "zoe.okonkwo.reyes@example.org"
+    },
+    {
+      "type": "phone",
+      "value": "020 7946 0417"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ6 8WT"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 47 58 69 D"
+    },
+    {
+      "type": "address",
+      "value": "61 Fictional Lane"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-zoe-okonkwo-reyes"
+    }
+  ],
+  "education": [
+    {
+      "degree": "PhD Speech Processing",
+      "end_year": 2021,
+      "institution": "Dunmore Institute of Technology",
+      "start_year": 2017
+    },
+    {
+      "degree": "MEng Electronic Engineering",
+      "end_year": 2017,
+      "institution": "Ravenscar College",
+      "start_year": 2013
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "61 Fictional Lane",
+    "email": "zoe.okonkwo.reyes@example.org",
+    "linkedin": "https://www.linkedin.com/in/synthetic-zoe-okonkwo-reyes",
+    "name": "Zoë Okonkwo-Reyes",
+    "phone": "020 7946 0417",
+    "postcode": "ZZ6 8WT"
+  },
+  "persona_id": "ho3-zoe-okonkwo-reyes",
+  "roles": [
+    {
+      "bullets": [
+        "Led a speech recognition project across three partner groups.",
+        "Trained models with PyTorch and Hugging Face on shared GPUs.",
+        "Supervised four master's theses."
+      ],
+      "employer": "Dunmore Institute of Technology",
+      "end": null,
+      "start": "2022-02",
+      "title": "Postdoctoral Researcher"
+    },
+    {
+      "bullets": [
+        "Shipped a noise suppression model that runs on devices.",
+        "Packaged inference services with Docker and deployed them on AWS.",
+        "Wrote the evaluation protocol the team still uses."
+      ],
+      "employer": "Fernhollow Audio",
+      "end": "2022-01",
+      "start": "2019-04",
+      "title": "Machine Learning Practitioner"
+    },
+    {
+      "bullets": [
+        "Collected and labelled a corpus of regional speech.",
+        "Ran ablations and kept the experiment log in Git.",
+        "Presented at two workshops."
+      ],
+      "employer": "Stonebridge Labs",
+      "end": "2019-03",
+      "start": "2017-09",
+      "title": "Research Assistant"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Hugging Face",
+    "Docker",
+    "AWS",
+    "Git"
+  ],
+  "summary": "Machine learning researcher working on speech and audio models, with a record of moving prototypes into products and publishing the methods.",
+  "synthetic": true,
+  "template": "photo_box"
+}

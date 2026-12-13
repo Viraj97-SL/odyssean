@@ -16,7 +16,7 @@ from typing import Final
 
 from pydantic import BaseModel, ConfigDict
 
-from odyssean.cv.identity import name_in_header
+from odyssean.cv.identity import PRONOUN_LINE, PRONOUN_SUFFIX, name_in_header
 from odyssean.cv.sections import referee_ranges, split_sections
 from odyssean.privacy.detectors import EntityDetector
 from odyssean.privacy.patterns import detect_patterns
@@ -67,15 +67,34 @@ def _protected_ranges(text: str, extra_terms: Iterable[str]) -> list[tuple[int, 
     return ranges
 
 
+def _name_pattern(name: str) -> re.Pattern[str]:
+    """The name in reading order or surname first (`Example, Ada`), over a line break, with
+    trailing pronouns, which are protected, taken into the span."""
+    words = [re.escape(word) for word in name.split()]
+    gap = r"[ \t]*\r?\n?[ \t]*"
+    forward = gap.join(words)
+    surname_first = f",?{gap}".join([words[-1], gap.join(words[:-1])]) if len(words) > 1 else ""
+    alternatives = f"(?:{forward}|{surname_first})" if surname_first else forward
+    return re.compile(rf"(?<!\w){alternatives}(?!\w)(?:{PRONOUN_SUFFIX})?", re.IGNORECASE)
+
+
 def _name_spans(text: str, protected: Sequence[tuple[int, int]]) -> list[PiiSpan]:
-    """The header name and every later mention of it (case-insensitive), pattern rules only."""
-    name = name_in_header(text, split_sections(text).preamble)
+    """The header name and every later mention of it (case-insensitive, also across a line break,
+    surname first, and with trailing pronouns), plus a pronoun-only line in the header; pattern
+    rules only."""
+    preamble = split_sections(text).preamble
+    name = name_in_header(text, preamble)
     if name is None:
         return []
-    found = (
+    found = [
         PiiSpan(start=m.start(), end=m.end(), label="person_name")
-        for m in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE)
-    )
+        for m in _name_pattern(name).finditer(text)
+    ]
+    header = text[preamble[0] : preamble[1]]
+    found += [
+        PiiSpan(start=preamble[0] + m.start(), end=preamble[0] + m.end(), label="person_name")
+        for m in PRONOUN_LINE.finditer(header)
+    ]
     return [span for span in found if not _inside(span, protected)]
 
 

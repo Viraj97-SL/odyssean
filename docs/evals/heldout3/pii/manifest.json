@@ -1,0 +1,12 @@
+{
+  "documents": 16,
+  "file": "pii.jsonl",
+  "label_quality": "synthetic_known",
+  "offsets": "Python string indices (code points) into `text`, end exclusive",
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "sha256": "cca8c23be2819e4bdc5a9684ef4f57581d948be3847e04ad4eebf6f1dd4f2852",
+  "split": "heldout3",
+  "stage": "pii",
+  "traps": 96
+}

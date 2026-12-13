@@ -1,11 +1,14 @@
 """Date ranges as CVs write them, to month precision (FR-3, FR-14, C25). Stdlib only, no model.
 
 `find_date_range` locates the first valid range in a line: `Mar 2021 - Present`, `03/2021 to
-01/2023`, `2021-03 - 2023-01`, `2019 - 2021`. Month names, numeric months and ISO months are
-understood, as are open-ended ranges (`Present`, `Current`, `Now`, `Ongoing`, `To date`). Year-only
-points are accepted but flagged `approximate`: a start becomes January and an end December, so a
-consumer never mistakes the guess for a stated month. A range whose end precedes its start is not
-a range (the parser keeps looking).
+01/2023`, `2021-03 - 2023-01`, `2021/03 - 2023/01`, `2019 - 2021`. Month names, numeric months and
+ISO months are understood, as are full dates (`01/06/2021`, `01.06.2021`, `1 June 2021`,
+`June 1, 2021`; day first wins whenever the reading is ambiguous, because the tool is for UK CVs,
+and month first is used only when the day-first reading is impossible) and open-ended ranges
+(`Present`, `Current`, `Now`, `Ongoing`, `To date`). Year-only points are accepted but flagged
+`approximate`: a start becomes January and an end December, so a consumer never mistakes the
+guess for a stated month. A range whose end precedes its start is not a range (the parser keeps
+looking).
 """
 
 from __future__ import annotations
@@ -33,8 +36,13 @@ _NAME: Final = (
     r"|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 )
 _YEAR: Final = r"(?:19|20)\d{2}"
+_ORDINAL: Final = r"(?:st|nd|rd|th)?"
+_NUM: Final = r"\d{1,2}"
 _POINT: Final = (
-    rf"(?:(?P<{{p}}iy>{_YEAR})-(?P<{{p}}im>0[1-9]|1[0-2])(?!\d)"  # 2021-03
+    rf"(?:(?P<{{p}}fd>{_NUM})[/.](?P<{{p}}fm>{_NUM})[/.](?P<{{p}}fy>{_YEAR})(?!\d)"  # 01/06/2021
+    rf"|(?P<{{p}}dd>{_NUM}){_ORDINAL}\s+(?P<{{p}}dname>{_NAME})\.?,?\s+(?P<{{p}}dy>{_YEAR})"
+    rf"|(?P<{{p}}wname>{_NAME})\.?\s+(?P<{{p}}wd>{_NUM}){_ORDINAL},?\s+(?P<{{p}}wy>{_YEAR})"
+    rf"|(?P<{{p}}iy>{_YEAR})[-/.](?P<{{p}}im>0[1-9]|1[0-2])(?!\d)"  # 2021-03, 2021/03, 2021.03
     rf"|(?P<{{p}}name>{_NAME})\.?,?\s+(?P<{{p}}ny>{_YEAR})"  # Mar 2021
     rf"|(?P<{{p}}nm>0?[1-9]|1[0-2])\s*[/.]\s*(?P<{{p}}my>{_YEAR})"  # 03/2021
     rf"|(?P<{{p}}yy>{_YEAR}))"  # 2021
@@ -65,12 +73,43 @@ class DateRange:
     finish: int
 
 
+_MAX_DAY: Final = 31
+_MAX_MONTH: Final = 12
+
+
+def _numeric_date(first: int, second: int) -> int | None:
+    """The month of `first/second/year`: day first when that is possible, else month first."""
+    if 1 <= second <= _MAX_MONTH and 1 <= first <= _MAX_DAY:
+        return second
+    if 1 <= first <= _MAX_MONTH and 1 <= second <= _MAX_DAY:
+        return first
+    return None
+
+
+def _written_month(name: str) -> int:
+    return _MONTH_INDEX[name[:3].lower()]
+
+
+def _full_date(groups: dict[str, str | None], prefix: str) -> tuple[int, int] | None:
+    """(year, month) of a full-date point (month 0 when impossible), None for other shapes."""
+    if groups[f"{prefix}fy"]:
+        month = _numeric_date(int(groups[f"{prefix}fd"] or 0), int(groups[f"{prefix}fm"] or 0))
+        return (int(groups[f"{prefix}fy"] or 0), month) if month else (0, 0)
+    if groups[f"{prefix}dy"]:
+        return int(groups[f"{prefix}dy"] or 0), _written_month(groups[f"{prefix}dname"] or "")
+    if groups[f"{prefix}wy"]:
+        return int(groups[f"{prefix}wy"] or 0), _written_month(groups[f"{prefix}wname"] or "")
+    return None
+
+
 def _point(match: re.Match[str], prefix: str, *, is_end: bool) -> tuple[int, int, bool] | None:
     groups = match.groupdict()
+    if (full := _full_date(groups, prefix)) is not None:
+        return (full[0], full[1], False) if full[1] else None
     if groups[f"{prefix}iy"]:
         return int(groups[f"{prefix}iy"]), int(groups[f"{prefix}im"]), False
     if groups[f"{prefix}ny"]:
-        return int(groups[f"{prefix}ny"]), _MONTH_INDEX[groups[f"{prefix}name"][:3].lower()], False
+        return int(groups[f"{prefix}ny"]), _written_month(groups[f"{prefix}name"]), False
     if groups[f"{prefix}my"]:
         return int(groups[f"{prefix}my"]), int(groups[f"{prefix}nm"]), False
     if groups[f"{prefix}yy"]:

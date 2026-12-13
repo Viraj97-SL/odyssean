@@ -1,5 +1,5 @@
 # ADR-0007: Docling runs in its own environment, not as an extra of the main project
-- Status: Proposed
+- Status: Accepted (2026-12-14, maintainer)
 - Date: 2026-12-12
 - Deciders: Repo maintainer
 - Related: [SPEC-002](../specs/SPEC-002-cv-and-matching.md) (FR-2, NFR-6, FR-38, assumption 3); [PLAN-002](../plans/PLAN-002.md) (C01, section 7, C20, C21); EXP-009 (C81)

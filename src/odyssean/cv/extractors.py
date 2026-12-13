@@ -17,6 +17,7 @@ from typing import Final
 from odyssean.cv.dates import DateRange, find_date_range
 from odyssean.cv.offsets import NormalisedText
 from odyssean.cv.sections import Section
+from odyssean.cv.titles import title_comes_first
 from odyssean.profile.models import Education, Role, SourceSpan
 
 _BULLET: Final = re.compile(r"^\s*(?:[-*•‣◦⁃∙▪–—]|·)\s+")
@@ -24,10 +25,8 @@ _EDGE_PUNCTUATION: Final = " \t,;|-–—:()[]"
 _MAX_HEADER_WORDS: Final = 8
 _AT: Final = re.compile(r"\s+(?:at|@)\s+", re.IGNORECASE)
 _SEPARATORS: Final = (" | ", " — ", " – ", " - ", ", ")
-_ORG: Final = re.compile(
-    r"\b(?:ltd|limited|plc|inc|llc|gmbh|group|holdings|bank|labs|technologies|solutions|systems"
-    r"|partners|consulting|council|nhs|corporation|company|co)\b\.?",
-    re.IGNORECASE,
+_BRACKETED: Final = re.compile(  # `Title (Employer)`
+    r"^(?P<outer>[^()]+?)\s*\((?P<inner>[A-Z][^()]*)\)$"
 )
 _INSTITUTION: Final = re.compile(
     r"\b(?:universit\w*|college|school|institute|academy|polytechnic)\b", re.IGNORECASE
@@ -87,15 +86,14 @@ def _split_dated(line: _Line) -> tuple[DateRange | None, str]:
     if found is None:
         return None, line.text
     rest = f"{line.text[: found.begin]} {line.text[found.finish :]}".strip(_EDGE_PUNCTUATION)
+    if rest.count("(") > rest.count(")"):
+        rest += ")"  # the edge strip took the bracket of `Title (Employer) 2020 - 2021`
     return found, re.sub(r"\s+", " ", rest)
 
 
-def _looks_organisation(text: str) -> bool:
-    return bool(_ORG.search(text))
-
-
 def _split_pair(header: str) -> tuple[str, str] | None:
-    """Split `A at B`, `A | B`, `A - B` or `A, B` in two; None if there is no clean split."""
+    """Split `A at B`, `A | B`, `A - B`, `A, B` or `A (B)` in two; None if there is no clean
+    split. A bracket is the last resort, so `Engineer (contract), Acme` splits at the comma."""
     at = _AT.search(header)
     if at:
         return header[: at.start()].strip(), header[at.end() :].strip()
@@ -104,20 +102,39 @@ def _split_pair(header: str) -> tuple[str, str] | None:
             first, second = header.split(separator, 1)
             if first.strip() and second.strip():
                 return first.strip(), second.strip()
-    return None
+    bracketed = _BRACKETED.match(header.strip())
+    return (bracketed["outer"].strip(), bracketed["inner"].strip()) if bracketed else None
 
 
-def _title_employer(header: str) -> tuple[str, str] | None:
-    """Title first by default; swapped when only the first half looks like an organisation."""
+def _order(header: str, parts: tuple[str, str]) -> bool | None:
+    """True when `header` reads title first, False when employer first, None when undecided."""
+    if _AT.search(header):
+        return True
+    return title_comes_first(*parts)
+
+
+def _document_order(headers: list[str]) -> bool:
+    """The order most roles of a document show; roles with no evidence of their own follow it
+    (a document keeps one order), and title first when nothing decides."""
+    votes = [
+        verdict
+        for header in headers
+        if (parts := _split_pair(header)) is not None
+        and (verdict := _order(header, parts)) is not None
+    ]
+    return votes.count(True) >= votes.count(False)
+
+
+def _title_employer(header: str, default_title_first: bool = True) -> tuple[str, str] | None:
+    """`(title, employer)` of a role header, using the evidence in the header and, when it
+    has none, the order of the document."""
     parts = _split_pair(header)
     if parts is None:
         return None
-    first, second = parts
-    if _AT.search(header):
-        return first, second
-    if _looks_organisation(first) and not _looks_organisation(second):
-        return second, first
-    return first, second
+    title_first = _order(header, parts)
+    if title_first is None:
+        title_first = default_title_first
+    return parts if title_first else (parts[1], parts[0])
 
 
 def _is_anchor(line: _Line) -> tuple[DateRange, str] | None:
@@ -152,14 +169,37 @@ def _wraps_into_header(line: _Line) -> bool:
     return _BULLET.match(line.text) is None and find_date_range(line.text) is None
 
 
+def _starts_with_date_only_line(lines: list[_Line]) -> bool:
+    """True when the section opens on a line of dates alone: the document puts each date range
+    above its header (`01/06/2021 - Present` then `Title at Employer`), a Europass habit."""
+    anchor = _is_anchor(lines[0]) if lines else None
+    return anchor is not None and not anchor[1]
+
+
+def _date_first_entry(lines: list[_Line], index: int, dates: DateRange) -> _Entry | None:
+    """The role whose date line is `index` and whose header is the plain line below it."""
+    below = index + 1
+    if below >= len(lines) or not _wraps_into_header(lines[below]):
+        return None
+    return _Entry(index, below, index, dates, lines[below].text)
+
+
 def _entries(lines: list[_Line], warnings: list[str]) -> list[_Entry]:
     entries: list[_Entry] = []
     consumed = -1
+    date_first = _starts_with_date_only_line(lines)
     for index, line in enumerate(lines):
         anchor = _is_anchor(line)
-        if anchor is None:
+        if anchor is None or index <= consumed:
             continue
         dates, rest = anchor
+        if date_first and not rest:
+            if (entry := _date_first_entry(lines, index, dates)) is None:
+                warnings.append("a date range with no role header below it was skipped")
+                continue
+            entries.append(entry)
+            consumed = entry.header
+            continue
         header = index if rest else index - 1
         if header <= consumed or header < 0:
             warnings.append("a date range with no role header above it was skipped")
@@ -180,15 +220,18 @@ def extract_roles(text: str, norm: NormalisedText, section: Section) -> Extracti
     lines = _lines(text, section)
     warnings: list[str] = []
     entries = _entries(lines, warnings)
+    title_first = _document_order([entry.header_text for entry in entries])
     roles: list[Role] = []
     for number, entry in enumerate(entries):
-        pair = _title_employer(entry.header_text)
+        pair = _title_employer(entry.header_text, title_first)
         if pair is None:
             warnings.append("a role header could not be split into title and employer")
             continue
         stop = entries[number + 1].first if number + 1 < len(entries) else len(lines)
-        body = lines[entry.date + 1 : stop]
-        ranges = [(lines[entry.first].start, lines[entry.header].end)]
+        body = lines[max(entry.date, entry.header) + 1 : stop]
+        ranges = [(lines[entry.header].start, lines[entry.header].end)]
+        if entry.first != entry.header and entry.first < entry.date:
+            ranges = [(lines[entry.first].start, lines[entry.header].end)]
         if entry.date != entry.header:
             ranges.append((lines[entry.date].start, lines[entry.date].end))
         description_spans = _spans(norm, [_strip_bullet(line) for line in body])
@@ -226,10 +269,16 @@ def _institution_degree(header: str) -> tuple[str | None, str | None] | None:
 _MAX_WRAP_WORDS: Final = 3  # a wrapped institution leaves at most this many words on line two
 
 
-def _education_item(line: _Line, norm: NormalisedText, warnings: list[str]) -> Education | None:
+_UNREADABLE: Final = "an education line could not be understood"
+
+
+def _education_item(
+    line: _Line, norm: NormalisedText, warnings: list[str], *, quiet: bool = False
+) -> Education | None:
     pair = _institution_degree(line.text)
     if pair is None or pair[0] is None:
-        warnings.append("an education line could not be understood")
+        if not quiet:
+            warnings.append(_UNREADABLE)
         return None
     return Education(
         institution=pair[0],
@@ -239,28 +288,85 @@ def _education_item(line: _Line, norm: NormalisedText, warnings: list[str]) -> E
     )
 
 
+def _joins_head(head: _Line | None, line: _Line) -> _Line | None:
+    """The degree line `head` and the line after it as one header, when that line names an
+    institution (`BEng Software Engineering,` then `Ashgrove College of Technology`)."""
+    if head is None or _BULLET.match(line.text) or not _INSTITUTION.search(line.text):
+        return None
+    return _Line(f"{head.text.rstrip(' ,')}, {line.text}", head.start, line.end)
+
+
+def _completes_institution(items: list[Education], previous: int, rest: str) -> bool:
+    """True when `rest` is the end of an institution name that wrapped (`Marchmont` then
+    `University`): the entry so far has no institution word and this line is only one."""
+    return (
+        _INSTITUTION.search(rest) is not None
+        and _DEGREE.search(rest) is None
+        and _INSTITUTION.search(items[previous].institution) is None
+    )
+
+
+@dataclass
+class _EducationState:
+    """What the education reader carries from one line to the next."""
+
+    items: list[Education] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    previous: tuple[int, _Line] | None = None  # (index in items, header line) awaiting a date
+    head: _Line | None = None  # a degree line whose institution is on the next line
+    date_first: bool = False  # the section puts each date line above its header
+    pending: tuple[DateRange, _Line] | None = None  # dates read, header not yet seen
+
+
+def _start_entry(state: _EducationState, line: _Line, rest: str, dates: DateRange | None,
+                 norm: NormalisedText) -> None:  # fmt: skip
+    """Begin an entry from a header line; a degree-only line waits for its institution."""
+    item = _education_item(_Line(rest, line.start, line.end), norm, state.warnings, quiet=True)
+    if item is None:
+        waits = _DEGREE.search(rest) and not _INSTITUTION.search(rest)
+        state.head = _Line(rest, line.start, line.end) if waits else None
+        if not waits:
+            state.warnings.append(_UNREADABLE)
+        return
+    if dates is None and state.pending is not None:
+        pending_dates, pending_line = state.pending
+        state.items.append(_with_years(item, pending_dates, norm, pending_line))
+        state.pending, state.previous = None, None
+        return
+    state.items.append(_with_years(item, dates, norm, None) if dates else item)
+    state.previous = (len(state.items) - 1, line) if dates is None else None
+
+
 def extract_education(text: str, norm: NormalisedText, section: Section) -> Extraction[Education]:
     """Education entries: institution, degree and years, each with header and date spans."""
-    items: list[Education] = []
-    warnings: list[str] = []
-    previous: tuple[int, _Line] | None = None  # (index in items, header line) awaiting a date
-    for line in _lines(text, section):
+    all_lines = _lines(text, section)
+    state = _EducationState(date_first=_starts_with_date_only_line(all_lines))
+    for raw in all_lines:
+        joined = _joins_head(state.head, raw)
+        if state.head is not None and joined is None:
+            state.warnings.append(_UNREADABLE)
+        line, state.head = joined or raw, None
         dates, rest = _split_dated(line)
-        if dates is not None and not rest and previous is not None:
-            index, _ = previous
-            items[index] = _with_years(items[index], dates, norm, line)
-            previous = None
-            continue
-        if not (_INSTITUTION.search(rest) or _DEGREE.search(rest)):
-            if previous is not None and _is_wrap_tail(line):
-                previous = _rejoin(items, previous, line, norm, warnings)
-            continue
-        item = _education_item(_Line(rest, line.start, line.end), norm, warnings)
-        if item is None:
-            continue
-        items.append(_with_years(item, dates, norm, None) if dates else item)
-        previous = (len(items) - 1, line) if dates is None else None
-    return Extraction(items, warnings)
+        if dates is not None and not rest and state.date_first:
+            state.pending = (dates, line)
+        elif dates is not None and not rest and state.previous is not None:
+            index = state.previous[0]
+            state.items[index] = _with_years(state.items[index], dates, norm, line)
+            state.previous = None
+        elif (
+            state.previous is not None
+            and _is_wrap_tail(line)
+            and (
+                not (_INSTITUTION.search(rest) or _DEGREE.search(rest))
+                or _completes_institution(state.items, state.previous[0], rest)
+            )
+        ):
+            state.previous = _rejoin(state.items, state.previous, line, norm, state.warnings)
+        elif _INSTITUTION.search(rest) or _DEGREE.search(rest):
+            _start_entry(state, line, rest, dates, norm)
+    if state.head is not None:
+        state.warnings.append(_UNREADABLE)
+    return Extraction(state.items, state.warnings)
 
 
 def _is_wrap_tail(line: _Line) -> bool:

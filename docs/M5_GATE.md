@@ -47,7 +47,7 @@ Validate the key with a cheap call (model listing) before building on it (see LE
 
 ### B4. Decisions and reviews
 
-- [ ] Confirm ADR-0007 (Docling in an isolated environment; currently Proposed)
+- [x] Confirm ADR-0007 (Docling in an isolated environment; accepted 2026-12-14)
 - [ ] SPEC-002 open questions still marked proposed: 2 (provider list and local default), 3 (models downloaded, not bundled), 7 (judge scores stored only as a cache), 8 (review of the fairness name list), 9 (lazy install of Docling)
 - [ ] Review the merged THREAT_MODEL rows, in particular the two `Partly done` items that depend on B1 (T-34, T-39)
 - [ ] Manual accessibility pass that automation does not cover: screen reader and 400% zoom or reflow

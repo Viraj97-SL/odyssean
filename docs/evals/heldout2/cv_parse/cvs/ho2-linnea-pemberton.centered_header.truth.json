@@ -1,0 +1,103 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Linnea Pemberton"
+    },
+    {
+      "type": "email",
+      "value": "linnea.pemberton@example.net"
+    },
+    {
+      "type": "phone",
+      "value": "020 7946 0833"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ18 6VX"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 29 30 41 B"
+    },
+    {
+      "type": "address",
+      "value": "44 Placeholder Lane"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-linnea-pemberton"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Computer Science",
+      "end_year": 2015,
+      "institution": "Aldersey College",
+      "start_year": 2012
+    },
+    {
+      "degree": "Diploma Electronics",
+      "end_year": 2012,
+      "institution": "Thornfield Academy",
+      "start_year": 2010
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "44 Placeholder Lane",
+    "email": "linnea.pemberton@example.net",
+    "linkedin": "https://www.linkedin.com/in/synthetic-linnea-pemberton",
+    "name": "Linnea Pemberton",
+    "phone": "020 7946 0833",
+    "postcode": "ZZ18 6VX"
+  },
+  "persona_id": "ho2-linnea-pemberton",
+  "roles": [
+    {
+      "bullets": [
+        "Built the deployment path that takes a model from review to production.",
+        "Added drift alerts that page the owning team, not the platform team.",
+        "Cut idle GPU spend by moving jobs to a shared queue."
+      ],
+      "employer": "Meridian Labs",
+      "end": null,
+      "start": "2021-09",
+      "title": "MLOps Engineer"
+    },
+    {
+      "bullets": [
+        "Ran the Kubernetes clusters behind routing and pricing services.",
+        "Wrote Terraform modules reused by six squads.",
+        "Took part in the on-call rota for three years."
+      ],
+      "employer": "Corvid Logistics",
+      "end": "2021-08",
+      "start": "2018-04",
+      "title": "Platform Engineer"
+    },
+    {
+      "bullets": [
+        "Looked after servers across two factories.",
+        "Moved nightly jobs to scripts kept in Git.",
+        "Wrote the first disaster recovery plan the site had."
+      ],
+      "employer": "Dunmore Biscuits",
+      "end": "2018-03",
+      "start": "2015-06",
+      "title": "Systems Administrator"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "Kubernetes",
+    "Terraform",
+    "AWS",
+    "MLflow",
+    "Git"
+  ],
+  "summary": "MLOps engineer who keeps training and serving pipelines boring: tested, monitored and cheap to run.",
+  "synthetic": true,
+  "template": "centered_header"
+}

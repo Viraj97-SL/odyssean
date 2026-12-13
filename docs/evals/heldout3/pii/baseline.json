@@ -1,0 +1,54 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "overall": {
+      "recall": 1.0,
+      "direct_recall": 1.0,
+      "name_recall": 1.0,
+      "f2": 0.9943,
+      "trap_fp_rate": 0.0
+    },
+    "plain_header": {
+      "recall": 1.0,
+      "direct_recall": 1.0,
+      "name_recall": 1.0,
+      "f2": 1.0,
+      "trap_fp_rate": 0.0
+    },
+    "pronoun_own_line": {
+      "recall": 1.0,
+      "direct_recall": 1.0,
+      "name_recall": 1.0,
+      "f2": 0.9722,
+      "trap_fp_rate": 0.0
+    },
+    "surname_first": {
+      "recall": 1.0,
+      "direct_recall": 1.0,
+      "name_recall": 1.0,
+      "f2": 1.0,
+      "trap_fp_rate": 0.0
+    },
+    "title_suffix": {
+      "recall": 1.0,
+      "direct_recall": 1.0,
+      "name_recall": 1.0,
+      "f2": 1.0,
+      "trap_fp_rate": 0.0
+    },
+    "traps_only": {
+      "recall": 0.0,
+      "direct_recall": 0.0,
+      "name_recall": 0.0,
+      "f2": 0.0,
+      "trap_fp_rate": 0.0
+    },
+    "two_line_pronouns": {
+      "recall": 1.0,
+      "direct_recall": 1.0,
+      "name_recall": 1.0,
+      "f2": 1.0,
+      "trap_fp_rate": 0.0
+    }
+  }
+}

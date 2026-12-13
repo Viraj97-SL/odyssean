@@ -2,8 +2,11 @@
 
 A heading is a short line whose letters match an entry of `HEADING_ALIASES` after lower-casing
 and removing punctuation, optionally followed by a colon and the start of the body
-(`Skills: Python, SQL`). Offsets are into the text given, which should still contain its line
-breaks; `NormalisedText.to_normalised` converts them for span verification (FR-4). A referee
+(`Skills: Python, SQL`). A capitalised heading may also open a line that carries its first content
+(`Work experience 01/06/2021 - Present`, a label column read on the row of its content); a job
+title or sentence that merely starts with a heading word (`Education Officer`) is not one.
+Offsets are into the text given, which should still contain its line breaks;
+`NormalisedText.to_normalised` converts them for span verification (FR-4). A referee
 section is dropped (FR-5): its text is in no section and the drop is reported.
 """
 
@@ -12,6 +15,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from typing import Final, Literal
+
+from odyssean.cv.titles import TITLE_NOUNS
 
 SectionKind = Literal["summary", "experience", "education", "skills", "projects"]
 HeadingKind = SectionKind | Literal["referees"]
@@ -43,6 +48,13 @@ HEADING_ALIASES: Final[dict[str, HeadingKind]] = {
     alias: kind for kind, aliases in _ALIAS_GROUPS.items() for alias in aliases
 }
 _NON_ALNUM: Final = re.compile(r"[^a-z0-9]+")
+_FUSABLE: Final = frozenset(HEADING_ALIASES) - {"about", "reference", "technologies"}
+_MAX_ALIAS_WORDS: Final = 5
+_SHORT_TITLE_WORDS: Final = (
+    3  # `Education Officer`: a title of this many words is a job, not a body
+)
+_JOINERS: Final = frozenset({"at", "@", "|", "-", "\u2013", "\u2014", "for"})
+_SHORT_TITLE_LEADS: Final = frozenset({"in", "of", "for", "and", "with", "at", "to", "the"})
 
 
 @dataclass(frozen=True)
@@ -74,13 +86,44 @@ def _key(text: str) -> str:
     return _NON_ALNUM.sub(" ", text.lower().replace("&", " and ")).strip()
 
 
+def _fused_heading(line: str, line_start: int) -> _Heading | None:
+    """A capitalised heading at the start of `line`, followed by its first line of content."""
+    words = list(re.finditer(r"\S+", line))
+    if not words or not words[0].group()[0].isupper():
+        return None
+    for count in range(min(_MAX_ALIAS_WORDS, len(words) - 1), 0, -1):
+        head = line[: words[count - 1].end()]
+        rest = line[words[count - 1].end() :].strip()
+        if _key(head) not in _FUSABLE or not _reads_as_content(rest):
+            continue
+        return _Heading(HEADING_ALIASES[_key(head)], head, line_start, line_start + len(head))
+    return None
+
+
+def _reads_as_content(rest: str) -> bool:
+    """True when `rest` can be the first line of a section body rather than the rest of a title
+    or sentence: it starts with a digit or a capital, and is not a short run of title words."""
+    if not rest or not (rest[0].isdigit() or rest[0].isupper()):
+        return False
+    words = rest.split()
+    return words[0].casefold() not in _SHORT_TITLE_LEADS and not _opens_a_job_title(words)
+
+
+def _opens_a_job_title(words: list[str]) -> bool:
+    """`Officer, Northwind Council ...` or `Manager at Foo`: a title, not a body's first line."""
+    first = words[0].casefold().rstrip(",;")
+    if first not in TITLE_NOUNS:
+        return False
+    return len(words) <= _SHORT_TITLE_WORDS or words[0][-1] in ",;" or words[1] in _JOINERS
+
+
 def _match_line(line: str, line_start: int) -> _Heading | None:
     head, colon, tail = line.partition(":")
     if colon and _NON_ALNUM.sub("", tail.lower()) and (kind := HEADING_ALIASES.get(_key(head))):
         return _Heading(kind, head.strip(), line_start, line_start + len(head) + 1)
     kind = HEADING_ALIASES.get(_key(line))
     if kind is None:
-        return None
+        return _fused_heading(line, line_start)
     return _Heading(kind, line.strip(), line_start, line_start + len(line))
 
 
