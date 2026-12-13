@@ -167,7 +167,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] A46 Rule-based answer verifier
 - [x] A47 Per-form caps
 - [ ] A48 Optional ClaimVerifier layer
-- [ ] A49 Preconditions and duplicate guard
+- [x] A49 Preconditions and duplicate guard
 - [ ] A50 Plan builder
 - [x] A51 Review pack rendering
 - [ ] A52 Approval
