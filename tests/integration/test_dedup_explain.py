@@ -124,8 +124,9 @@ def test_explain_prints_rule_similarity_and_members(engine: Engine) -> None:
     assert "no merges" in loner
 
 
-@pytest.mark.usefixtures("socket_disabled")
-def test_rerun_from_clean_matches_without_network(engine: Engine) -> None:
+def test_rerun_from_clean_matches_without_network(
+    engine: Engine, socket_disabled: None
+) -> None:  # socket_disabled last: the engine fixture connects first
     """AC-19: wiping the dedup state and re-running offline reproduces the same result."""
     _seed(engine)
     with engine.begin() as conn:
