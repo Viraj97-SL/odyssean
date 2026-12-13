@@ -4,11 +4,12 @@ Written after the round-2 parser fixes and measured once. Five layouts that neit
 `cvgen.templates`, `cvgen.heldout` nor `cvgen.heldout2` draws, each with its own role-header and
 date format: a Europass-style page (label column, `DD/MM/YYYY`, `Title at Employer`), an academic
 CV (`Employer -- Title`, `Sep 2017 to Apr 2019`, a publications list), a compact one-page CV with
-an inline skills bar (`Title @ Employer`, `2019-03` to Present with an en dash, no skills section),
-a header with a photo placeholder, a two-line name and pronouns (`Employer - Title`, full month
-names), and a timeline with the dates in a left rail (`Title (Employer)`, dates wrapped over two lines).
-The compact layout first drew an arrow Helvetica lacks (fixed after the first run, see
-EXP-009 round 3). Personas come from `cvgen.heldout3_personas`; truth files use the existing schema.
+an inline skills bar (`Title @ Employer`, `2019-03` to Present with an en dash, no skills
+section), a header with a photo placeholder, a two-line name and pronouns (`Employer - Title`,
+full month names), and a timeline with the dates in a left rail (`Title (Employer)`, dates
+wrapped over two lines). The compact layout first drew an arrow Helvetica lacks (fixed after the
+first run, see EXP-009 round 3). Personas come from `cvgen.heldout3_personas`; truth files use
+the existing schema.
 """
 
 from __future__ import annotations
