@@ -18,6 +18,12 @@ from sqlalchemy import Engine, insert, select, update
 
 from odyssean.cli.exit_codes import EXIT_POLICY_REFUSAL
 from odyssean.config.settings import PrivacySettings
+from odyssean.privacy.providers import (
+    CATALOGUE,
+    UnknownProviderError,
+    provider_entry,
+    render_body,
+)
 from odyssean.storage.cv_tables import consent as consent_table
 
 CONSENT_TEXT_VERSION: Final = "1"
@@ -32,6 +38,8 @@ class ConsentText(BaseModel):
     provider: str
     version: str
     body: str
+    sent: tuple[str, ...] = ()
+    not_sent: tuple[str, ...] = ()
 
 
 class ConsentStatus(BaseModel):
@@ -55,14 +63,28 @@ class ConsentRefusedError(Exception):
 
 
 def consent_text(provider: str) -> ConsentText:
-    """The consent wording for `provider`; C89 replaces this with the versioned catalogue."""
-    body = (
-        f"Redacted CV text will be sent to {provider}. Your name, email, phone number, address, "
-        "profile links and referee details are removed first and are never sent; neither are "
-        "your files, your user facts (right to work, notice period) or your match history. "
-        f"{provider} may log or retain what it receives under its own terms."
+    """The versioned consent wording for `provider` from the catalogue (C89).
+
+    An id outside the catalogue gets the generic cloud wording, so the guard never builds a
+    prompt without naming what is sent; `cloud_flag_allows` still refuses it.
+    """
+    try:
+        entry = provider_entry(provider)
+    except UnknownProviderError:
+        entry = CATALOGUE["openai"].model_copy(
+            update={
+                "id": provider,
+                "display_name": provider,
+                "consent_version": CONSENT_TEXT_VERSION,
+            }
+        )
+    return ConsentText(
+        provider=provider,
+        version=entry.consent_version,
+        body=render_body(entry),
+        sent=entry.sent,
+        not_sent=entry.not_sent,
     )
-    return ConsentText(provider=provider, version=CONSENT_TEXT_VERSION, body=body)
 
 
 def cloud_flag_allows(settings: PrivacySettings, provider: str) -> bool:
@@ -131,11 +153,14 @@ class ConsentGuard:
         store: ConsentStore,
         *,
         prompt: Callable[[ConsentText], bool],
-        text_version: str = CONSENT_TEXT_VERSION,
+        text_version: str | None = None,
     ) -> None:
         self._store = store
         self._prompt = prompt
-        self._version = text_version
+        self._pinned_version = text_version  # tests pin one; normally each provider's own
+
+    def _version_for(self, provider: str) -> str:
+        return self._pinned_version or consent_text(provider).version
 
     def require(
         self, provider: str, *, flag_allows: bool, interactive: bool, now: datetime
@@ -143,11 +168,12 @@ class ConsentGuard:
         """Return if allowed; raise `ConsentRefusedError` otherwise. Builds no payload."""
         if not flag_allows:
             raise ConsentRefusedError(provider, "flag_off")
-        if self._store.has_consent(provider, self._version):
+        version = self._version_for(provider)
+        if self._store.has_consent(provider, version):
             return
         if not interactive:
             raise ConsentRefusedError(provider, "non_interactive")
-        text = consent_text(provider).model_copy(update={"version": self._version})
+        text = consent_text(provider).model_copy(update={"version": version})
         if not self._prompt(text):
             raise ConsentRefusedError(provider, "declined")
-        self._store.grant(provider, self._version, now)
+        self._store.grant(provider, version, now)

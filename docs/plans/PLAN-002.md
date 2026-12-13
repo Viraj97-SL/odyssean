@@ -229,7 +229,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C86 CI extension
 - [ ] C87 Docs and gate
 - [ ] C88 Performance budget markers
-- [ ] C89 Consent text and provider catalogue
+- [x] C89 Consent text and provider catalogue
 
 ## 5. Parallelism
 Tasks in one wave have all in-plan dependencies in earlier waves and are independent of each other (shared files are limited to `pyproject.toml`, the CLI app and the service layer; land those in small PRs first). Waves are computed from the Depends-on column.
