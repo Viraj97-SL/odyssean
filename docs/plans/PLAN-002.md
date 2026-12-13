@@ -168,7 +168,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C25 Rule extractors for roles, education and date ranges
 - [ ] C26 Identity extractor
 - [ ] C27 Span verifier
-- [ ] C28 Parse orchestrator
+- [x] C28 Parse orchestrator
 - [ ] C29 Profile store repository
 - [ ] C30 CV deletion
 - [ ] C31 Redaction A

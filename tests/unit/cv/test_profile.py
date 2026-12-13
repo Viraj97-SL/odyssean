@@ -11,13 +11,15 @@ from hypothesis import strategies as st
 
 import odyssean.cv.dates as dates_module
 import odyssean.cv.extractors as extractors_module
+import odyssean.cv.parse as parse_module
 from odyssean.cv.dates import find_date_range
 from odyssean.cv.extractors import extract_education, extract_roles
 from odyssean.cv.offsets import NormalisedText, normalise, verify_span
+from odyssean.cv.parse import parse_cv_text
 from odyssean.cv.sections import split_sections
 from odyssean.cv.verify import verify_profile
 from odyssean.metrics.personas import PERSONAS, PersonaSpec
-from odyssean.profile.models import CandidateProfile, SourceSpan
+from odyssean.profile.models import CandidateProfile, Education, Role, SourceSpan
 
 HASH = "0" * 64
 
@@ -180,3 +182,84 @@ def test_date_parser_never_raises_and_never_returns_backwards(line: str) -> None
     found = find_date_range(line)
     if found is not None and found.end is not None:
         assert found.start <= found.end
+
+
+# --- C28: parse orchestrator ------------------------------------------------------------------
+
+
+def _full_text(persona: PersonaSpec, marker: str) -> str:
+    return _text(persona, marker)
+
+
+@pytest.mark.parametrize("marker", ["", "• ", "- "])
+@pytest.mark.parametrize("persona", PERSONAS, ids=lambda p: p.persona_id)
+def test_end_to_end_no_llm_matches_ground_truth_fields(persona: PersonaSpec, marker: str) -> None:
+    """FR-3, AC-3: one call with no LLM yields a schema-valid profile whose roles, education,
+    skills, summary and identity equal the ground truth, with parsed provenance and spans that
+    verify, and a ParseReport with counts and the language."""
+    text = _full_text(persona, marker)
+    profile = parse_cv_text(text, source_file_hash=HASH, parse_method="pdfplumber", page_count=2)
+
+    assert [(r.employer, r.title, r.start, r.end) for r in profile.roles] == [
+        (r.employer, r.title, r.start, r.end) for r in persona.roles
+    ]
+    assert [(e.institution, e.degree) for e in profile.education] == [
+        (e.institution, e.degree) for e in persona.education
+    ]
+    assert {s.skill.label for s in profile.skills} == set(persona.skills)
+    assert profile.summary == persona.summary
+    assert profile.identity.name == persona.name
+    assert profile.identity.email == persona.email
+    norm = normalise(text)
+    items: list[Role | Education] = [*profile.roles, *profile.education]
+    assert all(i.provenance == "parsed" and i.spans for i in items)
+    assert all(s.provenance == "parsed" and s.evidence for s in profile.skills)
+    assert all(_holds(sp, norm) for i in items for sp in i.spans)
+    assert profile.parse_method == "pdfplumber"
+    report = profile.parse_report
+    assert report.unverified_dropped == 0
+    assert report.language in {None, "en"}  # None: too little prose to tell
+    assert report.page_count == 2
+    assert report.char_count == len(norm.text)
+    assert report.fields_extracted == len(profile.roles) + len(profile.education) + len(
+        profile.skills
+    )
+    assert not any("thin" in w for w in report.warnings)
+
+
+def test_parse_module_imports_no_llm_or_network() -> None:
+    """FR-3: the orchestrator works with no LLM; it does not even import one."""
+    imported = _imported_modules(parse_module)
+    assert not [i for i in imported if "llm" in i or "langchain" in i or "google" in i]
+
+
+def test_thin_profile_warns_and_non_english_is_flagged() -> None:
+    """A CV with almost nothing parseable warns; a German CV carries its language flag."""
+    thin = parse_cv_text("Some Person\nJust a line\n", source_file_hash=HASH, parse_method="docx")
+    assert thin.parse_report.fields_extracted < 5  # THIN_PROFILE_MIN_FIELDS
+    assert any("thin" in w.lower() for w in thin.parse_report.warnings)
+
+    german = (
+        "Erfahrung\nDatenwissenschaftler bei Beispiel GmbH | Jan 2020 - Present\n"
+        "Wir entwickeln und die Modelle werden mit den Daten für das Team von der Firma "
+        "gebaut und in einer Umgebung auf dem Server betrieben, nicht nur für uns.\n"
+    )
+    parsed = parse_cv_text(german, source_file_hash=HASH, parse_method="docx")
+    assert parsed.parse_report.language == "de"
+    assert any("language" in w.lower() for w in parsed.parse_report.warnings)
+
+
+def test_protected_lines_are_dropped_and_counted() -> None:
+    """FR-5: a date-of-birth line is blanked, counted and absent from every field."""
+    text = "Alex Example\nDate of birth: 01/02/1990\nSkills\nPython\n"
+    profile = parse_cv_text(text, source_file_hash=HASH, parse_method="docx")
+    assert profile.parse_report.protected_dropped == 1
+    assert "1990" not in profile.model_dump_json()
+
+
+def test_referee_section_is_dropped_and_reported() -> None:
+    """FR-5: referee contact details never reach the profile."""
+    text = "Alex Example\nSkills\nPython\nReferees\nJo Referee, jo@referee.example\n"
+    profile = parse_cv_text(text, source_file_hash=HASH, parse_method="docx")
+    assert "referee.example" not in profile.model_dump_json()
+    assert profile.parse_report.protected_dropped >= 1
