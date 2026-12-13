@@ -96,6 +96,11 @@ def _count_fields(profile: CandidateProfile) -> int:
     return len(profile.roles) + len(profile.education) + len(profile.skills) + len(profile.projects)
 
 
+def span_basis_text(text: str) -> str:
+    """The text a profile's source spans index into: protected sections dropped, then normalised."""
+    return normalise(drop_protected(text).text).text
+
+
 def parse_cv_text(
     text: str,
     *,
