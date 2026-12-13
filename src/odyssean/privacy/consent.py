@@ -16,8 +16,8 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Engine, insert, select, update
 
-from odyssean.cli.exit_codes import EXIT_POLICY_REFUSAL
 from odyssean.config.settings import PrivacySettings
+from odyssean.exit_codes import EXIT_POLICY_REFUSAL
 from odyssean.privacy.providers import (
     CATALOGUE,
     UnknownProviderError,

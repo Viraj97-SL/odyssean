@@ -177,7 +177,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C34 Redaction pipeline
 - [x] C35 Residual-identifier scan and RedactionGate
 - [x] C36 Consent
-- [ ] C37 GatedLLMClient
+- [x] C37 GatedLLMClient
 - [x] C38 privacy status and privacy preview
 - [ ] C39 No-CV-in-logs
 - [ ] C40 Optional LLM field proposer for parsing
