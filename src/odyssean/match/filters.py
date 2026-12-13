@@ -27,7 +27,7 @@ FILTER_ORDER: Final = (
     "employment_type",
     "sponsorship",
 )
-_SENIORITY_ORDER: Final = (
+SENIORITY_ORDER: Final = (
     Seniority.INTERN,
     Seniority.JUNIOR,
     Seniority.MID,
@@ -90,7 +90,7 @@ def filters_from_preferences(
 
 def _rank(value: str) -> int | None:
     try:
-        return _SENIORITY_ORDER.index(Seniority(value))
+        return SENIORITY_ORDER.index(Seniority(value))
     except ValueError:
         return None  # unknown (or unrecognised): not comparable
 

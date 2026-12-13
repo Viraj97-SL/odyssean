@@ -198,7 +198,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C55 LLM judge
 - [x] C56 Match orchestrator
 - [x] C57 Persist results
-- [ ] C58 Structured explanation builder
+- [x] C58 Structured explanation builder
 - [ ] C59 Gap analysis
 - [ ] C60 Faithfulness check
 - [ ] C61 Optional LLM rephrase of the structured explanation
