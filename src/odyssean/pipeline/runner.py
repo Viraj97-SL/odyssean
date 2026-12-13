@@ -50,6 +50,9 @@ from odyssean.storage.runs import (
 logger = logging.getLogger("odyssean.pipeline")
 
 DEFAULT_MAX_CONCURRENT_SOURCES: Final = 4
+# Per-source time budget. A paced source (a SmartRecruiters board fetches one page per posting at
+# 60 requests a minute) legitimately needs ~15 minutes; this bounds a source that never finishes.
+DEFAULT_SOURCE_DEADLINE_SECONDS: Final = 1800.0
 
 
 def _utc_now() -> datetime:
@@ -64,6 +67,7 @@ class RunConfig:
     raw_retention_days: int
     max_concurrent_sources: int = DEFAULT_MAX_CONCURRENT_SOURCES
     max_postings: int | None = None
+    source_deadline_seconds: float | None = DEFAULT_SOURCE_DEADLINE_SECONDS  # None: no limit
     lease: timedelta = DEFAULT_LEASE
     reference_dir: Path | None = None  # `<data_dir>/reference`; None skips reference refresh
     now: Callable[[], datetime] = _utc_now
@@ -128,6 +132,7 @@ async def _fan_out(
                     employers=employers,
                     max_postings=config.max_postings,
                     now=config.now,
+                    deadline_seconds=config.source_deadline_seconds,
                 )
 
     return list(await asyncio.gather(*(one(s) for s in source_ids)))

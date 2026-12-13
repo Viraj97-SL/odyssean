@@ -234,6 +234,9 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     raw_retention_days: int = Field(default=90, ge=1)  # NFR-2
     description_max_chars: int = Field(default=15_000, ge=1_000)  # FR-16
+    # Most seconds one source may spend fetching in a run (including rate-limiter waits) before it
+    # is cut off and reported degraded; 0 disables the limit.
+    source_deadline_seconds: float = Field(default=1800.0, ge=0)
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     salary: SalarySettings = SalarySettings()
