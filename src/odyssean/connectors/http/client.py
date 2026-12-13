@@ -56,6 +56,9 @@ DEFAULT_TIMEOUT_SECONDS: Final = 30.0
 DEFAULT_BACKOFF_BASE_SECONDS: Final = 0.5
 DEFAULT_MAX_RETRY_AFTER_SECONDS: Final = 120.0
 DEFAULT_MAX_RESPONSE_BYTES: Final = 10 * 1024 * 1024
+# Body cap for ATS vendors whose whole board is one JSON document (descriptions included); the
+# biggest employers exceed the shared default. Still a memory guard. Settings: ats_max_response_mb.
+ATS_BOARD_MAX_RESPONSE_BYTES: Final = 64 * 1024 * 1024
 DEFAULT_TOTAL_TIMEOUT_SECONDS: Final = 60.0
 CACHE_EXTENSION: Final = "odyssean_cache"
 _FRAMING_HEADERS: Final = frozenset({"content-encoding", "content-length", "transfer-encoding"})

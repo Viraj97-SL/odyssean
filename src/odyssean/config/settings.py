@@ -166,6 +166,9 @@ class Settings(BaseSettings):
     # Worker threads for blocking work started from the event loop (DNS lookups and the few
     # connectors that call `asyncio.to_thread`). Bounds the process's thread count.
     io_threads: int = Field(default=16, ge=2, le=256)
+    # Body cap in MiB for ATS vendors whose board is one JSON document (Greenhouse, Ashby, Lever,
+    # Workable). Big employers exceed the shared 10 MiB default; a board over this is skipped.
+    ats_max_response_mb: int = Field(default=64, ge=10, le=1_024)
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     salary: SalarySettings = SalarySettings()

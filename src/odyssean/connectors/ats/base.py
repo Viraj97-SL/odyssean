@@ -31,7 +31,11 @@ from ats_scrapers.scrapers.base import BaseScraper
 
 from odyssean.connectors.ats.bridge import fetch_board_jobs, make_scraper, swallowed_failures
 from odyssean.connectors.base import FetchContext
-from odyssean.connectors.http.client import HttpClient, SourceClient
+from odyssean.connectors.http.client import (
+    ATS_BOARD_MAX_RESPONSE_BYTES,
+    HttpClient,
+    SourceClient,
+)
 from odyssean.domain.employer import Employer
 from odyssean.domain.errors import BoardNotFound, ResponseTooLarge
 from odyssean.domain.policy import SourcePolicy
@@ -45,6 +49,12 @@ class AtsConnector(ABC):
     scraper_class: ClassVar[type[BaseScraper]]
     allowed_hosts: ClassVar[frozenset[str]]
     policy: SourcePolicy
+    # True when one request returns the whole board as a single JSON document; such a vendor gets
+    # the larger `max_response_bytes` cap, paged or per-posting vendors keep the shared default.
+    single_document_board: ClassVar[bool] = False
+
+    def __init__(self, max_response_bytes: int = ATS_BOARD_MAX_RESPONSE_BYTES) -> None:
+        self.max_response_bytes = max_response_bytes
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -59,6 +69,7 @@ class AtsConnector(ABC):
             self.policy.rate_limit,
             allowed_hosts=self.allowed_hosts,
             checks_robots_txt=self.policy.checks_robots_txt,
+            max_response_bytes=self.max_response_bytes if self.single_document_board else None,
         )
 
     def scraper_kwargs(self, employer: Employer) -> dict[str, Any]:

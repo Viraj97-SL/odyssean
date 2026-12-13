@@ -53,6 +53,7 @@ def _workplace_from_metadata(job: Job) -> str | None:
 
 class GreenhouseConnector(AtsConnector):
     vendor = "greenhouse"
+    single_document_board = True
     scraper_class: ClassVar[type[BaseScraper]] = GreenhouseScraper
     allowed_hosts = frozenset({"boards-api.greenhouse.io"})
     policy = POLICY

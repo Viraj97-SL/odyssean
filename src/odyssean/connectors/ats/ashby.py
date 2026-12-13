@@ -41,6 +41,7 @@ POLICY: Final = SourcePolicy(
 
 class AshbyConnector(AtsConnector):
     vendor = "ashby"
+    single_document_board = True
     scraper_class: ClassVar[type[BaseScraper]] = AshbyScraper
     allowed_hosts = frozenset({"api.ashbyhq.com", "jobs.ashbyhq.com"})
     policy = POLICY
