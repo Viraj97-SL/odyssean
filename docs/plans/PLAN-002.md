@@ -195,7 +195,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C52 Reranker protocol and bge-reranker-v2-m3 adapter (real-model run pending: needs ml extra and a pinned manifest entry)
 - [x] C53 Skill-coverage score
 - [x] C54 Stage status model
-- [ ] C55 LLM judge
+- [x] C55 LLM judge (stub-tested; real-model run pending: needs a key)
 - [x] C56 Match orchestrator
 - [x] C57 Persist results
 - [x] C58 Structured explanation builder

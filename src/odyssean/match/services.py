@@ -10,9 +10,11 @@ from __future__ import annotations
 from odyssean.config.settings import Settings
 from odyssean.match.dense import DenseRetriever
 from odyssean.match.embedder_registry import build_embedder
+from odyssean.match.judge import LLMJudge
 from odyssean.match.rerank import BgeReranker, build_reranker
 from odyssean.match.run import MatchServices
 from odyssean.match.stages import StageUnavailableError
+from odyssean.privacy.llm import GatedLLMClient
 
 
 def _dense(settings: Settings) -> DenseRetriever | None:
@@ -33,6 +35,15 @@ def _reranker(settings: Settings) -> BgeReranker | None:
         return None
 
 
-def build_match_services(settings: Settings) -> MatchServices:
+def _judge(settings: Settings, llm: GatedLLMClient | None) -> LLMJudge | None:
+    """The judge only when it is enabled AND a gated client is supplied (FR-20, FR-28)."""
+    if not settings.matching.llm_judge_enabled or llm is None:
+        return None
+    return LLMJudge(llm)
+
+
+def build_match_services(settings: Settings, *, llm: GatedLLMClient | None = None) -> MatchServices:
     """The stages `settings` asks for and the machine can run."""
-    return MatchServices(dense=_dense(settings), reranker=_reranker(settings))
+    return MatchServices(
+        dense=_dense(settings), reranker=_reranker(settings), judge=_judge(settings, llm)
+    )

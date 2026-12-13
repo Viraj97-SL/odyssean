@@ -27,6 +27,7 @@ class CallResult:
     text: str | None = None
     reason: str | None = None
     cost_usd: float = 0.0
+    capped: bool = False  # the per-run call or cost cap stopped the call
 
 
 def _refused(reason: str) -> CallResult:
@@ -50,7 +51,7 @@ async def guarded_complete(
     except GateBlockedError as exc:
         return _degraded(f"redaction gate blocked the prompt ({exc.reason})")
     except LLMCapReachedError:
-        return _degraded("LLM call or cost cap reached")
+        return CallResult("degraded", reason="LLM call or cost cap reached", capped=True)
     except LLMError as exc:
         return _degraded(f"LLM call failed ({type(exc).__name__})")
     return CallResult("ok", text=response.text, cost_usd=response.cost_usd)

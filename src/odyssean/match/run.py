@@ -44,6 +44,7 @@ from odyssean.match.results import ResultsStore, StoredMatch
 from odyssean.match.stages import (
     Bm25Retriever,
     Judge,
+    JudgeOutcome,
     Reranker,
     Retriever,
     StageUnavailableError,
@@ -51,6 +52,7 @@ from odyssean.match.stages import (
 from odyssean.match.status import (
     RunStatus,
     StageReport,
+    StageStatus,
     failed,
     ok,
     skipped,
@@ -129,6 +131,11 @@ def _normalised(scores: dict[str, float]) -> dict[str, float]:
 
 def _clamp(value: float) -> float:
     return min(1.0, max(0.0, float(value)))
+
+
+def _judge_report(outcome: JudgeOutcome) -> StageReport:
+    status = StageStatus.SKIPPED if outcome.status == "skipped" else StageStatus.DEGRADED
+    return StageReport(stage="judge", status=status, reason=outcome.reason or "judge not ok")
 
 
 class _Pipeline:
@@ -295,18 +302,24 @@ class _Pipeline:
             return scored
         self.llm_calls += outcome.calls
         self.llm_cost = round(self.llm_cost + outcome.cost_usd, 6)
-        return self._apply_judge({k: _clamp(v) for k, v in outcome.scores.items()}, head, scored)
+        if outcome.status != "ok":
+            self.record(_judge_report(outcome))
+        if outcome.status != "ok" and not outcome.scores and not outcome.capped:
+            return scored  # the judge never ran: nothing to flag
+        scores = {k: _clamp(v) for k, v in outcome.scores.items()}
+        return self._apply_judge(scores, head, scored, capped=outcome.capped)
 
     @staticmethod
     def _apply_judge(
-        scores: dict[str, float], head: list[_Scored], scored: list[_Scored]
+        scores: dict[str, float], head: list[_Scored], scored: list[_Scored], *, capped: bool
     ) -> list[_Scored]:
+        missing = "unjudged_cost_cap" if capped else "unjudged"
         for item in head:
             if item.job_id in scores:
                 item.stage_scores["judge"] = scores[item.job_id]
                 item.ordered_by = "judge"
             else:
-                item.flags.append("unjudged")
+                item.flags.append(missing)
         judged = sorted(
             (s for s in head if s.job_id in scores),
             key=lambda s: (-scores[s.job_id], -round(s.score, SCORE_DECIMALS), s.job_id),

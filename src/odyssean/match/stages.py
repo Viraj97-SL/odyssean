@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Final, Protocol
+from typing import Final, Literal, Protocol
 
 from odyssean.domain.errors import OdysseanError
 from odyssean.domain.job import Job
@@ -48,11 +48,19 @@ class Reranker(Protocol):
 
 @dataclass(frozen=True)
 class JudgeOutcome:
-    """Judge scores per job id (0..1, clamped by the caller) with the calls and cost spent."""
+    """Judge scores per job id (0..1, clamped by the caller) with the calls and cost spent.
+
+    `status` is `skipped` when the judge was not allowed to run (no provider, no consent) and
+    `degraded` when it could not finish (gate, cap, invalid answers); `reason` says why. With
+    `capped` set, jobs without a score were left out because the LLM cap was reached.
+    """
 
     scores: dict[str, float]
     calls: int = 0
     cost_usd: float = 0.0
+    status: Literal["ok", "skipped", "degraded"] = "ok"
+    reason: str | None = None
+    capped: bool = False
 
 
 class Judge(Protocol):
