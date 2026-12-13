@@ -33,7 +33,9 @@ def ats_page(server: MockAtsServer, tmp_path_factory: pytest.TempPathFactory) ->
     allowlist = Allowlist([], localhost_harness=True)
     spec = build_launch_spec(server.base_url, allowlist, harness_headless=True)
     profile = ProfileFactory(tmp_path_factory.mktemp("profiles")).create("localhost")
-    with playwright_api.sync_playwright() as p:
+    # the profile is removed only after the driver (and so Chromium) has exited: on Windows the
+    # browser still holds files in the profile while the driver is alive.
+    with profile, playwright_api.sync_playwright() as p:
         try:
             context = p.chromium.launch_persistent_context(
                 str(profile.path), **spec.playwright_kwargs()
@@ -46,7 +48,6 @@ def ats_page(server: MockAtsServer, tmp_path_factory: pytest.TempPathFactory) ->
             yield context.new_page()
         finally:
             context.close()
-            profile.cleanup()
 
 
 def human_fill_required(page: Any, server: MockAtsServer, group: str, form: str, cv: Path) -> None:
