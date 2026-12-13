@@ -1,0 +1,54 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "overall": {
+      "recall": 0.8739,
+      "direct_recall": 1.0,
+      "name_recall": 0.3333,
+      "f2": 0.8965,
+      "trap_fp_rate": 0.0
+    },
+    "plain_header": {
+      "recall": 0.9524,
+      "direct_recall": 1.0,
+      "name_recall": 0.6667,
+      "f2": 0.9615,
+      "trap_fp_rate": 0.0
+    },
+    "pronoun_own_line": {
+      "recall": 0.9524,
+      "direct_recall": 1.0,
+      "name_recall": 0.6667,
+      "f2": 0.9615,
+      "trap_fp_rate": 0.0
+    },
+    "surname_first": {
+      "recall": 0.75,
+      "direct_recall": 1.0,
+      "name_recall": 0.0,
+      "f2": 0.7895,
+      "trap_fp_rate": 0.0
+    },
+    "title_suffix": {
+      "recall": 0.8571,
+      "direct_recall": 1.0,
+      "name_recall": 0.0,
+      "f2": 0.8824,
+      "trap_fp_rate": 0.0
+    },
+    "traps_only": {
+      "recall": 0.0,
+      "direct_recall": 0.0,
+      "name_recall": 0.0,
+      "f2": 0.0,
+      "trap_fp_rate": 0.0
+    },
+    "two_line_pronouns": {
+      "recall": 0.875,
+      "direct_recall": 1.0,
+      "name_recall": 0.5,
+      "f2": 0.8974,
+      "trap_fp_rate": 0.0
+    }
+  }
+}

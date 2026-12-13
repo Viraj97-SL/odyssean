@@ -1,0 +1,136 @@
+{
+  "cvs": [
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-iona-marchetti.europass.pdf",
+      "persona_id": "ho3-iona-marchetti",
+      "sha256": "bca91be172ce350617e0161fd723e906bd6d5bcddc2c7673c5a25bff9f5e6897",
+      "template": "europass",
+      "truth": "cvs/ho3-iona-marchetti.europass.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-iona-marchetti.academic.pdf",
+      "persona_id": "ho3-iona-marchetti",
+      "sha256": "78e7cad9224094c36d1afa9623f0dc6951712e315e1c49c07fa3c1f17c74b6d0",
+      "template": "academic",
+      "truth": "cvs/ho3-iona-marchetti.academic.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-iona-marchetti.compact_skills_bar.pdf",
+      "persona_id": "ho3-iona-marchetti",
+      "sha256": "631b990834a28c934705a296a1518d2e78e30c02b17a9f679271d20b3161619b",
+      "template": "compact_skills_bar",
+      "truth": "cvs/ho3-iona-marchetti.compact_skills_bar.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-iona-marchetti.photo_box.pdf",
+      "persona_id": "ho3-iona-marchetti",
+      "sha256": "67af33ebc3474c18f2e805001f37d6792e3bd5221505688afb315fdf0448a2cf",
+      "template": "photo_box",
+      "truth": "cvs/ho3-iona-marchetti.photo_box.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-iona-marchetti.timeline_rail.pdf",
+      "persona_id": "ho3-iona-marchetti",
+      "sha256": "919d52a97eb671dfa2e4c83b91cdccc93b727b84294076056d63f86322f9f52a",
+      "template": "timeline_rail",
+      "truth": "cvs/ho3-iona-marchetti.timeline_rail.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-zoe-okonkwo-reyes.europass.pdf",
+      "persona_id": "ho3-zoe-okonkwo-reyes",
+      "sha256": "218794ac4c7c76ec42f118d98ce1277684d68df716cd3a4cde95558f6192743e",
+      "template": "europass",
+      "truth": "cvs/ho3-zoe-okonkwo-reyes.europass.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-zoe-okonkwo-reyes.academic.pdf",
+      "persona_id": "ho3-zoe-okonkwo-reyes",
+      "sha256": "4b4279e1f33b2b3e46c44f43da285ac3472a5e20eee0c750798df7ea87fd4c3b",
+      "template": "academic",
+      "truth": "cvs/ho3-zoe-okonkwo-reyes.academic.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-zoe-okonkwo-reyes.compact_skills_bar.pdf",
+      "persona_id": "ho3-zoe-okonkwo-reyes",
+      "sha256": "9f8cfc13c037fb2436d3a0009ede197b6d5caf11cc60ba908bc60ae915c2c3cc",
+      "template": "compact_skills_bar",
+      "truth": "cvs/ho3-zoe-okonkwo-reyes.compact_skills_bar.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-zoe-okonkwo-reyes.photo_box.pdf",
+      "persona_id": "ho3-zoe-okonkwo-reyes",
+      "sha256": "ad07bfff91ce0e2b74a8ff79c8227d4a53f4aefb48a3a8959d935ba893cd6c55",
+      "template": "photo_box",
+      "truth": "cvs/ho3-zoe-okonkwo-reyes.photo_box.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-zoe-okonkwo-reyes.timeline_rail.pdf",
+      "persona_id": "ho3-zoe-okonkwo-reyes",
+      "sha256": "abb77d3852c63053e43f1daa38f61e30473fdeb0c66f9b6a9fe3d441ca65a81f",
+      "template": "timeline_rail",
+      "truth": "cvs/ho3-zoe-okonkwo-reyes.timeline_rail.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-rhys-penhallow-ashdown.europass.pdf",
+      "persona_id": "ho3-rhys-penhallow-ashdown",
+      "sha256": "14f9f5ae8e02787a9f2b55bfb2e8968faafa0abeeb1ce1245c7d9dfd3f0976c4",
+      "template": "europass",
+      "truth": "cvs/ho3-rhys-penhallow-ashdown.europass.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-rhys-penhallow-ashdown.academic.pdf",
+      "persona_id": "ho3-rhys-penhallow-ashdown",
+      "sha256": "8e39851092f59d5f5679022d64ba90075e68dcd444ff5117f28b79ec30422dbc",
+      "template": "academic",
+      "truth": "cvs/ho3-rhys-penhallow-ashdown.academic.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-rhys-penhallow-ashdown.compact_skills_bar.pdf",
+      "persona_id": "ho3-rhys-penhallow-ashdown",
+      "sha256": "7bc936f30afc5c9a40032d3b8d8f8f9d37eef069bb51e98ea3a246c33c8de8d6",
+      "template": "compact_skills_bar",
+      "truth": "cvs/ho3-rhys-penhallow-ashdown.compact_skills_bar.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-rhys-penhallow-ashdown.photo_box.pdf",
+      "persona_id": "ho3-rhys-penhallow-ashdown",
+      "sha256": "bc9fbbe242a883192cc20fc5a40dfa5c5e8e4bcc78086b94845072fb6c2fe0c1",
+      "template": "photo_box",
+      "truth": "cvs/ho3-rhys-penhallow-ashdown.photo_box.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho3-rhys-penhallow-ashdown.timeline_rail.pdf",
+      "persona_id": "ho3-rhys-penhallow-ashdown",
+      "sha256": "ff7061a18931a25caaa4f09510a23f6e74ffce557fe1fa319a30b72c2c3be706",
+      "template": "timeline_rail",
+      "truth": "cvs/ho3-rhys-penhallow-ashdown.timeline_rail.truth.json"
+    }
+  ],
+  "label_quality": "synthetic_known",
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "split": "heldout3",
+  "stage": "cv_parse",
+  "templates": [
+    "europass",
+    "academic",
+    "compact_skills_bar",
+    "photo_box",
+    "timeline_rail"
+  ]
+}

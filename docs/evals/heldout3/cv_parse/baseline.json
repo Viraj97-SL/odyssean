@@ -1,0 +1,53 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "academic": {
+      "field_accuracy": 0.9298,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "compact_skills_bar": {
+      "field_accuracy": 0.2456,
+      "skills_f1": 1.0,
+      "roles_f1": 0.0,
+      "education_f1": 0.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.4194
+    },
+    "europass": {
+      "field_accuracy": 0.2456,
+      "skills_f1": 0.0,
+      "roles_f1": 0.0,
+      "education_f1": 0.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 1.0
+    },
+    "overall": {
+      "field_accuracy": 0.5158,
+      "skills_f1": 0.882,
+      "roles_f1": 0.5714,
+      "education_f1": 0.5,
+      "hallucination_rate": 0.049,
+      "omission_rate": 0.3742
+    },
+    "photo_box": {
+      "field_accuracy": 0.9123,
+      "skills_f1": 0.9714,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0323
+    },
+    "timeline_rail": {
+      "field_accuracy": 0.2456,
+      "skills_f1": 1.0,
+      "roles_f1": 0.0,
+      "education_f1": 0.0,
+      "hallucination_rate": 0.2174,
+      "omission_rate": 0.4194
+    }
+  }
+}

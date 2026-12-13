@@ -148,6 +148,47 @@ def _parenthetical(b: _Builder, p: PersonaSpec) -> None:
     _experience(b, p, with_traps=True)
 
 
+def _plain_header(b: _Builder, p: PersonaSpec) -> None:
+    _name(b, p)
+    b.plain("\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
+def _two_line_pronouns(b: _Builder, p: PersonaSpec) -> None:
+    first, _, last = p.name.rpartition(" ")
+    b.entity("person_name", first, "header")
+    b.plain("\n")
+    b.entity("person_name", last, "header")
+    b.plain(" (they/them)\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
+def _surname_first(b: _Builder, p: PersonaSpec) -> None:
+    first, _, last = p.name.rpartition(" ")
+    b.entity("person_name", last, "header")
+    b.plain(", ")
+    b.entity("person_name", first, "header")
+    b.plain("\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
+def _pronoun_own_line(b: _Builder, p: PersonaSpec) -> None:
+    _name(b, p)
+    b.plain("\nshe/her\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
+def _title_suffix(b: _Builder, p: PersonaSpec) -> None:
+    _name(b, p)
+    b.plain(f" | {p.roles[0].title}\n")
+    _contacts(b, p)
+    _experience(b, p, with_traps=True)
+
+
 PII_STYLE_BUILDERS: Final[dict[str, Callable[[_Builder, PersonaSpec], None]]] = {
     "title_first": _title_first,
     "banner_title": _banner,
@@ -159,6 +200,11 @@ PII_STYLE_BUILDERS: Final[dict[str, Callable[[_Builder, PersonaSpec], None]]] = 
     "contact_first": _contact_first,
     "two_line_name": _two_line_name,
     "name_with_parenthetical": _parenthetical,
+    "plain_header": _plain_header,
+    "two_line_pronouns": _two_line_pronouns,
+    "surname_first": _surname_first,
+    "pronoun_own_line": _pronoun_own_line,
+    "title_suffix": _title_suffix,
 }
 
 
@@ -198,10 +244,10 @@ def families() -> dict[str, Family]:
         )
     }
     try:
-        from cvgen import heldout2  # created after the parser fixes (see EXP-009)
+        from cvgen import heldout2, heldout3  # written after the parser fixes (see EXP-009)
     except ImportError:
         return found
-    return {**found, "heldout2": heldout2.FAMILY}
+    return {**found, "heldout2": heldout2.FAMILY, "heldout3": heldout3.FAMILY}
 
 
 def _sha256(path: Path) -> str:
