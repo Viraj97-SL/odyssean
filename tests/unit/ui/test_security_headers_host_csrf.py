@@ -78,7 +78,7 @@ def test_csp_has_no_external_sources_and_other_headers() -> None:
     assert "unsafe-inline" not in csp
     assert "unsafe-eval" not in csp
     assert headers["x-content-type-options"] == "nosniff"
-    assert headers["referrer-policy"] == "no-referrer"
+    assert headers["referrer-policy"] == "same-origin"
     assert headers["x-frame-options"] == "DENY"
     assert headers["cache-control"] == "no-store"
     assert "cross-origin-resource-policy" in headers

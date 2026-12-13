@@ -194,3 +194,13 @@ def test_stale_corpus_notice(ui_settings: Settings, cv_pdf: Path) -> None:
 def test_fresh_corpus_has_no_notice(matched_client: Pair) -> None:
     client, _ = matched_client
     assert "out of date" not in client.get("/matches").text
+
+
+def test_redirect_with_a_query_appends_the_notice_with_an_ampersand() -> None:
+    """FR-30: `/matches?view=saved` plus a notice stays a valid query (C80)."""
+    from odyssean.ui.routes.common import redirect
+
+    assert (
+        redirect("/matches?view=saved", "x").headers["location"] == "/matches?view=saved&notice=x"
+    )
+    assert redirect("/cv", "x").headers["location"] == "/cv?notice=x"

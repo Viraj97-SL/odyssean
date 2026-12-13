@@ -74,7 +74,8 @@ def render(
 
 
 def redirect(path: str, notice: str | None = None) -> RedirectResponse:
-    target = f"{path}?notice={notice}" if notice else path
+    joiner = "&" if "?" in path else "?"
+    target = f"{path}{joiner}notice={notice}" if notice else path
     return RedirectResponse(target, status_code=SEE_OTHER)
 
 
