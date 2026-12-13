@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from typing import Final
 
+from odyssean.cv.evidence import apply_evidence
 from odyssean.cv.extractors import extract_education, extract_roles
 from odyssean.cv.identity import extract_identity
 from odyssean.cv.offsets import NormalisedText, normalise
@@ -20,6 +21,7 @@ from odyssean.cv.sections import Section, SplitResult, split_sections
 from odyssean.cv.skill_map import map_cv_skills
 from odyssean.cv.verify import verify_profile
 from odyssean.normalise.language import detect_language
+from odyssean.privacy.injection import detect_injection
 from odyssean.profile.models import (
     CandidateProfile,
     ParseReport,
@@ -36,6 +38,9 @@ _SKILL_SEPARATOR: Final = re.compile(r"[,;|•·]")
 _MISSING_SECTION: Final = "no {kind} section was found"
 _THIN: Final = (
     "thin profile: only {count} field(s) were extracted; check the CV text or add details"
+)
+_INSTRUCTION_LINES: Final = (
+    "{count} skills line(s) looked like instructions to a model and were ignored"
 )
 _LANGUAGE: Final = (
     "the CV language looks like {code}, not English; parsing and matching are tuned for English"
@@ -80,9 +85,16 @@ def _evidence(norm: NormalisedText, start: int, end: int) -> SourceSpan | None:
     return SourceSpan(start=first, end=last, quote=norm.text[first:last])
 
 
-def _extract_skills(text: str, norm: NormalisedText, section: Section) -> list[ProfileSkill]:
+def _extract_skills(
+    text: str, norm: NormalisedText, section: Section
+) -> tuple[list[ProfileSkill], int]:
+    """Skills of a section, plus how many lines were dropped as injected instructions (T-05)."""
     merged: dict[str, ProfileSkill] = {}
+    ignored = 0
     for label, start, end in _skill_labels(text, section):
+        if detect_injection(label):
+            ignored += 1
+            continue
         span = _evidence(norm, start, end)
         if span is None:
             continue
@@ -91,7 +103,7 @@ def _extract_skills(text: str, norm: NormalisedText, section: Section) -> list[P
             known = merged.get(key)
             spans = [*(known.evidence if known else []), span]
             merged[key] = (known or mapped).model_copy(update={"evidence": spans})
-    return list(merged.values())
+    return list(merged.values()), ignored
 
 
 def _summary(norm: NormalisedText, section: Section | None) -> str | None:
@@ -139,7 +151,11 @@ def parse_cv_text(
     warnings += [
         _MISSING_SECTION.format(kind=k) for k in ("experience", "skills") if k not in sections
     ]
-    skills = _extract_skills(clean, norm, sections["skills"]) if "skills" in sections else []
+    skills: list[ProfileSkill] = []
+    if "skills" in sections:
+        skills, ignored = _extract_skills(clean, norm, sections["skills"])
+        if ignored:
+            warnings.append(_INSTRUCTION_LINES.format(count=ignored))
     language = detect_language(norm.text)
     if language is not None and language != ENGLISH:
         warnings.append(_LANGUAGE.format(code=language))
@@ -163,7 +179,14 @@ def parse_cv_text(
             warnings=warnings,
         ),
     )
-    return _finalise(verify_profile(profile, norm))
+    return _finalise(_with_evidence(verify_profile(profile, norm)))
+
+
+def _with_evidence(profile: CandidateProfile) -> CandidateProfile:
+    """Upgrade listed skills that role or project text backs up (after span verification, so the
+    role spans added as evidence are not tested against the skill label)."""
+    skills = apply_evidence(profile.skills, profile.roles, profile.projects)
+    return profile.model_copy(update={"skills": skills})
 
 
 def _finalise(profile: CandidateProfile) -> CandidateProfile:

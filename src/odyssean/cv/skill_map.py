@@ -29,7 +29,8 @@ def _confidence(label: str, skill: Skill) -> float:
     return PARTIAL_CONFIDENCE
 
 
-def _key(skill: Skill) -> str:
+def key_of(skill: Skill) -> str:
+    """Identity of a skill: its ESCO URI, else its lower-cased label."""
     return skill.esco_uri or skill.label.casefold()
 
 
@@ -65,7 +66,7 @@ def map_cv_skills(
             else [(Skill(label=label), UNMAPPED_CONFIDENCE)]
         )
         for skill, confidence in entries:
-            result.setdefault(_key(skill), _profile_skill(skill, confidence, method, provenance))
+            result.setdefault(key_of(skill), _profile_skill(skill, confidence, method, provenance))
     return list(result.values())
 
 

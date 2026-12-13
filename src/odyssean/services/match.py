@@ -33,6 +33,7 @@ from odyssean.match.filters import HardFilters
 from odyssean.match.results import Mark, ResultsStore, StoredMatch
 from odyssean.match.run import MatchOutcome, MatchRequest, MatchServices, run_match
 from odyssean.privacy.gate import RedactionGate
+from odyssean.privacy.log_guard import guard_profile_in_logs
 from odyssean.privacy.redaction import Redactor
 from odyssean.profile.models import CandidateProfile, ScoringView
 from odyssean.profile.scoring_view import build_scoring_view
@@ -129,6 +130,7 @@ def run_matching(
         profile = load_profile(engine, resolved)
         if profile is None:
             raise ProfileNotFound("no profile is stored for this CV")
+        guard_profile_in_logs(profile)
         request = MatchRequest(
             cv_id=resolved,
             view=local_view(profile),
