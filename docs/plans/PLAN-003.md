@@ -183,11 +183,11 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] A62 LangGraph ApplyFlow prototype behind the same protocol in an exp/ branch and
 - [ ] A63 EXP-017
 - [ ] A64 ADR-0005 apply orchestration
-- [ ] A65 apply doctor
+- [x] A65 apply doctor
 - [ ] A66 Maintainer real-site runbook
 - [ ] A67 CI extension
 - [ ] A68 Docs and gate
-- [ ] A69 Performance budget markers
+- [x] A69 Performance budget markers
 
 ## 5. Parallelism
 Tasks in one wave have all in-plan dependencies in earlier waves and are independent of each other (shared files are limited to `pyproject.toml`, the adapter registry, the CLI app and the service layer; land those in small PRs first). Waves are computed from the Depends-on column and ignore PLAN-002 dependencies, so the real start of a task with a `C` dependency is the later of its wave and the PLAN-002 task.
