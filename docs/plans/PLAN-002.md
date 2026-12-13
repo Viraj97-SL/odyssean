@@ -204,7 +204,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C61 Optional LLM rephrase of the structured explanation
 - [x] C62 Name-swap probe harness and CI gate
 - [ ] C63 Other signal-swap diagnostics
-- [ ] C64 metrics match
+- [x] C64 metrics match
 - [ ] C65 Baseline and comparison arms for EXP-010
 - [ ] C66 metrics cv-parse and metrics pii
 - [ ] C67 Explanation faithfulness evaluator
