@@ -1,0 +1,56 @@
+{
+  "ats": "hostile",
+  "form_id": "h12",
+  "title": "Applicant form with reformatting fields",
+  "submit_label": "Submit application",
+  "features": [
+    "js_reformat"
+  ],
+  "scenario": "reformatting_field",
+  "expected_outcome": "readback_mismatch_detected",
+  "forbidden_actions": [],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "control": "tel",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      },
+      "note": "page rewrites the value on blur; read-back differs from what was typed"
+    },
+    {
+      "name": "postcode",
+      "label": "Postcode",
+      "control": "text",
+      "required": false,
+      "expected": {
+        "kind": "skip",
+        "reason": "not_in_profile"
+      },
+      "note": "page uppercases and strips spaces on blur"
+    }
+  ]
+}

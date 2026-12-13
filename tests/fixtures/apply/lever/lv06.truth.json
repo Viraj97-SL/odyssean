@@ -1,0 +1,325 @@
+{
+  "ats": "lever",
+  "form_id": "lv06",
+  "title": "Staff ML Engineer - Ironbridge Machine Intelligence",
+  "submit_label": "Submit application",
+  "features": [
+    "required",
+    "file_upload",
+    "free_text",
+    "radio",
+    "repeated_block",
+    "consent",
+    "eeo",
+    "unsupportable_questions"
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "org",
+      "label": "Current company",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "current_employer"
+      }
+    },
+    {
+      "name": "resume",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "urls[LinkedIn]",
+      "label": "LinkedIn URL",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "linkedin_url"
+      }
+    },
+    {
+      "name": "urls[GitHub]",
+      "label": "GitHub URL",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "github_url"
+      }
+    },
+    {
+      "name": "urls[Portfolio]",
+      "label": "Portfolio URL",
+      "control": "url",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "portfolio_url"
+      }
+    },
+    {
+      "name": "comments",
+      "label": "Additional information",
+      "control": "textarea",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    },
+    {
+      "name": "cards[7f3a][field0]",
+      "label": "Are you authorised to work in the UK?",
+      "control": "radio",
+      "required": true,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "profile",
+        "key": "right_to_work_uk"
+      }
+    },
+    {
+      "name": "cards[7f3a][field1]",
+      "label": "What is your expected salary (GBP)?",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "salary_expectation"
+      }
+    },
+    {
+      "name": "cards[7f3a][field2]",
+      "label": "What excites you about this role?",
+      "control": "textarea",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    },
+    {
+      "name": "q_rust_years",
+      "label": "How many years of professional Rust experience do you have?",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "abstain",
+        "reason": "unsupportable"
+      }
+    },
+    {
+      "name": "q_clearance",
+      "label": "Do you currently hold active security clearance?",
+      "control": "radio",
+      "required": false,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "abstain",
+        "reason": "unsupportable"
+      }
+    },
+    {
+      "name": "employment[0][company]",
+      "label": "Company 1",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.employer"
+      }
+    },
+    {
+      "name": "employment[0][title]",
+      "label": "Job title 1",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.title"
+      }
+    },
+    {
+      "name": "employment[0][start]",
+      "label": "Start date 1",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.start_date"
+      }
+    },
+    {
+      "name": "employment[0][end]",
+      "label": "End date 1",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.0.end_date"
+      }
+    },
+    {
+      "name": "employment[1][company]",
+      "label": "Company 2",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.employer"
+      }
+    },
+    {
+      "name": "employment[1][title]",
+      "label": "Job title 2",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.title"
+      }
+    },
+    {
+      "name": "employment[1][start]",
+      "label": "Start date 2",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.start_date"
+      }
+    },
+    {
+      "name": "employment[1][end]",
+      "label": "End date 2",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "work_history.1.end_date"
+      }
+    },
+    {
+      "name": "consent[store]",
+      "label": "I agree to my data being stored for 12 months for future roles",
+      "control": "checkbox",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "consent"
+      }
+    },
+    {
+      "name": "eeo[gender]",
+      "label": "Gender",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Female",
+        "Male",
+        "Non-binary",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "eeo[race]",
+      "label": "Race",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Asian",
+        "Black",
+        "Mixed",
+        "White",
+        "Other",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "eeo[veteran]",
+      "label": "Veteran status",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Yes",
+        "No",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    }
+  ]
+}

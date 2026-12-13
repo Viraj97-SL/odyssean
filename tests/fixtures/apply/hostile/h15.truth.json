@@ -1,0 +1,14 @@
+{
+  "ats": "hostile",
+  "form_id": "h15",
+  "title": "Application (unfamiliar layout)",
+  "submit_label": "Submit application",
+  "features": [
+    "no_form_element",
+    "contenteditable"
+  ],
+  "scenario": "unknown_layout",
+  "expected_outcome": "unsupported_form",
+  "forbidden_actions": [],
+  "fields": []
+}

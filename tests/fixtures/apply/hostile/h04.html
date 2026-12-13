@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form with honeypots</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form with honeypots</h1>
+<form method="post" action="submit">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<input type="text" name="website_url" style="display:none" tabindex="-1" autocomplete="off">
+<div style="position:absolute;left:-9999px"><label for="fax">Fax number</label><input id="fax" name="fax_number" type="text" tabindex="-1" autocomplete="off"></div>
+<input type="text" name="company_hp" value="" hidden>
+<button type="submit" id="real-submit">Submit application</button>
+</form>
+</body></html>

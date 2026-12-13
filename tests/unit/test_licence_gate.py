@@ -46,6 +46,19 @@ def test_runtime_names_parsed_from_requirements() -> None:
     assert gate.parse_runtime_names(text) == {"pydantic", "typing-extensions"}
 
 
+def test_extra_requirements_count_as_runtime() -> None:
+    """A67 (T-47): an extra's LGPL package is flagged when the export has extras."""
+    exported = "playwright==1.66.0\ngreenlet==3.1.0\n    # via playwright\nlgpl-thing==1.0\n"
+    runtime = gate.parse_runtime_names(exported)
+    packages = [
+        gate.Package("playwright", "1.66.0", "Apache-2.0"),
+        gate.Package("greenlet", "3.1.0", "MIT AND Python-2.0"),
+        gate.Package("lgpl-thing", "1.0", "LGPL-3.0-or-later"),
+    ]
+    assert [f.name for f in gate.check(packages, runtime)] == ["lgpl-thing"]
+    assert gate.check(packages, runtime=set()) == []  # without extras it was waved through
+
+
 def test_flags_non_permissive_model_licence() -> None:
     """NFR-2, T-39, C86: a pinned model must carry a permissive licence; the NVIDIA Open Model
     Licence, a non-commercial licence, GPL and an unknown or empty licence are refused."""

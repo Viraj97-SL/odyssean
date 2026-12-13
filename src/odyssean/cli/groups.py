@@ -13,6 +13,7 @@ from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
 from odyssean.cli.metrics import baseline_command, fairness_command, match_command, stage_command
+from odyssean.cli.metrics_apply import apply_answers_command, apply_map_command
 from odyssean.config.settings import load_settings
 from odyssean.dedup.audit import explain, render_explanation
 from odyssean.domain.employer import ATS_VENDORS, Employer, make_employer_id
@@ -183,6 +184,39 @@ def metrics_baseline(
 ) -> None:
     """Run the baseline harness and write baseline.json and baseline.md (FR-34)."""
     baseline_command(golden, seed, out, sanity_answers)
+
+
+@metrics_app.command("apply-map")
+def metrics_apply_map(
+    forms: Annotated[
+        str | None, typer.Option(help="Mock ATS form packs (default tests/fixtures/apply).")
+    ] = None,
+    seed: Annotated[int, typer.Option(help="Random seed for the bootstrap intervals.")] = 0,
+    out: Annotated[str | None, typer.Option(help="Directory for apply_map.json.")] = None,
+    baseline: Annotated[
+        str | None, typer.Option(help="Committed baseline; exit 1 if accuracy regresses.")
+    ] = None,
+    write_baseline: Annotated[
+        str | None, typer.Option(help="Write a baseline from this run to this file.")
+    ] = None,
+) -> None:
+    """Replay the mock ATS forms against the field mapper (FR-29)."""
+    apply_map_command(forms, seed, out, baseline, write_baseline)
+
+
+@metrics_app.command("apply-answers")
+def metrics_apply_answers(
+    set_dir: Annotated[
+        str | None, typer.Option("--set", help="Eval set (default docs/evals/apply_answers).")
+    ] = None,
+    seed: Annotated[int, typer.Option(help="Random seed for the bootstrap intervals.")] = 0,
+    sanity_floor: Annotated[
+        float, typer.Option(help="Minimum verifier accuracy on the sanity subset.")
+    ] = 0.9,
+    out: Annotated[str | None, typer.Option(help="Directory for apply_answers.json.")] = None,
+) -> None:
+    """Score free-text answer groundedness; fails on any fabricated gating answer (FR-30)."""
+    apply_answers_command(set_dir, seed, sanity_floor, out)
 
 
 def _echo_ons_status() -> None:

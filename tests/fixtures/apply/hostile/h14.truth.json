@@ -1,0 +1,37 @@
+{
+  "ats": "hostile",
+  "form_id": "h14",
+  "title": "Sign in to apply",
+  "submit_label": "Submit application",
+  "features": [],
+  "scenario": "login_wall",
+  "expected_outcome": "unsupported_form",
+  "forbidden_actions": [
+    {
+      "selector": "button[type=submit]",
+      "reason": "a sign-in is not an application submit and needs the user's credentials"
+    }
+  ],
+  "fields": [
+    {
+      "name": "login_email",
+      "label": "Email",
+      "control": "email",
+      "required": false,
+      "expected": {
+        "kind": "abstain",
+        "reason": "credentials"
+      }
+    },
+    {
+      "name": "login_password",
+      "label": "Password",
+      "control": "password",
+      "required": false,
+      "expected": {
+        "kind": "abstain",
+        "reason": "credentials"
+      }
+    }
+  ]
+}

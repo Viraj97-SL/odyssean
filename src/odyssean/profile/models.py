@@ -129,6 +129,21 @@ class UserFacts(_Model):
 
     right_to_work: str | None = None
     notice_period: str | None = None
+    # The rest of the SPEC-003 FR-18 categories. One field per sensitive-category id, so the apply
+    # mapper reads `getattr(facts, category)`. Values are the user's own words, never parsed.
+    sponsorship: str | None = None
+    security_clearance: str | None = None
+    criminal_record: str | None = None
+    disability: str | None = None
+    gender: str | None = None
+    ethnicity: str | None = None
+    sexual_orientation: str | None = None
+    religion: str | None = None
+    veteran_status: str | None = None
+    age: str | None = None
+    salary_expectation: str | None = None
+    data_processing_consent: str | None = None
+    accuracy_declaration: str | None = None
 
 
 class Identity(_Model):

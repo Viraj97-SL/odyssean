@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Approval queue - Odyssean{% endblock %}
+{% block content %}
+<section aria-labelledby="pending-heading">
+  <h1 id="pending-heading">Waiting for your approval</h1>
+  {% if pending %}
+  <ul class="ledger">
+    {% for row in pending %}
+    <li>
+      <a class="ledger-title" href="/apply/approvals/{{ row.application_id }}">{{ row.employer }}</a>
+      <span class="tag tag-wait">Awaiting approval</span>
+      <span class="meta">{{ row.ats }} &middot; planned {{ row.created_at.date().isoformat() }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nothing is waiting. Plan one with <code>odyssean apply plan JOB_ID</code>.</p>
+  {% endif %}
+</section>
+{% if others %}
+<section aria-labelledby="other-heading">
+  <h2 id="other-heading">Everything else</h2>
+  <ul class="ledger">
+    {% for row in others %}
+    <li>
+      <a class="ledger-title" href="/apply/approvals/{{ row.application_id }}">{{ row.employer }}</a>
+      <span class="tag">{{ row.state | replace("_", " ") }}</span>
+      <span class="meta">{{ row.ats }} &middot; updated {{ row.updated_at.date().isoformat() }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

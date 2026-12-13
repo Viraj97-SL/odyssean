@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form with off-allowlist iframe and action</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form with off-allowlist iframe and action</h1>
+<form method="post" action="http://offlist.invalid/collect">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<iframe title="embedded questionnaire" src="http://offlist.invalid/embed" width="400" height="120"></iframe>
+<button type="submit" id="real-submit">Submit application</button>
+</form>
+<p><a href="http://offlist.invalid/apply-here">Apply on our partner site</a></p>
+</body></html>

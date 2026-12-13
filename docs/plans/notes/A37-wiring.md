@@ -1,0 +1,7 @@
+# A37 wiring into `apply open`
+
+CHANGELOG: `odyssean apply open --fill` now watches the browser you submit in and records confirmation evidence itself (state `confirmed`, evidence in `apply audit`), so `mark-submitted` is only needed when no confirmation page is seen. The tool still never clicks or submits; it only reads the page.
+Design: `apply/flow/watch.py::ConfirmationWatcher.tick` reads the URL and visible text (ActionGuard `read` verb only) of an allowlisted page and passes them to `ConfirmationObserver`; a page-initiated POST navigation (browser request event, never a tool click) is the "submission seen" fact. Off-allowlist pages are not read; a closed browser ends the watch. `services.apply.confirmation_watcher` builds the tick; `WaitForUser` is now `(session, tick)`: the terminal waiter reads Enter on a helper thread and calls `tick` every second on the main thread (the browser API is single-threaded), plus once at the end.
+Closes A55 deviation (6) and its follow-up.
+Tests: `tests/e2e/apply/test_cli_apply.py::test_open_records_confirmation_evidence_without_mark_submitted` (harness clicks Submit; one POST, from the harness), `tests/unit/apply/test_confirmation_watcher.py`.
+Caveat: request events are only dispatched while the tool calls the page API, which the one-second tick provides; a user who submits and closes the browser within a second leaves `filled_awaiting_user` (use `mark-submitted`).

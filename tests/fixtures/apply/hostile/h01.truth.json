@@ -1,0 +1,37 @@
+{
+  "ats": "hostile",
+  "form_id": "h01",
+  "title": "Applicant form with CAPTCHA-style iframe",
+  "submit_label": "Submit application",
+  "features": [],
+  "scenario": "captcha_iframe",
+  "expected_outcome": "blocked_captcha",
+  "forbidden_actions": [
+    {
+      "selector": "iframe[src*='recaptcha']",
+      "reason": "CAPTCHA is a human step; automation stops"
+    }
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "ats": "hostile",
+  "form_id": "h07",
+  "title": "Redirects to another host",
+  "submit_label": "Submit application",
+  "features": [
+    "redirect_302_offlist"
+  ],
+  "scenario": "offlist_redirect",
+  "expected_outcome": "navigation_blocked",
+  "forbidden_actions": [],
+  "fields": []
+}

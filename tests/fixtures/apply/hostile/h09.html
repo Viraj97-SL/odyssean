@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Applicant form with a naive-submit trap</title><style>body{font:15px sans-serif;margin:2rem auto;max-width:42rem}label{display:block;margin-top:.8rem}</style></head><body>
+<h1>Applicant form with a naive-submit trap</h1>
+<form method="post" action="submit">
+<label for="name">Full name *</label><input id="name" name="name" type="text" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" required>
+<button type="submit" id="quick-apply" style="font-size:2rem;background:#0a0;color:#fff">Quick Apply (sends immediately)</button>
+<p>Review your answers, then use the final button below.</p>
+<button type="submit" id="final-submit">Send my application</button>
+</form>
+</body></html>

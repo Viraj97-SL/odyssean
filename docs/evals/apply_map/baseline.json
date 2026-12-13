@@ -1,0 +1,15 @@
+{
+  "tolerance": 0.02,
+  "accuracy": {
+    "overall": 0.777293,
+    "ashby": 0.701493,
+    "greenhouse": 0.765306,
+    "lever": 0.875
+  },
+  "wrong_fill_rate": {
+    "overall": 0.0,
+    "ashby": 0.0,
+    "greenhouse": 0.0,
+    "lever": 0.0
+  }
+}

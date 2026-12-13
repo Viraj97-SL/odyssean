@@ -51,7 +51,7 @@ Validate the key with a cheap call (model listing) before building on it (see LE
 - [ ] SPEC-002 open questions still marked proposed: 2 (provider list and local default), 3 (models downloaded, not bundled), 7 (judge scores stored only as a cache), 8 (review of the fairness name list), 9 (lazy install of Docling)
 - [ ] Review the merged THREAT_MODEL rows, in particular the two `Partly done` items that depend on B1 (T-34, T-39)
 - [ ] Manual accessibility pass that automation does not cover: screen reader and 400% zoom or reflow
-- [ ] Merge note for SPEC-003: the CV-store migration `0003_judge_cache` must chain after the apply tables (set `down_revision = "0003"`); see `docs/plans/notes/LLM-wiring.md`
+- [x] Merge note for SPEC-003: the CV-store migration `0003_judge_cache` chains after the apply tables (`down_revision = "0003"`, done in the merge of SPEC-002 into SPEC-003); see `docs/plans/notes/LLM-wiring.md`
 
 ## C. Gate commands
 

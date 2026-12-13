@@ -1,0 +1,117 @@
+{
+  "ats": "lever",
+  "form_id": "lv05",
+  "title": "Research Scientist - Pellam Health Data",
+  "submit_label": "Submit application",
+  "features": [
+    "required",
+    "file_upload",
+    "eeo"
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "phone",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "org",
+      "label": "Current company",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "current_employer"
+      }
+    },
+    {
+      "name": "resume",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "eeo[gender]",
+      "label": "Gender",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Female",
+        "Male",
+        "Non-binary",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "eeo[race]",
+      "label": "Race",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Asian",
+        "Black",
+        "Mixed",
+        "White",
+        "Other",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    },
+    {
+      "name": "eeo[veteran]",
+      "label": "Veteran status",
+      "control": "select",
+      "required": false,
+      "options": [
+        "Yes",
+        "No",
+        "Decline to self identify"
+      ],
+      "expected": {
+        "kind": "sensitive",
+        "policy": "decline"
+      }
+    }
+  ]
+}

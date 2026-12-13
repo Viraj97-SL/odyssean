@@ -4,5 +4,3 @@ Deviations: (1) axe-core is not vendored and nothing was fetched, so the "axe-st
 Bugs fixed: (a) `/` was a bare page with no header, nav, skip link or stylesheet; it now extends `base.html`. (b) `/matches` jumped from h1 to h3; the ranked titles are h2. (c) The parse-conflict message on `/cv` and the refusal on the consent page were not linked to their controls; they now have ids and the checkbox (and file input) carry `aria-describedby` and `aria-invalid`. (d) The review-pack row numbers were `--rule` on paper (about 1.5:1); now `--muted`. The CSP was not changed and no inline script or style was added.
 Learnings: a focus outline sits outside its control (`outline-offset`), so its 3:1 contrast is against the surrounding page, not the button fill.
 Follow-ups: none for NFR-7. Screen-reader behaviour and zoom/reflow at 400% are not covered by automation.
-
-On feat/SPEC-002-cv-matching only the template and CSS fixes were cherry-picked. The browser test (tests/e2e/ui/test_ui_accessibility.py) also drives the approval-queue pages, so it lives on feat/SPEC-003-assisted-apply, which contains all SPEC-002 pages.

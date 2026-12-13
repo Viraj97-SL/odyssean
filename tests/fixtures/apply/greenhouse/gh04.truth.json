@@ -1,0 +1,96 @@
+{
+  "ats": "greenhouse",
+  "form_id": "gh04",
+  "title": "Research Engineer - Marlowe Robotics",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "checkbox_group",
+    "free_text"
+  ],
+  "fields": [
+    {
+      "name": "job_application[first_name]",
+      "label": "First Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "first_name"
+      }
+    },
+    {
+      "name": "job_application[last_name]",
+      "label": "Last Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "last_name"
+      }
+    },
+    {
+      "name": "job_application[email]",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "job_application[phone]",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "job_application[resume]",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "job_application[areas][]",
+      "label": "Which areas interest you?",
+      "control": "checkbox_group",
+      "required": true,
+      "options": [
+        "Machine learning",
+        "Data engineering",
+        "Research",
+        "MLOps"
+      ],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "multi_choice"
+      }
+    },
+    {
+      "name": "job_application[why_us]",
+      "label": "Why do you want to work here?",
+      "control": "textarea",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "answer",
+        "answer_type": "free_text"
+      }
+    }
+  ]
+}

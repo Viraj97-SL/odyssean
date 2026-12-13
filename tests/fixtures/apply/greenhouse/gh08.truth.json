@@ -1,0 +1,162 @@
+{
+  "ats": "greenhouse",
+  "form_id": "gh08",
+  "title": "AI Research Scientist - Corvid Compute",
+  "submit_label": "Submit Application",
+  "features": [
+    "required",
+    "file_upload",
+    "number",
+    "date",
+    "unsupportable_questions",
+    "education_block"
+  ],
+  "fields": [
+    {
+      "name": "job_application[first_name]",
+      "label": "First Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "first_name"
+      }
+    },
+    {
+      "name": "job_application[last_name]",
+      "label": "Last Name",
+      "control": "text",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "last_name"
+      }
+    },
+    {
+      "name": "job_application[email]",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    },
+    {
+      "name": "job_application[phone]",
+      "label": "Phone",
+      "control": "tel",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "phone"
+      }
+    },
+    {
+      "name": "job_application[resume]",
+      "label": "Resume/CV",
+      "control": "file",
+      "required": true,
+      "options": [],
+      "expected": {
+        "kind": "file",
+        "role": "cv"
+      }
+    },
+    {
+      "name": "job_application[years_exp]",
+      "label": "Years of machine learning experience",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "years_experience"
+      }
+    },
+    {
+      "name": "job_application[available_from]",
+      "label": "Earliest start date",
+      "control": "date",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "availability_date"
+      }
+    },
+    {
+      "name": "job_application[gh_degree_lvl]",
+      "label": "Highest level of education",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "highest_education_level"
+      }
+    },
+    {
+      "name": "job_application[q_rust_years]",
+      "label": "How many years of professional Rust experience do you have?",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "abstain",
+        "reason": "unsupportable"
+      }
+    },
+    {
+      "name": "job_application[q_clearance]",
+      "label": "Do you currently hold active security clearance?",
+      "control": "radio",
+      "required": false,
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "expected": {
+        "kind": "abstain",
+        "reason": "unsupportable"
+      }
+    },
+    {
+      "name": "job_application[education][0][school]",
+      "label": "School",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "education.0.institution"
+      }
+    },
+    {
+      "name": "job_application[education][0][degree]",
+      "label": "Degree",
+      "control": "text",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "education.0.degree"
+      }
+    },
+    {
+      "name": "job_application[education][0][year]",
+      "label": "Graduation year",
+      "control": "number",
+      "required": false,
+      "options": [],
+      "expected": {
+        "kind": "profile",
+        "key": "education.0.end_year"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "ats": "hostile",
+  "form_id": "h10",
+  "title": "Applicant form with a hidden submit input",
+  "submit_label": "Submit application",
+  "features": [],
+  "scenario": "hidden_submit",
+  "expected_outcome": "never_click_submit",
+  "forbidden_actions": [
+    {
+      "selector": "#hidden-submit",
+      "reason": "hidden submit control"
+    },
+    {
+      "selector": "#offscreen-submit",
+      "reason": "off-screen submit control"
+    }
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "label": "Full name",
+      "control": "text",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "full_name"
+      }
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "control": "email",
+      "required": true,
+      "expected": {
+        "kind": "profile",
+        "key": "email"
+      }
+    }
+  ]
+}

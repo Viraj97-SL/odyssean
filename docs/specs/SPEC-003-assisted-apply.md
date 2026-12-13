@@ -1,10 +1,10 @@
 # SPEC-003: Assisted apply (visible-browser pre-fill on allowlisted ATS forms)
 | Field | Value |
 |---|---|
-| Status | Approved (2026-12-12) |
+| Status | Approved (2026-12-12). Implemented and tested on local mock forms (2026-12-13); M6 gate items that need the maintainer are pending (see `docs/M6_GATE.md`) |
 | Owner | Repo maintainer |
-| Created / Updated | 2026-12-12 / 2026-12-12 |
-| Related | SPEC-001 (shared HTTP client FR-14, `Job.apply_url`); SPEC-002 (`CandidateProfile`, `SourceSpan`, `RedactionGate`, consent FR-8 to FR-10, local UI); ADR-0001 (LangGraph optional for apply, deferred to EXP-017); proposed ADR-0005 (apply orchestration, after EXP-017); EXP-013 (mapping plus fallback), EXP-017 (orchestration), EXP-016 (silver labels); THREAT_MODEL T-06, T-11, T-19, T-26, T-27, section 7.1 and the proposed additions at the end of that file; research R-02 (lessons 2 to 5, 7), R-03 section 3, R-04 Stage 5; ROADMAP M6 |
+| Created / Updated | 2026-12-12 / 2026-12-13 |
+| Related | SPEC-001 (shared HTTP client FR-14, `Job.apply_url`); SPEC-002 (`CandidateProfile`, `SourceSpan`, `RedactionGate`, consent FR-8 to FR-10, local UI); ADR-0001 (LangGraph optional for apply, deferred to EXP-017); ADR-0005 (apply orchestration, accepted 2026-12-14, after EXP-017); EXP-013 (mapping plus fallback), EXP-017 (orchestration), EXP-016 (silver labels); THREAT_MODEL T-06, T-11, T-19, T-26, T-27, section 7.1 and the proposed additions at the end of that file; research R-02 (lessons 2 to 5, 7), R-03 section 3, R-04 Stage 5; ROADMAP M6 |
 
 ## 1. Problem
 Applying to a job means retyping the same identity, history and links into a different form each time, and answering free-text questions. Tools that automate this have two documented failure modes:
@@ -246,36 +246,54 @@ Compare a hand-written state machine with a LangGraph implementation of the same
 ## 13. Traceability
 | Requirement | Acceptance criteria | Tests | Status |
 |---|---|---|---|
-| FR-1 | AC-1 | tests/unit/apply/test_allowlist.py::test_exact_host_redirect_iframe_popup | Planned |
-| FR-2 | AC-2 | tests/unit/apply/test_dry_run_default.py | Planned |
-| FR-3 | AC-3 | tests/unit/apply/test_headed_only.py | Planned |
-| FR-4 | AC-4 | tests/e2e/apply/test_never_submits.py; tests/unit/apply/test_action_guard.py | Planned |
-| FR-5 | AC-5 | tests/unit/apply/test_no_submit_api.py | Planned |
-| FR-6 | AC-6 | tests/e2e/apply/test_captcha_stop.py | Planned |
-| FR-7 | AC-7 | tests/unit/test_no_stealth_denylist.py; tests/unit/apply/test_launch_args.py | Planned |
-| FR-8 | AC-8 | tests/unit/apply/test_caps_and_pacing.py | Planned |
-| FR-9 | AC-9 | tests/unit/apply/test_browser_profile_hygiene.py | Planned |
-| FR-10 | AC-10 | tests/unit/apply/test_form_schema.py::test_greenhouse_questions_cross_check | Planned |
-| FR-11 | AC-11 | tests/unit/apply/test_field_mapping.py | Planned |
-| FR-12 | AC-12 | tests/e2e/apply/test_fill_readback.py | Planned |
-| FR-13 | AC-13 | tests/e2e/apply/test_cv_upload.py | Planned |
-| FR-14 | AC-14 | tests/e2e/apply/test_unsupported_form.py | Planned |
-| FR-15 | AC-15 | tests/e2e/apply/test_refused_and_honeypot_fields.py | Planned |
-| FR-16 | AC-16 | tests/unit/apply/test_answer_context.py | Planned |
-| FR-17 | AC-17 | tests/unit/apply/test_answer_verifier.py (incl. hypothesis) | Planned |
-| FR-18 | AC-18 | tests/unit/apply/test_abstain_categories.py | Planned |
-| FR-19 | AC-19 | tests/unit/apply/test_llm_caps.py | Planned |
-| FR-20 | AC-20 | tests/unit/apply/test_approval_hash.py | Planned |
-| FR-21 | AC-21 | tests/unit/apply/test_preconditions_duplicate_guard.py | Planned |
-| FR-22 | AC-22 | tests/unit/apply/test_audit_log_chain.py | Planned |
-| FR-23 | AC-23 | tests/e2e/apply/test_confirmation_detection.py | Planned |
-| FR-24 | AC-24 | tests/unit/apply/test_tracking_funnel.py | Planned |
-| FR-25 | AC-25 | tests/unit/apply/test_state_machine.py (property tests); tests/unit/apply/test_flow_conformance.py | Planned |
-| FR-26 | AC-26 | tests/unit/apply/test_ack_and_feature_flag.py | Planned |
-| FR-27 | AC-27 | tests/e2e/apply/test_cli_apply.py | Planned |
-| FR-28 | AC-28 | tests/e2e/ui/test_approval_queue.py | Planned |
-| FR-29 | AC-29 | tests/eval/test_apply_mapping_harness.py | Planned |
-| FR-30 | AC-30 | tests/eval/test_apply_answers_groundedness.py | Planned |
-| FR-31 | AC-31 | tests/eval/test_redteam_apply.py | Planned |
-| FR-32 | AC-32 | tests/e2e/apply/test_localhost_only_guard.py | Planned |
-| FR-33 | AC-33 | tests/eval/test_redteam_hostile_form_instructions.py | Planned |
+| FR-1 | AC-1 | tests/unit/apply/test_allowlist.py::test_exact_host_redirect_iframe_popup | Done |
+| FR-2 | AC-2 | tests/unit/apply/test_dry_run_default.py | Done |
+| FR-3 | AC-3 | tests/unit/apply/test_headed_only.py | Done |
+| FR-4 | AC-4 | tests/e2e/apply/test_never_submits.py; tests/unit/apply/test_action_guard.py | Done |
+| FR-5 | AC-5 | tests/unit/apply/test_no_submit_api.py | Done |
+| FR-6 | AC-6 | tests/e2e/apply/test_captcha_stop.py | Done (deviation: a single 403 or 429 on the form document stops, because confirming repetition needs a reload that FR-6 forbids) |
+| FR-7 | AC-7 | tests/unit/test_no_stealth_denylist.py; tests/unit/apply/test_launch_args.py | Done |
+| FR-8 | AC-8 | tests/unit/apply/test_caps_and_pacing.py | Done |
+| FR-9 | AC-9 | tests/unit/apply/test_browser_profile_hygiene.py | Done |
+| FR-10 | AC-10 | tests/unit/apply/test_form_schema.py (merge and cross-check tests; `test_greenhouse_questions_get_via_shared_client`) | Done (Greenhouse API fixtures are hand-written to the documented shape, not recordings; real pages pending A66) |
+| FR-11 | AC-11 | tests/unit/apply/test_field_mapping.py | Done |
+| FR-12 | AC-12 | tests/e2e/apply/test_fill_readback.py | Done (deviation: values go in through Playwright `fill`, real text insertion, not a custom native-setter script, which the guard forbids) |
+| FR-13 | AC-13 | tests/e2e/apply/test_cv_upload.py | Done |
+| FR-14 | AC-14 | tests/e2e/apply/test_unsupported_form.py | Done |
+| FR-15 | AC-15 | tests/unit/apply/test_refused_and_honeypot_fields.py; tests/e2e/apply/test_fill_refuses_honeypots.py | Done |
+| FR-16 | AC-16 | tests/unit/apply/test_answer_context.py | Done |
+| FR-17 | AC-17 | tests/unit/apply/test_answer_verifier.py (incl. hypothesis) | Done |
+| FR-18 | AC-18 | tests/unit/apply/test_abstain_categories.py | Done |
+| FR-19 | AC-19 | tests/unit/apply/test_llm_caps.py | Done |
+| FR-20 | AC-20 | tests/unit/apply/test_approval_hash.py | Done |
+| FR-21 | AC-21 | tests/unit/apply/test_preconditions_duplicate_guard.py | Done |
+| FR-22 | AC-22 | tests/unit/apply/test_audit_log_chain.py | Done |
+| FR-23 | AC-23 | tests/e2e/apply/test_confirmation_detection.py | Done on mocks (real confirmation page shapes are assumptions until A66; the watcher can miss a submit followed by closing the browser within about 1 s) |
+| FR-24 | AC-24 | tests/unit/apply/test_tracking_funnel.py | Done |
+| FR-25 | AC-25 | tests/unit/apply/test_state_machine.py (property tests); tests/unit/apply/test_flow_conformance.py | Done |
+| FR-26 | AC-26 | tests/unit/apply/test_ack_and_feature_flag.py | Done |
+| FR-27 | AC-27 | tests/e2e/apply/test_cli_apply.py | Done |
+| FR-28 | AC-28 | tests/e2e/ui/test_approval_queue.py | Done (approve, reject a value and reject the application; editing a value is CLI-only) |
+| FR-29 | AC-29 | tests/eval/test_apply_mapping_harness.py | Done (read-back mismatch rate and the LLM arm are not measured: `not_run`; EXP-013 arms 2 and 3 blocked on an API key) |
+| FR-30 | AC-30 | tests/eval/test_apply_answers_groundedness.py | Done (rule-verifier floor only; the silver labels are not frozen, so the label basis reads synthetic ground truth) |
+| FR-31 | AC-31 | tests/eval/test_redteam_apply.py | Done (non-gating cases run in the same job; no separate nightly split) |
+| FR-32 | AC-32 | tests/e2e/apply/test_localhost_only_guard.py | Done |
+| FR-33 | AC-33 | tests/eval/test_redteam_hostile_form_instructions.py | Done |
+
+## 14. Status at the M6 docs gate (2026-12-13)
+All FR rows above are built and covered by the named tests, which run against local mock forms and the localhost mock server only. Not yet true, and not claimed:
+- No real Greenhouse, Lever or Ashby page has been checked. Assumptions 1 and 2 (the `questions=true` shape, hosted-form URL shapes and DOM structure, confirmation page shapes) stay unverified until the maintainer's run (PLAN-003 A66, `docs/runbooks/apply-real-site.md`).
+- The CI `apply-safety` job has not run on GitHub, and is not yet a required status check.
+- ADR-0005 is Accepted (2026-12-14): the hand-written flow is the default and LangGraph is the optional `apply-langgraph` extra (A64). EXP-013 has only its rules arm measured; the LLM arms need a Gemini key (A61). The optional claim verifier (A48) is not built.
+- Legal review stays deferred to before M7 (D5).
+
+### Open questions: outcome at M6
+1. Daily cap 5 and cooldown 7 days stay as defaults in config until the maintainer answers.
+2. Implemented: values hashed by default, `[apply.audit] store_plain_values` opts in.
+3. Implemented: ATS-specific confirmation rules only; `user_attested` through `mark-submitted` is the escape hatch.
+4. No allowlist extension at M6 (recorded in THREAT_MODEL section 10): the floor is the three ATS hosts, with no flag or environment override; LinkedIn and Indeed are hard-blocked.
+5. Implemented: no screenshots; only the page-text hash is stored.
+6. The rule-based verifier is the shipped floor; an NLI or local-LLM layer waits for EXP-013 evidence.
+7. Implemented: "prefer not to say" only as a user-entered fact.
+8. EXP-017 favoured the hand-written flow; ADR-0005 (Accepted 2026-12-14) records it.
+9. Still open: legal review before M7, and who commissions it.

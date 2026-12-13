@@ -41,8 +41,14 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install (light extras, no torch)
-        run: uv sync --extra ui --extra llm-gemini --extra postgres
+      - name: Install (light extras, no torch; apply is Playwright only)
+        run: uv sync --extra ui --extra llm-gemini --extra postgres --extra apply
+      - name: Install Chromium for the localhost browser tests (A07, A27)
+        if: matrix.os != 'ubuntu-latest'
+        run: uv run playwright install chromium
+      - name: Install Chromium with system libraries (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: uv run playwright install --with-deps chromium
       - name: Lint
         run: uv run ruff check .
       - name: Format check
@@ -58,9 +64,51 @@ jobs:
         run: uv run pip-audit --skip-editable
       - name: Stealth tooling guard (ADR-0003)
         run: uv run python scripts/check_no_stealth_extras.py
+      - name: Stealth and solver denylist (FR-7)
+        run: uv run python scripts/check_no_stealth_denylist.py
       - name: Licence gate (no GPL/AGPL; pinned models must be permissive)
         shell: bash
-        run: uv export --no-dev --no-hashes --no-emit-project | uv run python scripts/licence_gate.py
+        run: uv export --no-dev --all-extras --no-hashes --no-emit-project | uv run python scripts/licence_gate.py
+
+  # G3 gate (SPEC-003 A60): the tool never submits, never calls an ATS submit API and never uses
+  # stealth. One light job: apply extra and Chromium only. Mark `apply-safety` as a required check.
+  apply-safety:
+    name: apply-safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install the apply extra only
+        run: uv sync --extra apply
+      - name: Stealth and solver denylist (FR-7, required check)
+        run: uv run --no-sync python scripts/check_no_stealth_denylist.py
+      - name: Stealth tooling guard (ADR-0003)
+        run: uv run --no-sync python scripts/check_no_stealth_extras.py
+      - name: Dependency audit over the apply extra
+        run: uv run --no-sync pip-audit --skip-editable
+      - name: Licence gate over the apply extra
+        shell: bash
+        run: uv export --no-dev --extra apply --no-hashes --no-emit-project | uv run --no-sync python scripts/licence_gate.py
+      - name: Install Chromium
+        run: uv run --no-sync playwright install --with-deps chromium
+      - name: G3 static proofs (guard verb set, no submit API, launch args, denylist)
+        run: >-
+          uv run --no-sync pytest -q --no-cov
+          tests/unit/apply/test_action_guard.py
+          tests/unit/apply/test_no_submit_api.py
+          tests/unit/apply/test_launch_args.py
+          tests/unit/test_no_stealth_denylist.py
+      - name: G3 e2e proofs (zero POSTs before the human submits; red-team gating set)
+        run: >-
+          uv run --no-sync pytest -q --no-cov
+          tests/e2e/apply/test_never_submits.py
+          tests/eval/test_redteam_apply.py
+      - name: Apply tests against the localhost mock ATS
+        run: uv run --no-sync pytest -q --no-cov tests/unit/apply tests/integration/apply tests/e2e/apply
 
   base-install:
     name: base install only (no extras, no dev group)

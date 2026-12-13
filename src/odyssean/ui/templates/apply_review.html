@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Review pack - Odyssean{% endblock %}
+{% block content %}
+{% set app = report.application %}
+<section aria-labelledby="review-heading">
+  <p class="crumb"><a href="/apply/approvals">Approval queue</a></p>
+  <h1 id="review-heading">{{ app.employer }}</h1>
+  <p class="meta">
+    {{ app.ats }} &middot; state: <strong>{{ app.state | replace("_", " ") }}</strong>
+    &middot; next: {{ report.next_step }}
+    &middot; <a href="/apply/approvals/{{ app.application_id }}/audit">Audit trail</a>
+  </p>
+  <ol class="pack">
+    {% for row in rows %}
+    <li class="field field-{{ row.status }}">
+      <div class="field-head">
+        <h2>{{ row.label }}</h2>
+        <span class="tag tag-{{ row.status }}">{{ row.status | upper }}</span>
+      </div>
+      <p class="value">{{ row.value if row.value else "(nothing will be typed)" }}</p>
+      <p class="meta">
+        source: {{ row.source }}
+        &middot; confidence: {{ "%.2f" | format(row.confidence) if row.confidence is not none else "n/a" }}
+      </p>
+      {% for cite in row.citations %}
+      <blockquote class="cite">
+        <span class="cite-ref">cites {{ cite.ref }}</span>
+        {{ cite.excerpt }}
+      </blockquote>
+      {% endfor %}
+      {% if row.reason %}<p class="meta">note: {{ row.reason }}</p>{% endif %}
+      <p class="meta">next: {{ row.next_step }}</p>
+      {% if can_decide and row.status == "ready" %}
+      <form method="post" action="/apply/approvals/{{ app.application_id }}/reject-field" hx-boost="true">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="field_id" value="{{ row.field_id }}">
+        <button class="quiet">Reject this value</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if can_decide %}
+  <div class="decision">
+    <form method="post" action="/apply/approvals/{{ app.application_id }}/approve" hx-boost="true">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="primary">Approve exactly these values</button>
+    </form>
+    <form method="post" action="/apply/approvals/{{ app.application_id }}/reject" hx-boost="true">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="quiet">Reject this application</button>
+    </form>
+  </div>
+  <p class="meta">
+    Approving does not open or send anything. Afterwards run
+    <code>odyssean apply open {{ app.application_id }} --fill</code> yourself.
+  </p>
+  {% endif %}
+</section>
+{% endblock %}

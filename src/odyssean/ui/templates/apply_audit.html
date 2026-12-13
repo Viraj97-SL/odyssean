@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Audit trail - Odyssean{% endblock %}
+{% block content %}
+<section aria-labelledby="audit-heading">
+  <p class="crumb"><a href="/apply/approvals/{{ application_id }}">Review pack</a></p>
+  <h1 id="audit-heading">Audit trail</h1>
+  <p class="notice">
+    {% if verified.ok %}Hash chain verified ({{ verified.checked }} records).
+    {% else %}Hash chain BROKEN at record {{ verified.first_bad_seq }}.{% endif %}
+  </p>
+  <table class="audit">
+    <thead><tr><th>#</th><th>When</th><th>Event</th><th>Hash</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.seq }}</td><td>{{ r.at }}</td><td>{{ r.event }}</td>
+        <td><code>{{ r.hash }}</code></td><td><code>{{ r.payload }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

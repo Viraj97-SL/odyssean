@@ -6,6 +6,7 @@
   <title>{% block title %}Odyssean{% endblock %} | Odyssean</title>
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
   <link rel="stylesheet" href="/static/ui.css">
+  <link rel="stylesheet" href="/static/apply.css">
   <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
 <body>
@@ -14,7 +15,7 @@
     <p class="wordmark">Odyssean</p>
     <nav aria-label="Main navigation">
       <ul>
-        {% for key, label, href in [("cv", "CV", "/cv"), ("profile", "Profile", "/profile"), ("matches", "Matches", "/matches"), ("privacy", "Privacy", "/privacy")] %}
+        {% for key, label, href in [("cv", "CV", "/cv"), ("profile", "Profile", "/profile"), ("matches", "Matches", "/matches"), ("privacy", "Privacy", "/privacy"), ("approvals", "Approval queue", "/apply/approvals")] %}
         <li><a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a></li>
         {% endfor %}
       </ul>

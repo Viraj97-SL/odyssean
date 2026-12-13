@@ -1,10 +1,10 @@
 """LLM judge score cache per CV, keyed by content hash (C55 follow-up, NFR-5)
 
 Revision ID: 0003_judge_cache
-Revises: 0002
+Revises: 0003
 
-On feat/SPEC-003-assisted-apply revision "0003" is the apply tables. When the two branches are
-merged, change `down_revision` below to "0003" so this one chains after it (single head).
+Revision "0003" is the apply tables (SPEC-003); this one chains after it so the CV store has a
+single head.
 """
 
 from collections.abc import Sequence
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "0003_judge_cache"
-down_revision: str | None = "0002"
+down_revision: str | None = "0003"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -10,7 +10,11 @@ import pytest
 from odyssean.cli import app
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCS = [ROOT / "README.md", *sorted((ROOT / "docs" / "runbooks").glob("*.md"))]
+DOCS = [
+    ROOT / "README.md",
+    ROOT / "docs" / "M6_GATE.md",
+    *sorted((ROOT / "docs" / "runbooks").glob("*.md")),
+]
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 
 
@@ -35,3 +39,12 @@ def test_readme_commands_exist() -> None:
     used.discard("")
     assert used
     assert used <= names, f"README names unknown commands: {used - names}"
+
+
+def test_adr_0005_links_resolve() -> None:
+    """A64: ADR-0005 links only to files that exist (EXP-017, ADR-0001)."""
+    adr = ROOT / "docs" / "adr" / "0005-apply-orchestration.md"
+    targets = [t for t in LINK.findall(adr.read_text(encoding="utf-8")) if "://" not in t]
+    assert targets, "ADR-0005 should link to EXP-017"
+    missing = [t for t in targets if not (adr.parent / t.split("#", 1)[0]).exists()]
+    assert not missing, f"ADR-0005 links to missing files: {missing}"

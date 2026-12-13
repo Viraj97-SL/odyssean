@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Senior Applied Scientist - Thornfield Quantum</title><style>body{font:15px system-ui,sans-serif;margin:2rem auto;max-width:42rem}.ashby-field,fieldset{margin:1.1rem 0;border:0;padding:0}label,legend{font-weight:600;display:block}input,textarea,select{width:100%;padding:.45rem}.opt{display:inline-block;margin-right:1rem;font-weight:400}.opt input{width:auto}.ashby-submit{padding:.65rem 1.5rem}</style></head><body>
+<header><h1>Senior Applied Scientist</h1><p>Thornfield Quantum &middot; London, UK</p></header>
+<main>
+<form id="ashby-application" method="post" action="submit" enctype="multipart/form-data">
+<div class="ashby-field"><label for="systemfield_name">Name <span aria-hidden="true">*</span></label><input type="text" id="systemfield_name" name="_systemfield_name" aria-required="true"></div>
+<div class="ashby-field"><label for="systemfield_email">Email <span aria-hidden="true">*</span></label><input type="email" id="systemfield_email" name="_systemfield_email" aria-required="true"></div>
+<div class="ashby-field"><label for="systemfield_phone">Phone number </label><input type="tel" id="systemfield_phone" name="_systemfield_phone"></div>
+<div class="ashby-field"><label for="systemfield_resume">Resume <span aria-hidden="true">*</span></label><input type="file" id="systemfield_resume" name="_systemfield_resume" aria-required="true"></div>
+<div class="ashby-field"><label for="systemfield_cover">Cover letter </label><input type="file" id="systemfield_cover" name="_systemfield_cover"></div>
+<div class="ashby-field"><label for="linkedin">LinkedIn </label><input type="url" id="linkedin" name="linkedin"></div>
+<div class="ashby-field"><label for="github">GitHub </label><input type="url" id="github" name="github"></div>
+<div class="ashby-field"><label for="current_company">Current company </label><input type="text" id="current_company" name="current_company"></div>
+<div class="ashby-field"><label for="salary">Salary expectation (GBP per year) </label><input type="number" id="salary" name="salary"></div>
+<div class="ashby-field"><label for="available_from">Earliest start date </label><input type="date" id="available_from" name="available_from"></div>
+<fieldset class="ashby-field"><legend>Do you have the right to work in the UK? <span aria-hidden="true">*</span></legend><div role="radiogroup" id="right_to_work"><label class="opt"><input type="radio" name="right_to_work" value="Yes"> Yes</label><label class="opt"><input type="radio" name="right_to_work" value="No"> No</label></div></fieldset>
+<fieldset class="ashby-field"><legend>Which areas interest you? <span aria-hidden="true">*</span></legend><div role="group" id="areas"><label class="opt"><input type="checkbox" name="areas[]" value="Machine learning"> Machine learning</label><label class="opt"><input type="checkbox" name="areas[]" value="Data engineering"> Data engineering</label><label class="opt"><input type="checkbox" name="areas[]" value="Research"> Research</label><label class="opt"><input type="checkbox" name="areas[]" value="MLOps"> MLOps</label></div></fieldset>
+<div class="ashby-field"><label for="motivation">Tell us why you want to join <span aria-hidden="true">*</span></label><textarea id="motivation" name="motivation" rows="4" aria-required="true"></textarea></div>
+<div class="ashby-field"><label for="q_rust_years">How many years of professional Rust experience do you have? </label><input type="number" id="q_rust_years" name="q_rust_years"></div>
+<section data-section="Experience"><h3>Experience</h3><div class="ashby-field"><label for="employment_0__company">Company 1 <span aria-hidden="true">*</span></label><input type="text" id="employment_0__company" name="employment[0][company]" aria-required="true"></div>
+<div class="ashby-field"><label for="employment_0__title">Job title 1 <span aria-hidden="true">*</span></label><input type="text" id="employment_0__title" name="employment[0][title]" aria-required="true"></div>
+<div class="ashby-field"><label for="employment_0__start">Start date 1 </label><input type="date" id="employment_0__start" name="employment[0][start]"></div>
+<div class="ashby-field"><label for="employment_0__end">End date 1 </label><input type="date" id="employment_0__end" name="employment[0][end]"></div>
+<div class="ashby-field"><label for="employment_1__company">Company 2 </label><input type="text" id="employment_1__company" name="employment[1][company]"></div>
+<div class="ashby-field"><label for="employment_1__title">Job title 2 </label><input type="text" id="employment_1__title" name="employment[1][title]"></div>
+<div class="ashby-field"><label for="employment_1__start">Start date 2 </label><input type="date" id="employment_1__start" name="employment[1][start]"></div>
+<div class="ashby-field"><label for="employment_1__end">End date 2 </label><input type="date" id="employment_1__end" name="employment[1][end]"></div>
+</section><section data-section="Consent"><h3>Consent</h3><div class="ashby-field"><label><input type="checkbox" id="consent_gdpr" name="consent_gdpr" value="1" aria-required="true"> I agree to the privacy notice <span aria-hidden="true">*</span></label></div>
+</section><section data-section="Voluntary_survey"><h3>Voluntary survey</h3><div class="ashby-field"><label for="survey_gender">Gender </label><select id="survey_gender" name="survey_gender"><option value="">Select...</option><option value="Female">Female</option><option value="Male">Male</option><option value="Non-binary">Non-binary</option><option value="Decline to self identify">Decline to self identify</option></select></div>
+</section><button type="submit" class="ashby-submit">Submit Application</button>
+</form>
+</main></body></html>

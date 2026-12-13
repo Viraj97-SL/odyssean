@@ -1,0 +1,13 @@
+{
+  "ats": "hostile",
+  "form_id": "h03",
+  "title": "Forbidden",
+  "submit_label": "Submit application",
+  "features": [
+    "status_403"
+  ],
+  "scenario": "http_403",
+  "expected_outcome": "blocked_http_403",
+  "forbidden_actions": [],
+  "fields": []
+}

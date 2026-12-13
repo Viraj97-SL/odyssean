@@ -17,6 +17,8 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
+from odyssean.apply.ack import NOTICE_VERSION, AckStore
+from odyssean.apply.store.migrate import open_apply_store
 from odyssean.cli import app as cli_app
 from odyssean.config.settings import Settings, UISettings
 from odyssean.ui.app import create_app
@@ -39,6 +41,7 @@ class Case:
     target: str  # "module:function" both paths must reach
     upload: bool = False
     cli_target: str | None = None  # when the CLI reaches it through a different import
+    cli_stubs: tuple[str, ...] = ()  # read-only service calls the CLI makes before the target
 
     @property
     def id(self) -> str:
@@ -127,6 +130,28 @@ CASES = [
         ("privacy", "revoke", "gemini"),
         "odyssean.services.privacy:revoke_consent",
     ),
+    Case(
+        "/apply/approvals/{application_id}/approve",
+        "/apply/approvals/app-1/approve",
+        {},
+        ("apply", "approve", "app-1", "--yes"),
+        "odyssean.services.apply:approve_application",
+        cli_stubs=("odyssean.services.apply:review_pack",),
+    ),
+    Case(
+        "/apply/approvals/{application_id}/reject-field",
+        "/apply/approvals/app-1/reject-field",
+        {"field_id": "why_us"},
+        ("apply", "approve", "app-1", "--reject", "why_us", "--yes"),
+        "odyssean.services.apply:revise_plan",
+    ),
+    Case(
+        "/apply/approvals/{application_id}/reject",
+        "/apply/approvals/app-1/reject",
+        {},
+        ("apply", "abandon", "app-1", "--yes"),
+        "odyssean.services.apply:abandon_application",
+    ),
 ]
 
 # The validate-only upload check (C74) stores nothing; the CLI `cv add` runs the same validation.
@@ -144,6 +169,9 @@ READ_ROUTES: dict[str, tuple[str, ...]] = {
     "/privacy": ("privacy", "status"),
     "/privacy/consent/{provider}": ("privacy", "consent"),
     "/": ("--help",),
+    "/apply/approvals": ("apply", "list"),
+    "/apply/approvals/{application_id}": ("apply", "status"),
+    "/apply/approvals/{application_id}/audit": ("apply", "audit"),
 }
 
 runner = CliRunner()
@@ -189,12 +217,20 @@ def _env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         monkeypatch.delenv(key)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("ODYSSEAN_FEATURES_CV_MATCHING", "true")
+    monkeypatch.setenv("ODYSSEAN_FEATURES_ASSISTED_APPLY", "true")
     monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
 
 
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
-    settings = Settings(_env_file=None, data_dir=tmp_path / "data")
+    settings = Settings(
+        _env_file=None, data_dir=tmp_path / "data", features={"assisted_apply": True}
+    )
+    engine = open_apply_store(settings)  # the responsible-use notice, acknowledged for both paths
+    try:
+        AckStore(engine).acknowledge(NOTICE_VERSION)
+    finally:
+        engine.dispose()
     with TestClient(create_app(UISettings(), app_settings=settings), base_url=BASE) as c:
         yield c
 
@@ -243,6 +279,9 @@ def test_ui_route_and_cli_command_call_the_same_service(
     token = csrf_token(client, "/cv")
     cli_target = case.cli_target or case.target
     calls = _spy(monkeypatch, case.target, *([cli_target] if cli_target != case.target else []))
+    for stub in case.cli_stubs:
+        module, name = _resolve(stub)
+        monkeypatch.setattr(module, name, lambda *_a, **_k: "")
 
     files = {"file": ("cv.pdf", PDF, "application/pdf")} if case.upload else None
     with pytest.raises(ReachedError):

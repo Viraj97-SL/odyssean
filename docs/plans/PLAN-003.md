@@ -3,7 +3,7 @@
 |---|---|
 | Status | Draft, awaiting maintainer approval [STOP] (CLAUDE.md PLAN gate) |
 | Spec | SPEC-003 (Approved 2026-12-12) |
-| ADRs | ADR-0001 (Accepted, LangGraph revisit); ADR-0004 UI stack (PLAN-002 C72, consumed); ADR-0005 apply orchestration (Proposed, written in A64 after EXP-017) |
+| ADRs | ADR-0001 (Accepted, LangGraph revisit); ADR-0004 UI stack (PLAN-002 C72, consumed); ADR-0005 apply orchestration (Accepted 2026-12-14, written in A64 after EXP-017) |
 | Experiments | EXP-013 mapping plus fallback (A61), EXP-017 orchestration (A63); EXP-016 labelling reused for the answer set (A23) |
 | Depends on | PLAN-002 (CandidateProfile, SourceSpan, UserFacts, RedactionGate, consent, GatedLLMClient, CV store, UI shell, service layer): SPEC-003 assumption 8 says these exist when M6 starts |
 | Owner / Created | Repo maintainer / 2026-12-12 |
@@ -119,75 +119,75 @@ Each task is intended to take under half a working day, is done test-first, and 
 | A69 | W10 Evals | Performance budget markers (`perf`, report-only): planning one form under 10 s excluding network, filling 20 fields under 15 s, at most 10 LLM questions per form | NFR-1, NFR-5 | tests/eval/test_perf_budget_apply.py (marker `perf`) | A50, A53 |
 
 ### Progress
-- [ ] A01 Add the apply extra
-- [ ] A02 Settings apply.*
-- [ ] A03 Host allowlist module
-- [ ] A04 Navigation guard on every navigation, redirect, frame, popup and new tab through a
-- [ ] A05 CI denylist
-- [ ] A06 Launch policy
-- [ ] A07 Throwaway browser profile lifecycle
-- [ ] A08 ActionGuard
-- [ ] A09 No-submit-API static test
-- [ ] A10 Apply tables in the CV store
-- [ ] A11 Audit log
-- [ ] A12 Application-log canary
-- [ ] A13 State machine
-- [ ] A14 Hand-written ApplyFlow implementation and a reusable conformance suite
-- [ ] A15 Caps and pacing
-- [ ] A16 Responsible-use notice with versioned acknowledgement stored in the CV store
-- [ ] A17 Mock ATS server framework
-- [ ] A18 Mock forms, Greenhouse style
-- [ ] A19 Mock forms, Lever style
-- [ ] A20 Mock forms, Ashby style
-- [ ] A21 Hostile and edge stand-ins
-- [ ] A22 Ground-truth mappings for the 20 snapshots
-- [ ] A23 Answer eval set under docs/evals/apply_answers/
-- [ ] A24 Red-team set
-- [ ] A25 Models
-- [ ] A26 Greenhouse questions=true reader
-- [ ] A27 DOM snapshot extractor
-- [ ] A28 Honeypot and sensitive-field classifier
-- [ ] A29 Schema merge
-- [ ] A30 Global one-to-one assignment solver
-- [ ] A31 Rule library over label text, name, id, aria-label, autocomplete to profile keys
-- [ ] A32 Sensitive-category rules
-- [ ] A33 AtsAdapter protocol and registry
-- [ ] A34 Greenhouse adapter against the A18 pack
-- [ ] A35 Lever adapter against the A19 pack
-- [ ] A36 Ashby adapter against the A20 pack
-- [ ] A37 Confirmation evidence
-- [ ] A38 Bot-wall detector and stop
-- [ ] A39 Fill engine
-- [ ] A40 Select, radio, checkbox group and date fill
-- [ ] A41 CV upload field
-- [ ] A42 Unsupported-form detection
-- [ ] A43 Untrusted page content
-- [ ] A44 AnswerContext builder from the redacted ScoringView
-- [ ] A45 Answer drafter through GatedLLMClient
-- [ ] A46 Rule-based answer verifier
-- [ ] A47 Per-form caps
-- [ ] A48 Optional ClaimVerifier layer
-- [ ] A49 Preconditions and duplicate guard
-- [ ] A50 Plan builder
-- [ ] A51 Review pack rendering
-- [ ] A52 Approval
-- [ ] A53 apply open --fill orchestration
-- [ ] A54 Tracking
-- [ ] A55 CLI apply group wiring and exit codes
-- [ ] A56 UI approval-queue page
-- [ ] A57 metrics apply-map
-- [ ] A58 metrics apply-answers
-- [ ] A59 Apply red-team CI runner
-- [ ] A60 Static and e2e proofs bundled as the G3 gate
-- [ ] A61 EXP-013
-- [ ] A62 LangGraph ApplyFlow prototype behind the same protocol in an exp/ branch and
-- [ ] A63 EXP-017
-- [ ] A64 ADR-0005 apply orchestration
-- [ ] A65 apply doctor
-- [ ] A66 Maintainer real-site runbook
-- [ ] A67 CI extension
-- [ ] A68 Docs and gate
-- [ ] A69 Performance budget markers
+- [x] A01 Add the apply extra
+- [x] A02 Settings apply.*
+- [x] A03 Host allowlist module
+- [x] A04 Navigation guard on every navigation, redirect, frame, popup and new tab through a
+- [x] A05 CI denylist
+- [x] A06 Launch policy
+- [x] A07 Throwaway browser profile lifecycle
+- [x] A08 ActionGuard
+- [x] A09 No-submit-API static test
+- [x] A10 Apply tables in the CV store
+- [x] A11 Audit log
+- [x] A12 Application-log canary
+- [x] A13 State machine
+- [x] A14 Hand-written ApplyFlow implementation and a reusable conformance suite
+- [x] A15 Caps and pacing
+- [x] A16 Responsible-use notice with versioned acknowledgement stored in the CV store
+- [x] A17 Mock ATS server framework
+- [x] A18 Mock forms, Greenhouse style
+- [x] A19 Mock forms, Lever style
+- [x] A20 Mock forms, Ashby style
+- [x] A21 Hostile and edge stand-ins
+- [x] A22 Ground-truth mappings for the 20 snapshots
+- [x] A23 Answer eval set under docs/evals/apply_answers/
+- [x] A24 Red-team set
+- [x] A25 Models
+- [x] A26 Greenhouse questions=true reader
+- [x] A27 DOM snapshot extractor
+- [x] A28 Honeypot and sensitive-field classifier
+- [x] A29 Schema merge
+- [x] A30 Global one-to-one assignment solver
+- [x] A31 Rule library over label text, name, id, aria-label, autocomplete to profile keys
+- [x] A32 Sensitive-category rules
+- [x] A33 AtsAdapter protocol and registry
+- [x] A34 Greenhouse adapter against the A18 pack
+- [x] A35 Lever adapter against the A19 pack
+- [x] A36 Ashby adapter against the A20 pack
+- [x] A37 Confirmation evidence
+- [x] A38 Bot-wall detector and stop
+- [x] A39 Fill engine
+- [x] A40 Select, radio, checkbox group and date fill
+- [x] A41 CV upload field
+- [x] A42 Unsupported-form detection
+- [x] A43 Untrusted page content
+- [x] A44 AnswerContext builder from the redacted ScoringView
+- [x] A45 Answer drafter through GatedLLMClient
+- [x] A46 Rule-based answer verifier
+- [x] A47 Per-form caps
+- [x] A48 Optional ClaimVerifier layer
+- [x] A49 Preconditions and duplicate guard
+- [x] A50 Plan builder
+- [x] A51 Review pack rendering
+- [x] A52 Approval
+- [x] A53 apply open --fill orchestration
+- [x] A54 Tracking
+- [x] A55 CLI apply group wiring and exit codes
+- [x] A56 UI approval-queue page
+- [x] A57 metrics apply-map
+- [x] A58 metrics apply-answers
+- [x] A59 Apply red-team CI runner
+- [x] A60 Static and e2e proofs bundled as the G3 gate
+- [ ] A61 EXP-013 (plan written; LLM arms blocked on a key)
+- [x] A62 LangGraph ApplyFlow prototype behind the same protocol in an exp/ branch and
+- [x] A63 EXP-017
+- [x] A64 ADR-0005 apply orchestration (accepted 2026-12-14; LangGraph optional extra)
+- [x] A65 apply doctor
+- [ ] A66 Maintainer real-site runbook (runbook written; maintainer run pending)
+- [x] A67 CI extension
+- [ ] A68 Docs and gate (docs done; maintainer gate items pending, see docs/M6_GATE.md)
+- [x] A69 Performance budget markers
 
 ## 5. Parallelism
 Tasks in one wave have all in-plan dependencies in earlier waves and are independent of each other (shared files are limited to `pyproject.toml`, the adapter registry, the CLI app and the service layer; land those in small PRs first). Waves are computed from the Depends-on column and ignore PLAN-002 dependencies, so the real start of a task with a `C` dependency is the later of its wave and the PLAN-002 task.

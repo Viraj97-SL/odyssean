@@ -94,6 +94,36 @@ def test_postgres_service_container_job(workflow: dict[str, Any]) -> None:
     assert "password" not in str(job).lower()  # no credentials in the workflow (gitleaks, T-18)
 
 
+def test_licence_gate_export_includes_extras(workflow: dict[str, Any]) -> None:
+    """NFR-2, T-47: runtime status (so the LGPL rule) covers packages from every extra."""
+    assert (
+        "--all-extras"
+        in _run_text(workflow["jobs"]["test"]).split("licence_gate")[0].splitlines()[-1]
+    )
+
+
+def test_chromium_installed_in_test_job(workflow: dict[str, Any]) -> None:
+    """A07 follow-up: the browser tests run on every OS instead of skipping."""
+    assert "playwright install" in _run_text(workflow["jobs"]["test"])
+
+
+def test_apply_safety_job_gates_the_apply_extra(workflow: dict[str, Any]) -> None:
+    """A67 (NFR-2, NFR-8; T-47): extra-only install, denylist, audit, licence gate, mock tests."""
+    text = _run_text(workflow["jobs"]["apply-safety"])
+    assert "uv sync --extra apply" in text
+    assert "--all-extras" not in text
+    for needle in (
+        "check_no_stealth_denylist.py",
+        "check_no_stealth_extras.py",
+        "pip-audit",
+        "licence_gate",
+        "--extra apply",
+        "playwright install",
+        "tests/e2e/apply",
+    ):
+        assert needle in text, needle
+
+
 def test_docker_job_lints_and_builds_the_weekly_image(workflow: dict[str, Any]) -> None:
     """T78: CI builds and runs the image (the `docker` marker is excluded from the main job)."""
     steps = workflow["jobs"]["docker"]["steps"]

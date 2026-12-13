@@ -14,6 +14,10 @@ from odyssean.storage.cv_tables import cv_metadata
 from odyssean.storage.migrate import CV_MIGRATIONS_DIR, current_revision, head_revision
 
 CV_TABLES = {
+    "applications",
+    "application_events",
+    "audit_log",
+    "ack",
     "cv_file",
     "profile",
     "redacted_text",
