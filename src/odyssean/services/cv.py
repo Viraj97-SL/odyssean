@@ -144,18 +144,24 @@ def delete_cv_everywhere(
     return DeleteOutcome(report, remaining)
 
 
-def redact_preview(settings: Settings, cv_id: str | None = None) -> RedactPreview:
-    """What redaction would send on: pattern pass only, fully local (no model is downloaded).
-
-    Names are caught only when a name model is installed, so the residual scan reports any of
-    the profile's own identifiers that are still present.
-    """
+def load_cv_text(settings: Settings, cv_id: str | None = None) -> tuple[CandidateProfile, str]:
+    """The stored profile of `cv_id` (default: the latest) and the CV text re-extracted locally."""
     with cv_engine(settings) as engine:
         resolved = resolve_cv_id(engine, cv_id)
         stored = load_profile(engine, resolved)
         if stored is None:
             raise ProfileNotFound("no profile is stored for this CV")
         text, _ = _extract_text(settings, _record_of(engine, resolved))
+    return stored, text
+
+
+def redact_preview(settings: Settings, cv_id: str | None = None) -> RedactPreview:
+    """What redaction would send on: pattern pass only, fully local (no model is downloaded).
+
+    Names are caught only when a name model is installed, so the residual scan reports any of
+    the profile's own identifiers that are still present.
+    """
+    stored, text = load_cv_text(settings, cv_id)
     redactor = Redactor()
     redacted: RedactedText = redactor.redact(
         text, protected_terms=[r.employer for r in stored.roles]

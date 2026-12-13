@@ -178,7 +178,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C35 Residual-identifier scan and RedactionGate
 - [ ] C36 Consent
 - [ ] C37 GatedLLMClient
-- [ ] C38 privacy status and privacy preview
+- [x] C38 privacy status and privacy preview
 - [ ] C39 No-CV-in-logs
 - [ ] C40 Optional LLM field proposer for parsing
 - [ ] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
