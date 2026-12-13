@@ -147,6 +147,11 @@ class MatchingSettings(BaseModel):
     rerank_m: int = Field(default=50, ge=1)
     llm_judge_enabled: bool = False
     llm_judge_k: int = Field(default=15, ge=1)
+    # Skill coverage (FR-19) and its fusion with the reranker score; provisional until EXP-010.
+    coverage_essential_weight: float = Field(default=2.0, ge=0)
+    coverage_optional_weight: float = Field(default=1.0, ge=0)
+    fusion_rerank_weight: float = Field(default=0.7, ge=0)
+    fusion_coverage_weight: float = Field(default=0.3, ge=0)
 
     @model_validator(mode="after")
     def _window_fits(self) -> MatchingSettings:

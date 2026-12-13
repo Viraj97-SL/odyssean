@@ -141,63 +141,63 @@ Each task is intended to take under half a working day, is done test-first, and 
 | C89 | W4 Privacy and redaction | Consent text and provider catalogue: versioned consent text per provider (Gemini, OpenAI-compatible, local loopback declared `local`), exact what-is-sent and what-is-not wording shared by CLI and UI | FR-10; open question 2; AC-10 | tests/unit/privacy/test_consent_text.py::test_text_names_provider_and_version_bump_reprompts | C36, T72 |
 
 ### Progress
-- [ ] C01 Extras cv, ml and ui with dependency spike
-- [ ] C02 Settings models
-- [ ] C03 Feature gating
-- [ ] C04 CV store separation
-- [ ] C05 CV store schema and its own Alembic environment
+- [x] C01 Extras cv, ml and ui with dependency spike
+- [x] C02 Settings models
+- [x] C03 Feature gating
+- [x] C04 CV store separation
+- [x] C05 CV store schema and its own Alembic environment
 - [ ] C06 Snapshot-image guard
-- [ ] C07 Synthetic CV generator A
+- [x] C07 Synthetic CV generator A
 - [ ] C08 Synthetic CV generator B
-- [ ] C09 Synthetic CV generator C
-- [ ] C10 Synthetic personas
-- [ ] C11 Silver grading of the 3 x 150 pairs
-- [ ] C12 PII eval set under docs/evals/pii/
-- [ ] C13 Fairness set under docs/evals/fairness/
-- [ ] C14 Red-team set under docs/evals/redteam/
-- [ ] C15 CV validation
-- [ ] C16 Parse sandbox A
-- [ ] C17 Parse sandbox B
-- [ ] C18 Active-content screen
-- [ ] C19 Text extractor A
+- [x] C09 Synthetic CV generator C
+- [x] C10 Synthetic personas
+- [x] C11 Silver grading of the 3 x 150 pairs
+- [x] C12 PII eval set under docs/evals/pii/
+- [x] C13 Fairness set under docs/evals/fairness/
+- [x] C14 Red-team set under docs/evals/redteam/
+- [x] C15 CV validation
+- [x] C16 Parse sandbox A
+- [x] C17 Parse sandbox B
+- [x] C18 Active-content screen
+- [x] C19 Text extractor A
 - [ ] C20 Text extractor B
-- [ ] C21 DOCX extractor
-- [ ] C22 Normalisation with offset map
-- [ ] C23 Profile models
-- [ ] C24 Deterministic section splitter
-- [ ] C25 Rule extractors for roles, education and date ranges
-- [ ] C26 Identity extractor
-- [ ] C27 Span verifier
+- [x] C21 DOCX extractor
+- [x] C22 Normalisation with offset map
+- [x] C23 Profile models
+- [x] C24 Deterministic section splitter
+- [x] C25 Rule extractors for roles, education and date ranges
+- [x] C26 Identity extractor
+- [x] C27 Span verifier
 - [x] C28 Parse orchestrator
-- [ ] C29 Profile store repository
+- [x] C29 Profile store repository
 - [x] C30 CV deletion
-- [ ] C31 Redaction A
-- [ ] C32 Redaction B
-- [ ] C33 Explicit model fetch command
-- [ ] C34 Redaction pipeline
-- [ ] C35 Residual-identifier scan and RedactionGate
-- [ ] C36 Consent
-- [ ] C37 GatedLLMClient
-- [ ] C38 privacy status and privacy preview
+- [x] C31 Redaction A
+- [x] C32 Redaction B
+- [x] C33 Explicit model fetch command
+- [x] C34 Redaction pipeline
+- [x] C35 Residual-identifier scan and RedactionGate
+- [x] C36 Consent
+- [x] C37 GatedLLMClient
+- [x] C38 privacy status and privacy preview
 - [ ] C39 No-CV-in-logs
 - [ ] C40 Optional LLM field proposer for parsing
-- [ ] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
+- [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
 - [ ] C42 Evidence strength
-- [ ] C43 ESCO skill-to-skill relations
+- [x] C43 ESCO skill-to-skill relations
 - [ ] C44 Hard filters
-- [ ] C45 Text builders
-- [ ] C46 ScoringView builder from a profile
-- [ ] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
+- [x] C45 Text builders
+- [x] C46 ScoringView builder from a profile
+- [x] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
 - [ ] C48 Embedder protocol, registry, SBERT adapter
 - [ ] C49 JobBERT-v2 adapter
 - [ ] C50 VectorIndex protocol with in-process exact cosine search
 - [ ] C51 Hybrid retrieval
 - [ ] C52 Reranker protocol and bge-reranker-v2-m3 adapter
-- [ ] C53 Skill-coverage score
-- [ ] C54 Stage status model
+- [x] C53 Skill-coverage score
+- [x] C54 Stage status model
 - [ ] C55 LLM judge
 - [ ] C56 Match orchestrator
-- [ ] C57 Persist results
+- [x] C57 Persist results
 - [ ] C58 Structured explanation builder
 - [ ] C59 Gap analysis
 - [ ] C60 Faithfulness check
@@ -209,13 +209,13 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C66 metrics cv-parse and metrics pii
 - [ ] C67 Explanation faithfulness evaluator
 - [ ] C68 Red-team runner
-- [ ] C69 Service layer
+- [x] C69 Service layer
 - [ ] C70 CLI groups match
 - [ ] C71 Offline end-to-end test
 - [ ] C72 Write ADR-0004
-- [ ] C73 UI app factory and server guard
-- [ ] C74 CSRF tokens for every state-changing route
-- [ ] C75 Vendor htmx 2.0.11
+- [x] C73 UI app factory and server guard
+- [x] C74 CSRF tokens for every state-changing route
+- [x] C75 Vendor htmx 2.0.11
 - [ ] C76 UI pages A
 - [ ] C77 UI pages B
 - [ ] C78 UI page C
@@ -229,7 +229,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C86 CI extension
 - [ ] C87 Docs and gate
 - [ ] C88 Performance budget markers
-- [ ] C89 Consent text and provider catalogue
+- [x] C89 Consent text and provider catalogue
 
 ## 5. Parallelism
 Tasks in one wave have all in-plan dependencies in earlier waves and are independent of each other (shared files are limited to `pyproject.toml`, the CLI app and the service layer; land those in small PRs first). Waves are computed from the Depends-on column.

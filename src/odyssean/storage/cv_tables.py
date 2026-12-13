@@ -108,6 +108,15 @@ explanation_cache = Table(
     Column("created_at", UtcDateTime, nullable=False),
 )
 
+job_mark = Table(  # dismiss and save (FR-30); a filter on the list, never a ranking signal
+    "job_mark",
+    cv_metadata,
+    Column("cv_id", String(64), ForeignKey(_CV_ID, ondelete="CASCADE"), primary_key=True),
+    Column("job_id", String(64), primary_key=True),
+    Column("mark", String(16), nullable=False),
+    Column("marked_at", UtcDateTime, nullable=False),
+)
+
 consent = Table(  # no CV content (FR-7): survives deletion
     "consent",
     cv_metadata,
