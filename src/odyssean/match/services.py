@@ -10,7 +10,7 @@ from __future__ import annotations
 from odyssean.config.settings import Settings
 from odyssean.match.dense import DenseRetriever
 from odyssean.match.embedder_registry import build_embedder
-from odyssean.match.judge import LLMJudge
+from odyssean.match.judge import LLMJudge, ScoreCache
 from odyssean.match.rerank import BgeReranker, build_reranker
 from odyssean.match.run import MatchServices
 from odyssean.match.stages import StageUnavailableError
@@ -35,15 +35,27 @@ def _reranker(settings: Settings) -> BgeReranker | None:
         return None
 
 
-def _judge(settings: Settings, llm: GatedLLMClient | None) -> LLMJudge | None:
+def _judge(
+    settings: Settings, llm: GatedLLMClient | None, cache: ScoreCache | None
+) -> LLMJudge | None:
     """The judge only when it is enabled AND a gated client is supplied (FR-20, FR-28)."""
     if not settings.matching.llm_judge_enabled or llm is None:
         return None
-    return LLMJudge(llm)
+    return LLMJudge(llm, cache)
 
 
-def build_match_services(settings: Settings, *, llm: GatedLLMClient | None = None) -> MatchServices:
-    """The stages `settings` asks for and the machine can run."""
+def build_match_services(
+    settings: Settings,
+    *,
+    llm: GatedLLMClient | None = None,
+    judge_cache: ScoreCache | None = None,
+) -> MatchServices:
+    """The stages `settings` asks for and the machine can run.
+
+    `judge_cache` persists judge scores across runs (the CV store); default is in memory.
+    """
     return MatchServices(
-        dense=_dense(settings), reranker=_reranker(settings), judge=_judge(settings, llm)
+        dense=_dense(settings),
+        reranker=_reranker(settings),
+        judge=_judge(settings, llm, judge_cache),
     )

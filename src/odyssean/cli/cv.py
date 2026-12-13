@@ -11,6 +11,7 @@ import typer
 from odyssean.cli.cv_errors import exit_on_domain_error
 from odyssean.cli.cv_render import render_profile, render_report
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.cli.llm_access import cli_llm_access
 from odyssean.config.settings import load_settings
 from odyssean.domain.errors import ProfileEditConflict
 from odyssean.services import cv as cv_service
@@ -32,14 +33,21 @@ def cv_add(
     settings = load_settings()
     with exit_on_domain_error():
         try:
-            result = cv_service.add_cv_file(settings, file, confirm_overwrite=yes)
+            result = cv_service.add_cv_file(
+                settings, file, confirm_overwrite=yes, llm_access=cli_llm_access()
+            )
         except ProfileEditConflict as exc:
             typer.echo(f"{exc}.")
             if not typer.confirm("Replace your edits with a fresh parse?", default=False):
                 raise ProfileEditConflict("kept your edits; nothing was changed") from exc
-            result = cv_service.add_cv_file(settings, file, confirm_overwrite=True)
+            result = cv_service.add_cv_file(
+                settings, file, confirm_overwrite=True, llm_access=cli_llm_access()
+            )
     typer.echo(f"stored {result.cv_id}")
     typer.echo(render_report(result.profile.parse_report))
+    if result.llm_status is not None:
+        why = f" ({result.llm_reason})" if result.llm_reason else ""
+        typer.echo(f"LLM field proposer: {result.llm_status}{why}")
 
 
 @cv_app.command("show")

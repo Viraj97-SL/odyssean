@@ -107,6 +107,15 @@ explanation_cache = Table(
     Column("created_at", UtcDateTime, nullable=False),
 )
 
+judge_cache = Table(  # LLM judge scores by content hash (NFR-5); hashes and numbers, no CV text
+    "judge_cache",
+    cv_metadata,
+    Column("cv_id", String(64), ForeignKey(_CV_ID, ondelete="CASCADE"), primary_key=True),
+    Column("cache_key", String(128), primary_key=True),
+    Column("score", Float, nullable=False),
+    Column("created_at", UtcDateTime, nullable=False),
+)
+
 job_mark = Table(  # dismiss and save (FR-30); a filter on the list, never a ranking signal
     "job_mark",
     cv_metadata,

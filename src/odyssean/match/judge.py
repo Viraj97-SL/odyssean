@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from typing import Final
+from typing import Final, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -53,12 +53,22 @@ def clamp_score(value: float) -> float:
     return min(1.0, max(0.0, value))
 
 
+class ScoreCache(Protocol):
+    """Content-hash to score; a dict in memory or `PersistentJudgeCache` in the CV store."""
+
+    def __contains__(self, key: str, /) -> bool: ...
+
+    def __getitem__(self, key: str, /) -> float: ...
+
+    def __setitem__(self, key: str, score: float, /) -> None: ...
+
+
 class LLMJudge:
     """`Judge` over a `GatedLLMClient`; keeps a content-hash cache of scores."""
 
-    def __init__(self, client: GatedLLMClient, cache: dict[str, float] | None = None) -> None:
+    def __init__(self, client: GatedLLMClient, cache: ScoreCache | None = None) -> None:
         self._client = client
-        self._cache: dict[str, float] = {} if cache is None else cache
+        self._cache: ScoreCache = {} if cache is None else cache
         self.model_id = f"llm-judge:{client.name}:{PROMPT_VERSION}"
 
     def judge(self, view: ScoringView, jobs: Sequence[Job]) -> JudgeOutcome:

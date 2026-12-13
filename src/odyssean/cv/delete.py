@@ -2,9 +2,9 @@
 this is a writer of the CV store (the C03 allowlist names it).
 
 `delete_cv` removes, in one transaction, every row that derives from the CV (explanation cache,
-match results and runs, dismiss and save marks, embeddings, redacted text, profile, file record),
-then the stored file and any migration snapshot of the store (a snapshot is a full copy and
-would keep the CV), then
+match results and runs, dismiss and save marks, judge scores, embeddings, redacted text,
+profile, file record), then the stored file and any migration snapshot of the store (a snapshot
+is a full copy and would keep the CV), then
 compacts a SQLite store so deleted pages do not linger. `consent` and `counters` hold no CV
 content and stay. `verify_cv_deleted` lists what is still there; the listing names kinds of
 artefact only, never CV-derived text. A match run reads its CV through `ensure_run_active`
@@ -30,6 +30,7 @@ from odyssean.storage.cv_tables import (
     embedding,
     explanation_cache,
     job_mark,
+    judge_cache,
     match_result,
     match_run,
     profile,
@@ -38,7 +39,14 @@ from odyssean.storage.cv_tables import (
 
 RUNNING: Final = "running"
 _CV_ID_PREFIX: Final = "cv_"
-_CV_KEYED: Final = (explanation_cache, embedding, redacted_text, profile, job_mark)
+_CV_KEYED: Final = (
+    explanation_cache,
+    embedding,
+    redacted_text,
+    profile,
+    job_mark,
+    judge_cache,
+)
 
 
 @dataclass(frozen=True)
