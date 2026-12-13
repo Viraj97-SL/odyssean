@@ -78,7 +78,8 @@ def main() -> None:
         times = [one_run(cls) for _ in range(RUNS)]
         sys.stdout.write(
             f"{label}: loc={loc(FLOW_DIR / file)} "
-            f"median_ms={statistics.median(times):.2f} p95_ms={sorted(times)[int(RUNS * 0.95)]:.2f}\n"
+            f"median_ms={statistics.median(times):.2f} "
+            f"p95_ms={sorted(times)[int(RUNS * 0.95)]:.2f}\n"
         )
     sys.stdout.write(f"langgraph chain installed_kib={installed_kib()}\n")
 
