@@ -165,7 +165,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] A44 AnswerContext builder from the redacted ScoringView
 - [ ] A45 Answer drafter through GatedLLMClient
 - [ ] A46 Rule-based answer verifier
-- [ ] A47 Per-form caps
+- [x] A47 Per-form caps
 - [ ] A48 Optional ClaimVerifier layer
 - [ ] A49 Preconditions and duplicate guard
 - [ ] A50 Plan builder

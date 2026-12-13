@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, Protocol
 
 from pydantic import ValidationError
 
@@ -24,8 +24,8 @@ from odyssean.apply.answers.context import (
 )
 from odyssean.apply.answers.verify import DEFAULT_MAX_CHARS, verify_answer
 from odyssean.apply.models import FieldPlan, FormField, ProposedAnswer
-from odyssean.llm.protocol import LLMDisabledError, LLMError
-from odyssean.privacy.llm import GatedLLMClient, LLMCapReachedError
+from odyssean.llm.protocol import LLMDisabledError, LLMError, LLMResponse
+from odyssean.privacy.llm import LLMCapReachedError
 
 MAX_LABEL_CHARS: Final = 300
 MAX_OUTPUT_TOKENS: Final = 600
@@ -44,6 +44,17 @@ _INSTRUCTIONS: Final = (
     '"value" (string, or null when abstaining), "citations" (list), "confidence" (0 to 1), '
     '"abstain" (true or false), "reason" (string or null).'
 )
+
+
+class AnswerLLM(Protocol):
+    """What the drafter needs: `GatedLLMClient` and the per-form capped wrapper both fit."""
+
+    @property
+    def enabled(self) -> bool: ...
+
+    async def complete(
+        self, prompt: str, *, max_output_tokens: int | None = None
+    ) -> LLMResponse: ...
 
 
 @dataclass(frozen=True)
@@ -73,7 +84,7 @@ def parse_proposed_answer(text: str) -> ProposedAnswer | None:
 
 
 async def draft_answer(
-    client: GatedLLMClient, field: FormField, context: AnswerContext
+    client: AnswerLLM, field: FormField, context: AnswerContext
 ) -> ProposedAnswer | DraftFailure:
     """One gated call for one field. `ConsentRefusedError` and gate errors propagate."""
     if field.kind not in DRAFTABLE_KINDS:
@@ -95,7 +106,7 @@ async def draft_answer(
 
 
 async def draft_field_plan(
-    client: GatedLLMClient,
+    client: AnswerLLM,
     field: FormField,
     context: AnswerContext,
     *,
