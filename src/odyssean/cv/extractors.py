@@ -25,6 +25,9 @@ _EDGE_PUNCTUATION: Final = " \t,;|-–—:()[]"
 _MAX_HEADER_WORDS: Final = 8
 _AT: Final = re.compile(r"\s+(?:at|@)\s+", re.IGNORECASE)
 _SEPARATORS: Final = (" | ", " — ", " – ", " - ", ", ")
+_BRACKETED: Final = re.compile(  # `Title (Employer)`
+    r"^(?P<outer>[^()]+?)\s*\((?P<inner>[A-Z][^()]*)\)$"
+)
 _INSTITUTION: Final = re.compile(
     r"\b(?:universit\w*|college|school|institute|academy|polytechnic)\b", re.IGNORECASE
 )
@@ -83,11 +86,14 @@ def _split_dated(line: _Line) -> tuple[DateRange | None, str]:
     if found is None:
         return None, line.text
     rest = f"{line.text[: found.begin]} {line.text[found.finish :]}".strip(_EDGE_PUNCTUATION)
+    if rest.count("(") > rest.count(")"):
+        rest += ")"  # the edge strip took the bracket of `Title (Employer) 2020 - 2021`
     return found, re.sub(r"\s+", " ", rest)
 
 
 def _split_pair(header: str) -> tuple[str, str] | None:
-    """Split `A at B`, `A | B`, `A - B` or `A, B` in two; None if there is no clean split."""
+    """Split `A at B`, `A | B`, `A - B`, `A, B` or `A (B)` in two; None if there is no clean
+    split. A bracket is the last resort, so `Engineer (contract), Acme` splits at the comma."""
     at = _AT.search(header)
     if at:
         return header[: at.start()].strip(), header[at.end() :].strip()
@@ -96,7 +102,8 @@ def _split_pair(header: str) -> tuple[str, str] | None:
             first, second = header.split(separator, 1)
             if first.strip() and second.strip():
                 return first.strip(), second.strip()
-    return None
+    bracketed = _BRACKETED.match(header.strip())
+    return (bracketed["outer"].strip(), bracketed["inner"].strip()) if bracketed else None
 
 
 def _order(header: str, parts: tuple[str, str]) -> bool | None:
@@ -162,14 +169,37 @@ def _wraps_into_header(line: _Line) -> bool:
     return _BULLET.match(line.text) is None and find_date_range(line.text) is None
 
 
+def _starts_with_date_only_line(lines: list[_Line]) -> bool:
+    """True when the section opens on a line of dates alone: the document puts each date range
+    above its header (`01/06/2021 - Present` then `Title at Employer`), a Europass habit."""
+    anchor = _is_anchor(lines[0]) if lines else None
+    return anchor is not None and not anchor[1]
+
+
+def _date_first_entry(lines: list[_Line], index: int, dates: DateRange) -> _Entry | None:
+    """The role whose date line is `index` and whose header is the plain line below it."""
+    below = index + 1
+    if below >= len(lines) or not _wraps_into_header(lines[below]):
+        return None
+    return _Entry(index, below, index, dates, lines[below].text)
+
+
 def _entries(lines: list[_Line], warnings: list[str]) -> list[_Entry]:
     entries: list[_Entry] = []
     consumed = -1
+    date_first = _starts_with_date_only_line(lines)
     for index, line in enumerate(lines):
         anchor = _is_anchor(line)
-        if anchor is None:
+        if anchor is None or index <= consumed:
             continue
         dates, rest = anchor
+        if date_first and not rest:
+            if (entry := _date_first_entry(lines, index, dates)) is None:
+                warnings.append("a date range with no role header below it was skipped")
+                continue
+            entries.append(entry)
+            consumed = entry.header
+            continue
         header = index if rest else index - 1
         if header <= consumed or header < 0:
             warnings.append("a date range with no role header above it was skipped")
@@ -198,8 +228,10 @@ def extract_roles(text: str, norm: NormalisedText, section: Section) -> Extracti
             warnings.append("a role header could not be split into title and employer")
             continue
         stop = entries[number + 1].first if number + 1 < len(entries) else len(lines)
-        body = lines[entry.date + 1 : stop]
-        ranges = [(lines[entry.first].start, lines[entry.header].end)]
+        body = lines[max(entry.date, entry.header) + 1 : stop]
+        ranges = [(lines[entry.header].start, lines[entry.header].end)]
+        if entry.first != entry.header and entry.first < entry.date:
+            ranges = [(lines[entry.first].start, lines[entry.header].end)]
         if entry.date != entry.header:
             ranges.append((lines[entry.date].start, lines[entry.date].end))
         description_spans = _spans(norm, [_strip_bullet(line) for line in body])
@@ -282,6 +314,8 @@ class _EducationState:
     warnings: list[str] = field(default_factory=list)
     previous: tuple[int, _Line] | None = None  # (index in items, header line) awaiting a date
     head: _Line | None = None  # a degree line whose institution is on the next line
+    date_first: bool = False  # the section puts each date line above its header
+    pending: tuple[DateRange, _Line] | None = None  # dates read, header not yet seen
 
 
 def _start_entry(state: _EducationState, line: _Line, rest: str, dates: DateRange | None,
@@ -294,20 +328,28 @@ def _start_entry(state: _EducationState, line: _Line, rest: str, dates: DateRang
         if not waits:
             state.warnings.append(_UNREADABLE)
         return
+    if dates is None and state.pending is not None:
+        pending_dates, pending_line = state.pending
+        state.items.append(_with_years(item, pending_dates, norm, pending_line))
+        state.pending, state.previous = None, None
+        return
     state.items.append(_with_years(item, dates, norm, None) if dates else item)
     state.previous = (len(state.items) - 1, line) if dates is None else None
 
 
 def extract_education(text: str, norm: NormalisedText, section: Section) -> Extraction[Education]:
     """Education entries: institution, degree and years, each with header and date spans."""
-    state = _EducationState()
-    for raw in _lines(text, section):
+    all_lines = _lines(text, section)
+    state = _EducationState(date_first=_starts_with_date_only_line(all_lines))
+    for raw in all_lines:
         joined = _joins_head(state.head, raw)
         if state.head is not None and joined is None:
             state.warnings.append(_UNREADABLE)
         line, state.head = joined or raw, None
         dates, rest = _split_dated(line)
-        if dates is not None and not rest and state.previous is not None:
+        if dates is not None and not rest and state.date_first:
+            state.pending = (dates, line)
+        elif dates is not None and not rest and state.previous is not None:
             index = state.previous[0]
             state.items[index] = _with_years(state.items[index], dates, norm, line)
             state.previous = None

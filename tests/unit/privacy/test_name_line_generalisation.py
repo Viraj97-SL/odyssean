@@ -72,3 +72,40 @@ def test_two_unrelated_single_word_lines_are_not_a_name() -> None:
 def test_later_mention_over_a_line_break_is_found() -> None:
     text = f"Ada Example\n{CONTACT}{BODY}Referred by Ada\nExample.\n"
     assert len(_names(text)) == 2
+
+
+# --- EXP-009 round 3: unicode names, header shapes, a pronoun line -----------------------------
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["Zoë Okonkwo-Reyes", "José Álvarez", "Siobhán O'Neill", "Łukasz Wiśniewski"],
+)
+def test_unicode_names_are_redacted_everywhere(name: str) -> None:
+    """FR-8: an accented, hyphenated or apostrophed name is found in the header and later."""
+    text = f"{name}\n{CONTACT}{BODY}Referred by {name}.\n"
+    assert _names(text) == [name, name]
+
+
+def test_surname_comma_forename_is_redacted_in_both_orders() -> None:
+    """FR-8: `Example, Ada` in the header and `Ada Example` later are one person."""
+    text = f"Example, Ada\n{CONTACT}{BODY}Worked with Ada Example.\n"
+    assert _names(text) == ["Example, Ada", "Ada Example"]
+
+
+def test_name_then_title_after_a_bar_redacts_only_the_name() -> None:
+    text = f"Ada Example | Senior Data Scientist\n{CONTACT}{BODY}"
+    assert _names(text) == ["Ada Example"]
+
+
+def test_three_word_name_over_two_lines_is_redacted_whole() -> None:
+    text = f"Rhys Penhallow\nAshdown (he/him)\n{CONTACT}{BODY}"
+    assert [n.replace("\n", " ") for n in _names(text)] == ["Rhys Penhallow Ashdown (he/him)"]
+
+
+def test_standalone_pronoun_line_in_the_header_is_redacted() -> None:
+    """FR-8, FR-5: pronouns on a line of their own go with the name."""
+    text = f"Ada Example\nshe/her\n{CONTACT}{BODY}"
+    redacted = Redactor().redact(text).text
+    assert "she/her" not in redacted
+    assert "Ada" not in redacted

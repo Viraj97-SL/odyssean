@@ -21,12 +21,34 @@ from odyssean.cv.contact import (
     unwrap_lines,
 )
 from odyssean.cv.sections import HEADING_ALIASES
-from odyssean.cv.titles import TITLE_MODIFIERS, TITLE_NOUNS
+from odyssean.cv.titles import TITLE_MODIFIERS, TITLE_NOUNS, is_title_like
 from odyssean.profile.models import Identity
 
-_NAME_WORD: Final = re.compile(
-    r"^(?:[A-Z][a-z]*(?:['’-][A-Z]?[a-z]+)*|[A-Z]{2,}(?:['’-][A-Z]{2,})*)\.?$"
-)  # `Ada`, `O'Brien`, and a name set in capitals (`ADA`)
+_NAME_JOINERS: Final = "'’-"  # `O'Neill`, `Okonkwo-Reyes`
+_NAME_PARTICLES: Final = frozenset(
+    {
+        "van",
+        "von",
+        "de",
+        "der",
+        "den",
+        "del",
+        "della",
+        "di",
+        "da",
+        "dos",
+        "du",
+        "le",
+        "la",
+        "bin",
+        "ibn",
+        "al",
+        "el",
+        "ten",
+        "ter",
+        "st",
+    }
+)  # lower-case in the middle of a name (`Jan van der Berg`)
 _HONORIFICS: Final = frozenset(
     {"dr", "mr", "mrs", "ms", "miss", "mx", "prof", "professor", "sir", "dame"}
 )
@@ -38,13 +60,54 @@ _TITLE_WORDS: Final = TITLE_NOUNS | TITLE_MODIFIERS
 _NOT_NAMES: Final = frozenset(
     {"curriculum vitae", "resume", "cv", "contact details", "personal details", "contact"}
 )  # document titles: a short capitalised line that is no one's name
-_MAX_NAME_WORDS: Final = 4
+_MAX_NAME_WORDS: Final = 5
+_PLACE_WORDS: Final = frozenset(
+    {
+        "london",
+        "manchester",
+        "birmingham",
+        "leeds",
+        "glasgow",
+        "edinburgh",
+        "bristol",
+        "liverpool",
+        "sheffield",
+        "cardiff",
+        "belfast",
+        "cambridge",
+        "oxford",
+        "newcastle",
+        "nottingham",
+        "uk",
+        "england",
+        "scotland",
+        "wales",
+        "ireland",
+        "remote",
+    }
+)  # a single word under a name that is a place, not the end of the name
+_SHORT_CAPS: Final = 3  # `UK`, `USA`: an upper-case token this short is no surname
+_SEPARATORS: Final = (" | ", " — ", " – ")  # `Name | Job title`
 PRONOUN_SUFFIX: Final = (
     r"(?:[ \t]*[(\[][ \t]*(?:she|he|they|it|ze|xe)"
     r"(?:[ \t]*/[ \t]*[a-z]+){1,2}[ \t]*[)\]])"
 )
+PRONOUN_LINE: Final = re.compile(
+    r"^[ \t]*(?:she|he|they|it|ze|xe)[ \t]*/[ \t]*[a-z]+(?:[ \t]*/[ \t]*[a-z]+)?[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)  # `she/her` alone on a line
 _TRAILING_PRONOUNS: Final = re.compile(f"{PRONOUN_SUFFIX}$", re.IGNORECASE)
 _STREET: Final = re.compile(r"^\d{1,4}[A-Za-z]?\s+\S+")
+
+
+def _is_name_word(word: str) -> bool:
+    """A capitalised word of letters, Unicode-aware: `Ada`, `Zoë`, `Łukasz`, `O'Neill`,
+    `Okonkwo-Reyes`, `McDonald`, a name set in capitals (`ADA`), or a lower-case particle."""
+    bare = word.rstrip(".")
+    if bare in _NAME_PARTICLES:
+        return True
+    parts = re.split(f"[{_NAME_JOINERS}]", bare)
+    return bool(bare) and all(part.isalpha() and part[0].isupper() for part in parts)
 
 
 def _first(pattern: re.Pattern[str], lines: list[str]) -> str | None:
@@ -69,11 +132,12 @@ def _strip_decoration(line: str) -> str:
 
 def _is_name(line: str) -> bool:
     words = line.split()
-    plausible = 2 <= len(words) <= _MAX_NAME_WORDS and all(_NAME_WORD.match(w) for w in words)
+    plausible = 2 <= len(words) <= _MAX_NAME_WORDS and all(_is_name_word(w) for w in words)
     fused = any(word.casefold() in HEADING_ALIASES for word in words)  # a name + a heading
     titled = any(word.casefold().rstrip(".") in _TITLE_WORDS for word in words)  # a job title
     return (
         plausible
+        and words[0] not in _NAME_PARTICLES
         and not fused
         and not titled
         and line.casefold() not in _NOT_NAMES
@@ -81,21 +145,64 @@ def _is_name(line: str) -> bool:
     )
 
 
-def _is_name_word(line: str) -> bool:
-    return len(line.split()) == 1 and _NAME_WORD.match(line) is not None
+def _surname_first(line: str) -> str | None:
+    """`Surname, Forename [Middle]` as `Forename [Middle] Surname`; None if it is no such line.
+
+    The surname must be one token, and no word may be a place or a short capital token
+    (`Leeds, UK`)."""
+    surname, comma, forenames = line.partition(",")
+    if not comma or "," in forenames or len(surname.split()) != 1:
+        return None
+    given = forenames.split()
+    words = [surname.strip(), *given]
+    short_caps = any(w.isupper() and len(w) <= _SHORT_CAPS for w in words)
+    if not 1 <= len(given) <= 2 or short_caps or any(w.casefold() in _PLACE_WORDS for w in words):
+        return None
+    flipped = " ".join([*given, surname.strip()])
+    return flipped if _is_name(flipped) else None
+
+
+def _before_separator(line: str) -> str | None:
+    """The name of `Name | Job title`: the part before the bar, when a job title follows."""
+    for separator in _SEPARATORS:
+        head, found, tail = line.partition(separator)
+        if found and is_title_like(tail) and _is_name(head.strip()):
+            return head.strip()
+    return None
+
+
+def _line_name(line: str) -> str | None:
+    if _is_name(line):
+        return line
+    return _before_separator(line) or _surname_first(line)
+
+
+def _is_single_name_line(line: str) -> bool:
+    return len(line.split()) == 1 and _is_name_word(line) and line not in _NAME_PARTICLES
+
+
+def _extends_name(following: str, joined: str) -> bool:
+    """True when `following` is a single surname word that completes a two-word name line."""
+    return (
+        _is_single_name_line(following)
+        and following.casefold() not in _PLACE_WORDS
+        and _is_name(joined)
+    )
 
 
 def _name(lines: list[str]) -> str | None:
-    """The first line that reads as a name; two single-word lines in a row (a first name, then a
-    surname, set apart by size) are joined."""
+    """The first line that reads as a name. A name set over two lines is joined: one word on each
+    (a first name, then a surname, set apart by size), or a two-word line and a one-word line."""
     cleaned = [_strip_decoration(line) for line in lines]
     for index, line in enumerate(cleaned):
-        if _is_name(line):
-            return line
         following = cleaned[index + 1] if index + 1 < len(cleaned) else ""
         joined = f"{line} {following}"
-        if _is_name_word(line) and _is_name_word(following) and _is_name(joined):
+        if _is_single_name_line(line) and _is_single_name_line(following) and _is_name(joined):
             return joined
+        found = _line_name(line)
+        if found is None:
+            continue
+        return joined if found == line and _extends_name(following, joined) else found
     return None
 
 
