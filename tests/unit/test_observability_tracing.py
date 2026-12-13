@@ -59,3 +59,22 @@ def test_make_tracer_builds_an_otlp_tracer_when_installed() -> None:
     tracer = make_tracer({**ENDPOINT, "OTEL_SERVICE_NAME": "odyssean-test"})
     assert isinstance(tracer, OtelTracer)
     tracer.shutdown()
+
+
+def test_span_status_carries_the_error_type_but_never_the_message() -> None:
+    """Review 3: the SDK would export exception text (SQL, DSN) as a span event."""
+    pytest.importorskip("opentelemetry.sdk.trace")
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    tracer = OtelTracer(provider)
+    with pytest.raises(ValueError, match="hunter2"), tracer.span("odyssean.run"):
+        raise ValueError("postgresql://user:hunter2@db/prod INSERT INTO raw_posting")
+    [span] = exporter.get_finished_spans()
+    assert span.events == ()
+    assert span.status.description == "ValueError"
+    assert "hunter2" not in str(span.to_json())

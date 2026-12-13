@@ -47,13 +47,28 @@ class OtelTracer:
     """Wraps an OpenTelemetry `TracerProvider`."""
 
     def __init__(self, provider: Any) -> None:
+        from opentelemetry.trace import Status, StatusCode
+
         self._provider = provider
         self._tracer = provider.get_tracer("odyssean")
+        self._error = (Status, StatusCode.ERROR)
 
     @contextmanager
     def span(self, name: str, attributes: Attributes | None = None) -> Iterator[Any]:
-        with self._tracer.start_as_current_span(name, attributes=dict(attributes or {})) as span:
-            yield span
+        # The SDK would otherwise record the exception's text (SQL, parameters, a DSN) as a span
+        # event, bypassing the log redactor. We set the status ourselves, with the type only.
+        status, error = self._error
+        with self._tracer.start_as_current_span(
+            name,
+            attributes=dict(attributes or {}),
+            record_exception=False,
+            set_status_on_exception=False,
+        ) as span:
+            try:
+                yield span
+            except BaseException as exc:
+                span.set_status(status(error, type(exc).__name__))
+                raise
 
     def shutdown(self) -> None:
         try:
