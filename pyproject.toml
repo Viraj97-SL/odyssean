@@ -129,7 +129,7 @@ ignore_missing_imports = true  # optional `cv` extra, imported lazily; not insta
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
-pythonpath = ["scripts"]
+pythonpath = ["scripts", "tests/e2e/apply"]
 addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=odyssean --cov-report=term-missing --cov-fail-under=80 -m \"not slow and not perf and not docker\""
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
