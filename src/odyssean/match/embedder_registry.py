@@ -56,7 +56,7 @@ def embedder_spec(name: str) -> EmbedderSpec:
         raise KeyError(f"unknown embedder {name!r}; known: {known}") from None
 
 
-def _installed(settings: Settings, model_id: str) -> InstalledModel:
+def find_installed_model(settings: Settings, model_id: str) -> InstalledModel:
     for model in installed_models(settings):
         if model.model_id == model_id:
             return model
@@ -68,7 +68,7 @@ def _installed(settings: Settings, model_id: str) -> InstalledModel:
 def build_embedder(name: str, settings: Settings, *, loader: Loader | None = None) -> Embedder:
     """The embedder `name`, loaded from its verified local directory."""
     spec = embedder_spec(name)
-    model = _installed(settings, spec.model_id)
+    model = find_installed_model(settings, spec.model_id)
     if model.weights_format == "pickle":
         raise StageUnavailableError(f"{spec.model_id}: pickled weights are refused")
     identity = EmbedderIdentity(spec.model_id, model.revision, spec.dimension, model.licence)
