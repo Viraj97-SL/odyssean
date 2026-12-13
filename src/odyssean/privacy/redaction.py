@@ -86,8 +86,8 @@ class Redactor:
         names = "+".join(["patterns", *(d.name for d in self._detectors)])
         return f"{REDACTOR_VERSION}:{names}"
 
-    def redact(self, text: str, *, protected_terms: Iterable[str] = ()) -> RedactedText:
-        """Redact `text`; `protected_terms` are employers (and similar) that must survive."""
+    def spans(self, text: str, *, protected_terms: Iterable[str] = ()) -> list[PiiSpan]:
+        """Every span the pipeline would replace in `text`, before overlaps are merged."""
         spans = detect_patterns(text)
         spans.extend(
             PiiSpan(start=a, end=b, label="referee_block") for a, b in referee_ranges(text)
@@ -99,6 +99,11 @@ class Redactor:
                 for s in detector.detect(text)
                 if s.label not in _KEPT_LABELS and not _inside(s, protected)
             )
+        return spans
+
+    def redact(self, text: str, *, protected_terms: Iterable[str] = ()) -> RedactedText:
+        """Redact `text`; `protected_terms` are employers (and similar) that must survive."""
+        spans = self.spans(text, protected_terms=protected_terms)
         result = apply_placeholders(text, spans)
         return RedactedText(
             text=result.text,

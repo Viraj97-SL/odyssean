@@ -12,7 +12,7 @@ from sqlalchemy import Connection
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
-from odyssean.cli.metrics import baseline_command, match_command
+from odyssean.cli.metrics import baseline_command, match_command, stage_command
 from odyssean.config.settings import load_settings
 from odyssean.dedup.audit import explain, render_explanation
 from odyssean.domain.employer import ATS_VENDORS, Employer, make_employer_id
@@ -227,3 +227,27 @@ def metrics_match(
 ) -> None:
     """Rank the synthetic posting pools and report nDCG@10, P@10, Recall@50 and MAP (FR-33)."""
     match_command(golden, seed, resamples, baseline, update_baseline)
+
+
+_BASELINE_HELP = "Committed baseline JSON (default: <golden>/<set>/baseline.json)."
+_UPDATE_HELP = "Write the current numbers as the baseline instead of gating."
+
+
+@metrics_app.command("cv-parse")
+def metrics_cv_parse(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    baseline: Annotated[str | None, typer.Option(help=_BASELINE_HELP)] = None,
+    update_baseline: Annotated[bool, typer.Option("--update-baseline", help=_UPDATE_HELP)] = False,
+) -> None:
+    """Parser accuracy per CV template on the synthetic CVs (FR-34)."""
+    stage_command("cv-parse", golden, baseline, update_baseline)
+
+
+@metrics_app.command("pii")
+def metrics_pii(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    baseline: Annotated[str | None, typer.Option(help=_BASELINE_HELP)] = None,
+    update_baseline: Annotated[bool, typer.Option("--update-baseline", help=_UPDATE_HELP)] = False,
+) -> None:
+    """PII recall, precision and F2 against known spans (FR-34)."""
+    stage_command("pii", golden, baseline, update_baseline)

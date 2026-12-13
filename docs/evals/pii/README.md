@@ -26,3 +26,10 @@ A detector scores recall on `entities` and false positives on `traps` ("Spark", 
 
 `python -m cvgen.pii_set docs/evals/pii [--check]` (with `scripts` on `PYTHONPATH`, as pytest
 does). `manifest.json` records the SHA-256 and the counts. Do not edit the files by hand.
+
+## Baseline for the CI gate
+
+`baseline.json` holds the committed per-template numbers that `odyssean metrics pii` gates on
+(tolerance 0.02; a rate worse than its baseline by more than that exits 1). It records what the
+current deterministic code scores, not the provisional targets of SPEC-002 section 7. Refresh it
+deliberately with `--update-baseline` and commit the change with the reason.

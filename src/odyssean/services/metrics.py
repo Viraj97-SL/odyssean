@@ -15,11 +15,21 @@ from typing import Final
 from pydantic import BaseModel, ValidationError
 
 from odyssean.domain.errors import OdysseanError
+from odyssean.metrics.cv_parse_eval import GATED as CV_PARSE_GATED
+from odyssean.metrics.cv_parse_eval import CvParseReport, run_cv_parse_eval
 from odyssean.metrics.match_eval import (
     GateBaseline,
     GateResult,
     MatchEvalReport,
     run_match_eval,
+)
+from odyssean.metrics.pii_eval import GATED as PII_GATED
+from odyssean.metrics.pii_eval import PiiReport, run_pii_eval
+from odyssean.metrics.regression import (
+    Baseline,
+    Regression,
+    TemplateScores,
+    baseline_from,
 )
 
 DEFAULT_GOLDEN: Final = "docs/evals"
@@ -88,3 +98,65 @@ def match_metrics(
         return MatchMetrics(report, None)
     committed = load_baseline(path, GateBaseline, required=baseline is not None)
     return MatchMetrics(report, report.check(committed) if committed else None)
+
+
+@dataclass(frozen=True)
+class StageMetrics:
+    """A per-template harness result: its text and the regressions against the baseline."""
+
+    text: str
+    failures: list[Regression]
+
+    @property
+    def passed(self) -> bool:
+        return not self.failures
+
+
+def _stage(
+    root: Path,
+    stage: str,
+    baseline: str | None,
+    update: bool,
+    templates: dict[str, TemplateScores],
+    gated: tuple[str, ...],
+) -> Baseline | None:
+    """The baseline to gate on; with `update` the current numbers are written and nothing gates."""
+    path = Path(baseline) if baseline else root / stage / BASELINE_NAME
+    if update:
+        write_baseline(path, baseline_from({**templates}, gated))
+        return None
+    return load_baseline(path, Baseline, required=baseline is not None)
+
+
+def cv_parse_metrics(
+    golden: str | None, *, baseline: str | None, update_baseline: bool = False
+) -> StageMetrics:
+    """Run `metrics cv-parse` on the synthetic CVs (FR-34)."""
+    root = golden_root(golden)
+    try:
+        report: CvParseReport = run_cv_parse_eval(root)
+    except FileNotFoundError as exc:
+        raise MetricsInputError(str(exc)) from exc
+    committed = _stage(
+        root, "cv_parse", baseline, update_baseline,
+        {**report.templates, "overall": report.overall}, CV_PARSE_GATED,
+    )  # fmt: skip
+    failures = report.check(committed) if committed else []
+    return StageMetrics(report.render(failures if committed else None), failures)
+
+
+def pii_metrics(
+    golden: str | None, *, baseline: str | None, update_baseline: bool = False
+) -> StageMetrics:
+    """Run `metrics pii` on the synthetic PII set with the pattern redactor (FR-34)."""
+    root = golden_root(golden)
+    try:
+        report: PiiReport = run_pii_eval(root)
+    except FileNotFoundError as exc:
+        raise MetricsInputError(str(exc)) from exc
+    committed = _stage(
+        root, "pii", baseline, update_baseline,
+        {**report.templates, "overall": report.overall}, PII_GATED,
+    )  # fmt: skip
+    failures = report.check(committed) if committed else []
+    return StageMetrics(report.render(failures if committed else None), failures)

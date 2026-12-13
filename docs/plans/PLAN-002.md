@@ -206,7 +206,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C63 Other signal-swap diagnostics
 - [x] C64 metrics match
 - [ ] C65 Baseline and comparison arms for EXP-010
-- [ ] C66 metrics cv-parse and metrics pii
+- [x] C66 metrics cv-parse and metrics pii
 - [ ] C67 Explanation faithfulness evaluator
 - [ ] C68 Red-team runner
 - [x] C69 Service layer

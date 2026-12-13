@@ -75,3 +75,15 @@ def match_command(
     typer.echo(result.render())
     if not result.passed:
         raise typer.Exit(EXIT_HARD_FAILURE)
+
+
+def stage_command(name: str, golden: str | None, baseline: str | None, update: bool) -> None:
+    """Run `metrics cv-parse` or `metrics pii`; exit 1 when a metric regressed."""
+    run = {"cv-parse": metrics_service.cv_parse_metrics, "pii": metrics_service.pii_metrics}[name]
+    try:
+        result = run(golden, baseline=baseline, update_baseline=update)
+    except MetricsInputError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(result.text)
+    if not result.passed:
+        raise typer.Exit(EXIT_HARD_FAILURE)
