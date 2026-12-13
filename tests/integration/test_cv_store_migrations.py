@@ -26,6 +26,7 @@ CV_TABLES = {
     "match_result",
     "explanation_cache",
     "job_mark",
+    "judge_cache",
     "consent",
     "counters",
 }

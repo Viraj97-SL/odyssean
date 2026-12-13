@@ -17,6 +17,7 @@ from sqlalchemy import Engine, select
 from odyssean.config.settings import Settings
 from odyssean.cv.delete import DeleteReport, delete_cv, verify_cv_deleted
 from odyssean.cv.ingest import CVRecord, add_cv
+from odyssean.cv.llm_extract import propose_fields
 from odyssean.cv.parse import parse_cv_text
 from odyssean.cv.profile_store import (
     load_profile,
@@ -26,10 +27,12 @@ from odyssean.cv.profile_store import (
 )
 from odyssean.cv.sandbox import run_sandboxed
 from odyssean.domain.errors import NoExtractableText, ProfileNotFound
-from odyssean.privacy.gate import find_residuals
+from odyssean.llm.sync import run_sync
+from odyssean.privacy.gate import RedactionGate, find_residuals
 from odyssean.privacy.log_guard import guard_profile_in_logs
 from odyssean.privacy.redaction import RedactedText, Redactor
 from odyssean.profile.models import CandidateProfile
+from odyssean.services import llm as llm_service
 from odyssean.services.store import cv_engine, resolve_cv_id
 from odyssean.storage.cv_tables import cv_file
 
@@ -42,6 +45,8 @@ class AddResult:
 
     cv_id: str
     profile: CandidateProfile
+    llm_status: str | None = None  # None: the LLM field proposer was not asked for
+    llm_reason: str | None = None  # why it was skipped or degraded
 
 
 @dataclass(frozen=True)
@@ -83,14 +88,42 @@ def _record_of(engine: Engine, cv_id: str) -> CVRecord:
     return CVRecord(row.cv_id, row.content_hash, row.extension, row.page_count, row.stored_path)
 
 
-def add_cv_file(settings: Settings, source: Path, *, confirm_overwrite: bool = False) -> AddResult:
+def _propose(
+    settings: Settings,
+    engine: Engine,
+    parsed: CandidateProfile,
+    text: str,
+    access: llm_service.LLMAccess,
+    gate: RedactionGate | None,
+) -> tuple[CandidateProfile, str, str | None]:
+    """Run the optional field proposer (C40); the deterministic profile survives any failure."""
+    client = llm_service.build_client(settings, engine, parsed, access, gate=gate)
+    outcome = run_sync(lambda: propose_fields(parsed, text, client))
+    return outcome.profile, outcome.status, outcome.reason
+
+
+def add_cv_file(
+    settings: Settings,
+    source: Path,
+    *,
+    confirm_overwrite: bool = False,
+    llm_access: llm_service.LLMAccess | None = None,
+    gate: RedactionGate | None = None,
+) -> AddResult:
     """Store `source`, parse it and save the profile.
+
+    With `llm_access` and `cv.llm_extraction_enabled` the LLM field proposer adds verified
+    fields (C40); consent is checked first, so a refusal raises `ConsentRefusedError` before
+    anything is stored.
 
     Raises a `CVValidationError` subtype for a refused file, `CVParseError` for an extraction
     failure and `ProfileEditConflict` if the stored profile has user edits and the caller has not
     confirmed the overwrite.
     """
+    access = llm_access if settings.cv.llm_extraction_enabled else None
     with cv_engine(settings) as engine:
+        if access is not None:
+            llm_service.require_consent(settings, engine, access)
         record = add_cv(engine, settings, source)
         text, method = _extract_text(settings, record)
         parsed = parse_cv_text(
@@ -99,11 +132,14 @@ def add_cv_file(settings: Settings, source: Path, *, confirm_overwrite: bool = F
             parse_method=method,
             page_count=record.page_count,
         )
+        status, reason = None, None
+        if access is not None:
+            parsed, status, reason = _propose(settings, engine, parsed, text, access, gate)
         stored = save_parsed_profile(
             engine, record.cv_id, parsed, confirm_overwrite=confirm_overwrite
         )
     guard_profile_in_logs(stored)
-    return AddResult(record.cv_id, stored)
+    return AddResult(record.cv_id, stored, status, reason)
 
 
 def add_cv_bytes(

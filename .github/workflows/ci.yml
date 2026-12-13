@@ -4,10 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 4 * * 1"  # weekly: the heavy extras-and-models job (C86)
+  workflow_dispatch:
 
 # T-29: least-privilege default token; jobs widen only where needed.
 permissions:
   contents: read
+
+# C86 / NFR-6: every pull request installs the light extras only (ui, llm-gemini, postgres). The
+# cv and ml extras pull torch (GBs); the opt-in `extras-and-models` job installs them, never the
+# default jobs.
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -34,8 +41,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install
-        run: uv sync --all-extras
+      - name: Install (light extras, no torch; apply is Playwright only)
+        run: uv sync --extra ui --extra llm-gemini --extra postgres --extra apply
       - name: Install Chromium for the localhost browser tests (A07, A27)
         if: matrix.os != 'ubuntu-latest'
         run: uv run playwright install chromium
@@ -59,7 +66,7 @@ jobs:
         run: uv run python scripts/check_no_stealth_extras.py
       - name: Stealth and solver denylist (FR-7)
         run: uv run python scripts/check_no_stealth_denylist.py
-      - name: Licence gate (no GPL/AGPL)
+      - name: Licence gate (no GPL/AGPL; pinned models must be permissive)
         shell: bash
         run: uv export --no-dev --all-extras --no-hashes --no-emit-project | uv run python scripts/licence_gate.py
 
@@ -130,8 +137,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
-      - name: Install
-        run: uv sync --all-extras
+      - name: Install (light extras, no torch)
+        run: uv sync --extra ui --extra llm-gemini --extra postgres
       - name: Lint the Dockerfile
         run: uvx --from hadolint-py hadolint Dockerfile
       - name: Build the image and run it as non-root with no keys
@@ -163,10 +170,74 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
-      - name: Install
-        run: uv sync --all-extras
+      - name: Install (light extras, no torch)
+        run: uv sync --extra ui --extra llm-gemini --extra postgres
       - name: Storage suite on PostgreSQL
         run: uv run pytest -q -m postgres --no-cov
+
+  audit-all-extras:
+    name: pip-audit over every extra and the Docling environment (C86)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install the audit tool only
+        run: uv sync --only-group dev --no-install-project
+      - name: Audit the locked set of all extras (nothing is installed)
+        shell: bash
+        run: |
+          uv export --all-extras --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/all-extras.txt"
+          uv run --no-sync pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/all-extras.txt"
+      - name: Audit the Docling environment (lock only)
+        shell: bash
+        run: |
+          uv export --project tools/docling-env --no-hashes --no-emit-project -o "$RUNNER_TEMP/docling.txt"
+          uv run --no-sync pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/docling.txt"
+      - name: The Docling lock is current
+        run: uv lock --check --project tools/docling-env
+
+  extras-and-models:
+    name: cv/ml/ui extras install, sizes and slow model tests (opt-in)
+    # Heavy: downloads torch and model weights. Runs weekly, on demand, or on a pull request
+    # labelled `run-heavy`; never on an ordinary pull request.
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
+      contains(github.event.pull_request.labels.*.name, 'run-heavy')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install every extra
+        run: uv sync --all-extras
+      - name: The extras import
+        run: >-
+          uv run python -c "import pdfplumber, docx, presidio_analyzer, gliner,
+          sentence_transformers, bm25s, fastapi, uvicorn"
+      - name: Licence gate over every extra and the pinned models
+        shell: bash
+        run: uv export --all-extras --no-dev --no-hashes --no-emit-project | uv run python scripts/licence_gate.py
+      - name: Record installed sizes (extras and the Docling environment)
+        shell: bash
+        run: |
+          uv sync --project tools/docling-env
+          {
+            echo "### Installed sizes"
+            echo "main environment: $(du -sh .venv | cut -f1)"
+            echo "docling environment: $(du -sh tools/docling-env/.venv | cut -f1)"
+            echo "largest packages in the main environment (MB):"
+            du -sm .venv/lib/python3.12/site-packages/* | sort -rn | head -15
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Slow model tests (skip any model that is not pinned and installed)
+        run: uv run pytest -q -m slow --no-cov
 
   secrets:
     name: gitleaks

@@ -10,6 +10,7 @@ from sqlalchemy.exc import OperationalError
 
 from odyssean.cli.cv_errors import exit_on_domain_error
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.cli.llm_access import cli_llm_access
 from odyssean.cli.match_render import render_explanation, render_listing, render_run
 from odyssean.config.settings import load_settings
 from odyssean.match.results import Mark
@@ -38,7 +39,9 @@ def match_run(
     settings = load_settings()
     try:
         with exit_on_domain_error():
-            result = match_service.run_matching(settings, cv_id, top=top)
+            result = match_service.run_matching(
+                settings, cv_id, top=top, llm_access=cli_llm_access()
+            )
     except RunAlreadyActiveError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(EXIT_HARD_FAILURE) from exc
@@ -75,7 +78,9 @@ def match_explain(
     """Why this job matched, which skills are not evidenced, and where in the texts."""
     try:
         with exit_on_domain_error():
-            result = match_service.explain_match(load_settings(), job_id, cv_id)
+            result = match_service.explain_match(
+                load_settings(), job_id, cv_id, llm_access=cli_llm_access()
+            )
     except OperationalError as exc:
         raise _jobs_db_hint(exc) from exc
     typer.echo(render_explanation(result))

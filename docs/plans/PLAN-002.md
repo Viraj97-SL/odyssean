@@ -180,7 +180,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C37 GatedLLMClient
 - [x] C38 privacy status and privacy preview
 - [x] C39 No-CV-in-logs
-- [ ] C40 Optional LLM field proposer for parsing
+- [x] C40 Optional LLM field proposer for parsing (stub-tested; real-model run pending: needs a key)
 - [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
 - [x] C42 Evidence strength
 - [x] C43 ESCO skill-to-skill relations
@@ -188,20 +188,20 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C45 Text builders
 - [x] C46 ScoringView builder from a profile
 - [x] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
-- [ ] C48 Embedder protocol, registry, SBERT adapter
-- [ ] C49 JobBERT-v2 adapter
-- [ ] C50 VectorIndex protocol with in-process exact cosine search
-- [ ] C51 Hybrid retrieval
-- [ ] C52 Reranker protocol and bge-reranker-v2-m3 adapter
+- [x] C48 Embedder protocol, registry, SBERT adapter (real-model run pending: needs ml extra and a pinned manifest entry)
+- [x] C49 JobBERT-v2 adapter (real-model run pending: needs ml extra and a pinned manifest entry)
+- [x] C50 VectorIndex protocol with in-process exact cosine search
+- [x] C51 Hybrid retrieval (tested with a fake embedder; real-model run pending: needs ml extra)
+- [x] C52 Reranker protocol and bge-reranker-v2-m3 adapter (real-model run pending: needs ml extra and a pinned manifest entry)
 - [x] C53 Skill-coverage score
 - [x] C54 Stage status model
-- [ ] C55 LLM judge
+- [x] C55 LLM judge (stub-tested; real-model run pending: needs a key)
 - [x] C56 Match orchestrator
 - [x] C57 Persist results
 - [x] C58 Structured explanation builder
 - [x] C59 Gap analysis
 - [x] C60 Faithfulness check
-- [ ] C61 Optional LLM rephrase of the structured explanation
+- [x] C61 Optional LLM rephrase of the structured explanation (stub-tested; real-model run pending: needs a key)
 - [x] C62 Name-swap probe harness and CI gate
 - [x] C63 Other signal-swap diagnostics
 - [x] C64 metrics match
@@ -226,8 +226,8 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C83 EXP-011
 - [ ] C84 EXP-012
 - [ ] C85 EXP-003 consumer and EXP-004 slice
-- [ ] C86 CI extension
-- [ ] C87 Docs and gate
+- [~] C86 CI extension (code and tests done; first CI run and Docling size record pending, see docs/plans/notes/C86.md)
+- [ ] C87 Docs and gate (docs done; maintainer items pending, see docs/M5_GATE.md)
 - [x] C88 Performance budget markers
 - [x] C89 Consent text and provider catalogue
 

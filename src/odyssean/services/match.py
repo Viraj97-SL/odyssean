@@ -4,8 +4,10 @@
 user's own identifiers), applies the profile's preferences as hard filters and runs the
 orchestrator against the jobs database, which it only reads. `explain_match` rebuilds the
 structured explanation and gap list for one job from the redacted view, runs the faithfulness
-check and counts what it dropped as `explanation_claims_dropped`. Everything is local: no
-function here builds an LLM client or opens a network connection.
+check and counts what it dropped as `explanation_claims_dropped`. Everything is local unless the
+caller passes an `LLMAccess` and turns on the judge (`matching.llm_judge_enabled`) or the
+rephrase (`matching.llm_rephrase_enabled`): then a gated client is built (consent first, FR-10)
+and the judge scores are cached in the CV store by content hash.
 """
 
 from __future__ import annotations
@@ -28,10 +30,14 @@ from odyssean.domain.job import Job
 from odyssean.explain.explanation import Explanation, build_explanation, cv_spans_from_profile
 from odyssean.explain.faithfulness import check_faithfulness
 from odyssean.explain.gaps import EvidenceGraph, Gap, analyse_gaps, job_requirements
+from odyssean.explain.rephrase import rephrase
+from odyssean.llm.sync import run_sync
 from odyssean.match.candidates import load_jobs
 from odyssean.match.filters import HardFilters
+from odyssean.match.judge_cache import PersistentJudgeCache
 from odyssean.match.results import Mark, ResultsStore, StoredMatch
 from odyssean.match.run import MatchOutcome, MatchRequest, MatchServices, run_match
+from odyssean.match.services import build_match_services
 from odyssean.privacy.gate import RedactionGate
 from odyssean.privacy.log_guard import guard_profile_in_logs
 from odyssean.privacy.redaction import Redactor
@@ -39,6 +45,7 @@ from odyssean.profile.models import CandidateProfile, ScoringView
 from odyssean.profile.scoring_view import build_scoring_view
 from odyssean.reference.loader import esco_relations
 from odyssean.services import cv as cv_service
+from odyssean.services import llm as llm_service
 from odyssean.services.store import cv_engine, resolve_cv_id
 from odyssean.storage.cv_counters import bump_counter
 from odyssean.storage.engine import create_db_engine
@@ -75,6 +82,8 @@ class MatchExplanation:
     explanation: Explanation
     gaps: list[Gap]
     dropped: int
+    rephrase_status: str | None = None  # None: the LLM rephrase was not asked for
+    rephrase_reason: str | None = None  # why it was skipped, degraded or refused
 
 
 @dataclass(frozen=True)
@@ -117,15 +126,41 @@ def filters_from(profile: CandidateProfile) -> HardFilters:
     )
 
 
+def _services(
+    settings: Settings,
+    engine: Engine,
+    cv_id: str,
+    profile: CandidateProfile,
+    access: llm_service.LLMAccess | None,
+    gate: RedactionGate | None,
+) -> MatchServices:
+    if access is None:
+        return build_match_services(settings)
+    client = llm_service.build_client(settings, engine, profile, access, gate=gate)
+    return build_match_services(
+        settings, llm=client, judge_cache=PersistentJudgeCache(engine, cv_id)
+    )
+
+
 def run_matching(
     settings: Settings,
     cv_id: str | None = None,
     *,
     top: int | None = None,
     services: MatchServices | None = None,
+    llm_access: llm_service.LLMAccess | None = None,
+    gate: RedactionGate | None = None,
 ) -> MatchRunResult:
-    """Match the CV against the stored jobs and persist the ranked results."""
+    """Match the CV against the stored jobs and persist the ranked results.
+
+    With `llm_access` and `matching.llm_judge_enabled` the LLM judge scores the top results
+    (consent is checked first and refusal raises `ConsentRefusedError`); its scores are cached
+    in the CV store. Explicit `services` win over both.
+    """
+    access = llm_access if settings.matching.llm_judge_enabled else None
     with cv_engine(settings) as engine, _job_engine(settings) as jobs:
+        if access is not None:
+            llm_service.require_consent(settings, engine, access)
         resolved = resolve_cv_id(engine, cv_id)
         profile = load_profile(engine, resolved)
         if profile is None:
@@ -143,7 +178,7 @@ def run_matching(
             job_engine=jobs,
             cv_engine=engine,
             settings=settings.matching,
-            services=services,
+            services=services or _services(settings, engine, resolved, profile, access, gate),
         )
     return MatchRunResult(resolved, outcome)
 
@@ -180,11 +215,25 @@ def _forbidden(profile: CandidateProfile) -> list[str]:
     return [v for v in values if v]
 
 
-def explain_match(settings: Settings, job_id: str, cv_id: str | None = None) -> MatchExplanation:
-    """Explanation and gaps for `job_id`, after the faithfulness check (FR-25)."""
+def explain_match(
+    settings: Settings,
+    job_id: str,
+    cv_id: str | None = None,
+    *,
+    llm_access: llm_service.LLMAccess | None = None,
+    gate: RedactionGate | None = None,
+) -> MatchExplanation:
+    """Explanation and gaps for `job_id`, after the faithfulness check (FR-25).
+
+    With `llm_access` and `matching.llm_rephrase_enabled` the wording may be rewritten by the
+    model (C61); the structure is kept and any doubt falls back to the structured text.
+    """
+    access = llm_access if settings.matching.llm_rephrase_enabled else None
     profile, cv_text = cv_service.load_cv_text(settings, cv_id)
     view = local_view(profile)
     with cv_engine(settings) as engine, _job_engine(settings) as jobs:
+        if access is not None:
+            llm_service.require_consent(settings, engine, access)
         resolved = resolve_cv_id(engine, cv_id)
         with jobs.connect() as conn:
             found = load_jobs(conn, [job_id])
@@ -209,7 +258,24 @@ def explain_match(settings: Settings, job_id: str, cv_id: str | None = None) -> 
             forbidden=_forbidden(profile),
         )
         bump_counter(engine, CLAIMS_DROPPED, checked.dropped, _now())
-    return MatchExplanation(posting, row, checked.explanation, checked.gaps, checked.dropped)
+        shown, shown_gaps, status, reason = checked.explanation, checked.gaps, None, None
+        if access is not None:
+            client = llm_service.build_client(settings, engine, profile, access, gate=gate)
+            worded = run_sync(
+                lambda: rephrase(
+                    checked.explanation,
+                    checked.gaps,
+                    client,
+                    job=posting,
+                    cv_text=span_basis_text(cv_text),
+                    view=view,
+                    forbidden=_forbidden(profile),
+                )
+            )
+            shown, shown_gaps, status, reason = (
+                worded.explanation, worded.gaps, worded.status, worded.reason,
+            )  # fmt: skip
+    return MatchExplanation(posting, row, shown, shown_gaps, checked.dropped, status, reason)
 
 
 def mark_job(settings: Settings, job_id: str, mark: Mark | None, cv_id: str | None = None) -> None:

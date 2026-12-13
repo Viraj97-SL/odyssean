@@ -1,5 +1,7 @@
 """NFR-2/NFR-7, T-08, T-29: licence gate keeps GPL/AGPL out and tolerates LGPL dev tools."""
 
+from pathlib import Path
+
 import licence_gate as gate
 
 
@@ -55,3 +57,34 @@ def test_extra_requirements_count_as_runtime() -> None:
     ]
     assert [f.name for f in gate.check(packages, runtime)] == ["lgpl-thing"]
     assert gate.check(packages, runtime=set()) == []  # without extras it was waved through
+
+
+def test_flags_non_permissive_model_licence() -> None:
+    """NFR-2, T-39, C86: a pinned model must carry a permissive licence; the NVIDIA Open Model
+    Licence, a non-commercial licence, GPL and an unknown or empty licence are refused."""
+    entries = [
+        gate.ModelEntry("org/apache", "Apache-2.0"),
+        gate.ModelEntry("org/mit", "mit"),
+        gate.ModelEntry("org/bsd", "BSD-3-Clause"),
+        gate.ModelEntry("org/nvidia", "NVIDIA Open Model License"),
+        gate.ModelEntry("org/noncommercial", "CC-BY-NC-4.0"),
+        gate.ModelEntry("org/gpl", "GPL-3.0-only"),
+        gate.ModelEntry("org/blank", ""),
+    ]
+    flagged = {f.name for f in gate.check_models(entries)}
+    assert flagged == {"org/nvidia", "org/noncommercial", "org/gpl", "org/blank"}
+
+
+def test_shipped_model_manifest_is_permissive() -> None:
+    """Whatever is pinned in the repository passes the model licence check."""
+    assert gate.check_models(gate.manifest_models(gate.DEFAULT_MANIFEST)) == []
+
+
+def test_manifest_models_reads_the_pinned_licences(tmp_path: Path) -> None:
+    manifest = tmp_path / "models_manifest.json"
+    manifest.write_text(
+        '{"models": [{"model_id": "a/b", "revision": "r", "licence": "MIT",'
+        ' "weights_format": "safetensors", "files": []}]}',
+        encoding="utf-8",
+    )
+    assert gate.manifest_models(manifest) == [gate.ModelEntry("a/b", "MIT")]

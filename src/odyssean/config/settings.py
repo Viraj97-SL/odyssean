@@ -142,11 +142,13 @@ class MatchingSettings(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     embedder: Literal["sbert", "jobbert"] = "sbert"
+    dense_enabled: bool = False  # no embedder unless the user opts in (needs the ml extra)
     reranker: Literal["bge", "none"] = "bge"
     retrieve_n: int = Field(default=200, ge=1)
     rerank_m: int = Field(default=50, ge=1)
     llm_judge_enabled: bool = False
     llm_judge_k: int = Field(default=15, ge=1)
+    llm_rephrase_enabled: bool = False  # optional wording of the structured explanation (C61)
     # Skill coverage (FR-19) and its fusion with the reranker score; provisional until EXP-010.
     coverage_essential_weight: float = Field(default=2.0, ge=0)
     coverage_optional_weight: float = Field(default=1.0, ge=0)
@@ -169,6 +171,8 @@ class CVSettings(BaseModel):
     max_pages: int = Field(default=10, ge=1)
     parse_timeout_s: int = Field(default=60, ge=1)
     parse_memory_mb: int = Field(default=2048, ge=64)  # address-space cap of the parse sandbox
+    # Optional LLM field proposer (C40). Needs a provider and, for a cloud one, consent (FR-10).
+    llm_extraction_enabled: bool = False
 
 
 class UISettings(BaseModel):

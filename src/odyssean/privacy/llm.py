@@ -128,7 +128,7 @@ class GatedLLMClient:
         return response
 
 
-def _is_declared_local(settings: Settings) -> bool:
+def is_declared_local(settings: Settings) -> bool:
     """Local only if the user declared it AND the endpoint is a loopback host (FR-10)."""
     if not settings.privacy.local_llm_declared or settings.llm.provider != "openai":
         return False
@@ -157,6 +157,6 @@ def build_gated_llm(
         budget=LLMBudget(
             max_calls=settings.llm.max_calls_per_run, max_cost_usd=settings.llm.max_cost_usd_per_run
         ),
-        local=_is_declared_local(settings),
+        local=is_declared_local(settings),
         capture=capture,
     )

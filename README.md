@@ -6,7 +6,7 @@ Odyssean is a self-hosted, open-source toolkit for finding UK/London AI/ML jobs.
 
 ## Status
 
-**Pre-alpha.** The core engine and the weekly snapshot work end to end and are what this README documents: policy-checked ingestion from public sources, cleaning, de-duplication, enrichment, a run report, and the weekly snapshot (charts, email, LinkedIn text). CV matching with explanations (M5) is specified in SPEC-002 and not documented here. Assisted apply (M6) is built and tested against local mock forms only: it is off by default, has not been run against a real ATS page, and its release gate still needs the maintainer (see [docs/M6_GATE.md](docs/M6_GATE.md)). See [docs/ROADMAP.md](docs/ROADMAP.md) for the stage map and milestones (M0 to M7). There is no packaged release: you install from a clone.
+**Pre-alpha.** The core engine and the weekly snapshot work end to end and are what the first sections of this README document: policy-checked ingestion from public sources, cleaning, de-duplication, enrichment, a run report, and the weekly snapshot (charts, email, LinkedIn text). CV matching with explanations (M5) is built and documented below, but its gate is not passed yet (see [docs/M5_GATE.md](docs/M5_GATE.md)). Assisted apply (M6) is built and tested against local mock forms only: it is off by default, has not been run against a real ATS page, and its release gate still needs the maintainer (see [docs/M6_GATE.md](docs/M6_GATE.md)). See [docs/ROADMAP.md](docs/ROADMAP.md) for the stage map and milestones (M0 to M7). There is no packaged release: you install from a clone.
 
 ## Why it's different
 
@@ -71,6 +71,32 @@ uv run odyssean snapshot send --confirm        # actually sends (needs ODYSSEAN_
 
 The images above are generated from synthetic postings (`uv run python scripts/build_sample_snapshot.py`), not real job data. The full sample email is in [docs/assets/sample-snapshot](docs/assets/sample-snapshot).
 
+### Match jobs to your CV (M5, optional)
+
+CV matching is off until you set `ODYSSEAN_FEATURES_CV_MATCHING=true`. It runs on your machine with no API key and no network, and everything it stores goes into its own owner-only database, `data/local/cv/cv_store.db`, never into the jobs database that the weekly snapshot reads. This is a personal tool for your own job search; do not use it to screen or rank other people's CVs for an employer.
+
+```bash
+uv run odyssean cv add my-cv.pdf               # validate, extract in a sandbox, parse; prints what was found and dropped
+uv run odyssean cv show                        # the parsed profile (local only)
+uv run odyssean profile skills add Kubernetes  # your edits are kept and marked as yours
+uv run odyssean profile prefs set --location London --work-model hybrid --salary-floor 60000
+uv run odyssean match run                      # rank the stored jobs against your CV (preferences are hard filters)
+uv run odyssean match list                     # the ranking of the last run; --saved, --dismissed
+uv run odyssean match explain JOB_ID           # matched skills, fit with your filters, and gaps, each with the quoted posting text
+uv run odyssean match dismiss JOB_ID           # or: save, unmark. Marks only filter the list; they never change a rank
+uv run odyssean cv delete --verify             # remove the CV and everything derived from it, and list what remains (nothing)
+```
+
+Install the extras you want. Reading CVs needs the `cv` extra (`uv sync --extra cv`: pdfplumber and python-docx, plus Presidio and GLiNER for name redaction); the `ml` extra (sentence-transformers, bm25s) adds BM25 retrieval, dense retrieval and the reranker. Both pull torch, so install them only if you want them: `uv sync --extra cv --extra ml`. Models are never downloaded at run time: `odyssean privacy models fetch MODEL_ID` downloads one on request, verifies its pinned checksums and installs it (the pinned list ships empty until the maintainer pins entries, see [docs/M5_GATE.md](docs/M5_GATE.md)), so out of the box names are redacted by patterns only, which `cv redact-preview` says. A stage whose extra or model is missing is reported as `degraded` with the reason, and the run still finishes; `match run` prints each stage's status.
+
+How a result is explained: every matched skill and every gap carries its ESCO skill and the quoted text in the CV and in the posting; a claim whose quotes do not resolve, or that names you, is dropped before display. A gap says "not evidenced in your CV", never "you lack". Ranking sees only a redacted view of your profile (no name, contact details, pronouns, photo, address, nationality or graduation year); name-swap probes are a CI gate that must show a score difference of exactly zero.
+
+The local UI (`uv sync --extra ui`, then `uv run odyssean ui`) offers the same actions in a browser at `http://127.0.0.1:8765`. It binds to loopback only, checks the Host header, requires a CSRF token on every form, serves no third-party assets and sends no telemetry.
+
+Optional LLM stages are off by default and each has its own switch: the CV field proposer (`ODYSSEAN_CV_LLM_EXTRACTION_ENABLED`), an LLM judge for the top results (`ODYSSEAN_MATCHING_LLM_JUDGE_ENABLED`) and a rewording of explanations (`ODYSSEAN_MATCHING_LLM_REPHRASE_ENABLED`). With a cloud provider they need two things: the provider's flag (for example `ODYSSEAN_PRIVACY_CLOUD_GEMINI_ALLOW_REDACTED_CV_TEXT=true`) and your consent, which `odyssean privacy consent gemini` records after showing exactly what is and is not sent. If no consent exists, the command prints that wording and, with no terminal to answer on, exits 3 without storing or sending anything. The redaction gate fails closed: without a name model installed, a cloud call is refused and the stage reports `degraded`. `odyssean privacy preview` shows the exact payload; `privacy revoke gemini` withdraws consent. Model answers must fit a schema, every field the proposer adds must be quoted from your CV, the rewording may not add a fact, and judge scores are cached in the CV store by content hash, so a repeat run costs no calls.
+
+`odyssean metrics match`, `metrics cv-parse`, `metrics pii` and `metrics fairness` run the evaluation harnesses on the bundled synthetic sets. Their numbers are against synthetic data built by this project (and silver labels where stated); they show regressions, not how well it will work on your CV.
+
 ### Run it weekly in a container
 
 A slim, non-root Docker image runs the whole weekly job once and exits; schedule it with cron, a systemd timer or your host's scheduler.
@@ -117,7 +143,7 @@ Every `odyssean --help` ends with a short disclaimer: no affiliation with any so
 Configuration is read from environment variables through pydantic-settings. Copy `.env.example` to `.env` (the file is gitignored) and fill in only what you need.
 
 - **Bring your own keys.** Connectors that need an API key (for example Adzuna or Reed) stay off until you add the key and enable them.
-- **The LLM is optional.** Deterministic stages run without one. LLM-backed stages (fallback skill extraction, grounded answers, explanations) use the provider you configure, and a local-model option is planned.
+- **The LLM is optional.** Deterministic stages run without one. LLM-backed stages (the CV field proposer, the match judge, explanation rewording, and later grounded answers) use the provider you configure and the consent rules in the CV matching section; a local OpenAI-compatible endpoint can be declared with `ODYSSEAN_PRIVACY_LOCAL_LLM_DECLARED`.
 - **Cost caps.** Per-run token and cost limits are configurable.
 - **Database.** SQLite under the data directory by default. For PostgreSQL install the extra (`uv sync --extra postgres`) and set `ODYSSEAN_DATABASE_URL` to a `postgresql://` URL; the pure-Python `pg8000` driver is used.
 
@@ -136,8 +162,9 @@ You are responsible for complying with each site's terms of service, robots.txt 
 
 ## Privacy
 
-- Your CV is parsed and stored on your machine, in a local SQLite database by default.
-- CV processing is local by default. A cloud LLM receives only redacted CV text, and only after you opt in explicitly (a config flag plus a consent prompt the first time it is used). Nothing else leaves your machine except job-source requests.
+- Your CV is parsed and stored on your machine, in its own owner-only SQLite database (`data/local/cv/cv_store.db`), separate from the jobs database and never part of the snapshot image.
+- CV processing is local by default. A cloud LLM receives only redacted CV text, and only after you opt in explicitly (a config flag plus a consent prompt the first time it is used, with the wording versioned per provider). Redaction fails closed. Nothing else leaves your machine except job-source requests.
+- `odyssean cv delete --verify` removes the stored file, profile, redacted text, embeddings, match results, cached explanations and judge scores, and lists anything that remains. Consent records and audit counters hold no CV content and stay.
 - Recruiter names, emails and phone numbers are stripped from postings during ingestion.
 - Logs never include CV contents or personal data.
 

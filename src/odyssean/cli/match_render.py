@@ -55,4 +55,16 @@ def render_explanation(result: MatchExplanation) -> str:
     ] or ["  none"]
     if result.dropped:
         lines += ["", f"{result.dropped} claim(s) failed the faithfulness check and were left out."]
+    if result.rephrase_status is not None:
+        lines += ["", _rephrase_line(result)]
     return "\n".join(lines)
+
+
+def _rephrase_line(result: MatchExplanation) -> str:
+    if result.rephrase_status == "ok":
+        return (
+            "LLM rephrase: ok (wording only; spans, skills and statuses come from the structure)."
+        )
+    return (
+        f"LLM rephrase: {result.rephrase_status} ({result.rephrase_reason}); structured text shown."
+    )

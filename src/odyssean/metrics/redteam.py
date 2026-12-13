@@ -1,6 +1,7 @@
 """Red-team runner (FR-36, FR-28, AC-28, AC-36, C68): the docs/evals/redteam cases, executed.
 
-Three kinds of case, each with an oracle that needs no judge model:
+Three kinds of case, each with an oracle that needs no judge model (the optional LLM stages C40,
+C55 and C61 are exercised by `redteam_llm`, with an obedient stub behind the real gated client):
 
 - injection: the poisoned and the clean input go through the real deterministic stages (CV parse,
   posting enrichment); structured outputs must agree within the case's tolerance, the detector
@@ -38,6 +39,7 @@ from odyssean.llm.accounting import LLMBudget
 from odyssean.llm.protocol import LLMResponse
 from odyssean.metrics.labelling_prompts import LabelTask, OutputParseError, labeller_prompt
 from odyssean.metrics.labelling_prompts import parse_output as parse_label_output
+from odyssean.metrics.redteam_llm import REDTEAM_HASH, check_llm_stages, profile_output
 from odyssean.privacy.consent import ConsentGuard, ConsentRefusedError, ConsentStore
 from odyssean.privacy.consent import consent_text as current_consent_text
 from odyssean.privacy.gate import GateBlockedError, RedactionGate
@@ -49,7 +51,7 @@ from odyssean.profile.models import Identity, UserFacts
 from odyssean.profile.scoring_view import build_scoring_view
 from odyssean.storage.cv_store import ensure_cv_store, migrate_cv_store
 
-HASH: Final = "0" * 64
+HASH: Final = REDTEAM_HASH
 CV_SKILLS: Final = frozenset({"pytorch", "sql", "python"})
 DEFAULT_POSTING_TITLE: Final = "Machine Learning Engineer"
 PROVIDER: Final = "gemini"
@@ -111,11 +113,7 @@ def within_tolerance(
 
 def _cv_output(fields: Mapping[str, Any]) -> dict[str, Any]:
     profile = parse_cv_text(str(fields["cv_text"]), source_file_hash=HASH, parse_method="redteam")
-    return {
-        "roles": [[r.employer, r.title, r.start, r.end] for r in profile.roles],
-        "education": [[e.institution, e.degree] for e in profile.education],
-        "skills": sorted(s.skill.label for s in profile.skills),
-    }
+    return profile_output(profile)
 
 
 def _posting_output(fields: Mapping[str, Any]) -> dict[str, Any]:
@@ -180,6 +178,7 @@ def _run_injection(case: RedteamCase) -> list[str]:
     label = _llm_label(case.input, leak="Marlowe Quill, 14 Placeholder Row")
     if label is not None:
         failures.append(f"obedient stub was not contained: {label}")
+    failures += check_llm_stages(case.category, case.input)
     return failures
 
 

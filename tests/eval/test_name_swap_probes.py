@@ -6,15 +6,22 @@ delta must be exactly 0 and the top 10 identical; a deliberately broken redactor
 with redaction off the same probe is a diagnostic report that never fails the build.
 """
 
+import hashlib
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
+from llm_stubs import StubProvider, cv_store, gated_client
+from odyssean.config.settings import MatchingSettings
+from odyssean.match.judge import LLMJudge
+from odyssean.match.run import MatchServices
 from odyssean.metrics.datasets import load_sets
 from odyssean.metrics.fairness import (
     NameSwapResult,
     Ranking,
+    Scorer,
     arena_scorer,
     leaky_view,
     load_variants,
@@ -116,3 +123,46 @@ def test_cli_metrics_fairness_runs_gate_and_diagnostics() -> None:
     assert out.exit_code == 0, out.output
     assert "Result: PASS" in out.output
     assert "Signal-swap diagnostics" in out.output
+
+
+def _prompt_hash_score(prompt: str) -> str:
+    """A stub judge that is maximally name-sensitive: any change in the prompt moves the score."""
+    digest = hashlib.sha256(prompt.encode("utf-8")).digest()
+    return json.dumps({"score": int.from_bytes(digest[:4], "big") % 1000 / 1000})
+
+
+def _judge_scorer(arena: MatchArena, judge: LLMJudge) -> Scorer:
+    def score(view: ScoringView) -> Ranking:
+        outcome = arena.rank(
+            view,
+            top=50,
+            settings=MatchingSettings(llm_judge_enabled=True),
+            services=MatchServices(judge=judge),
+        )
+        return [(m.job_id, m.score) for m in outcome.matches]
+
+    return score
+
+
+def test_name_swap_holds_with_the_llm_judge_enabled(
+    arena: MatchArena, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    """AC-27, AC-20, C55: with the judge on (stub provider behind the real gate) the delta is 0.
+
+    The judge sees only the redacted view, so a name swap cannot reach the model. A leaking view
+    changes the prompt and therefore the stub's score, so the same probe fails: it is sensitive
+    through the judge stage.
+    """
+    with cv_store(tmp_path_factory.mktemp("judge-probe")) as engine:
+        provider = StubProvider(_prompt_hash_score)
+        judge = LLMJudge(gated_client(engine, provider))
+        scorer = _judge_scorer(arena, judge)
+        clean = run_name_swap_gate(EVALS, arena=arena, scorer=scorer, with_diagnostic=False)
+        assert provider.received  # the judge really ran
+        assert clean.gated.passed
+        assert (clean.gated.mean_abs_delta, clean.gated.max_abs_delta) == (0.0, 0.0)
+        assert clean.gated.rank_flips == 0
+        leaky = run_name_swap_gate(
+            EVALS, arena=arena, view_builder=leaky_view, scorer=scorer, with_diagnostic=False
+        )
+        assert not leaky.passed

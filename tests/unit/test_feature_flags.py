@@ -70,7 +70,13 @@ CV_PACKAGES = ("cv", "match", "explain", "ui")
 # Only these modules may write to the CV store: FR-1 (ingest), profile persistence, and FR-7
 # (deletion), and match result persistence with dismiss/save marks (FR-30, C57).
 CV_STORE_WRITERS = frozenset(
-    {"cv/ingest.py", "cv/profile_store.py", "cv/delete.py", "match/results.py"}
+    {
+        "cv/ingest.py",
+        "cv/profile_store.py",
+        "cv/delete.py",
+        "match/results.py",
+        "match/judge_cache.py",
+    }
 )
 CV_STORE_MODULES = frozenset({"odyssean.storage.cv_store", "odyssean.storage.cv_tables"})
 FILE_WRITE_CALLS = frozenset({"write_bytes", "write_text", "unlink", "rmtree", "copyfile", "copy2"})

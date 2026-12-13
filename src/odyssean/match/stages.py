@@ -10,15 +10,16 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Final, Protocol
+from typing import Final, Literal, Protocol
 
 from odyssean.domain.errors import OdysseanError
 from odyssean.domain.job import Job
 from odyssean.match.bm25 import RetrievalHit, build_job_index
+from odyssean.match.hybrid import RRF_K as RRF_K
+from odyssean.match.hybrid import reciprocal_rank_fusion as reciprocal_rank_fusion
 from odyssean.profile.models import ScoringView
 
 BM25_MODEL_ID: Final = "bm25s"
-RRF_K: Final = 60
 
 
 class StageUnavailableError(OdysseanError):
@@ -47,11 +48,19 @@ class Reranker(Protocol):
 
 @dataclass(frozen=True)
 class JudgeOutcome:
-    """Judge scores per job id (0..1, clamped by the caller) with the calls and cost spent."""
+    """Judge scores per job id (0..1, clamped by the caller) with the calls and cost spent.
+
+    `status` is `skipped` when the judge was not allowed to run (no provider, no consent) and
+    `degraded` when it could not finish (gate, cap, invalid answers); `reason` says why. With
+    `capped` set, jobs without a score were left out because the LLM cap was reached.
+    """
 
     scores: dict[str, float]
     calls: int = 0
     cost_usd: float = 0.0
+    status: Literal["ok", "skipped", "degraded"] = "ok"
+    reason: str | None = None
+    capped: bool = False
 
 
 class Judge(Protocol):
@@ -69,13 +78,3 @@ class Bm25Retriever:
 
     def retrieve(self, query: str, jobs: Sequence[Job], top_n: int) -> list[RetrievalHit]:
         return build_job_index(jobs).search(query, top_n)
-
-
-def reciprocal_rank_fusion(*rankings: Sequence[RetrievalHit]) -> list[RetrievalHit]:
-    """Fuse ranked lists by reciprocal rank; ties by ascending `job_id`."""
-    totals: dict[str, float] = {}
-    for hits in rankings:
-        for hit in hits:
-            totals[hit.job_id] = totals.get(hit.job_id, 0.0) + 1.0 / (RRF_K + hit.rank)
-    ordered = sorted(totals.items(), key=lambda item: (-round(item[1], 12), item[0]))
-    return [RetrievalHit(job_id, score, rank) for rank, (job_id, score) in enumerate(ordered, 1)]
