@@ -181,8 +181,8 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] A60 Static and e2e proofs bundled as the G3 gate
 - [ ] A61 EXP-013
 - [x] A62 LangGraph ApplyFlow prototype behind the same protocol in an exp/ branch and
-- [ ] A63 EXP-017
-- [ ] A64 ADR-0005 apply orchestration
+- [x] A63 EXP-017
+- [ ] A64 ADR-0005 apply orchestration (drafted, awaiting maintainer; Proposed)
 - [x] A65 apply doctor
 - [ ] A66 Maintainer real-site runbook
 - [ ] A67 CI extension
