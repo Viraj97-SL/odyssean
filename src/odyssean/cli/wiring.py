@@ -59,6 +59,7 @@ def run_config(settings: Settings) -> RunConfig:
     return RunConfig(
         description_max_chars=settings.description_max_chars,
         raw_retention_days=settings.raw_retention_days,
+        source_deadline_seconds=settings.source_deadline_seconds or None,
         reference_dir=reference_dir(settings.data_dir),
     )
 

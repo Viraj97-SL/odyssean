@@ -2,6 +2,9 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Fixed
+- A run could sit silent for hours on a slow, rate-paced source (for example SmartRecruiters fetching one page per posting at 60 requests a minute) with nothing written until every source ended. Each source now has a deadline (`ODYSSEAN_SOURCE_DEADLINE_SECONDS`, default 1800, 0 disables) that includes rate-limiter waits; a source that runs out of time keeps its postings, is reported degraded (failed if empty) with `SourceDeadlineExceeded`, and the run continues. Source start and finish are now logged.
+
 ### Added
 - Project constitution (CLAUDE.md), spec/ADR/experiment templates, research reports.
 - ADR-0002 (snapshot source publication policy) and ADR-0003 (ATS connector library: adopt `ats-scrapers` 0.4.0 behind our `Connector` interface, with verification evidence), both Accepted.
