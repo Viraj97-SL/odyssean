@@ -108,3 +108,15 @@ def test_load_settings_reads_process_env(monkeypatch: pytest.MonkeyPatch) -> Non
 
     monkeypatch.setenv("ODYSSEAN_LOG_LEVEL", "DEBUG")
     assert load_settings().log_level == "DEBUG"
+
+
+def test_source_deadline_defaults_to_thirty_minutes_and_zero_disables_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from odyssean.cli.wiring import run_config
+    from odyssean.config.settings import load_settings
+
+    monkeypatch.delenv("ODYSSEAN_SOURCE_DEADLINE_SECONDS", raising=False)
+    assert run_config(load_settings()).source_deadline_seconds == 1800.0
+    monkeypatch.setenv("ODYSSEAN_SOURCE_DEADLINE_SECONDS", "0")
+    assert run_config(load_settings()).source_deadline_seconds is None

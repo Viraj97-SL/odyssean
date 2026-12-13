@@ -36,6 +36,14 @@ class RateLimited(ConnectorError):
         self.retry_after = retry_after
 
 
+class SourceDeadlineExceeded(ConnectorError):
+    """One source did not finish within its per-run time budget and was cut off.
+
+    Raised by the runner, never by a connector: it bounds the total time a source may spend
+    (requests, retries and the rate limiter's own waiting), so one slow source cannot stall a run.
+    """
+
+
 class PolicyViolation(ConnectorError):
     """The fetch would breach a source policy (robots.txt, undeclared host, disabled tier)."""
 

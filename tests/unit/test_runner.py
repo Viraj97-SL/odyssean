@@ -1,15 +1,25 @@
 """NFR-3 (T27): the async runner fans out per source, isolates failures and declares hosts."""
 
+from __future__ import annotations
+
+import asyncio
+from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING
+
 import pytest
 from sqlalchemy import Engine, func, select
 
 from odyssean.domain.errors import PolicyViolation, SourceUnavailable, UnknownSource
-from odyssean.domain.policy import SourceTier
+from odyssean.domain.policy import RateLimit, SourceTier
+from odyssean.domain.raw import RawPosting
 from odyssean.pipeline.runner import RunConfig, run_pipeline
 from odyssean.pipeline.stage import NormaliseStage, SourceStatus
 from odyssean.storage.runs import RunStatus
 from odyssean.storage.tables import job, metadata, run, source_status
-from pipeline_fakes import NOW, FakeConnector, make_http, make_registry
+
+if TYPE_CHECKING:
+    from odyssean.connectors.base import FetchContext
+from pipeline_fakes import NOW, FakeConnector, good_posting, make_http, make_registry
 
 CONFIG = RunConfig(description_max_chars=15_000, raw_retention_days=90, now=lambda: NOW)
 
@@ -181,3 +191,77 @@ async def test_concurrency_is_bounded(engine: Engine) -> None:
     )
     await _run(engine, *(Slow(f"s{i}") for i in range(5)), config=config)
     assert peak == 2
+
+
+class StallingConnector(FakeConnector):
+    """Yields `count` postings, then waits far longer than any deadline (a stalled source)."""
+
+    async def fetch(self, ctx: FetchContext) -> AsyncIterator[RawPosting]:
+        self.seen_hosts = ctx.http.allowed_hosts
+        for n in range(self.count):
+            yield good_posting(ctx, n)
+        await asyncio.sleep(3600)
+
+
+class SlowPacedConnector(FakeConnector):
+    """Makes several requests through a one-request-a-minute pacer: the second waits ~60 s."""
+
+    async def fetch(self, ctx: FetchContext) -> AsyncIterator[RawPosting]:
+        self.seen_hosts = ctx.http.allowed_hosts
+        for n in range(5):
+            await ctx.http.get("https://api.example.com/x")
+            yield good_posting(ctx, n)
+
+
+def _deadline_config(seconds: float | None) -> RunConfig:
+    return RunConfig(
+        description_max_chars=15_000,
+        raw_retention_days=90,
+        now=lambda: NOW,
+        source_deadline_seconds=seconds,
+    )
+
+
+async def test_stalled_source_hits_its_deadline_and_keeps_its_postings(engine: Engine) -> None:
+    """A source that never finishes is cut off at its deadline: degraded, partial data kept."""
+    stalled = StallingConnector("stalled", count=2)
+    good = FakeConnector("good")
+    result = await asyncio.wait_for(
+        _run(engine, stalled, good, config=_deadline_config(0.2)), timeout=10
+    )
+    by_id = {s.source_id: s for s in result.sources}  # type: ignore[attr-defined]
+    assert by_id["stalled"].status is SourceStatus.DEGRADED
+    assert by_id["stalled"].postings == 2
+    assert by_id["stalled"].complete is False
+    assert by_id["stalled"].error_type == "SourceDeadlineExceeded"
+    assert "deadline" in (by_id["stalled"].reason or "")
+    assert by_id["good"].status is SourceStatus.OK
+    assert result.status is RunStatus.DEGRADED  # type: ignore[attr-defined]
+
+
+async def test_stalled_source_without_postings_fails(engine: Engine) -> None:
+    result = await asyncio.wait_for(
+        _run(engine, StallingConnector("stalled", count=0), config=_deadline_config(0.2)),
+        timeout=10,
+    )
+    assert result.sources[0].status is SourceStatus.FAILED  # type: ignore[attr-defined]
+    assert result.status is RunStatus.FAILED  # type: ignore[attr-defined]
+
+
+async def test_pacer_wait_counts_against_the_deadline(engine: Engine) -> None:
+    """The rate limiter's own sleeping is inside the deadline, so slow pacing cannot run away."""
+    slow = SlowPacedConnector(
+        "slow",
+        rate_limit=RateLimit(requests_per_minute=1, burst=1),
+        hosts=frozenset({"api.example.com"}),
+    )
+    result = await asyncio.wait_for(_run(engine, slow, config=_deadline_config(0.3)), timeout=10)
+    only = result.sources[0]  # type: ignore[attr-defined]
+    assert only.status is SourceStatus.DEGRADED
+    assert only.postings == 1
+    assert only.error_type == "SourceDeadlineExceeded"
+
+
+async def test_deadline_can_be_disabled(engine: Engine) -> None:
+    result = await _run(engine, FakeConnector("good"), config=_deadline_config(None))
+    assert result.sources[0].status is SourceStatus.OK  # type: ignore[attr-defined]

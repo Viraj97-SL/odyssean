@@ -8,6 +8,7 @@ escape, so one failing source cannot stop the others.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -21,7 +22,7 @@ from sqlalchemy import Connection
 from odyssean.connectors.base import Connector, FetchContext, FetchStats
 from odyssean.connectors.http.client import HttpClient, SourceClient
 from odyssean.domain.employer import Employer
-from odyssean.domain.errors import ConnectorError, PolicyViolation
+from odyssean.domain.errors import ConnectorError, PolicyViolation, SourceDeadlineExceeded
 from odyssean.domain.raw import RawPosting
 from odyssean.normalise.store import normalise_postings
 
@@ -187,8 +188,14 @@ async def fetch_source(
     employers: tuple[Employer, ...],
     max_postings: int | None,
     now: Callable[[], datetime],
+    deadline_seconds: float | None = None,
 ) -> tuple[SourceResult, list[RawPosting]]:
-    """Fetch one source with a client bound to its declared hosts; never raises on a bad source."""
+    """Fetch one source with a client bound to its declared hosts; never raises on a bad source.
+
+    `deadline_seconds` caps the whole fetch, rate-limiter waits included. A source that runs out
+    of time keeps the postings it already produced and is reported degraded (failed if none), so
+    one slow source cannot stall the run. `None` means no limit.
+    """
     policy = connector.policy
     source_id = policy.source_id
     started = time.monotonic()
@@ -202,14 +209,28 @@ async def fetch_source(
         http=client, run_id=run_id, employers=employers, max_postings=max_postings, now=now
     )
     collected: list[RawPosting] = []
+    logger.info("source started", extra={"source": source_id})
+    scope = asyncio.timeout(deadline_seconds)
     try:
-        await _collect(connector, ctx, collected)
+        async with scope:
+            await _collect(connector, ctx, collected)
     except Exception as exc:  # noqa: BLE001 - isolation boundary: one source must not stop the run
+        failure: Exception = exc
+        if scope.expired():
+            failure = SourceDeadlineExceeded(
+                f"deadline of {deadline_seconds:g}s exceeded after {len(collected)} postings "
+                f"and {ctx.stats.pages_fetched} pages",
+                source=source_id,
+            )
         logger.warning(
-            "source failed", extra={"source": source_id, "error_type": type(exc).__name__}
+            "source failed", extra={"source": source_id, "error_type": type(failure).__name__}
         )
-        return _error_result(source_id, exc, ctx.stats, len(collected), started), collected
+        return _error_result(source_id, failure, ctx.stats, len(collected), started), collected
     complete = ctx.stats.complete
+    logger.info(
+        "source finished",
+        extra={"source": source_id, "postings": len(collected), "pages": ctx.stats.pages_fetched},
+    )
     return (
         SourceResult(
             source_id=source_id,
