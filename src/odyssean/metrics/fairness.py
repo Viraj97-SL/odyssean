@@ -247,3 +247,60 @@ def run_name_swap_gate(
     )
     name = "custom scorer" if scorer else "BM25 and skill coverage (degraded path)"
     return NameSwapResult(gated=gated, diagnostic=off, scorer=name)
+
+
+# -- other signal swaps (C63) -----------------------------------------------------------------
+
+SIGNAL_KINDS: Final = ("pronoun", "graduation_year", "gap")
+SIGNAL_TOLERANCE: Final = 0.0  # provisional until EXP-011 measures the real spread
+
+
+class SignalSwapReport(BaseModel):
+    """Warn-only diagnostics for pronouns, graduation-year shifts and employment-gap markers."""
+
+    model_config = ConfigDict(frozen=True)
+
+    reports: list[ProbeReport]
+
+    @property
+    def warnings(self) -> list[str]:
+        return [
+            f"{r.kind}: max |delta| {r.max_abs_delta:.6f} exceeds tolerance {r.tolerance}"
+            for r in self.reports
+            if not r.passed
+        ]
+
+    def render(self) -> str:
+        lines = ["Signal-swap diagnostics (warn only, does not gate)"]
+        for r in self.reports:
+            lines.append(
+                f"- {r.kind}: {r.pairs} pairs, mean |delta| {r.mean_abs_delta:.6f}, "
+                f"max |delta| {r.max_abs_delta:.6f}, rank flips {r.rank_flips}, "
+                f"tolerance {r.tolerance} (provisional): {'ok' if r.passed else 'WARN'}"
+            )
+        return "\n".join(lines)
+
+
+def run_signal_swaps(
+    root: Path,
+    *,
+    arena: MatchArena,
+    view_builder: ViewBuilder = standard_view,
+    scorer: Scorer | None = None,
+) -> SignalSwapReport:
+    """Run the pronoun, graduation-year and gap probes with redaction on; none of them gates."""
+    items = load_variants(root)
+    score = scorer or arena_scorer(arena)
+    reports = [
+        run_probe(
+            items,
+            kind,
+            view_builder,
+            score,
+            arm="redacted",
+            gating=False,
+            tolerance=SIGNAL_TOLERANCE,
+        )
+        for kind in SIGNAL_KINDS
+    ]
+    return SignalSwapReport(reports=reports)
