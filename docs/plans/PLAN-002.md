@@ -182,7 +182,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C39 No-CV-in-logs
 - [ ] C40 Optional LLM field proposer for parsing
 - [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
-- [ ] C42 Evidence strength
+- [x] C42 Evidence strength
 - [x] C43 ESCO skill-to-skill relations
 - [x] C44 Hard filters
 - [x] C45 Text builders

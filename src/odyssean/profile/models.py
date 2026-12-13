@@ -71,6 +71,10 @@ class ProfileSkill(_Model):
     evidence: list[SourceSpan] = Field(default_factory=list)
     strength: SkillStrength
     provenance: Provenance
+    # Derived from the dates of the roles that mention the skill (FR-14). `last_year` is None for
+    # a role still running, so a parse does not change with the calendar.
+    first_year: int | None = Field(default=None, ge=1900, le=2100)
+    last_year: int | None = Field(default=None, ge=1900, le=2100)
 
 
 class _Dated(_Model):

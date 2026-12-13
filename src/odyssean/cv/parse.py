@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from typing import Final
 
+from odyssean.cv.evidence import apply_evidence
 from odyssean.cv.extractors import extract_education, extract_roles
 from odyssean.cv.identity import extract_identity
 from odyssean.cv.offsets import NormalisedText, normalise
@@ -163,7 +164,14 @@ def parse_cv_text(
             warnings=warnings,
         ),
     )
-    return _finalise(verify_profile(profile, norm))
+    return _finalise(_with_evidence(verify_profile(profile, norm)))
+
+
+def _with_evidence(profile: CandidateProfile) -> CandidateProfile:
+    """Upgrade listed skills that role or project text backs up (after span verification, so the
+    role spans added as evidence are not tested against the skill label)."""
+    skills = apply_evidence(profile.skills, profile.roles, profile.projects)
+    return profile.model_copy(update={"skills": skills})
 
 
 def _finalise(profile: CandidateProfile) -> CandidateProfile:
