@@ -179,7 +179,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] A58 metrics apply-answers
 - [x] A59 Apply red-team CI runner
 - [x] A60 Static and e2e proofs bundled as the G3 gate
-- [ ] A61 EXP-013
+- [ ] A61 EXP-013 (plan written; LLM arms blocked on a key)
 - [x] A62 LangGraph ApplyFlow prototype behind the same protocol in an exp/ branch and
 - [x] A63 EXP-017
 - [ ] A64 ADR-0005 apply orchestration (drafted, awaiting maintainer; Proposed)
