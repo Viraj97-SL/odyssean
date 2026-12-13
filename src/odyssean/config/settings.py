@@ -148,6 +148,11 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data/local")
     database_url: SecretStr | None = None  # may embed a password; SQLite under data_dir if unset
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_format: Literal["json", "text"] = "json"  # `text` reads better in a terminal
+    # Email the configured recipients when a run fails or degrades (SPEC-004 FR-16). Off by default.
+    alert_on_failure: bool = False
+    # healthchecks.io-style URL pinged at start, success and failure (FR-17); it is a secret.
+    healthcheck_url: SecretStr | None = None
     raw_retention_days: int = Field(default=90, ge=1)  # NFR-2
     description_max_chars: int = Field(default=15_000, ge=1_000)  # FR-16
     # Most seconds one source may spend fetching in a run (including rate-limiter waits) before it

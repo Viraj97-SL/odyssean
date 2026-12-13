@@ -1,5 +1,6 @@
 """FR-32, FR-33 (T57): `ingest`, `process`, `run` and `report last` on SQLite and recorded web."""
 
+import json
 import os
 from pathlib import Path
 
@@ -170,3 +171,18 @@ def test_resume_of_an_unknown_run_exits_one(
     result = runner.invoke(app, ["run", "--resume", "nope", "--source", "greenhouse"])
     assert result.exit_code == EXIT_HARD_FAILURE
     assert "does not exist" in result.output
+
+
+def test_run_logs_progress_at_info_through_the_cli(
+    monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime
+) -> None:
+    """Logging used to be configured nowhere, so INFO lines vanished and a run looked dead."""
+    _ready()
+    _serve(monkeypatch, fake_time, RecordedWeb())
+    result = runner.invoke(app, ["run", "--source", "greenhouse"])
+    assert result.exit_code == 0, result.output
+    entries = [json.loads(line) for line in result.stderr.splitlines() if line.startswith('{"ts"')]
+    pipeline_lines = [e for e in entries if e["logger"] == "odyssean.pipeline"]
+    started = [e for e in pipeline_lines if e["message"] == "source started"]
+    assert [(e["level"], e["source"]) for e in started] == [("INFO", "greenhouse")]
+    assert all(e["run_id"] for e in pipeline_lines)

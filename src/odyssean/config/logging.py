@@ -1,4 +1,8 @@
-"""Structured JSON logging with run context and PII/secret redaction (NFR-2, NFR-4, T-15)."""
+"""Structured logging with run context and PII/secret redaction (NFR-2, NFR-4, T-15).
+
+JSON lines by default, a readable text form for terminals (SPEC-004 FR-13). Both carry the bound
+`run_id`, `source` and `stage` and every extra field of the record, after redaction.
+"""
 
 from __future__ import annotations
 
@@ -10,7 +14,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, datetime
-from typing import IO, Any
+from typing import IO, Any, Literal
 
 REDACTED_EMAIL = "[email]"
 REDACTED_PHONE = "[phone]"
@@ -19,6 +23,9 @@ ROOT_LOGGER = "odyssean"
 
 _run_id: ContextVar[str | None] = ContextVar("run_id", default=None)
 _source: ContextVar[str | None] = ContextVar("source", default=None)
+_stage: ContextVar[str | None] = ContextVar("stage", default=None)
+LogFormat = Literal["json", "text"]
+THIRD_PARTY_LOGGERS = ("ats_scrapers", "httpx", "httpcore")
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 _PHONE = re.compile(r"(?<![\w.])(?:\+44\s?\(?0?\)?|\(?0)\d{2,4}\)?[\s-]?\d{3,4}[\s-]?\d{3,4}(?!\w)")
@@ -50,13 +57,17 @@ def _redact_extra(key: str, value: Any) -> Any:
 
 
 @contextmanager
-def bind_context(*, run_id: str | None = None, source: str | None = None) -> Iterator[None]:
-    """Bind `run_id` and/or `source` for log lines emitted inside the block."""
+def bind_context(
+    *, run_id: str | None = None, source: str | None = None, stage: str | None = None
+) -> Iterator[None]:
+    """Bind `run_id`, `source` and/or `stage` for log lines emitted inside the block."""
     tokens = []
     if run_id is not None:
         tokens.append((_run_id, _run_id.set(run_id)))
     if source is not None:
         tokens.append((_source, _source.set(source)))
+    if stage is not None:
+        tokens.append((_stage, _stage.set(stage)))
     try:
         yield
     finally:
@@ -86,25 +97,72 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
             "run_id": _run_id.get(),
             "source": _source.get(),
+            "stage": _stage.get(),
         }
-        for key in set(record.__dict__) - _STANDARD_ATTRS:
+        for key in sorted(set(record.__dict__) - _STANDARD_ATTRS):
             entry[key] = record.__dict__[key]
         if record.exc_info:
             entry["exception"] = redact_text(self.formatException(record.exc_info))
         return json.dumps(entry, default=str, ensure_ascii=False)
 
 
-def configure_logging(level: str = "INFO", stream: IO[str] | None = None) -> logging.Logger:
-    """Install a single JSON handler on the `odyssean` logger (idempotent)."""
+class TextFormatter(logging.Formatter):
+    """`time LEVEL logger message key=value ...`, with the bound context first."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        stamp = datetime.fromtimestamp(record.created, tz=UTC).strftime("%Y-%m-%d %H:%M:%S")
+        bound = {"run_id": _run_id.get(), "source": _source.get(), "stage": _stage.get()}
+        extras = {
+            key: record.__dict__[key] for key in sorted(set(record.__dict__) - _STANDARD_ATTRS)
+        }
+        fields = " ".join(f"{k}={v}" for k, v in {**bound, **extras}.items() if v is not None)
+        line = f"{stamp} {record.levelname:<7} {record.name} {record.getMessage()}"
+        line = f"{line} {fields}" if fields else line
+        if record.exc_info:
+            line = f"{line}\n{redact_text(self.formatException(record.exc_info))}"
+        return line
+
+
+class _StderrHandler(logging.StreamHandler):  # type: ignore[type-arg]  # stdlib generic
+    """Writes to whatever `sys.stderr` is at the time of each record (so a swapped or closed
+    stream, as in a test runner, never leaves the handler pointing at a dead file)."""
+
+    def __init__(self) -> None:
+        super().__init__(sys.stderr)
+
+    @property
+    def stream(self) -> IO[str]:
+        return sys.stderr
+
+    @stream.setter
+    def stream(self, _value: IO[str]) -> None:
+        return None
+
+
+def configure_logging(
+    level: str = "INFO", stream: IO[str] | None = None, fmt: LogFormat = "json"
+) -> logging.Logger:
+    """Install a single handler (JSON or text) on the `odyssean` logger (idempotent)."""
     numeric = logging.getLevelNamesMapping().get(level.upper())
     if numeric is None:
         raise ValueError(f"invalid log level: {level!r}")
     logger = logging.getLogger(ROOT_LOGGER)
     logger.handlers.clear()
-    handler = logging.StreamHandler(stream if stream is not None else sys.stderr)
-    handler.setFormatter(JsonFormatter())
+    for name in THIRD_PARTY_LOGGERS:
+        logging.getLogger(name).handlers.clear()
+    handler: logging.Handler = (
+        logging.StreamHandler(stream) if stream is not None else _StderrHandler()
+    )
+    handler.setFormatter(TextFormatter() if fmt == "text" else JsonFormatter())
     handler.addFilter(RedactingFilter())
     logger.addHandler(handler)
     logger.setLevel(numeric)
     logger.propagate = False
+    # Libraries log through the same handler (so their warnings are structured and redacted too)
+    # but never below WARNING: their INFO lines (one per HTTP request) would drown ours.
+    for name in THIRD_PARTY_LOGGERS:
+        third_party = logging.getLogger(name)
+        third_party.addHandler(handler)
+        third_party.setLevel(max(numeric, logging.WARNING))
+        third_party.propagate = False
     return logger

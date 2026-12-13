@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import typer
 
-from odyssean.cli import groups, pipeline, snapshot, sources
+from odyssean.cli import groups, pipeline, runs, snapshot, sources
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.config.logging import configure_logging
 from odyssean.config.settings import load_settings
 
 app = typer.Typer(
@@ -18,8 +19,10 @@ app = typer.Typer(
 
 @app.callback()
 def main() -> None:
-    """Refuse to run while the CV tailoring flag is on: it is a stub in this version (FR-36)."""
-    if load_settings().features.cv_tailoring:
+    """Set up logging, then refuse to run while the CV tailoring flag is on (FR-36, a stub)."""
+    settings = load_settings()
+    configure_logging(settings.log_level, fmt=settings.log_format)
+    if settings.features.cv_tailoring:
         typer.echo(
             "error: features.cv_tailoring is not implemented in this version; unset it.",
             err=True,
@@ -36,6 +39,7 @@ app.command("run")(pipeline.run)
 app.add_typer(groups.dedup_app, name="dedup")
 app.add_typer(snapshot.snapshot_app, name="snapshot")
 app.add_typer(groups.metrics_app, name="metrics")
+app.add_typer(runs.runs_app, name="runs")
 groups.report_app.command("last")(pipeline.report_last)
 app.add_typer(groups.report_app, name="report")
 app.add_typer(groups.reference_app, name="reference")
