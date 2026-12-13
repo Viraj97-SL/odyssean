@@ -187,7 +187,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C44 Hard filters
 - [x] C45 Text builders
 - [x] C46 ScoringView builder from a profile
-- [ ] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
+- [x] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
 - [ ] C48 Embedder protocol, registry, SBERT adapter
 - [ ] C49 JobBERT-v2 adapter
 - [ ] C50 VectorIndex protocol with in-process exact cosine search
@@ -197,7 +197,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C54 Stage status model
 - [ ] C55 LLM judge
 - [ ] C56 Match orchestrator
-- [ ] C57 Persist results
+- [x] C57 Persist results
 - [ ] C58 Structured explanation builder
 - [ ] C59 Gap analysis
 - [ ] C60 Faithfulness check
