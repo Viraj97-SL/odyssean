@@ -1,0 +1,85 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "banner_title": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "date_formats": {
+      "field_accuracy": 0.7895,
+      "skills_f1": 1.0,
+      "roles_f1": 0.8,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0968
+    },
+    "footer_contact": {
+      "field_accuracy": 0.7368,
+      "skills_f1": 0.7059,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.3261,
+      "omission_rate": 0.0
+    },
+    "mixed_fonts": {
+      "field_accuracy": 0.8947,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "overall": {
+      "field_accuracy": 0.7758,
+      "skills_f1": 0.8643,
+      "roles_f1": 0.92,
+      "education_f1": 0.8857,
+      "hallucination_rate": 0.1523,
+      "omission_rate": 0.0824
+    },
+    "right_sidebar": {
+      "field_accuracy": 0.6491,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 0.6667,
+      "hallucination_rate": 0.0625,
+      "omission_rate": 0.0323
+    },
+    "skills_grid": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "three_column": {
+      "field_accuracy": 0.1579,
+      "skills_f1": 0.4138,
+      "roles_f1": 0.0,
+      "education_f1": 0.0,
+      "hallucination_rate": 0.7073,
+      "omission_rate": 0.6129
+    },
+    "title_first": {
+      "field_accuracy": 0.9123,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "two_page_columns": {
+      "field_accuracy": 0.9474,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    }
+  }
+}

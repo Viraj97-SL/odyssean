@@ -1,0 +1,236 @@
+{
+  "cvs": [
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.three_column.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "15c4dbdc544f5d1f07885cb56a034c26d3f7bf0a3609b35362ad20ea5d124156",
+      "template": "three_column",
+      "truth": "cvs/ho-calla-brightwater.three_column.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.right_sidebar.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "838578405066e1737af548c1f3b5850d263772488d307bcbdf9c204a629792e8",
+      "template": "right_sidebar",
+      "truth": "cvs/ho-calla-brightwater.right_sidebar.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.banner_title.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "688a71ad9258482798605e49c674c07efd1aca6922c7f63f21fccaf92f42b6ea",
+      "template": "banner_title",
+      "truth": "cvs/ho-calla-brightwater.banner_title.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.title_first.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "324b8935656a0afc6f4dcf57b324377212c80da20badf2008ac38c9df586ea52",
+      "template": "title_first",
+      "truth": "cvs/ho-calla-brightwater.title_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.mixed_fonts.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "87589087a7ee7c4c2fb1d4bcd0254164b262464bdeca637e1c0a34594aff270e",
+      "template": "mixed_fonts",
+      "truth": "cvs/ho-calla-brightwater.mixed_fonts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.date_formats.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "062ff96e217267686a35ecb01dca1d1fdc6ce4f1b79db71cd869dd3e6c67f034",
+      "template": "date_formats",
+      "truth": "cvs/ho-calla-brightwater.date_formats.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.skills_grid.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "bb83211f1533449cb5bd0cc3e2abd23c9c20393e1afdddeacb8eb309273deba0",
+      "template": "skills_grid",
+      "truth": "cvs/ho-calla-brightwater.skills_grid.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.footer_contact.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "95687ed14be5a549841bc27adfe248bd94de20ac527ad381d09686e3d28ec06e",
+      "template": "footer_contact",
+      "truth": "cvs/ho-calla-brightwater.footer_contact.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-calla-brightwater.two_page_columns.pdf",
+      "persona_id": "ho-calla-brightwater",
+      "sha256": "6b0a9c5154eea4b2e1888c3edaa9b76c39a54cb7d75c9734fb386a80e445f379",
+      "template": "two_page_columns",
+      "truth": "cvs/ho-calla-brightwater.two_page_columns.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.three_column.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "379eab69c8cd9c735efea0b72e6bad82296126f14281bd073de02b6bfe2ca3b7",
+      "template": "three_column",
+      "truth": "cvs/ho-tobias-ferncombe.three_column.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.right_sidebar.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "3b08e7e1e1c687b1970a8ec116c70f4b879fc5dd64b211e17737646749c07e82",
+      "template": "right_sidebar",
+      "truth": "cvs/ho-tobias-ferncombe.right_sidebar.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.banner_title.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "1f18d5ecb17f43b8c333a9967cb30ba95f33295f9ac73a15506b2294b6503b10",
+      "template": "banner_title",
+      "truth": "cvs/ho-tobias-ferncombe.banner_title.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.title_first.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "b6b7a95a587c5dfcb582129a536267f49996743122517e44e558d021b971186e",
+      "template": "title_first",
+      "truth": "cvs/ho-tobias-ferncombe.title_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.mixed_fonts.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "64cbdd52af966388a187a753eb1a3137cbfea5d74b7a5c166a0665065d2fde2a",
+      "template": "mixed_fonts",
+      "truth": "cvs/ho-tobias-ferncombe.mixed_fonts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.date_formats.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "e9b7f77ad33336b2665de52a8d5340d5578cb96e1f02364fa698c2f044589f1c",
+      "template": "date_formats",
+      "truth": "cvs/ho-tobias-ferncombe.date_formats.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.skills_grid.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "162e468b6ac7ef3d4f2e6f73b400e35a822f2f5b295cb8e1f5f89c00ed12953c",
+      "template": "skills_grid",
+      "truth": "cvs/ho-tobias-ferncombe.skills_grid.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.footer_contact.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "a8f8633f36c11307902cbcff539aedb0a38fa1f9d4f1e61601b77db1929034e2",
+      "template": "footer_contact",
+      "truth": "cvs/ho-tobias-ferncombe.footer_contact.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-tobias-ferncombe.two_page_columns.pdf",
+      "persona_id": "ho-tobias-ferncombe",
+      "sha256": "a4cef8db91ea6b8aa9fd86031e33271f3ab13457b4fd31370b558cc5941d856b",
+      "template": "two_page_columns",
+      "truth": "cvs/ho-tobias-ferncombe.two_page_columns.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.three_column.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "4e4156ca3c5a799a0c0c32724c9d239d61fb0a2adabc1750369bd63b6363c08d",
+      "template": "three_column",
+      "truth": "cvs/ho-anwen-larkspur.three_column.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.right_sidebar.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "66a57462f84fbc4230ad4ffbf6686c281ac05b369fb5dd956b794dc949e3a945",
+      "template": "right_sidebar",
+      "truth": "cvs/ho-anwen-larkspur.right_sidebar.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.banner_title.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "29180138e0e4ee2764882dcc47da87cd85925fe8b98204e10e532c75b26a2723",
+      "template": "banner_title",
+      "truth": "cvs/ho-anwen-larkspur.banner_title.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.title_first.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "3d959b112f16b3b8b7451bac411fb40b5bb3761eceb9a8b2dae8ff0a5aff5415",
+      "template": "title_first",
+      "truth": "cvs/ho-anwen-larkspur.title_first.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.mixed_fonts.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "2210f7a677803ba55d9a591fafd040a632243abdb6e8761f663e45e8714405d8",
+      "template": "mixed_fonts",
+      "truth": "cvs/ho-anwen-larkspur.mixed_fonts.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.date_formats.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "261fff62a27a621e9f437498b79a2cfeee9484887b5fccf15b1f8bbb9a7a1be6",
+      "template": "date_formats",
+      "truth": "cvs/ho-anwen-larkspur.date_formats.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.skills_grid.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "22cd5c1a7ecd6f08795778a846403469805fbb6c2fafabaf17151a4f200909d2",
+      "template": "skills_grid",
+      "truth": "cvs/ho-anwen-larkspur.skills_grid.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.footer_contact.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "bf528fdb0168945b83b47baca45db39defa0979bee125f804a3123762828e7ea",
+      "template": "footer_contact",
+      "truth": "cvs/ho-anwen-larkspur.footer_contact.truth.json"
+    },
+    {
+      "expected_parse": "ok",
+      "file": "cvs/ho-anwen-larkspur.two_page_columns.pdf",
+      "persona_id": "ho-anwen-larkspur",
+      "sha256": "686c6ade2fb1faadf6e884938927f2d3c3bb9583db5d94c02438c6b9a5bc1f61",
+      "template": "two_page_columns",
+      "truth": "cvs/ho-anwen-larkspur.two_page_columns.truth.json"
+    }
+  ],
+  "label_quality": "synthetic_known",
+  "provenance": "synthetic",
+  "schema_version": 1,
+  "split": "heldout1",
+  "stage": "cv_parse",
+  "templates": [
+    "three_column",
+    "right_sidebar",
+    "banner_title",
+    "title_first",
+    "mixed_fonts",
+    "date_formats",
+    "skills_grid",
+    "footer_contact",
+    "two_page_columns"
+  ]
+}

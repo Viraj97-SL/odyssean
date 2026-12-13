@@ -33,7 +33,7 @@ from odyssean.privacy.spans import PiiSpan, merge_spans
 PII_FILE: Final = "pii/pii.jsonl"
 NAME_TYPE: Final = "person_name"
 F_BETA: Final = 2.0
-GATED: Final = ("recall", "direct_recall", "f2", "trap_fp_rate")
+GATED: Final = ("recall", "direct_recall", "name_recall", "f2", "trap_fp_rate")
 
 
 @dataclass

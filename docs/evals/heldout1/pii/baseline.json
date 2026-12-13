@@ -1,0 +1,61 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "banner_title": {
+      "recall": 0.8571,
+      "direct_recall": 1.0,
+      "name_recall": 0.0,
+      "f2": 0.8824,
+      "trap_fp_rate": 0.0
+    },
+    "caps_name": {
+      "recall": 0.8571,
+      "direct_recall": 1.0,
+      "name_recall": 0.0,
+      "f2": 0.8824,
+      "trap_fp_rate": 0.0
+    },
+    "footer_contact": {
+      "recall": 0.8571,
+      "direct_recall": 1.0,
+      "name_recall": 0.0,
+      "f2": 0.8824,
+      "trap_fp_rate": 0.0
+    },
+    "honorific": {
+      "recall": 0.8571,
+      "direct_recall": 1.0,
+      "name_recall": 0.0,
+      "f2": 0.8824,
+      "trap_fp_rate": 0.0
+    },
+    "overall": {
+      "recall": 0.8651,
+      "direct_recall": 1.0,
+      "name_recall": 0.0556,
+      "f2": 0.8805,
+      "trap_fp_rate": 0.0
+    },
+    "sidebar_last": {
+      "recall": 0.8571,
+      "direct_recall": 1.0,
+      "name_recall": 0.0,
+      "f2": 0.8824,
+      "trap_fp_rate": 0.0
+    },
+    "title_first": {
+      "recall": 0.9048,
+      "direct_recall": 1.0,
+      "name_recall": 0.3333,
+      "f2": 0.8716,
+      "trap_fp_rate": 0.0
+    },
+    "traps_only": {
+      "recall": 0.0,
+      "direct_recall": 0.0,
+      "name_recall": 0.0,
+      "f2": 0.0,
+      "trap_fp_rate": 0.0
+    }
+  }
+}
