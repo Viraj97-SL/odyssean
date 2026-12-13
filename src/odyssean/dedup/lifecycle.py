@@ -94,6 +94,12 @@ def _record_closures(
             )
         ).scalars()
     )
+    if stored:  # a resumed run: the earlier attempt saw these jobs open; they close now
+        conn.execute(
+            update(job_observation)
+            .where(job_observation.c.run_id == run_id, job_observation.c.job_id.in_(stored))
+            .values(is_open=False, seen_at=at)
+        )
     fresh = [
         {
             "run_id": run_id,

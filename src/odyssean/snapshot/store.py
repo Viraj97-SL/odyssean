@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Connection, insert
+from sqlalchemy import Connection, delete, insert, select
 
 from odyssean.snapshot.models import (
     Breakdown,
@@ -200,7 +200,19 @@ def record_snapshot(
     built_at: datetime,
     params: dict[str, Any],
 ) -> int:
-    """Write the `snapshot` row and its metrics; returns the snapshot id."""
+    """Write the `snapshot` row and its metrics; returns the snapshot id.
+
+    Idempotent per `(week, run_id)`: re-running the snapshot step of a run replaces its earlier
+    rows instead of duplicating them.
+    """
+    if run_id is not None:
+        previous = select(snapshot.c.snapshot_id).where(
+            snapshot.c.week == data.week, snapshot.c.run_id == run_id
+        )
+        conn.execute(delete(snapshot_metric).where(snapshot_metric.c.snapshot_id.in_(previous)))
+        conn.execute(
+            delete(snapshot).where(snapshot.c.week == data.week, snapshot.c.run_id == run_id)
+        )
     key = conn.execute(
         insert(snapshot).values(week=data.week, run_id=run_id, built_at=built_at, params=params)
     ).inserted_primary_key

@@ -310,3 +310,61 @@ def test_views_return_the_job_with_skills_and_the_role_skill_salary(engine: Engi
     assert stats[0].n_jobs == 2
     assert stats[0].n_with_salary == 1
     assert float(stats[0].avg_salary_gbp) == pytest.approx(60000.0)
+
+
+def test_a_resumed_run_closes_jobs_its_earlier_attempt_saw_open(engine: Engine) -> None:
+    """Review 7: the open observation of the first attempt becomes the closing one, not skipped."""
+    _run_normalise(engine, "r1", T1, [_posting(1, T1), _posting(2, T1)])
+    with engine.begin() as conn:
+        # The first attempt of r2 saw gh-2 open, then died before the lifecycle stage.
+        conn.execute(insert(run).values(run_id="r2", started_at=T2, status="failed"))
+    _run_normalise_into(engine, "r2", T2, [_posting(1, T2), _posting(2, T2)])
+    with engine.begin() as conn:
+        close_missing(
+            conn,
+            "greenhouse",
+            seen_ids={"gh-1"},
+            previous_ids={"gh-1", "gh-2"},
+            closed_at=T2,
+            complete=True,
+            run_id="r2",
+        )
+    with engine.connect() as conn:
+        open_flags = dict(
+            conn.execute(
+                select(job.c.source_job_id, job_observation.c.is_open)
+                .join(job_observation, job_observation.c.job_id == job.c.job_id)
+                .where(job_observation.c.run_id == "r2")
+            ).all()
+        )
+    assert open_flags == {"gh-1": True, "gh-2": False}
+
+
+def _run_normalise_into(
+    engine: Engine, run_id: str, at: datetime, postings: list[RawPosting]
+) -> None:
+    """Like `_run_normalise` for a run row that already exists."""
+    with engine.begin() as conn:
+        conn.execute(insert(run_source).values(run_id=run_id, source="greenhouse", status="ok"))
+    PostingSink(engine, run_id, retention_days=90).write_batch(
+        "greenhouse", postings, pages=1, total=len(postings)
+    )
+    with engine.begin() as conn:
+        NormaliseStage(SETTINGS).run(conn, StageContext(run_id, lambda: at))
+
+
+def test_recording_a_snapshot_twice_for_a_run_replaces_the_first(engine: Engine) -> None:
+    """Review LOW: re-running the snapshot step must not duplicate rows."""
+    with engine.begin() as conn:
+        conn.execute(insert(run).values(run_id="r1", started_at=T1, status="ok"))
+        record_snapshot(conn, _snapshot_data(), run_id="r1", built_at=T1, params={})
+        record_snapshot(conn, _snapshot_data(), run_id="r1", built_at=T2, params={"again": True})
+    with engine.connect() as conn:
+        heads = conn.execute(select(snapshot.c.params)).scalars().all()
+        orphans = conn.execute(
+            select(func.count())
+            .select_from(snapshot_metric)
+            .where(snapshot_metric.c.snapshot_id.not_in(select(snapshot.c.snapshot_id)))
+        ).scalar_one()
+    assert heads == [{"again": True}]
+    assert orphans == 0
