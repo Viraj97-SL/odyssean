@@ -42,6 +42,16 @@ COMMANDS: list[list[str]] = [
     ["privacy", "status"],
     ["privacy", "preview"],
     ["privacy", "models", "fetch"],
+    ["apply", "plan"],
+    ["apply", "approve"],
+    ["apply", "open"],
+    ["apply", "status"],
+    ["apply", "list"],
+    ["apply", "outcome"],
+    ["apply", "audit"],
+    ["apply", "mark-submitted"],
+    ["apply", "abandon"],
+    ["apply", "doctor"],
 ]
 
 runner = CliRunner()

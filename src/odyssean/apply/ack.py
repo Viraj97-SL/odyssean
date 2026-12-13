@@ -16,6 +16,7 @@ from sqlalchemy import Engine, insert, select
 from odyssean.apply.store.tables import ack
 
 NOTICE_VERSION: Final = "1"
+FEATURE_DISABLED_MESSAGE: Final = "feature disabled: set features.assisted_apply to enable apply"
 EXIT_POLICY_REFUSAL: Final = 3
 NOTICE_TEXT: Final = (
     "Responsible use of assisted apply\n"
@@ -60,7 +61,7 @@ def gate_apply_command(
 ) -> None:
     """Raise `ApplyRefusedError` unless the feature is on and the notice is acknowledged."""
     if not enabled:
-        raise ApplyRefusedError("feature disabled: set features.assisted_apply to enable apply")
+        raise ApplyRefusedError(FEATURE_DISABLED_MESSAGE)
     if store.is_acknowledged(NOTICE_VERSION):
         return
     if not interactive:
