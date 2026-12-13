@@ -2,44 +2,44 @@
   "tolerance": 0.02,
   "templates": {
     "boxed_headings": {
-      "field_accuracy": 0.8947,
+      "field_accuracy": 0.9474,
       "skills_f1": 1.0,
-      "roles_f1": 0.8889,
+      "roles_f1": 1.0,
       "education_f1": 1.0,
-      "hallucination_rate": 0.0323,
-      "omission_rate": 0.0323
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     },
     "category_skills": {
-      "field_accuracy": 0.8947,
+      "field_accuracy": 0.9474,
       "skills_f1": 1.0,
-      "roles_f1": 0.8889,
+      "roles_f1": 1.0,
       "education_f1": 1.0,
-      "hallucination_rate": 0.0323,
-      "omission_rate": 0.0323
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     },
     "centered_header": {
-      "field_accuracy": 0.5789,
+      "field_accuracy": 0.9474,
       "skills_f1": 1.0,
-      "roles_f1": 0.2222,
+      "roles_f1": 1.0,
       "education_f1": 1.0,
-      "hallucination_rate": 0.2258,
-      "omission_rate": 0.2258
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     },
     "overall": {
-      "field_accuracy": 0.8158,
+      "field_accuracy": 0.9474,
       "skills_f1": 1.0,
-      "roles_f1": 0.7222,
+      "roles_f1": 1.0,
       "education_f1": 1.0,
-      "hallucination_rate": 0.0806,
-      "omission_rate": 0.0806
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     },
     "timeline_dates": {
-      "field_accuracy": 0.8947,
+      "field_accuracy": 0.9474,
       "skills_f1": 1.0,
-      "roles_f1": 0.8889,
+      "roles_f1": 1.0,
       "education_f1": 1.0,
-      "hallucination_rate": 0.0323,
-      "omission_rate": 0.0323
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     }
   }
 }

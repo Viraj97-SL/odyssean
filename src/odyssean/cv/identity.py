@@ -21,6 +21,7 @@ from odyssean.cv.contact import (
     unwrap_lines,
 )
 from odyssean.cv.sections import HEADING_ALIASES
+from odyssean.cv.titles import TITLE_MODIFIERS, TITLE_NOUNS
 from odyssean.profile.models import Identity
 
 _NAME_WORD: Final = re.compile(
@@ -33,17 +34,16 @@ _CREDENTIALS: Final = frozenset(
     {"msc", "bsc", "phd", "dphil", "mba", "meng", "beng", "ma", "ba", "mphil", "mres", "pgce",
      "ceng", "cfa", "acca", "frsa", "mbcs", "mieee", "cphr"}
 )  # fmt: skip
-_TITLE_WORDS: Final = frozenset(
-    {"engineer", "developer", "scientist", "analyst", "manager", "architect", "consultant",
-     "researcher", "director", "specialist", "officer", "lead", "head", "intern", "administrator",
-     "designer", "programmer", "technician", "statistician", "associate", "assistant",
-     "executive", "president", "principal", "senior", "junior", "graduate", "apprentice",
-     "freelancer", "contractor", "student", "engineering", "science", "analytics"}
-)  # fmt: skip
+_TITLE_WORDS: Final = TITLE_NOUNS | TITLE_MODIFIERS
 _NOT_NAMES: Final = frozenset(
     {"curriculum vitae", "resume", "cv", "contact details", "personal details", "contact"}
 )  # document titles: a short capitalised line that is no one's name
 _MAX_NAME_WORDS: Final = 4
+PRONOUN_SUFFIX: Final = (
+    r"(?:[ \t]*[(\[][ \t]*(?:she|he|they|it|ze|xe)"
+    r"(?:[ \t]*/[ \t]*[a-z]+){1,2}[ \t]*[)\]])"
+)
+_TRAILING_PRONOUNS: Final = re.compile(f"{PRONOUN_SUFFIX}$", re.IGNORECASE)
 _STREET: Final = re.compile(r"^\d{1,4}[A-Za-z]?\s+\S+")
 
 
@@ -55,8 +55,9 @@ def _first(pattern: re.Pattern[str], lines: list[str]) -> str | None:
 
 
 def _strip_decoration(line: str) -> str:
-    """The line without a leading honorific (`Dr`) and trailing credentials (`, MSc`, `PhD`)."""
-    words = line.split()
+    """The line without a leading honorific (`Dr`), trailing credentials (`, MSc`, `PhD`) and
+    trailing pronouns (`(she/her)`, a protected attribute that is no part of the name)."""
+    words = _TRAILING_PRONOUNS.sub("", line.strip()).split()
     while words and words[0].rstrip(".").casefold() in _HONORIFICS:
         words.pop(0)
     while words and words[-1].strip(",.").casefold() in _CREDENTIALS:
@@ -80,9 +81,22 @@ def _is_name(line: str) -> bool:
     )
 
 
+def _is_name_word(line: str) -> bool:
+    return len(line.split()) == 1 and _NAME_WORD.match(line) is not None
+
+
 def _name(lines: list[str]) -> str | None:
-    cleaned = (_strip_decoration(line) for line in lines)
-    return next((line for line in cleaned if _is_name(line)), None)
+    """The first line that reads as a name; two single-word lines in a row (a first name, then a
+    surname, set apart by size) are joined."""
+    cleaned = [_strip_decoration(line) for line in lines]
+    for index, line in enumerate(cleaned):
+        if _is_name(line):
+            return line
+        following = cleaned[index + 1] if index + 1 < len(cleaned) else ""
+        joined = f"{line} {following}"
+        if _is_name_word(line) and _is_name_word(following) and _is_name(joined):
+            return joined
+    return None
 
 
 def has_contact_details(text: str) -> bool:

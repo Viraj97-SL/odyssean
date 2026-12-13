@@ -16,17 +16,17 @@
       "trap_fp_rate": 0.0
     },
     "name_with_parenthetical": {
-      "recall": 0.8571,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.0,
-      "f2": 0.8824,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "overall": {
-      "recall": 0.8846,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.4,
-      "f2": 0.9055,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "traps_only": {
@@ -37,10 +37,10 @@
       "trap_fp_rate": 0.0
     },
     "two_line_name": {
-      "recall": 0.75,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.0,
-      "f2": 0.7895,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     }
   }

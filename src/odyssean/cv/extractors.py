@@ -17,6 +17,7 @@ from typing import Final
 from odyssean.cv.dates import DateRange, find_date_range
 from odyssean.cv.offsets import NormalisedText
 from odyssean.cv.sections import Section
+from odyssean.cv.titles import title_comes_first
 from odyssean.profile.models import Education, Role, SourceSpan
 
 _BULLET: Final = re.compile(r"^\s*(?:[-*•‣◦⁃∙▪–—]|·)\s+")
@@ -24,11 +25,6 @@ _EDGE_PUNCTUATION: Final = " \t,;|-–—:()[]"
 _MAX_HEADER_WORDS: Final = 8
 _AT: Final = re.compile(r"\s+(?:at|@)\s+", re.IGNORECASE)
 _SEPARATORS: Final = (" | ", " — ", " – ", " - ", ", ")
-_ORG: Final = re.compile(
-    r"\b(?:ltd|limited|plc|inc|llc|gmbh|group|holdings|bank|labs|technologies|solutions|systems"
-    r"|partners|consulting|council|nhs|corporation|company|co)\b\.?",
-    re.IGNORECASE,
-)
 _INSTITUTION: Final = re.compile(
     r"\b(?:universit\w*|college|school|institute|academy|polytechnic)\b", re.IGNORECASE
 )
@@ -90,10 +86,6 @@ def _split_dated(line: _Line) -> tuple[DateRange | None, str]:
     return found, re.sub(r"\s+", " ", rest)
 
 
-def _looks_organisation(text: str) -> bool:
-    return bool(_ORG.search(text))
-
-
 def _split_pair(header: str) -> tuple[str, str] | None:
     """Split `A at B`, `A | B`, `A - B` or `A, B` in two; None if there is no clean split."""
     at = _AT.search(header)
@@ -107,17 +99,35 @@ def _split_pair(header: str) -> tuple[str, str] | None:
     return None
 
 
-def _title_employer(header: str) -> tuple[str, str] | None:
-    """Title first by default; swapped when only the first half looks like an organisation."""
+def _order(header: str, parts: tuple[str, str]) -> bool | None:
+    """True when `header` reads title first, False when employer first, None when undecided."""
+    if _AT.search(header):
+        return True
+    return title_comes_first(*parts)
+
+
+def _document_order(headers: list[str]) -> bool:
+    """The order most roles of a document show; roles with no evidence of their own follow it
+    (a document keeps one order), and title first when nothing decides."""
+    votes = [
+        verdict
+        for header in headers
+        if (parts := _split_pair(header)) is not None
+        and (verdict := _order(header, parts)) is not None
+    ]
+    return votes.count(True) >= votes.count(False)
+
+
+def _title_employer(header: str, default_title_first: bool = True) -> tuple[str, str] | None:
+    """`(title, employer)` of a role header, using the evidence in the header and, when it
+    has none, the order of the document."""
     parts = _split_pair(header)
     if parts is None:
         return None
-    first, second = parts
-    if _AT.search(header):
-        return first, second
-    if _looks_organisation(first) and not _looks_organisation(second):
-        return second, first
-    return first, second
+    title_first = _order(header, parts)
+    if title_first is None:
+        title_first = default_title_first
+    return parts if title_first else (parts[1], parts[0])
 
 
 def _is_anchor(line: _Line) -> tuple[DateRange, str] | None:
@@ -180,9 +190,10 @@ def extract_roles(text: str, norm: NormalisedText, section: Section) -> Extracti
     lines = _lines(text, section)
     warnings: list[str] = []
     entries = _entries(lines, warnings)
+    title_first = _document_order([entry.header_text for entry in entries])
     roles: list[Role] = []
     for number, entry in enumerate(entries):
-        pair = _title_employer(entry.header_text)
+        pair = _title_employer(entry.header_text, title_first)
         if pair is None:
             warnings.append("a role header could not be split into title and employer")
             continue

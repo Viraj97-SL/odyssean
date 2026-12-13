@@ -27,7 +27,8 @@ uv run odyssean metrics pii --golden docs/evals/heldout2
 python -m cvgen.heldout_set heldout2 [--check]     # with scripts on PYTHONPATH
 ```
 
-The committed `baseline.json` files record what the parser scored when the split was first run
-(roles F1 0.72, name recall 0.40, see EXP-009), not a target: the failures are known and left
-visible so that the gate catches a regression, and a later fix is re-baselined deliberately. Field
-accuracy of every CV is capped at 0.947 (street versus street and city).
+The committed `baseline.json` files were re-baselined after EXP-009 round 2 fixed the causes this
+split exposed (title and employer order, titles with organisation words, two-line names and
+pronouns). This split is therefore **no longer independent**. Its first-run numbers (field accuracy
+0.816, roles F1 0.72, name recall 0.40) are recorded in EXP-009. Field accuracy of every CV is
+capped at 0.947 (street versus street and city).

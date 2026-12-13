@@ -45,3 +45,30 @@ def test_name_is_found_in_other_header_shapes(text: str, name: str) -> None:
 def test_lines_that_are_not_names_stay(text: str) -> None:
     """FR-8: a document title, a job title, or a header with no contact details is kept."""
     assert _names(text) == []
+
+
+@pytest.mark.parametrize(
+    ("header", "name"),
+    [
+        ("Ada\nExample\n", "Ada\nExample"),
+        ("Ada Example (she/her)\n", "Ada Example (she/her)"),
+        ("Ada Example (they/them)\n", "Ada Example (they/them)"),
+        ("Ada Example (He / Him)\n", "Ada Example (He / Him)"),
+    ],
+)
+def test_split_names_and_trailing_pronouns_are_redacted(header: str, name: str) -> None:
+    """FR-8, FR-5: a name over two lines, or followed by pronouns, is one redacted span; the
+    pronouns are a protected attribute and go with it."""
+    text = f"{header}{CONTACT}{BODY}"
+    assert _names(text) == [name]
+
+
+def test_two_unrelated_single_word_lines_are_not_a_name() -> None:
+    """FR-8: `Curriculum` then `Vitae`, or a heading word, never become a name."""
+    assert _names(f"Curriculum\nVitae\n{CONTACT}{BODY}") == []
+    assert _names(f"Summary\nExperience\n{CONTACT}{BODY}") == []
+
+
+def test_later_mention_over_a_line_break_is_found() -> None:
+    text = f"Ada Example\n{CONTACT}{BODY}Referred by Ada\nExample.\n"
+    assert len(_names(text)) == 2

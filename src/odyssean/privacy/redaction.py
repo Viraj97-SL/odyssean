@@ -16,7 +16,7 @@ from typing import Final
 
 from pydantic import BaseModel, ConfigDict
 
-from odyssean.cv.identity import name_in_header
+from odyssean.cv.identity import PRONOUN_SUFFIX, name_in_header
 from odyssean.cv.sections import referee_ranges, split_sections
 from odyssean.privacy.detectors import EntityDetector
 from odyssean.privacy.patterns import detect_patterns
@@ -68,13 +68,15 @@ def _protected_ranges(text: str, extra_terms: Iterable[str]) -> list[tuple[int, 
 
 
 def _name_spans(text: str, protected: Sequence[tuple[int, int]]) -> list[PiiSpan]:
-    """The header name and every later mention of it (case-insensitive), pattern rules only."""
+    """The header name and every later mention of it (case-insensitive, also across a line break
+    and with trailing pronouns, which are protected), pattern rules only."""
     name = name_in_header(text, split_sections(text).preamble)
     if name is None:
         return []
+    words = r"[ \t]*\r?\n?[ \t]*".join(re.escape(word) for word in name.split())
+    pattern = re.compile(rf"(?<!\w){words}(?!\w)(?:{PRONOUN_SUFFIX})?", re.IGNORECASE)
     found = (
-        PiiSpan(start=m.start(), end=m.end(), label="person_name")
-        for m in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE)
+        PiiSpan(start=m.start(), end=m.end(), label="person_name") for m in pattern.finditer(text)
     )
     return [span for span in found if not _inside(span, protected)]
 
