@@ -166,7 +166,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] A45 Answer drafter through GatedLLMClient
 - [x] A46 Rule-based answer verifier
 - [x] A47 Per-form caps
-- [ ] A48 Optional ClaimVerifier layer
+- [x] A48 Optional ClaimVerifier layer
 - [x] A49 Preconditions and duplicate guard
 - [x] A50 Plan builder
 - [x] A51 Review pack rendering

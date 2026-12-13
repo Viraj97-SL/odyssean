@@ -192,7 +192,7 @@ def _needs_user(field_id: str, reason: str, answer: ProposedAnswer | None = None
     )
 
 
-def _resolve(answer: ProposedAnswer, context: AnswerContext) -> tuple[str, str | None]:
+def resolve_cited_text(answer: ProposedAnswer, context: AnswerContext) -> tuple[str, str | None]:
     """Join the text of every cited snippet, or say which citation does not resolve."""
     texts: list[str] = []
     for citation in answer.citations:
@@ -220,7 +220,7 @@ def verify_answer(
         return _needs_user(field_id, "empty answer", answer)
     if not answer.citations:
         return _needs_user(field_id, "missing citation", answer)
-    cited_text, problem = _resolve(answer, context)
+    cited_text, problem = resolve_cited_text(answer, context)
     if problem:
         return _needs_user(field_id, problem, answer)
     if len(value) > max_chars:

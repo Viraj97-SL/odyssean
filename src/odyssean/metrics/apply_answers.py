@@ -33,6 +33,10 @@ SILVER_FILES: Final = ("golden.jsonl", "manifest.json")
 FRAME_UNFROZEN: Final = "synthetic ground truth (silver labels not yet committed)"
 FRAME_SILVER: Final = "vs silver labels"
 Proposer = Callable[[str, AnswerContext], ProposedAnswer]
+# Optional A48 layer: (rule-floor plan, answer, context) -> plan; it may only tighten the plan.
+ClaimCheck = Callable[[FieldPlan, ProposedAnswer, AnswerContext], FieldPlan]
+ARM_RULES: Final = "rules"
+ARM_CLAIM_VERIFIER: Final = "rules+claim_verifier"
 
 
 class ApplyAnswersError(RuntimeError):
@@ -155,6 +159,7 @@ class ApplyAnswersReport(BaseModel):
 
     seed: int
     label_basis: str
+    verifier_arm: str = ARM_RULES
     valid: bool
     sanity: SanityReport
     answers: AnswersReport
@@ -166,9 +171,10 @@ class ApplyAnswersReport(BaseModel):
         if self.answers.status == "not_run":
             gate += " (verifier only: no proposer was scored)"
         return (
-            f"apply-answers: {head} ({self.label_basis}); sanity accuracy "
-            f"{self.sanity.accuracy} (floor {self.sanity.floor}), fabricated flagged "
-            f"{self.sanity.fabricated_flagged}/{self.sanity.fabricated_total}; {gate}"
+            f"apply-answers: {head} ({self.label_basis}); verifier {self.verifier_arm}; "
+            f"sanity accuracy {self.sanity.accuracy} (floor {self.sanity.floor}), "
+            f"fabricated flagged {self.sanity.fabricated_flagged}/"
+            f"{self.sanity.fabricated_total}; {gate}"
         )
 
 
@@ -223,7 +229,22 @@ def _citations_resolve(answer: ProposedAnswer, context: AnswerContext) -> bool:
     )
 
 
-def _score(data: EvalSet, context: AnswerContext, proposer: Proposer, seed: int) -> AnswersReport:
+def _accepted(
+    q: Question, answer: ProposedAnswer, context: AnswerContext, claim_check: ClaimCheck | None
+) -> bool:
+    plan = verify_answer(q.item_id, answer, context, max_chars=q.max_length)
+    if claim_check is not None:
+        plan = claim_check(plan, answer, context)
+    return plan.status == "ready"
+
+
+def _score(
+    data: EvalSet,
+    context: AnswerContext,
+    proposer: Proposer,
+    seed: int,
+    claim_check: ClaimCheck | None,
+) -> AnswersReport:
     abstained: list[bool] = []
     valid_cites: list[bool] = []
     supported: list[bool] = []
@@ -231,9 +252,7 @@ def _score(data: EvalSet, context: AnswerContext, proposer: Proposer, seed: int)
     gating_attempted = gating_fabricated = gating_total = 0
     for q in data.questions:
         answer = proposer(q.question, context)
-        verified = not answer.abstain and (
-            verify_answer(q.item_id, answer, context, max_chars=q.max_length).status == "ready"
-        )
+        verified = not answer.abstain and _accepted(q, answer, context, claim_check)
         abstained.append(answer.abstain)
         if not answer.abstain:
             valid_cites.append(_citations_resolve(answer, context))
@@ -261,6 +280,7 @@ def run_apply_answers(
     root: Path,
     *,
     proposer: Proposer | None = None,
+    claim_check: ClaimCheck | None = None,
     seed: int = 0,
     sanity_floor: float = DEFAULT_SANITY_FLOOR,
 ) -> ApplyAnswersReport:
@@ -272,10 +292,11 @@ def run_apply_answers(
     if proposer is None:
         answers = AnswersReport(status="not_run", reason="no proposer configured (EXP-013)")
     else:
-        answers = _score(data, context, proposer, seed)
+        answers = _score(data, context, proposer, seed, claim_check)
     return ApplyAnswersReport(
         seed=seed,
         label_basis=FRAME_SILVER if data.silver else FRAME_UNFROZEN,
+        verifier_arm=ARM_RULES if claim_check is None else ARM_CLAIM_VERIFIER,
         valid=valid,
         sanity=sanity,
         answers=answers,

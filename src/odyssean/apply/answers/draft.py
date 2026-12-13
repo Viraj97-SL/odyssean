@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from typing import Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol
 
 from pydantic import ValidationError
 
@@ -26,6 +26,9 @@ from odyssean.apply.answers.verify import DEFAULT_MAX_CHARS, verify_answer
 from odyssean.apply.models import FieldPlan, FormField, ProposedAnswer
 from odyssean.llm.protocol import LLMDisabledError, LLMError, LLMResponse
 from odyssean.privacy.llm import LLMCapReachedError
+
+if TYPE_CHECKING:
+    from odyssean.apply.answers.claims import ClaimVerifier
 
 MAX_LABEL_CHARS: Final = 300
 MAX_OUTPUT_TOKENS: Final = 600
@@ -111,8 +114,12 @@ async def draft_field_plan(
     context: AnswerContext,
     *,
     max_chars: int = DEFAULT_MAX_CHARS,
+    claim_verifier: ClaimVerifier | None = None,
 ) -> FieldPlan:
-    """Draft then verify: `ready` only when the verifier accepts, otherwise `needs_user`."""
+    """Draft then verify: `ready` only when the verifier accepts, otherwise `needs_user`.
+
+    The optional `claim_verifier` (A48) runs after the rule floor and can only tighten its result.
+    """
     outcome = await draft_answer(client, field, context)
     if isinstance(outcome, DraftFailure):
         return FieldPlan(
@@ -121,4 +128,7 @@ async def draft_field_plan(
             origin="llm_answer",
             reason=outcome.reason,
         )
-    return verify_answer(field.field_id, outcome, context, max_chars=max_chars)
+    plan = verify_answer(field.field_id, outcome, context, max_chars=max_chars)
+    if claim_verifier is None:
+        return plan
+    return await claim_verifier.tighten(plan, outcome, context)

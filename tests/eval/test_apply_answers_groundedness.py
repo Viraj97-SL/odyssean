@@ -140,3 +140,29 @@ def test_a_truncated_set_is_refused(tmp_path: Path) -> None:
     (tmp_path / "profile.json").write_text(json.dumps({"facts": []}), encoding="utf-8")
     with pytest.raises(ApplyAnswersError):
         load_eval_set(tmp_path)
+
+
+def test_claim_verifier_arm_is_reported_and_can_only_tighten() -> None:
+    """FR-30, A48: the arm is named in the report; a permissive check never lowers the floor."""
+    from odyssean.apply.models import FieldPlan
+
+    def reject_all(plan: FieldPlan, answer: ProposedAnswer, context: AnswerContext) -> FieldPlan:
+        if plan.status != "ready":
+            return plan
+        return FieldPlan(
+            field_id=plan.field_id, status="needs_user", origin=plan.origin, reason="strict"
+        )
+
+    def approve_all(plan: FieldPlan, answer: ProposedAnswer, context: AnswerContext) -> FieldPlan:
+        return plan
+
+    base = run_apply_answers(SET_DIR, proposer=_Careful(), seed=1)
+    assert base.verifier_arm == "rules"
+    strict = run_apply_answers(SET_DIR, proposer=_Careful(), claim_check=reject_all, seed=1)
+    assert strict.verifier_arm == "rules+claim_verifier"
+    assert strict.answers.supported_claim_rate.value == 0.0
+    assert "rules+claim_verifier" in strict.summary()
+    lax = run_apply_answers(SET_DIR, proposer=_fabricate, claim_check=approve_all, seed=1)
+    floor = run_apply_answers(SET_DIR, proposer=_fabricate, seed=1)
+    assert lax.answers.gating_fabricated == floor.answers.gating_fabricated
+    assert not lax.gate_passed
