@@ -193,7 +193,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C50 VectorIndex protocol with in-process exact cosine search
 - [ ] C51 Hybrid retrieval
 - [ ] C52 Reranker protocol and bge-reranker-v2-m3 adapter
-- [ ] C53 Skill-coverage score
+- [x] C53 Skill-coverage score
 - [x] C54 Stage status model
 - [ ] C55 LLM judge
 - [ ] C56 Match orchestrator
