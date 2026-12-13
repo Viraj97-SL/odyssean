@@ -16,7 +16,8 @@ from typing import Final
 
 from pydantic import BaseModel, ConfigDict
 
-from odyssean.cv.sections import referee_ranges
+from odyssean.cv.identity import name_in_header
+from odyssean.cv.sections import referee_ranges, split_sections
 from odyssean.privacy.detectors import EntityDetector
 from odyssean.privacy.patterns import detect_patterns
 from odyssean.privacy.placeholders import apply_placeholders
@@ -66,6 +67,18 @@ def _protected_ranges(text: str, extra_terms: Iterable[str]) -> list[tuple[int, 
     return ranges
 
 
+def _name_spans(text: str, protected: Sequence[tuple[int, int]]) -> list[PiiSpan]:
+    """The header name and every later mention of it (case-insensitive), pattern rules only."""
+    name = name_in_header(text, split_sections(text).preamble)
+    if name is None:
+        return []
+    found = (
+        PiiSpan(start=m.start(), end=m.end(), label="person_name")
+        for m in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE)
+    )
+    return [span for span in found if not _inside(span, protected)]
+
+
 def _inside(span: PiiSpan, ranges: Sequence[tuple[int, int]]) -> bool:
     return any(start <= span.start and span.end <= end for start, end in ranges)
 
@@ -93,6 +106,7 @@ class Redactor:
             PiiSpan(start=a, end=b, label="referee_block") for a, b in referee_ranges(text)
         )
         protected = _protected_ranges(text, protected_terms)
+        spans.extend(_name_spans(text, protected))
         for detector in self._detectors:
             spans.extend(
                 s
