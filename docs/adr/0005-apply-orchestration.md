@@ -1,7 +1,7 @@
 # ADR-0005: Apply orchestration, hand-written flow or LangGraph
-- Status: Proposed (drafted from EXP-017; awaiting the maintainer's decision)
+- Status: Accepted (2026-12-14, maintainer)
 - Date: 2026-12-13
-- Deciders: Repo maintainer (not yet decided)
+- Deciders: Repo maintainer (decided 2026-12-14)
 - Related: SPEC-003 (FR-25, NFR-3); PLAN-003 A14, A62, A63, A64; [EXP-017](../experiments/EXP-017.md); [ADR-0001](0001-architecture-and-stack.md) (LangGraph revisit)
 
 ## Context
@@ -16,11 +16,12 @@ Pros: 8 of 8 conformance with the unchanged suite; familiar graph model if the f
 Not supported by the evidence: it would put the 15 packages in the base install for no gain, against NFR-3 (no agent framework in the apply path) and the light-install goal.
 
 ## Decision
-Proposed: Option A stays the default. LangGraph stays out of the base install in every case; Option B remains available only as the opt-in `apply-langgraph` extra, unused by the CLI and services, kept while the comparison is useful and removable once this ADR is accepted. Revisit if the flow gains real branching (several forms in parallel, multi-step ATS wizards) or if a timeout scenario is added to the conformance suite and exposes a difference.
+Accepted (2026-12-14, maintainer): Option A stays the default.
+LangGraph flow is kept as the optional `apply-langgraph` extra, not the default. LangGraph stays out of the base install in every case; Option B remains available only as the opt-in `apply-langgraph` extra, unused by the CLI and services, kept while the comparison is useful. Revisit if the flow gains real branching (several forms in parallel, multi-step ATS wizards) or if a timeout scenario is added to the conformance suite and exposes a difference.
 
-This decision belongs to the maintainer; this text is a draft built from EXP-017 and changes status only when the maintainer says so.
+Accepted by the maintainer on 2026-12-14 as written.
 
 ## Consequences
-- Positive (if accepted): no new base dependency; one state store; the protocol keeps the door open.
+- Positive: no new base dependency; one state store; the protocol keeps the door open.
 - Negative / accepted trade-offs: we own the sequencing code; the prototype and extra carry a small maintenance cost until removed.
 - Limits of the evidence: one machine, one prototype by the baseline's author, no timeout scenario, no checkpointer-backed variant (see EXP-017).

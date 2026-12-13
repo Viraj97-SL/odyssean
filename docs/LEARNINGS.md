@@ -93,7 +93,7 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Context: A62, A63: hand-written flow against a LangGraph prototype
 - What happened: both flows passed 8 of 8 conformance tests; the LangGraph module was 167 lines against 128 (+30%), its import took about 1.7 s against about 4 ms, it added 15 packages and about 12 MB (including `langsmith`, a telemetry client), and the median time of an 8-call path was within noise (about 230 against 246 ms)
 - Root cause: the safety properties (transition table, expected-state guard, audit chain, store) sit in `StateMachine` and the store, not in the orchestrator, so a graph library adds sequencing only
-- Lesson: keep the hand-written flow as the default and LangGraph out of the base install; the prototype stays behind the `apply-langgraph` extra for re-running; the decision is the maintainer's (ADR-0005 is Proposed). Limits: one machine, one prototype by the baseline's author, no timeout scenario, no checkpointer-backed variant; revisit if the flow gains real branching
+- Lesson: keep the hand-written flow as the default and LangGraph out of the base install; the prototype stays behind the `apply-langgraph` extra for re-running; the decision is the maintainer's (ADR-0005 accepted 2026-12-14). Limits: one machine, one prototype by the baseline's author, no timeout scenario, no checkpointer-backed variant; revisit if the flow gains real branching
 - Action taken: `docs/experiments/EXP-017.md`, `docs/adr/0005-apply-orchestration.md`
 - Tags: #experiment #langgraph #apply
 

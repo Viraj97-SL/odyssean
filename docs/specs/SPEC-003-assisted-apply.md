@@ -4,7 +4,7 @@
 | Status | Approved (2026-12-12). Implemented and tested on local mock forms (2026-12-13); M6 gate items that need the maintainer are pending (see `docs/M6_GATE.md`) |
 | Owner | Repo maintainer |
 | Created / Updated | 2026-12-12 / 2026-12-13 |
-| Related | SPEC-001 (shared HTTP client FR-14, `Job.apply_url`); SPEC-002 (`CandidateProfile`, `SourceSpan`, `RedactionGate`, consent FR-8 to FR-10, local UI); ADR-0001 (LangGraph optional for apply, deferred to EXP-017); proposed ADR-0005 (apply orchestration, after EXP-017); EXP-013 (mapping plus fallback), EXP-017 (orchestration), EXP-016 (silver labels); THREAT_MODEL T-06, T-11, T-19, T-26, T-27, section 7.1 and the proposed additions at the end of that file; research R-02 (lessons 2 to 5, 7), R-03 section 3, R-04 Stage 5; ROADMAP M6 |
+| Related | SPEC-001 (shared HTTP client FR-14, `Job.apply_url`); SPEC-002 (`CandidateProfile`, `SourceSpan`, `RedactionGate`, consent FR-8 to FR-10, local UI); ADR-0001 (LangGraph optional for apply, deferred to EXP-017); ADR-0005 (apply orchestration, accepted 2026-12-14, after EXP-017); EXP-013 (mapping plus fallback), EXP-017 (orchestration), EXP-016 (silver labels); THREAT_MODEL T-06, T-11, T-19, T-26, T-27, section 7.1 and the proposed additions at the end of that file; research R-02 (lessons 2 to 5, 7), R-03 section 3, R-04 Stage 5; ROADMAP M6 |
 
 ## 1. Problem
 Applying to a job means retyping the same identity, history and links into a different form each time, and answering free-text questions. Tools that automate this have two documented failure modes:
@@ -284,7 +284,7 @@ Compare a hand-written state machine with a LangGraph implementation of the same
 All FR rows above are built and covered by the named tests, which run against local mock forms and the localhost mock server only. Not yet true, and not claimed:
 - No real Greenhouse, Lever or Ashby page has been checked. Assumptions 1 and 2 (the `questions=true` shape, hosted-form URL shapes and DOM structure, confirmation page shapes) stay unverified until the maintainer's run (PLAN-003 A66, `docs/runbooks/apply-real-site.md`).
 - The CI `apply-safety` job has not run on GitHub, and is not yet a required status check.
-- ADR-0005 is Proposed; the maintainer decides (A64). EXP-013 has only its rules arm measured; the LLM arms need a Gemini key (A61). The optional claim verifier (A48) is not built.
+- ADR-0005 is Accepted (2026-12-14): the hand-written flow is the default and LangGraph is the optional `apply-langgraph` extra (A64). EXP-013 has only its rules arm measured; the LLM arms need a Gemini key (A61). The optional claim verifier (A48) is not built.
 - Legal review stays deferred to before M7 (D5).
 
 ### Open questions: outcome at M6
@@ -295,5 +295,5 @@ All FR rows above are built and covered by the named tests, which run against lo
 5. Implemented: no screenshots; only the page-text hash is stored.
 6. The rule-based verifier is the shipped floor; an NLI or local-LLM layer waits for EXP-013 evidence.
 7. Implemented: "prefer not to say" only as a user-entered fact.
-8. EXP-017 favoured the hand-written flow; ADR-0005 (Proposed) records it for the maintainer.
+8. EXP-017 favoured the hand-written flow; ADR-0005 (Accepted 2026-12-14) records it.
 9. Still open: legal review before M7, and who commissions it.

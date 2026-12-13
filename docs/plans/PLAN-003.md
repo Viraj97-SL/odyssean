@@ -3,7 +3,7 @@
 |---|---|
 | Status | Draft, awaiting maintainer approval [STOP] (CLAUDE.md PLAN gate) |
 | Spec | SPEC-003 (Approved 2026-12-12) |
-| ADRs | ADR-0001 (Accepted, LangGraph revisit); ADR-0004 UI stack (PLAN-002 C72, consumed); ADR-0005 apply orchestration (Proposed, written in A64 after EXP-017) |
+| ADRs | ADR-0001 (Accepted, LangGraph revisit); ADR-0004 UI stack (PLAN-002 C72, consumed); ADR-0005 apply orchestration (Accepted 2026-12-14, written in A64 after EXP-017) |
 | Experiments | EXP-013 mapping plus fallback (A61), EXP-017 orchestration (A63); EXP-016 labelling reused for the answer set (A23) |
 | Depends on | PLAN-002 (CandidateProfile, SourceSpan, UserFacts, RedactionGate, consent, GatedLLMClient, CV store, UI shell, service layer): SPEC-003 assumption 8 says these exist when M6 starts |
 | Owner / Created | Repo maintainer / 2026-12-12 |
@@ -182,7 +182,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] A61 EXP-013 (plan written; LLM arms blocked on a key)
 - [x] A62 LangGraph ApplyFlow prototype behind the same protocol in an exp/ branch and
 - [x] A63 EXP-017
-- [ ] A64 ADR-0005 apply orchestration (drafted, awaiting maintainer; Proposed)
+- [x] A64 ADR-0005 apply orchestration (accepted 2026-12-14; LangGraph optional extra)
 - [x] A65 apply doctor
 - [ ] A66 Maintainer real-site runbook (runbook written; maintainer run pending)
 - [x] A67 CI extension

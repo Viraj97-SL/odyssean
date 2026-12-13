@@ -21,7 +21,7 @@ Legend: [x] done and evidenced in the repository; [ ] pending (a maintainer acti
 
 ## Pending: maintainer decisions and actions
 
-- [ ] A64: decide ADR-0005 (apply orchestration). It is Proposed, drafted from EXP-017, which favours keeping the hand-written flow and LangGraph out of the base install. Accept, amend or reject, then set the ADR status. Also decide whether to delete the `apply-langgraph` prototype and extra.
+- [x] A64: ADR-0005 (apply orchestration) accepted 2026-12-14 as written. The hand-written flow is the default; LangGraph is kept as the optional `apply-langgraph` extra, not the default.
 - [ ] A66: run the real-site check by hand following `docs/runbooks/apply-real-site.md`: one real Greenhouse posting and, where possible, Lever and Ashby, a human clicking Submit. Record the outcome in the runbook's checklist (no real content in the repository). This verifies SPEC-003 assumptions 1 and 2 (the `questions=true` shape, URL shapes, DOM structure, confirmation pages) and replaces the mock-derived confirmation rules and CAPTCHA indicators where they differ. Until then every "Done" in THREAT_MODEL for T-41 to T-51 means "on mocks".
 - [ ] A61: run EXP-013 arms 2 and 3 (rules plus LLM fallback, research-only full-LLM agent on the localhost mocks). Needs a working Gemini API key; none is configured. The result decides whether the optional claim verifier (A48) is built. A58 and A23 also need the silver labelling run (two labellers, an adjudicator, kappa at least 0.6) before the answer set can be frozen.
 - [ ] Make `apply-safety` a required status check in branch protection (the old job name no longer exists), after confirming the workflow runs green on GitHub once. CI for A60 and A67 has not been seen to run.
