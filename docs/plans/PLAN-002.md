@@ -208,7 +208,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C65 Baseline and comparison arms for EXP-010
 - [x] C66 metrics cv-parse and metrics pii
 - [x] C67 Explanation faithfulness evaluator
-- [ ] C68 Red-team runner
+- [x] C68 Red-team runner
 - [x] C69 Service layer
 - [x] C70 CLI groups match, privacy and metrics
 - [x] C71 Offline end-to-end test

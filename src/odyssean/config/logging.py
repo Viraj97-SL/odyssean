@@ -14,6 +14,7 @@ from typing import IO, Any
 
 REDACTED_EMAIL = "[email]"
 REDACTED_PHONE = "[phone]"
+REDACTED_NI = "[ni-number]"
 REDACTED_PROFILE = "[profile]"
 REDACTED_SECRET = "[secret]"  # noqa: S105 - marker text, not a credential
 ROOT_LOGGER = "odyssean"
@@ -23,6 +24,10 @@ _source: ContextVar[str | None] = ContextVar("source", default=None)
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 _PHONE = re.compile(r"(?<![\w.])(?:\+44\s?\(?0?\)?|\(?0)\d{2,4}\)?[\s-]?\d{3,4}[\s-]?\d{3,4}(?!\w)")
+# HMRC prefixes; Q is allowed because QQ is the documented example prefix (synthetic CVs use it).
+_NI_NUMBER = re.compile(
+    r"\b[A-CEGHJ-TW-Z][A-CEGHJ-NPQR-TW-Z](?:\s?\d{2}){3}\s?[A-D]\b", re.IGNORECASE
+)
 _URL_CREDENTIALS = re.compile(r"(://[^/\s:@]+:)[^@\s/]+(@)")
 _KEYED_SECRET = re.compile(
     r"(?i)\b(api[_-]?key|token|secret|password|passwd|authorization)\b"
@@ -69,6 +74,7 @@ def redact_text(text: str) -> str:
     text = _KEYED_SECRET.sub(rf"\1\2{REDACTED_SECRET}", text)
     text = _BEARER.sub(f"Bearer {REDACTED_SECRET}", text)
     text = _TOKEN_PREFIXES.sub(REDACTED_SECRET, text)
+    text = _NI_NUMBER.sub(REDACTED_NI, text)
     text = _EMAIL.sub(REDACTED_EMAIL, text)
     return _PHONE.sub(REDACTED_PHONE, text)
 
