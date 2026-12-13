@@ -237,3 +237,23 @@ def test_full_flow_against_the_mock_server(stack: MockAtsServer, page: Any) -> N
     assert _run("abandon", second_id, "--yes").exit_code == 0
     assert "abandoned" in _run("status", second_id).output
     assert stack.posts() == []
+
+
+def test_consent_refusal_exits_3_with_a_clear_message(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-16: a configured cloud adapter without consent is a policy refusal (exit code 3)."""
+    from contextlib import contextmanager
+
+    from odyssean.privacy.consent import ConsentRefusedError
+    from odyssean.services import apply as service
+
+    @contextmanager
+    def refusing(*_args: object, **_kwargs: object) -> Iterator[None]:
+        raise ConsentRefusedError("gemini", "non_interactive")
+        yield
+
+    monkeypatch.setattr(service, "apply_session", refusing)
+    result = _run("plan", JOB_ID)
+    assert result.exit_code == EXIT_POLICY_REFUSAL
+    assert "gemini" in result.output

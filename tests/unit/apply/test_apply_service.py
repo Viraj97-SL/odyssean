@@ -5,6 +5,7 @@ hand. Covers the posting reader, the schema-loader fallback for ATSs without a p
 the allowlist refusal, and the drafter that turns every refusal into "do not draft".
 """
 
+import asyncio
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,8 @@ from odyssean.apply.store.tables import applications
 from odyssean.config.settings import Settings
 from odyssean.llm.protocol import LLMDisabledError, LLMResponse
 from odyssean.privacy.consent import ConsentRefusedError
+from odyssean.privacy.gate import GateBlockedError
+from odyssean.profile.models import CandidateProfile, Identity
 from odyssean.services import apply as service
 from odyssean.services.apply_env import (
     ApplyEnvironment,
@@ -147,3 +150,55 @@ def test_no_provider_means_drafting_is_off() -> None:
     drafter = service._DraftingLLM(None)
     assert drafter.enabled is False
     assert drafter.reason == "no LLM provider is configured"
+
+
+# ---- AC-16: a configured cloud adapter without consent is refused (A55 fix) --------------------
+
+
+def _drafting_context(tmp_path: Path, **llm: object) -> service.ApplyContext:
+    from odyssean.config.settings import LLMSettings
+
+    settings = Settings(_env_file=None, data_dir=tmp_path / "data", llm=LLMSettings(**llm))  # type: ignore[arg-type]
+    return service.ApplyContext(
+        settings, ApplySettings(), open_apply_store(settings), lambda s, a: _environment()
+    )
+
+
+def _profile() -> CandidateProfile:
+    return CandidateProfile(
+        profile_id="p1",
+        parse_method="rules",
+        source_file_hash="a" * 64,
+        identity=Identity(name="Alex Example", email="alex@example.test"),
+    )
+
+
+def test_no_provider_configured_skips_drafting_without_refusal(tmp_path: Path) -> None:
+    """AC-16: with no provider the drafter is off and the fields go to the user (no exit 3)."""
+    ctx = _drafting_context(tmp_path)
+    drafter, _view = service._drafting(ctx, _profile(), interactive=False, prompt=lambda _t: False)
+    assert drafter.enabled is False
+    assert drafter.reason == "no LLM provider is configured"
+
+
+@pytest.mark.parametrize("interactive", [False, True])
+def test_cloud_provider_without_consent_is_refused_with_exit_3(
+    tmp_path: Path, interactive: bool
+) -> None:
+    """AC-16, SPEC-002 AC-10: configured cloud adapter, no consent (or a "no") means exit 3."""
+    ctx = _drafting_context(tmp_path, provider="gemini", api_key="k-not-real", model="m")
+    with pytest.raises(ConsentRefusedError) as caught:
+        service._drafting(ctx, _profile(), interactive=interactive, prompt=lambda _t: False)  # type: ignore[arg-type]
+    assert caught.value.exit_code == 3
+    assert "gemini" in str(caught.value)
+
+
+def test_blocked_redaction_gate_turns_drafting_off_with_the_reason(tmp_path: Path) -> None:
+    """AC-16, SPEC-002 AC-9: a gate block releases nothing; the reason is kept."""
+    inner = _RefusingClient(GateBlockedError("residual_identifier", ("name",)))
+    drafter = service._DraftingLLM(inner)
+    with pytest.raises(LLMDisabledError):
+        asyncio.run(drafter.complete("prompt"))
+    assert drafter.enabled is False
+    assert drafter.reason is not None
+    assert "redaction gate blocked" in drafter.reason

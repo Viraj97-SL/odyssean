@@ -92,16 +92,25 @@ class GatedLLMClient:
     def report(self) -> UsageReport:
         return self._budgeted.report()
 
+    def require_consent(self) -> None:
+        """Raise `ConsentRefusedError` unless a cloud call is allowed now; builds no payload.
+
+        Lets a caller refuse up front (exit code 3) instead of failing on the first call. A local
+        endpoint and a disabled client need no consent.
+        """
+        if self._local or not self._inner.enabled:
+            return
+        self._guard.require(
+            self._inner.name,
+            flag_allows=cloud_flag_allows(self._privacy, self._inner.name),
+            interactive=self._interactive,
+            now=self._now(),
+        )
+
     async def complete(self, prompt: str, *, max_output_tokens: int | None = None) -> LLMResponse:
         if not self._inner.enabled:
             raise LLMDisabledError("no LLM provider is configured; use the deterministic path")
-        if not self._local:
-            self._guard.require(
-                self._inner.name,
-                flag_allows=cloud_flag_allows(self._privacy, self._inner.name),
-                interactive=self._interactive,
-                now=self._now(),
-            )
+        self.require_consent()
         prepared = self._gate.prepare(
             prompt,
             self._context.identity,

@@ -8,8 +8,8 @@ click and no key press. The service wires the A49 to A54 building blocks to the 
   (`apply_env`); Lever and Ashby have no public schema API, so planning stops with the manual link;
 - the job and its dedup cluster come from the SPEC-001 `job` table;
 - free-text answers go through `GatedLLMClient` and a redacted `ScoringView`; with no provider,
-  no key, no consent or a blocked redaction gate, drafting is skipped and those fields are
-  `needs_user`, never a guess;
+  no key or a blocked redaction gate, drafting is skipped and those fields are `needs_user`,
+  never a guess; a configured cloud adapter without consent is refused with exit code 3 (AC-16);
 - opening checks the approval, then the in-flight, daily and per-employer caps, then paces
   navigations, then fills the approved values only.
 """
@@ -208,8 +208,9 @@ def _require_application(ctx: ApplyContext, application_id: str) -> None:
 class _DraftingLLM:
     """The gated client as the answer drafter sees it: any refusal turns drafting off.
 
-    Consent, the redaction gate and a missing key all mean "do not draft"; the fields then go
-    to the user (`needs_user`). The first reason is kept so the CLI can say why.
+    No provider, a missing key and a blocked redaction gate all mean "do not draft"; the fields
+    then go to the user (`needs_user`) and the reason is kept so the CLI can say why. A configured
+    cloud adapter without consent is not handled here: `_drafting` refuses it up front (exit 3).
     """
 
     def __init__(self, inner: AnswerLLM | None, reason: str | None = None) -> None:
@@ -251,6 +252,7 @@ def _drafting(
             prompt=prompt,
             interactive=interactive,
         )
+        client.require_consent()  # AC-16: configured cloud adapter without consent -> exit 3
         return _DraftingLLM(client), build_scoring_view(profile, gate)
     except (LLMError, GateBlockedError) as error:
         return _DraftingLLM(None, f"{type(error).__name__}: {error}"[:200]), ScoringView()

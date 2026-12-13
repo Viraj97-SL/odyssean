@@ -31,7 +31,7 @@ from odyssean.cli import apply_render as view
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
 from odyssean.config.settings import Settings, load_settings
 from odyssean.domain.errors import OdysseanError
-from odyssean.privacy.consent import ConsentText
+from odyssean.privacy.consent import ConsentRefusedError, ConsentText
 
 if TYPE_CHECKING:  # the service layer imports the browser layer, which needs the `apply` extra
     from odyssean.apply.open import BrowserSession
@@ -43,7 +43,7 @@ apply_app = typer.Typer(help="Assisted apply (opt-in, M6).", no_args_is_help=Tru
 AppIdArg = Annotated[str, typer.Argument(help="Application id (from `apply plan`).")]
 YesOption = Annotated[bool, typer.Option("--yes", help="Do not ask for confirmation.")]
 OVERRIDE_PROMPT: Final = "An application for this job already exists. Plan another anyway?"
-_POLICY_ERRORS: Final = (LaunchRefused, ProfileRefused)
+_POLICY_ERRORS: Final = (LaunchRefused, ProfileRefused, ConsentRefusedError)
 _FAILURES: Final = (OdysseanError, ApprovalError, OutcomeRefusedError, IllegalTransitionError)
 
 
