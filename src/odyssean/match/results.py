@@ -10,18 +10,21 @@ here feeds back into ranking (open question 6).
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import Engine, and_, delete, insert, select, update
+from sqlalchemy import Connection, Engine, and_, delete, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from odyssean.domain.errors import MatchRunAborted, ProfileNotFound
 from odyssean.storage.cv_tables import cv_file, job_mark, match_result, match_run
+from odyssean.storage.runs import RunAlreadyActiveError
 
 Mark = Literal["dismissed", "saved"]
 RUNNING: Final = "running"
+ABANDONED: Final = "abandoned"
+DEFAULT_LEASE: Final = timedelta(hours=1)
 
 
 class StoredMatch(BaseModel):
@@ -54,6 +57,48 @@ class ResultsStore:
                 )
         except IntegrityError as exc:
             raise ProfileNotFound("no such CV is stored") from exc
+
+    def claim_run(
+        self, run_id: str, cv_id: str, now: datetime, lease: timedelta = DEFAULT_LEASE
+    ) -> None:
+        """Open a run unless this CV already has one running; one past its lease is abandoned.
+
+        The same lease idea as `storage.runs`, kept per CV in the CV store. Raises
+        `RunAlreadyActiveError` while another run is live and `ProfileNotFound` for an unknown CV.
+        """
+        try:
+            with self._engine.begin() as conn:
+                self._claim(conn, run_id, cv_id, now, lease)
+        except IntegrityError as exc:
+            raise ProfileNotFound("no such CV is stored") from exc
+
+    @staticmethod
+    def _claim(conn: Connection, run_id: str, cv_id: str, now: datetime, lease: timedelta) -> None:
+        conn.execute(
+            update(match_run)
+            .where(
+                match_run.c.cv_id == cv_id,
+                match_run.c.status == RUNNING,
+                match_run.c.started_at < now - lease,
+            )
+            .values(status=ABANDONED, finished_at=now)
+        )
+        live = conn.execute(
+            select(match_run.c.run_id).where(
+                match_run.c.cv_id == cv_id, match_run.c.status == RUNNING
+            )
+        ).first()
+        if live is not None:
+            raise RunAlreadyActiveError("a match run for this CV is already running")
+        conn.execute(
+            insert(match_run).values(run_id=run_id, cv_id=cv_id, started_at=now, status=RUNNING)
+        )
+
+    def run_status(self, run_id: str) -> str | None:
+        with self._engine.connect() as conn:
+            return conn.execute(
+                select(match_run.c.status).where(match_run.c.run_id == run_id)
+            ).scalar()
 
     def save_results(self, run_id: str, matches: list[StoredMatch]) -> None:
         rows = [

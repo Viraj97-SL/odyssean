@@ -184,7 +184,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
 - [ ] C42 Evidence strength
 - [x] C43 ESCO skill-to-skill relations
-- [ ] C44 Hard filters
+- [x] C44 Hard filters
 - [x] C45 Text builders
 - [x] C46 ScoringView builder from a profile
 - [x] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
@@ -196,7 +196,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C53 Skill-coverage score
 - [x] C54 Stage status model
 - [ ] C55 LLM judge
-- [ ] C56 Match orchestrator
+- [x] C56 Match orchestrator
 - [x] C57 Persist results
 - [ ] C58 Structured explanation builder
 - [ ] C59 Gap analysis
