@@ -3,23 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Odyssean{% endblock %}</title>
+  <title>{% block title %}Odyssean{% endblock %} | Odyssean</title>
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/ui.css">
+  <link rel="stylesheet" href="/static/apply.css">
   <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
-    <a class="wordmark" href="/">Odyssean</a>
+    <p class="wordmark">Odyssean</p>
     <nav aria-label="Main navigation">
-      <a href="/apply/approvals">Approval queue</a>
+      <ul>
+        {% for key, label, href in [("cv", "CV", "/cv"), ("profile", "Profile", "/profile"), ("matches", "Matches", "/matches"), ("privacy", "Privacy", "/privacy"), ("approvals", "Approval queue", "/apply/approvals")] %}
+        <li><a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a></li>
+        {% endfor %}
+      </ul>
     </nav>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
+    {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer class="colophon">
-    Local page, served from this machine only. This tool never sends an application for you: you do that yourself.
+    <p>Served from your own machine only. Nothing on this page is sent anywhere.</p>
   </footer>
 </body>
 </html>

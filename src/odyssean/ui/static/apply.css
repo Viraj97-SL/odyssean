@@ -1,0 +1,28 @@
+/* Approval-queue pages (A56). Loaded after ui.css; scoped so it does not restyle the shared shell. */
+:root { --ok: #1f5a3a; --warn: #8a5a00; --stop: #8a1f1f; }
+.meta { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0; }
+.crumb { margin: 0; font-size: 0.9rem; }
+.ledger { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.ledger li { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline;
+  padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+.ledger-title { font: 600 1.2rem var(--serif); }
+.pack { list-style: none; padding: 0; margin: 1.5rem 0; counter-reset: field; }
+.pack .field { display: block; counter-increment: field; padding: 1rem 0 1rem 2.5rem;
+  border-bottom: 1px solid var(--rule); position: relative; transition: background-color 150ms ease; }
+.pack .field::before { content: counter(field); position: absolute; left: 0; top: 1rem;
+  font: 700 1.6rem var(--serif); color: var(--rule); }
+.pack .field:hover { background-color: #efe7d4; }
+.field-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.value { font: 1.1rem var(--serif); margin: 0.4rem 0; white-space: pre-wrap; }
+.tag-ready { color: var(--ok); border-color: var(--ok); }
+.tag-needs_user, .tag-wait { color: var(--warn); border-color: var(--warn); }
+.tag-refused, .tag-unmapped { color: var(--stop); border-color: var(--stop); }
+.cite { margin: 0.5rem 0; padding: 0.4rem 0.8rem; border-left: 3px solid var(--rule); font-style: italic; }
+.cite-ref { display: block; font: 0.75rem var(--sans); font-style: normal; color: var(--muted); }
+.decision { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 0.5rem; }
+.decision button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.quiet { font-weight: 400; padding: 0.25rem 0.7rem; margin-top: 0.4rem; }
+.audit { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.audit th, .audit td { text-align: left; padding: 0.4rem; border-bottom: 1px solid var(--rule);
+  vertical-align: top; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

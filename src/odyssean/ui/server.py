@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from odyssean.config.settings import LOOPBACK_HOSTS, UISettings
+from odyssean.config.settings import LOOPBACK_HOSTS, Settings, UISettings
 from odyssean.ui.app import create_app
 
 
@@ -42,9 +42,10 @@ def serve(
     host: str | None = None,
     port: int | None = None,
     acknowledged_no_auth: bool = False,
+    app_settings: Settings | None = None,
 ) -> None:
     bind_host, bind_port = resolve_bind(
         settings, host=host, port=port, acknowledged_no_auth=acknowledged_no_auth
     )
     bound = settings.model_copy(update={"host": bind_host, "port": bind_port})
-    _run(create_app(bound), bind_host, bind_port)
+    _run(create_app(bound, app_settings=app_settings), bind_host, bind_port)

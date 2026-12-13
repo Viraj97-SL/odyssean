@@ -1,0 +1,17 @@
+{% macro degraded(reasons) %}
+{% if reasons %}
+<div class="banner" role="status">
+  <p><strong>Degraded run.</strong> Some ranking stages were not available, so this order is less precise than a full run.</p>
+  <ul>{% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro stale(corpus) %}
+{% if corpus.stale %}
+<p class="banner" role="status">
+  {% if corpus.age_days is none %}There are no stored postings yet. Run <code>odyssean ingest</code> first.
+  {% else %}The newest stored posting was seen {{ corpus.age_days }} days ago, so these matches may be out of date. Run <code>odyssean ingest</code> to refresh.{% endif %}
+</p>
+{% endif %}
+{% endmacro %}

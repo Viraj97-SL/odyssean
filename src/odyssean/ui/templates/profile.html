@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% import "_report.html" as report_macros %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1>Your profile</h1>
+<p class="lede">What was read from your CV. Remove anything wrong and add what is missing. Edits are kept when you upload the same CV again, unless you choose to replace them.</p>
+
+<section class="panel" aria-labelledby="skills-heading">
+  <h2 id="skills-heading">Skills</h2>
+  {% if profile.skills %}
+  <ul class="chips">
+    {% for item in profile.skills %}
+    <li>
+      <form method="post" action="/profile/skills/remove" class="chip">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="label" value="{{ item.skill.label }}">
+        <span>{{ item.skill.label }} <small>{{ item.provenance }}</small></span>
+        <button type="submit" class="quiet" aria-label="Remove skill {{ item.skill.label }}">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No skills.</p>{% endif %}
+  <form method="post" action="/profile/skills/add" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="new-skill">Add a skill</label>
+      <input id="new-skill" name="label" required maxlength="100">
+    </div>
+    <button type="submit">Add skill</button>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="roles-heading">
+  <h2 id="roles-heading">Roles</h2>
+  {% if profile.roles %}
+  <ol class="entries">
+    {% for role in profile.roles %}
+    <li>
+      <p><strong>{{ role.title }}</strong> at {{ role.employer }}<br>
+        <small>{{ role.start }} to {{ role.end or "present" }} ({{ role.provenance }})</small></p>
+      <form method="post" action="/profile/roles/remove">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="index" value="{{ loop.index0 }}">
+        <button type="submit" class="quiet" aria-label="Remove role {{ role.title }} at {{ role.employer }}">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted">No roles.</p>{% endif %}
+</section>
+
+<section class="panel" aria-labelledby="edu-heading">
+  <h2 id="edu-heading">Education</h2>
+  {% if profile.education %}
+  <ol class="entries">
+    {% for entry in profile.education %}
+    <li>
+      <p><strong>{{ entry.degree or "Study" }}</strong> at {{ entry.institution }}<br>
+        <small>{{ entry.provenance }}</small></p>
+      <form method="post" action="/profile/education/remove">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="index" value="{{ loop.index0 }}">
+        <button type="submit" class="quiet" aria-label="Remove education at {{ entry.institution }}">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted">No education entries.</p>{% endif %}
+</section>
+
+<section class="panel" aria-labelledby="prefs-heading">
+  <h2 id="prefs-heading">Preferences</h2>
+  <p class="muted">These only filter matches. They never change a score. Leave a number blank to keep its current value.</p>
+  <form method="post" action="/profile/prefs" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="pref-locations">Locations (comma separated)</label>
+      <input id="pref-locations" name="locations" value="{{ prefs.locations | join(', ') }}">
+    </div>
+    <fieldset>
+      <legend>Work models</legend>
+      {% for model in work_models %}
+      <span class="inline">
+        <input id="wm-{{ model }}" type="checkbox" name="work_models" value="{{ model }}"{% if model in prefs.work_models %} checked{% endif %}>
+        <label for="wm-{{ model }}">{{ model }}</label>
+      </span>
+      {% endfor %}
+    </fieldset>
+    <div class="field">
+      <label for="pref-salary">Salary floor, GBP a year (currently {{ prefs.salary_floor_gbp if prefs.salary_floor_gbp is not none else "none" }})</label>
+      <input id="pref-salary" name="salary_floor" inputmode="numeric" pattern="[0-9]*">
+    </div>
+    <div class="field">
+      <label for="pref-smin">Seniority, lowest</label>
+      <select id="pref-smin" name="seniority_min">
+        <option value="">Keep ({{ prefs.seniority_min or "any" }})</option>
+        {% for level in seniorities %}<option value="{{ level }}">{{ level }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="pref-smax">Seniority, highest</label>
+      <select id="pref-smax" name="seniority_max">
+        <option value="">Keep ({{ prefs.seniority_max or "any" }})</option>
+        {% for level in seniorities %}<option value="{{ level }}">{{ level }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="pref-sponsor">Needs visa sponsorship</label>
+      <select id="pref-sponsor" name="needs_sponsorship">
+        <option value="">Keep ({{ "yes" if prefs.needs_sponsorship else ("no" if prefs.needs_sponsorship is not none else "not set") }})</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    </div>
+    <button type="submit">Save preferences</button>
+  </form>
+</section>
+
+{{ report_macros.parse_report(profile.parse_report) }}
+
+<section class="panel danger" aria-labelledby="delete-heading">
+  <h2 id="delete-heading">Delete this CV</h2>
+  <p>Removes the file, the profile, the redacted text and every match result for it.</p>
+  <form method="post" action="/cv/delete" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field inline">
+      <input id="confirm-delete" type="checkbox" name="confirm" value="yes" required>
+      <label for="confirm-delete">I want to delete this CV and everything derived from it</label>
+    </div>
+    <button type="submit" class="destructive">Delete CV</button>
+  </form>
+</section>
+{% endblock %}

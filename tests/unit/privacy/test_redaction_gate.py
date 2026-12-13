@@ -55,10 +55,14 @@ def test_clean_text_passes_and_is_redacted() -> None:
 
 
 def test_fail_closed_no_socket() -> None:
-    """A residual name (the detector missed it) blocks the call; the error carries kinds only."""
+    """A residual name (the detector missed it) blocks the call; the error carries kinds only.
+
+    The name sits in the body: a header name is now caught by the pattern pass (EXP-009), so the
+    model-miss case this test covers is a name the header rule cannot reach."""
     gate = _gate(_Names({}))
+    body_name = CV.replace("Marlowe Quill\n", "Experience\nAs told to Marlowe Quill\n", 1)
     with pytest.raises(GateBlockedError) as caught:
-        gate.prepare(CV, IDENTITY)
+        gate.prepare(body_name, IDENTITY)
     assert caught.value.reason == "residual_identifier"
     assert caught.value.kinds == ("name",)
     assert "Quill" not in str(caught.value)

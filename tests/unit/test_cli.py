@@ -27,6 +27,10 @@ COMMANDS: list[list[str]] = [
     ["snapshot", "build"],
     ["snapshot", "send"],
     ["metrics", "baseline"],
+    ["metrics", "match"],
+    ["metrics", "cv-parse"],
+    ["metrics", "pii"],
+    ["metrics", "fairness"],
     ["report", "last"],
     ["reference", "status"],
     ["config", "show"],
@@ -52,6 +56,10 @@ COMMANDS: list[list[str]] = [
     ["apply", "mark-submitted"],
     ["apply", "abandon"],
     ["apply", "doctor"],
+    ["match", "dismiss"],
+    ["match", "save"],
+    ["match", "unmark"],
+    ["ui"],
 ]
 
 runner = CliRunner()

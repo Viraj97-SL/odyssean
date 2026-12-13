@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<h1>Privacy and consent</h1>
+<p class="lede">Matching runs on this machine. Nothing leaves it unless you allow a cloud provider in your configuration and consent below. Names and contact details are redacted first.</p>
+
+<section class="panel" aria-labelledby="state-heading">
+  <h2 id="state-heading">Current state</h2>
+  <dl class="facts">
+    <div><dt>Configured provider</dt><dd>{{ privacy.configured_provider }}</dd></div>
+    <div><dt>Redaction</dt><dd>{{ privacy.redactor_version }}</dd></div>
+    <div><dt>Name models</dt><dd>{{ privacy.models | length }}</dd></div>
+  </dl>
+  {% if not privacy.models %}
+  <p class="muted">No name model is installed, so names are not redacted by a model. See <code>odyssean privacy models fetch</code>.</p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="providers-heading">
+  <h2 id="providers-heading">Providers</h2>
+  <ul class="entries">
+    {% for p in privacy.providers %}
+    <li>
+      <p><strong>{{ p.provider }}</strong> <small>({{ p.kind }})</small><br>
+        Config allows: {{ "yes" if p.flag_allows else "no" }}.
+        {% if p.kind == "cloud" %}
+          {% if p.consent_granted_at %}Consent given {{ p.consent_granted_at.strftime("%Y-%m-%d") }}{% if not p.consent_current %}, wording changed: asks again{% endif %}.
+          {% else %}No consent given.{% endif %}
+        {% else %}Runs locally; no consent needed.{% endif %}
+      </p>
+      {% if p.kind == "cloud" %}
+      <div class="actions">
+        <a class="button" href="/privacy/consent/{{ p.provider | urlencode }}">Review consent text</a>
+        {% if p.consent_granted_at %}
+        <form method="post" action="/privacy/revoke/{{ p.provider | urlencode }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="quiet" aria-label="Revoke consent for {{ p.provider }}">Revoke</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

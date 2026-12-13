@@ -1,0 +1,49 @@
+{
+  "tolerance": 0.02,
+  "templates": {
+    "overall": {
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0,
+      "scan_refused": 1.0
+    },
+    "scanned": {
+      "scan_refused": 1.0
+    },
+    "sidebar": {
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "single_column": {
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "table": {
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    },
+    "two_column": {
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
+    }
+  }
+}

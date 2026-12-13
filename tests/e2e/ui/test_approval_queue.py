@@ -123,7 +123,7 @@ def stack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Stack:
     )
     cv_service.add_cv_file(settings, write_persona(PERSONAS[0], tmp_path / "persona").pdf)
     _seed(settings)
-    app = create_app(UISettings(), apply_settings=settings)
+    app = create_app(UISettings(), app_settings=settings)
     return Stack(settings, TestClient(app, base_url=BASE))
 
 
@@ -135,7 +135,7 @@ def live_server(settings: Settings) -> Iterator[str]:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    app = create_app(UISettings(port=port), apply_settings=settings)
+    app = create_app(UISettings(port=port), app_settings=settings)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
@@ -262,7 +262,7 @@ def test_unknown_application_is_404_and_feature_off_is_403(stack: Stack, tmp_pat
     """FR-26: the UI honours the feature flag and the acknowledgement like the CLI."""
     assert stack.client.get("/apply/approvals/nope").status_code == 404
     off = Settings(_env_file=None, data_dir=tmp_path / "other")
-    client = TestClient(create_app(UISettings(), apply_settings=off), base_url=BASE)
+    client = TestClient(create_app(UISettings(), app_settings=off), base_url=BASE)
     refused = client.get("/apply/approvals")
     assert refused.status_code == 403
     assert "feature disabled" in refused.text.lower()

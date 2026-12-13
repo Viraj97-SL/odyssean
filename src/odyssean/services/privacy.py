@@ -8,14 +8,28 @@ builds an LLM client, asks for consent or opens a network connection (AC-12).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 
 from odyssean.config.settings import Settings
-from odyssean.privacy.consent import ConsentStatus, ConsentStore, cloud_flag_allows, consent_text
+from odyssean.domain.errors import ConfigurationError
+from odyssean.privacy.consent import (
+    ConsentGuard,
+    ConsentStatus,
+    ConsentStore,
+    ConsentText,
+    cloud_flag_allows,
+    consent_text,
+)
 from odyssean.privacy.gate import GateBlockedError, RedactionGate
 from odyssean.privacy.model_fetch import InstalledModel, installed_models
-from odyssean.privacy.providers import CATALOGUE, ProviderEntry
+from odyssean.privacy.providers import (
+    CATALOGUE,
+    ProviderEntry,
+    UnknownProviderError,
+    provider_entry,
+)
 from odyssean.privacy.redaction import Redactor
 from odyssean.services import cv as cv_service
 from odyssean.services.store import cv_engine
@@ -50,6 +64,20 @@ class PreviewResult:
     redactor_version: str
     blocked_reason: str | None
     blocked_kinds: tuple[str, ...]
+
+
+def consent_prompt_text(text: ConsentText) -> str:
+    """The consent wording shown before a yes: the CLI prints it and the UI shows it verbatim."""
+    lines = [text.body]
+    if text.sent:
+        lines.append("will be sent: " + "; ".join(text.sent))
+    if text.not_sent:
+        lines.append("will not be sent: " + "; ".join(text.not_sent))
+    return "\n".join(lines)
+
+
+def consent_question(text: ConsentText) -> str:
+    return f"Allow {text.provider} to receive your redacted CV text?"
 
 
 def _flag_allows(settings: Settings, entry: ProviderEntry) -> bool:
@@ -107,3 +135,71 @@ def preview_payload(
         prepared.text, prepared.counts, settings.llm.provider, local, prepared.redactor_version,
         None, (),
     )  # fmt: skip
+
+
+def _cloud_entry(provider: str) -> ProviderEntry:
+    try:
+        entry = provider_entry(provider)
+    except UnknownProviderError as exc:
+        raise ConfigurationError(f"unknown provider {provider!r}") from exc
+    if entry.kind != "cloud":
+        raise ConfigurationError(f"{provider} runs locally and needs no consent")
+    return entry
+
+
+@dataclass(frozen=True)
+class ConsentReview:
+    """Everything a consent screen needs: the wording, the question and the current state."""
+
+    provider: str
+    prompt: str
+    question: str
+    version: str
+    flag_allows: bool
+    already_consented: bool
+
+
+def review_consent(settings: Settings, provider: str) -> ConsentReview:
+    """The consent wording for a cloud `provider`; raises `ConfigurationError` for others."""
+    entry = _cloud_entry(provider)
+    text = consent_text(provider)
+    with cv_engine(settings) as engine:
+        consented = ConsentStore(engine).has_consent(provider, text.version)
+    return ConsentReview(
+        provider=provider,
+        prompt=consent_prompt_text(text),
+        question=consent_question(text),
+        version=text.version,
+        flag_allows=_flag_allows(settings, entry),
+        already_consented=consented,
+    )
+
+
+def grant_consent(
+    settings: Settings, provider: str, *, prompt: Callable[[ConsentText], bool]
+) -> bool:
+    """Ask the user (via `prompt`) and record consent for `provider`'s current text version.
+
+    Returns False when consent already exists. Raises `ConsentRefusedError` if the config flag is
+    off or the user declines; nothing is stored then (FR-10).
+    """
+    entry = _cloud_entry(provider)
+    with cv_engine(settings) as engine:
+        store = ConsentStore(engine)
+        if store.has_consent(provider, consent_text(provider).version):
+            return False
+        guard = ConsentGuard(store, prompt=prompt)
+        guard.require(
+            provider,
+            flag_allows=_flag_allows(settings, entry),
+            interactive=True,
+            now=datetime.now(UTC),
+        )
+    return True
+
+
+def revoke_consent(settings: Settings, provider: str) -> int:
+    """Revoke every active consent record for `provider`; returns how many were active."""
+    _cloud_entry(provider)
+    with cv_engine(settings) as engine:
+        return ConsentStore(engine).revoke(provider, datetime.now(UTC))

@@ -11,6 +11,7 @@ import typer
 from odyssean.cli.cv_errors import exit_on_domain_error
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.config.settings import load_settings
+from odyssean.privacy.consent import ConsentText
 from odyssean.privacy.model_fetch import ModelFetchError, fetch_model, load_catalogue
 from odyssean.privacy.model_manifest import ModelIntegrityError
 from odyssean.services import privacy as privacy_service
@@ -59,6 +60,33 @@ def privacy_preview(cv_id: CvIdOption = None) -> None:
     if result.blocked_reason:
         kinds = f" ({', '.join(result.blocked_kinds)})" if result.blocked_kinds else ""
         typer.echo(f"blocked: {result.blocked_reason}{kinds}; a real call would be refused.")
+
+
+def _ask_consent(text: ConsentText) -> bool:
+    typer.echo(privacy_service.consent_prompt_text(text))
+    return typer.confirm(privacy_service.consent_question(text), default=False)
+
+
+@privacy_app.command("consent")
+def privacy_consent(
+    provider: Annotated[str, typer.Argument(help="A cloud provider id from `privacy status`.")],
+) -> None:
+    """Show what would be sent and record your consent (asks interactively; exit 3 on no)."""
+    with exit_on_domain_error():
+        granted = privacy_service.grant_consent(load_settings(), provider, prompt=_ask_consent)
+    typer.echo(
+        f"consent recorded for {provider}." if granted else f"{provider}: already consented."
+    )
+
+
+@privacy_app.command("revoke")
+def privacy_revoke(
+    provider: Annotated[str, typer.Argument(help="A cloud provider id from `privacy status`.")],
+) -> None:
+    """Withdraw consent; later calls to that provider are refused until you consent again."""
+    with exit_on_domain_error():
+        count = privacy_service.revoke_consent(load_settings(), provider)
+    typer.echo(f"consent revoked for {provider}." if count else f"{provider}: no active consent.")
 
 
 @models_app.command("fetch")

@@ -29,3 +29,10 @@ the 5 MB limit; created by `cvgen.adversarial.make_oversize_pdf`, never committe
 `python -m cvgen.evalset docs/evals/cv_parse [--check]` (with `scripts` on `PYTHONPATH`, as pytest
 does). `--check` compares truth files and manifest structure with a fresh build; the file hashes
 are verified by `tests/eval/test_cv_parse_set_hygiene.py`. Do not edit these files by hand.
+
+## Baseline for the CI gate
+
+`baseline.json` holds the committed per-template numbers that `odyssean metrics cv-parse` gates on
+(tolerance 0.02; a rate worse than its baseline by more than that exits 1). It records what the
+current deterministic code scores, not the provisional targets of SPEC-002 section 7. Refresh it
+deliberately with `--update-baseline` and commit the change with the reason.

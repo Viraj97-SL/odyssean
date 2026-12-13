@@ -184,7 +184,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
 - [ ] C42 Evidence strength
 - [x] C43 ESCO skill-to-skill relations
-- [ ] C44 Hard filters
+- [x] C44 Hard filters
 - [x] C45 Text builders
 - [x] C46 ScoringView builder from a profile
 - [x] C47 BM25 retriever with bm25s, deterministic tie-break by job_id, index over the
@@ -196,32 +196,32 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C53 Skill-coverage score
 - [x] C54 Stage status model
 - [ ] C55 LLM judge
-- [ ] C56 Match orchestrator
+- [x] C56 Match orchestrator
 - [x] C57 Persist results
-- [ ] C58 Structured explanation builder
-- [ ] C59 Gap analysis
-- [ ] C60 Faithfulness check
+- [x] C58 Structured explanation builder
+- [x] C59 Gap analysis
+- [x] C60 Faithfulness check
 - [ ] C61 Optional LLM rephrase of the structured explanation
-- [ ] C62 Name-swap probe harness and CI gate
-- [ ] C63 Other signal-swap diagnostics
-- [ ] C64 metrics match
+- [x] C62 Name-swap probe harness and CI gate
+- [x] C63 Other signal-swap diagnostics
+- [x] C64 metrics match
 - [ ] C65 Baseline and comparison arms for EXP-010
-- [ ] C66 metrics cv-parse and metrics pii
+- [x] C66 metrics cv-parse and metrics pii
 - [ ] C67 Explanation faithfulness evaluator
 - [ ] C68 Red-team runner
 - [x] C69 Service layer
-- [ ] C70 CLI groups match
-- [ ] C71 Offline end-to-end test
+- [x] C70 CLI groups match, privacy and metrics
+- [x] C71 Offline end-to-end test
 - [ ] C72 Write ADR-0004
 - [x] C73 UI app factory and server guard
 - [x] C74 CSRF tokens for every state-changing route
 - [x] C75 Vendor htmx 2.0.11
-- [ ] C76 UI pages A
-- [ ] C77 UI pages B
-- [ ] C78 UI page C
-- [ ] C79 Route-to-CLI parity test
+- [x] C76 UI pages A
+- [x] C77 UI pages B
+- [x] C78 UI page C
+- [x] C79 Route-to-CLI parity test
 - [ ] C80 UI end-to-end with Playwright against localhost only
-- [ ] C81 EXP-009
+- [~] C81 EXP-009 (partial: light arms done, see docs/experiments/EXP-009.md; Docling, pypdfium2 and GLiNER arms still open)
 - [ ] C82 EXP-010
 - [ ] C83 EXP-011
 - [ ] C84 EXP-012

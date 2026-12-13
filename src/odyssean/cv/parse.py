@@ -43,12 +43,25 @@ _LANGUAGE: Final = (
 
 
 def _skill_labels(text: str, section: Section) -> list[tuple[str, int, int]]:
-    """Each listed skill label with its range in `text` (bullets and separators removed)."""
+    """Each listed skill label with its range in `text` (bullets and separators removed).
+
+    A plain line right after a bulleted line that holds no separator continues that bullet (a
+    skill that wrapped in a narrow column), so `Retrieval-augmented` + `generation` is one label.
+    """
     found: list[tuple[str, int, int]] = []
     position = section.start
+    after_bullet = False
     for raw in text[section.start : section.end].split("\n"):
         offset = len(raw) - len(_BULLET.sub("", raw, count=1))
         body = raw[offset:]
+        label = body.strip()
+        if after_bullet and not offset and label and not _SKILL_SEPARATOR.search(body) and found:
+            begin = position + raw.index(label)
+            first, start, _ = found[-1]
+            found[-1] = (f"{first} {label}", start, begin + len(label))
+            position += len(raw) + 1
+            continue
+        after_bullet = bool(offset) and not _SKILL_SEPARATOR.search(body)
         cursor = 0
         for part in _SKILL_SEPARATOR.split(body):
             label = part.strip()
@@ -94,6 +107,11 @@ def _sections(split: SplitResult) -> dict[str, Section]:
 
 def _count_fields(profile: CandidateProfile) -> int:
     return len(profile.roles) + len(profile.education) + len(profile.skills) + len(profile.projects)
+
+
+def span_basis_text(text: str) -> str:
+    """The text a profile's source spans index into: protected sections dropped, then normalised."""
+    return normalise(drop_protected(text).text).text
 
 
 def parse_cv_text(

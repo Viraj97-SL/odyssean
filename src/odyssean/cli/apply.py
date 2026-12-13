@@ -207,7 +207,8 @@ def approve(
 
     edits = _parse_edits(edit or [])
     with _guarded() as ctx:
-        service.revise_plan(ctx, application_id, edits=edits, rejects=reject or [])
+        if edits or reject:
+            service.revise_plan(ctx, application_id, edits=edits, rejects=reject or [])
         typer.echo(service.review_pack(ctx, application_id))
         if not yes and not typer.confirm("Approve exactly these values?"):
             raise _fail("not approved", EXIT_HARD_FAILURE)

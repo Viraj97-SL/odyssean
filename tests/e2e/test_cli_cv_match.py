@@ -12,8 +12,12 @@ import pytest
 from cvgen.generate import write_persona
 from typer.testing import CliRunner
 
+from match_seed import seed_jobs
 from odyssean.cli import EXIT_HARD_FAILURE, app
+from odyssean.cli.exit_codes import EXIT_POLICY_REFUSAL
+from odyssean.config.settings import load_settings
 from odyssean.metrics.personas import PERSONAS
+from odyssean.services.cv import show_profile
 
 runner = CliRunner()
 
@@ -99,3 +103,71 @@ def test_cv_add_rejects_bad_file(data_dir: Path, tmp_path: Path) -> None:
     result = runner.invoke(app, ["cv", "add", str(bad)])
     assert result.exit_code == EXIT_HARD_FAILURE
     assert "pdf" in result.output.lower()
+
+
+def test_cv_add_then_match_run_then_explain(data_dir: Path, cv_pdf: Path) -> None:
+    """AC-29, AC-25, FR-23, FR-24: add a CV, run a match, list it, explain a job with gaps."""
+    persona = PERSONAS[0]
+    _ok("cv", "add", str(cv_pdf))
+    _, profile = show_profile(load_settings())
+    seed_jobs(load_settings(), [s.skill for s in profile.skills[:3]])
+
+    ran = _ok("match", "run")
+    assert "j-match" in ran
+    assert ran.index("j-match") < ran.index("j-other")
+    assert "j-match" in _ok("match", "list")
+
+    explained = _ok("match", "explain", "j-match")
+    assert "Matched skills:" in explained
+    assert "faithfulness" not in explained  # nothing needed dropping
+    assert "Kubernetes" in explained.split("Gaps")[1]
+    assert persona.name not in explained
+    assert persona.email not in explained
+    missing = runner.invoke(app, ["match", "explain", "nope"])
+    assert missing.exit_code == EXIT_HARD_FAILURE
+
+
+def test_match_run_without_jobs_database_is_a_clear_error(data_dir: Path, cv_pdf: Path) -> None:
+    """FR-29: no jobs table gives exit 1 and a hint, not a traceback."""
+    _ok("cv", "add", str(cv_pdf))
+    result = runner.invoke(app, ["match", "run"])
+    assert result.exit_code == EXIT_HARD_FAILURE
+    assert "db init" in result.output
+
+
+def test_match_commands_need_a_cv(data_dir: Path) -> None:
+    result = runner.invoke(app, ["match", "run"])
+    assert result.exit_code == EXIT_HARD_FAILURE
+    assert "no cv" in result.output.lower()
+
+
+def test_privacy_consent_and_revoke(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """FR-10, AC-10: no flag exits 3; with the flag, yes records and revoke removes consent."""
+    refused = runner.invoke(app, ["privacy", "consent", "gemini"], input="y\n")
+    assert refused.exit_code == EXIT_POLICY_REFUSAL
+    monkeypatch.setenv("ODYSSEAN_PRIVACY_CLOUD_GEMINI_ALLOW_REDACTED_CV_TEXT", "true")
+    declined = runner.invoke(app, ["privacy", "consent", "gemini"], input="n\n")
+    assert declined.exit_code == EXIT_POLICY_REFUSAL
+    assert "recorded" in _ok("privacy", "consent", "gemini", input_text="y\n")
+    assert "already" in _ok("privacy", "consent", "gemini")
+    assert "revoked" in _ok("privacy", "revoke", "gemini")
+    assert "no active" in _ok("privacy", "revoke", "gemini")
+    assert runner.invoke(app, ["privacy", "consent", "nope"]).exit_code == EXIT_HARD_FAILURE
+
+
+def test_match_dismiss_save_unmark(data_dir: Path, cv_pdf: Path) -> None:
+    """FR-30, FR-32: dismiss hides a job from the default list, save keeps it, unmark restores."""
+    _ok("cv", "add", str(cv_pdf))
+    _, profile = show_profile(load_settings())
+    seed_jobs(load_settings(), [s.skill for s in profile.skills[:3]])
+    _ok("match", "run")
+
+    assert "dismissed" in _ok("match", "dismiss", "j-match").lower()
+    assert "j-match" not in _ok("match", "list")
+    assert "j-match" in _ok("match", "list", "--dismissed")
+    assert "saved" in _ok("match", "save", "j-match").lower()
+    assert "j-match" in _ok("match", "list", "--saved")
+    assert "mark removed" in _ok("match", "unmark", "j-match").lower()
+    assert "j-match" in _ok("match", "list")
+    unknown = runner.invoke(app, ["match", "dismiss", "no-such-job"])
+    assert unknown.exit_code == EXIT_HARD_FAILURE
