@@ -48,7 +48,7 @@ from odyssean.apply.open import BrowserSession, CvFile, OpenRequest, OpenResult,
 from odyssean.apply.plan import PlanRequest, PlanResult, SchemaLoader, plan_application
 from odyssean.apply.plan_store import PlanNotFoundError, load_plan
 from odyssean.apply.preconditions import Blocker
-from odyssean.apply.review_pack import render_text
+from odyssean.apply.review_pack import render_text, row_dict
 from odyssean.apply.settings import ApplySettings, load_apply_settings
 from odyssean.apply.store.migrate import open_apply_store
 from odyssean.apply.store.tables import application_events, applications
@@ -364,6 +364,14 @@ def review_pack(ctx: ApplyContext, application_id: str) -> str:
     plan = _plan_of(ctx, application_id)
     labels, excerpts = _stored_labels(ctx, application_id)
     return render_text(plan.fields, labels, excerpts)
+
+
+def review_rows(ctx: ApplyContext, application_id: str) -> list[dict[str, object]]:
+    """The review pack as structured rows (what the UI renders); same data as `review_pack`."""
+    _require_application(ctx, application_id)
+    plan = _plan_of(ctx, application_id)
+    labels, excerpts = _stored_labels(ctx, application_id)
+    return [row_dict(f, labels.get(f.field_id, f.field_id), excerpts) for f in plan.fields]
 
 
 def _plan_of(ctx: ApplyContext, application_id: str) -> ApplicationPlan:
