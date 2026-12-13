@@ -1,0 +1,17 @@
+{% macro parse_report(report) %}
+<section aria-labelledby="report-heading" class="panel">
+  <h2 id="report-heading">Parse report</h2>
+  <dl class="facts">
+    <div><dt>Fields extracted</dt><dd>{{ report.fields_extracted }}</dd></div>
+    <div><dt>Unverified, dropped</dt><dd>{{ report.unverified_dropped }}</dd></div>
+    <div><dt>Protected content, dropped</dt><dd>{{ report.protected_dropped }}</dd></div>
+    <div><dt>Pages</dt><dd>{{ report.page_count if report.page_count is not none else "unknown" }}</dd></div>
+    <div><dt>Language</dt><dd>{{ report.language or "unknown" }}</dd></div>
+  </dl>
+  {% if report.warnings %}
+  <ul class="warnings">
+    {% for warning in report.warnings %}<li>{{ warning }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endmacro %}

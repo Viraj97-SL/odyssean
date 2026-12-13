@@ -1,0 +1,114 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Siobhán O'Sullivan"
+    },
+    {
+      "type": "email",
+      "value": "siobhan.osullivan@example.org"
+    },
+    {
+      "type": "phone",
+      "value": "020 7946 0733"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ3 5HG"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 19 20 31 A"
+    },
+    {
+      "type": "address",
+      "value": "68 Placeholder Lane"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-siobhan-osullivan"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Statistics",
+      "end_year": 2020,
+      "institution": "Ashgrove College",
+      "start_year": 2018
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "68 Placeholder Lane",
+    "email": "siobhan.osullivan@example.org",
+    "linkedin": "https://www.linkedin.com/in/synthetic-siobhan-osullivan",
+    "name": "Siobhán O'Sullivan",
+    "phone": "020 7946 0733",
+    "postcode": "ZZ3 5HG"
+  },
+  "persona_id": "ho4-siobhan-osullivan",
+  "roles": [
+    {
+      "bullets": [
+        "Introduced a forecasting model for social care demand.",
+        "Taught analysts to read prediction intervals."
+      ],
+      "employer": "Coldharbour Council",
+      "end": null,
+      "start": "2024-01",
+      "title": "Analytics Consultant"
+    },
+    {
+      "bullets": [
+        "Built a delivery time model in Python and R.",
+        "Handed the pipeline over with runbooks and tests."
+      ],
+      "employer": "Tarnbrook Logistics",
+      "end": "2023-11",
+      "start": "2023-03",
+      "title": "Data Science Consultant"
+    },
+    {
+      "bullets": [
+        "Set up an A/B testing process with pre-registered metrics.",
+        "Presented results to the product board each quarter."
+      ],
+      "employer": "Quillfeather Mutual",
+      "end": "2022-12",
+      "start": "2022-02",
+      "title": "Experimentation Lead"
+    },
+    {
+      "bullets": [
+        "Designed listening studies and analysed them with R.",
+        "Published tidy datasets in Snowflake for the team."
+      ],
+      "employer": "Fernhollow Audio",
+      "end": "2022-01",
+      "start": "2021-05",
+      "title": "Statistician"
+    },
+    {
+      "bullets": [
+        "Automated client reports with SQL and Tableau.",
+        "Reviewed teammates' queries before release."
+      ],
+      "employer": "Grey Heron Analytics",
+      "end": "2021-04",
+      "start": "2020-09",
+      "title": "Data Analyst"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "R",
+    "SQL",
+    "Tableau",
+    "Snowflake",
+    "Git"
+  ],
+  "summary": "Analytics consultant who joins short engagements to build forecasting and experimentation capability inside client teams.",
+  "synthetic": true,
+  "template": "us_resume"
+}

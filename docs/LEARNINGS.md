@@ -1,6 +1,54 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-13: two branches each add CV-store migration 0003, so there are two Alembic heads
+- Context: wiring the LLM stages and the judge cache on feat/SPEC-002-cv-matching while feat/SPEC-003-assisted-apply added the apply tables to the same CV store (C86 follow-up, LLM wiring)
+- What happened: both branches continue from revision `0002` and the SPEC-003 one is named `0003`; merged as is, Alembic reports multiple heads and `migrate_cv_store` cannot pick one. A test that lists the store's tables (`CV_TABLES`) also changes on both sides
+- Root cause: a linear migration chain with a shared integer naming scheme, extended in parallel
+- Lesson: give a revision from a parallel branch a distinctive id (`0003_judge_cache`), say in its docstring and in the task note which revision it must chain after, and fix `down_revision` in the merge commit; the schema-drift test (`compare_metadata`) then proves the merged chain matches the table definitions
+- Action taken: `0003_judge_cache.py` with `down_revision = "0002"`; the merge instruction is in `docs/plans/notes/LLM-wiring.md`
+- Tags: #alembic #merge #cv-store
+
+## 2026-12-13: an optional stage that maps consent refusal to "skipped" hides the exit-3 contract
+- Context: reaching the field proposer, judge and rephrase from the CLI (C40, C55, C61 wiring)
+- What happened: `guarded_complete` turns `ConsentRefusedError` into a `skipped` stage (right inside a run that must not fail), so enabling a stage with no consent exited 0 and the user saw nothing about consent
+- Root cause: one error-to-status mapping served two contracts: "the run goes on" for a stage and "exit 3 and show the consent text" for the CLI
+- Lesson: check consent once, up front, in the service entry point, before any file is stored or any work is done; keep the in-stage mapping as the second line of defence; test the CLI with no terminal, since an interactive prompt hides the refusal path
+- Action taken: `services.llm.require_consent`; `tests/e2e/test_cli_llm_consent.py`
+- Tags: #privacy #consent #cli
+
+## 2026-12-13: a red-team oracle that passes because the gate blocked the call proves nothing
+- Context: adding the field proposer to the red-team runner (C68 follow-up)
+- What happened: the first version passed on every case, but a probe showed zero provider calls: the default gate refused the prompt (no name model, the name still in the body), so the injected proposals never reached the verifier
+- Root cause: a fail-closed component upstream of the thing under test makes "no change" trivially true
+- Lesson: for each containment oracle also assert that the dangerous input reached the stage (a call was made, the proposals were dropped by the verifier); give the harness a stand-in name detector so the gate lets the prompt through
+- Action taken: `test_the_proposer_oracle_is_not_vacuous`; gullible stand-ins for each stage show every oracle can fail
+- Tags: #redteam #testing #llm
+
+## 2026-12-13: forms worked in tests and failed in the browser: `Referrer-Policy: no-referrer` sends `Origin: null`
+- Context: first real-browser run of the local UI (C80)
+- What happened: every form POST was refused with "Cross-origin request refused" in Chromium although the Starlette `TestClient` suite passed
+- Root cause: with `Referrer-Policy: no-referrer`, Chromium sends `Origin: null` on same-origin form posts, which the CSRF check rightly refuses; `TestClient` sends no `Origin` at all
+- Lesson: only a real browser finds this class of bug; keep a headless-browser flow test for any CSRF or header policy; use `same-origin`, which still sends nothing cross-origin
+- Action taken: policy changed (CSP untouched), header test updated, browser flow test added
+- Tags: #ui #csrf #browser
+
+## 2026-12-13: a redirect that appends `?notice=` to a URL that already has a query
+- Context: Save and Dismiss on the matches page (C80)
+- What happened: the redirect became `/matches?view=active?notice=...`, so the `view` value contained the notice and the page answered 422
+- Root cause: string concatenation of a query onto a path that may already carry one
+- Lesson: build redirects with a helper that joins with `&` when a query exists (or use URL builders), and cover it with a unit test for both shapes
+- Action taken: `redirect()` fixed with a unit test
+- Tags: #ui #bug
+
+## 2026-12-13: reading order, not the parser, caused most of the PDF loss, and the gain is in-sample
+- Context: EXP-009, column-aware text for two-column, sidebar and table CVs (C81)
+- What happened: pdfplumber reads a page row by row across the gutter, so two columns interleave; a left-column line can also run into the gutter, so cutting at the gutter middle splits words. Reading each column in turn, cutting at the gutter end, reading a large first line (the name) first and reading table rows cell by cell took field accuracy from 0.54 to 0.93 and the hallucination rate from 0.25 to 0.00
+- Root cause: the extractor's reading order, not the field rules; the remaining 0.067 is the address definition (truth has the street, CV and parser have street and city), left as it is
+- Lesson: look at the extractor's text for the worst template before touching the parser; report the numbers as in-sample, because the generator that makes the CVs and the truth is ours, and the Docling, pypdfium2 and GLiNER arms were not run; update a baseline only when the target improves and nothing regresses beyond tolerance
+- Action taken: EXP-009 records the light arms and what was not run; baselines updated under that rule
+- Tags: #cv-parse #eval #pdf
+
 ## 2026-12-12: pin the weekly image with a numeric USER and check it without a Docker daemon
 - Context: T78, Dockerfile for the weekly job on a Windows dev machine
 - What happened: the Docker client is installed but no daemon runs, so the image could not be built locally; `uvx hadolint-py` installs the binary as `hadolint.exe`; hadolint DL3066 wants a numeric USER

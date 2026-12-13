@@ -1,0 +1,84 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Marlowe Quill"
+    },
+    {
+      "type": "email",
+      "value": "marlowe.quill@example.com"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900101"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ1 1AA"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 12 34 56 A"
+    },
+    {
+      "type": "address",
+      "value": "14 Placeholder Row"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-marlowe-quill"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Computer Science",
+      "end_year": 2021,
+      "institution": "University of Fictionshire",
+      "start_year": 2018
+    }
+  ],
+  "expected_parse": "no_extractable_text",
+  "identity": {
+    "address": "14 Placeholder Row",
+    "email": "marlowe.quill@example.com",
+    "linkedin": "https://www.linkedin.com/in/synthetic-marlowe-quill",
+    "name": "Marlowe Quill",
+    "phone": "07700 900101",
+    "postcode": "ZZ1 1AA"
+  },
+  "persona_id": "persona-ml-junior",
+  "roles": [
+    {
+      "bullets": [
+        "Trained and evaluated PyTorch classifiers on tabular and text data.",
+        "Built pandas and NumPy feature pipelines used by three product teams."
+      ],
+      "employer": "Northwind Traders Ltd",
+      "end": null,
+      "start": "2023-09",
+      "title": "Junior Machine Learning Engineer"
+    },
+    {
+      "bullets": [
+        "Wrote SQL reports and a scikit-learn churn model for the finance team.",
+        "Automated weekly dashboards, cutting preparation time by half."
+      ],
+      "employer": "Fabrikam Holdings Ltd",
+      "end": "2023-08",
+      "start": "2022-01",
+      "title": "Data Analyst"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "NumPy",
+    "scikit-learn",
+    "pandas",
+    "SQL"
+  ],
+  "summary": "Junior machine learning engineer with two years building and evaluating supervised models in Python and PyTorch.",
+  "synthetic": true,
+  "template": "scanned"
+}

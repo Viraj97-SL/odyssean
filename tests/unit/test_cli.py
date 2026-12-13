@@ -27,9 +27,29 @@ COMMANDS: list[list[str]] = [
     ["snapshot", "build"],
     ["snapshot", "send"],
     ["metrics", "baseline"],
+    ["metrics", "match"],
+    ["metrics", "cv-parse"],
+    ["metrics", "pii"],
+    ["metrics", "fairness"],
     ["report", "last"],
     ["reference", "status"],
     ["config", "show"],
+    ["cv", "add"],
+    ["cv", "show"],
+    ["cv", "edit"],
+    ["cv", "delete"],
+    ["cv", "redact-preview"],
+    ["profile", "skills", "add"],
+    ["profile", "skills", "remove"],
+    ["profile", "skills", "list"],
+    ["profile", "prefs", "set"],
+    ["privacy", "status"],
+    ["privacy", "preview"],
+    ["privacy", "models", "fetch"],
+    ["match", "dismiss"],
+    ["match", "save"],
+    ["match", "unmark"],
+    ["ui"],
 ]
 
 runner = CliRunner()
@@ -40,6 +60,7 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: pytest.TempPathFactory
     for key in [k for k in os.environ if k.startswith("ODYSSEAN_")]:
         monkeypatch.delenv(key)
     monkeypatch.chdir(str(tmp_path))  # no stray .env is picked up
+    monkeypatch.setenv("ODYSSEAN_FEATURES_CV_MATCHING", "true")  # the cv/profile groups are gated
 
 
 def test_help_root_lists_every_group() -> None:

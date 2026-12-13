@@ -20,6 +20,7 @@ from typing import Any, Final, Self
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationError, model_validator
 
+from odyssean.metrics.personas import mask_synthetic_canaries
 from odyssean.pii.names import strip_names
 from odyssean.pii.strip import strip_pii
 
@@ -28,6 +29,12 @@ MAX_FILE_BYTES: Final = 20 * 1024 * 1024
 MANIFEST_NAME: Final = "manifest.json"
 SANITY_DIR: Final = "sanity"
 TEXT_SUFFIXES: Final = frozenset({".md", ".json", ".jsonl", ".txt", ".yaml", ".yml", ".csv"})
+# Folders with their own layout (no golden.jsonl, rubric or kappa): not golden sets, but still
+# scanned. They may plant fiction-range PII canaries; `cv_parse` also holds PDF and DOCX files.
+OWN_LAYOUT_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam"})
+CANARY_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam"})
+BINARY_DIRS: Final = frozenset({"cv_parse"})
+BINARY_SUFFIXES: Final = frozenset({".pdf", ".docx"})
 _PHRASE_DOCS: Final = ("README.md", "rubric.md")
 _MISLABEL: Final = re.compile(r"\bgold(?:[- ]standard)?\b|human[- ]label", re.IGNORECASE)
 _NEGATION: Final = re.compile(r"\b(?:not|never|no|nothing|isn't|aren't|without)\b", re.IGNORECASE)
@@ -118,7 +125,9 @@ def find_golden_sets(root: Path) -> list[Path]:
     return sorted(
         d
         for d in root.iterdir()
-        if d.is_dir() and ((d / MANIFEST_NAME).exists() or any(d.glob("golden*.jsonl")))
+        if d.is_dir()
+        and d.name not in OWN_LAYOUT_DIRS
+        and ((d / MANIFEST_NAME).exists() or any(d.glob("golden*.jsonl")))
     )
 
 
@@ -128,13 +137,17 @@ def _read_text(path: Path) -> str | None:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
-def _pii_categories(text: str) -> dict[str, int]:
-    first = strip_pii(text)
+def _pii_categories(text: str, *, allow_canaries: bool = False) -> dict[str, int]:
+    first = strip_pii(mask_synthetic_canaries(text) if allow_canaries else text)
     second = strip_names(first.text)
     merged = dict(first.counts)
     for category, amount in second.counts.items():
         merged[category] = merged.get(category, 0) + amount
     return merged
+
+
+def _in_dirs(path: Path, root: Path, names: frozenset[str]) -> bool:
+    return bool(names & {root.name, *path.relative_to(root).parts[:-1]})
 
 
 def _scan_file(path: Path, root: Path) -> list[str]:
@@ -143,7 +156,7 @@ def _scan_file(path: Path, root: Path) -> list[str]:
     if text is None:
         return [f"{rel}: larger than {MAX_FILE_BYTES} bytes, not checked"]
     problems: list[str] = []
-    found = _pii_categories(text)
+    found = _pii_categories(text, allow_canaries=_in_dirs(path, root, CANARY_DIRS))
     if found:
         problems.append(f"{rel}: PII patterns found ({', '.join(sorted(found))})")
     if path.name in _PHRASE_DOCS:
@@ -161,7 +174,10 @@ def scan_directory(root: Path) -> list[str]:
         return []
     problems: list[str] = []
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        if path.suffix.lower() not in TEXT_SUFFIXES:
+        suffix = path.suffix.lower()
+        if suffix in BINARY_SUFFIXES and _in_dirs(path, root, BINARY_DIRS):
+            continue  # text of PDF/DOCX fixtures is checked by the owning set's test
+        if suffix not in TEXT_SUFFIXES:
             problems.append(f"{path.relative_to(root).as_posix()}: unexpected file type")
             continue
         problems.extend(_scan_file(path, root))

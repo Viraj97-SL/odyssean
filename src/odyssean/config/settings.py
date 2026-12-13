@@ -12,13 +12,15 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_PREFIX = "ODYSSEAN_"
 REDACTED = "***"
 logger = logging.getLogger("odyssean.config")
 MIN_CELL_FLOOR = 20  # FR-38: lowering below this needs the recorded CLI override
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})  # FR-31
+DEFAULT_CV_MAX_BYTES = 5 * 1024 * 1024  # SPEC-002 8.4
 
 
 class FeatureSettings(BaseModel):
@@ -27,6 +29,8 @@ class FeatureSettings(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     cv_tailoring: bool = False  # FR-36: stub only in SPEC-001
+    cv_matching: bool = False  # SPEC-002: CV parsing, matching and UI; off until the M5 gate
+    cv_ml_hooks: bool = False  # EXP-018: opt-in line classifier for headings; needs `cv-ml-lite`
 
 
 class SnapshotSettings(BaseModel):
@@ -108,6 +112,85 @@ class SourcesSettings(BaseModel):
     reed_api_key: SecretStr | None = None
 
 
+class PrivacySettings(BaseModel):
+    """CV privacy controls (FR-10, FR-11, NFR-9). Cloud use needs this flag AND recorded consent."""
+
+    model_config = ConfigDict(frozen=True)
+
+    # NFR-9: name redaction before scoring is non-optional here; see the validator.
+    redaction_enabled: bool = True
+    cloud_gemini_allow_redacted_cv_text: bool = False
+    cloud_openai_allow_redacted_cv_text: bool = False
+    # You declare that the OpenAI-compatible llm base_url is a model on this machine (FR-10).
+    # Only then, and only for a loopback host, is the redaction and consent step skipped.
+    local_llm_declared: bool = False
+
+    @field_validator("redaction_enabled")
+    @classmethod
+    def _env_cannot_disable_redaction(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError(
+                "redaction cannot be disabled by configuration; use the explicit per-run "
+                "--no-redaction flag, which prints a warning (NFR-9)"
+            )
+        return value
+
+
+class MatchingSettings(BaseModel):
+    """Retrieval and ranking parameters (SPEC-002 8.4); model defaults are EXP-010 provisional."""
+
+    model_config = ConfigDict(frozen=True)
+
+    embedder: Literal["sbert", "jobbert"] = "sbert"
+    dense_enabled: bool = False  # no embedder unless the user opts in (needs the ml extra)
+    reranker: Literal["bge", "none"] = "bge"
+    retrieve_n: int = Field(default=200, ge=1)
+    rerank_m: int = Field(default=50, ge=1)
+    llm_judge_enabled: bool = False
+    llm_judge_k: int = Field(default=15, ge=1)
+    llm_rephrase_enabled: bool = False  # optional wording of the structured explanation (C61)
+    # Skill coverage (FR-19) and its fusion with the reranker score; provisional until EXP-010.
+    coverage_essential_weight: float = Field(default=2.0, ge=0)
+    coverage_optional_weight: float = Field(default=1.0, ge=0)
+    fusion_rerank_weight: float = Field(default=0.7, ge=0)
+    fusion_coverage_weight: float = Field(default=0.3, ge=0)
+
+    @model_validator(mode="after")
+    def _window_fits(self) -> MatchingSettings:
+        if self.rerank_m > self.retrieve_n:
+            raise ValueError("rerank_m cannot exceed retrieve_n")
+        return self
+
+
+class CVSettings(BaseModel):
+    """Limits applied before a CV file reaches a parser (FR-1, FR-2)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    max_bytes: int = Field(default=DEFAULT_CV_MAX_BYTES, ge=1)
+    max_pages: int = Field(default=10, ge=1)
+    parse_timeout_s: int = Field(default=60, ge=1)
+    parse_memory_mb: int = Field(default=2048, ge=64)  # address-space cap of the parse sandbox
+    # Optional LLM field proposer (C40). Needs a provider and, for a cloud one, consent (FR-10).
+    llm_extraction_enabled: bool = False
+
+
+class UISettings(BaseModel):
+    """Local web UI (FR-31): loopback only unless explicitly allowed."""
+
+    model_config = ConfigDict(frozen=True)
+
+    host: str = "127.0.0.1"
+    port: int = Field(default=8765, ge=1, le=65535)
+    allow_non_loopback: bool = False
+
+    @model_validator(mode="after")
+    def _loopback_unless_allowed(self) -> UISettings:
+        if self.host not in LOOPBACK_HOSTS and not self.allow_non_loopback:
+            raise ValueError("ui host must be a loopback address unless allow_non_loopback is set")
+        return self
+
+
 class EmailSettings(BaseModel):
     """Snapshot email delivery (FR-41). Dry-run by default: nothing is sent until switched off."""
 
@@ -159,6 +242,11 @@ class Settings(BaseSettings):
     dedup: DedupSettings = DedupSettings()
     llm: LLMSettings = LLMSettings()
     sources: SourcesSettings = SourcesSettings()
+    privacy: PrivacySettings = PrivacySettings()
+    matching: MatchingSettings = MatchingSettings()
+    cv: CVSettings = CVSettings()
+    ui: UISettings = UISettings()
+
     email: EmailSettings = EmailSettings()
 
 

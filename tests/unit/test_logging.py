@@ -119,3 +119,12 @@ def test_configure_logging_is_idempotent(stream: io.StringIO) -> None:
 def test_invalid_level_rejected() -> None:
     with pytest.raises(ValueError, match="level"):
         configure_logging("LOUD")
+
+
+def test_uk_national_insurance_numbers_are_redacted() -> None:
+    """NFR-4, C68: an NI number in a logged CV line is masked, spaced or not."""
+    from odyssean.config.logging import REDACTED_NI
+
+    assert redact_text("NI QQ 12 34 56 A on file") == f"NI {REDACTED_NI} on file"
+    assert redact_text("ni qq123456a") == f"ni {REDACTED_NI}"
+    assert redact_text("QQQ 12 34 56 A") == "QQQ 12 34 56 A"  # not an NI shape

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "_banners.html" as banners %}
+{% block title %}Matches{% endblock %}
+{% block content %}
+<h1>Matches</h1>
+<p class="lede">Stored postings ranked against your CV. Your preferences filter them; dismissing or saving a job never changes a score.</p>
+{{ banners.stale(corpus) }}
+
+<form method="post" action="/matches/run" class="panel row">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>{% if listing.run_id %}Last run: <strong>{{ listing.status or "finished" }}</strong>.{% else %}No match run yet.{% endif %}</p>
+  <button type="submit">Run matching now</button>
+</form>
+{{ banners.degraded(reasons) }}
+
+<form method="get" action="/matches" class="row" role="search" aria-label="Filter matches">
+  <div class="field">
+    <label for="match-q">Search title or employer</label>
+    <input id="match-q" type="search" name="q" value="{{ query }}">
+  </div>
+  <div class="field">
+    <label for="match-view">Show</label>
+    <select id="match-view" name="view">
+      <option value="active"{% if view == "active" %} selected{% endif %}>Active</option>
+      <option value="saved"{% if view == "saved" %} selected{% endif %}>Saved</option>
+      <option value="dismissed"{% if view == "dismissed" %} selected{% endif %}>Dismissed</option>
+    </select>
+  </div>
+  <button type="submit">Apply</button>
+</form>
+
+{% if not listing.run_id %}
+<p class="muted">Run matching to see your ranked list.</p>
+{% elif not entries %}
+<p class="muted">No matches to show with these filters.</p>
+{% else %}
+<ol class="ranked" aria-label="Ranked matches">
+  {% for entry in entries %}
+  <li>
+    <span class="rank" aria-hidden="true">{{ entry.match.rank }}</span>
+    <div>
+      <h2>
+        <a href="/jobs/{{ entry.match.job_id | urlencode }}">{% if entry.job %}{{ entry.job.title }} at {{ entry.job.company_name }}{% else %}(job no longer stored){% endif %}</a>
+      </h2>
+      <p class="muted">Rank {{ entry.match.rank }}, score {{ "%.3f" | format(entry.match.score) }}{% if entry.match.mark %} <span class="tag">{{ entry.match.mark }}</span>{% endif %}</p>
+    </div>
+    <div class="actions">
+      {% for action, label in [("saved", "Save"), ("dismissed", "Dismiss"), ("clear", "Clear mark")] %}
+      {% if not (action == "clear" and not entry.match.mark) and entry.match.mark != action %}
+      <form method="post" action="/matches/mark">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="job_id" value="{{ entry.match.job_id }}">
+        <input type="hidden" name="mark" value="{{ action }}">
+        <input type="hidden" name="back" value="/matches?view={{ view }}">
+        <button type="submit" class="quiet" aria-label="{{ label }} {{ entry.job.title if entry.job else entry.match.job_id }}">{{ label }}</button>
+      </form>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% endblock %}

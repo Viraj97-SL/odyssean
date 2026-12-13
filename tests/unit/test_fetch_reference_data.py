@@ -60,3 +60,39 @@ def test_esco_merge_filters_noise_and_dedupes() -> None:
     assert [r["uri"] for r in rows] == ["u1", "u3"]
     assert rows[0]["alt_labels"] == "ML"
     assert rows[0]["skill_type"] == "knowledge"
+
+
+def test_relation_rows_keep_only_skill_relations() -> None:
+    """C43: only skill-to-skill links of an ESCO skill resource become rows, sorted and unique."""
+    resource = {
+        "uri": "http://data.europa.eu/esco/skill/a",
+        "_links": {
+            "broaderSkill": [{"uri": "http://data.europa.eu/esco/skill/b", "title": "B"}],
+            "hasOptionalSkill": [
+                {"uri": "http://data.europa.eu/esco/skill/c", "title": "C"},
+                {"uri": "http://data.europa.eu/esco/skill/c", "title": "C"},
+            ],
+            "isOptionalForOccupation": [{"uri": "http://data.europa.eu/esco/occupation/x"}],
+            "hasSkillType": [{"uri": "http://data.europa.eu/esco/skill-type/knowledge"}],
+            "broaderHierarchyConcept": [{"uri": "http://data.europa.eu/esco/skill/S"}],
+        },
+    }
+    rows = fetch.relation_rows(resource)
+    assert rows == [
+        {
+            "source_uri": "http://data.europa.eu/esco/skill/a",
+            "relation": "broaderSkill",
+            "target_uri": "http://data.europa.eu/esco/skill/b",
+            "target_label": "B",
+        },
+        {
+            "source_uri": "http://data.europa.eu/esco/skill/a",
+            "relation": "hasOptionalSkill",
+            "target_uri": "http://data.europa.eu/esco/skill/c",
+            "target_label": "C",
+        },
+    ]
+
+
+def test_relation_rows_empty_without_links() -> None:
+    assert fetch.relation_rows({"uri": "u"}) == []

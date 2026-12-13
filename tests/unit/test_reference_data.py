@@ -247,3 +247,21 @@ def test_reference_status_shows_the_cached_ons_series(
     assert "AP2Y" in after.output
     assert "17 November 2026" in after.output
     assert "Office for National Statistics" in after.output
+
+
+def test_relations_attribution_and_integrity() -> None:
+    """FR-24, C43: the ESCO skill-to-skill relations are bundled, attributed and consistent."""
+    from odyssean.reference.loader import ESCO_RELATION_TYPES, esco_relations
+
+    esco = next(d for d in load_manifest().datasets if d.name == "esco")
+    assert "esco_relations.csv" in esco.files
+    assert "relations" in esco.modification_notice.lower()
+    verify_integrity()
+    relations = esco_relations()
+    assert relations, "the extract should hold at least one relation"
+    sources = {s.uri for s in esco_skills()}
+    assert {r.source_uri for r in relations} <= sources
+    assert {r.relation for r in relations} <= set(ESCO_RELATION_TYPES)
+    keys = [(r.source_uri, r.relation, r.target_uri) for r in relations]
+    assert len(keys) == len(set(keys))
+    assert all(r.target_uri.startswith("http://data.europa.eu/esco/skill/") for r in relations)

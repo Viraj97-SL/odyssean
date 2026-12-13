@@ -1,0 +1,103 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Anwen Larkspur"
+    },
+    {
+      "type": "email",
+      "value": "anwen.larkspur@example.net"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900745"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ27 8HD"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 38 49 50 D"
+    },
+    {
+      "type": "address",
+      "value": "61 Fictional Lane"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-anwen-larkspur"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Artificial Intelligence",
+      "end_year": 2018,
+      "institution": "Stonebridge University",
+      "start_year": 2017
+    },
+    {
+      "degree": "BSc Physics",
+      "end_year": 2017,
+      "institution": "Ferndale College",
+      "start_year": 2013
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "61 Fictional Lane",
+    "email": "anwen.larkspur@example.net",
+    "linkedin": "https://www.linkedin.com/in/synthetic-anwen-larkspur",
+    "name": "Anwen Larkspur",
+    "phone": "07700 900745",
+    "postcode": "ZZ27 8HD"
+  },
+  "persona_id": "ho-anwen-larkspur",
+  "roles": [
+    {
+      "bullets": [
+        "Built a map search assistant on a retrieval pipeline and a PyTorch ranker.",
+        "Set up evaluation sets so every release is compared with the last.",
+        "Wrote the FastAPI service that the mobile apps call."
+      ],
+      "employer": "Osprey Cartography",
+      "end": null,
+      "start": "2023-02",
+      "title": "AI Engineer"
+    },
+    {
+      "bullets": [
+        "Trained a vision model that counts bicycles in street footage.",
+        "Reduced inference cost with batching and a Redis cache.",
+        "Ran weekly reading groups for the data team."
+      ],
+      "employer": "Kestrel Mobility",
+      "end": "2023-01",
+      "start": "2020-08",
+      "title": "Machine Learning Engineer"
+    },
+    {
+      "bullets": [
+        "Analysed travel survey data for the transport planning group.",
+        "Produced the Streamlit tool planners use to explore it.",
+        "Documented the methods so colleagues could repeat them."
+      ],
+      "employer": "Ravenscar Council",
+      "end": "2020-07",
+      "start": "2018-09",
+      "title": "Research Assistant"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "FastAPI",
+    "Docker",
+    "Streamlit",
+    "Redis"
+  ],
+  "summary": "AI engineer who turns research prototypes into dependable language and vision features, with a first degree in physics and a master's in AI.",
+  "synthetic": true,
+  "template": "right_sidebar"
+}

@@ -12,7 +12,7 @@ from sqlalchemy import Connection
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
-from odyssean.cli.metrics import baseline_command
+from odyssean.cli.metrics import baseline_command, fairness_command, match_command, stage_command
 from odyssean.config.settings import load_settings
 from odyssean.dedup.audit import explain, render_explanation
 from odyssean.domain.employer import ATS_VENDORS, Employer, make_employer_id
@@ -34,7 +34,7 @@ REFERENCE_DIRNAME = "reference"
 db_app = typer.Typer(help="Create or upgrade the database schema.", no_args_is_help=True)
 employers_app = typer.Typer(help="Manage the employer registry.", no_args_is_help=True)
 dedup_app = typer.Typer(help="Inspect duplicate merges.", no_args_is_help=True)
-metrics_app = typer.Typer(help="Baseline metrics harness.", no_args_is_help=True)
+metrics_app = typer.Typer(help="Evaluation harnesses and baseline metrics.", no_args_is_help=True)
 report_app = typer.Typer(help="Run reports.", no_args_is_help=True)
 reference_app = typer.Typer(help="Reference data status.", no_args_is_help=True)
 
@@ -210,3 +210,52 @@ def reference_status() -> None:
         typer.echo(f"  {dataset.attribution}")
         typer.echo(f"  {dataset.modification_notice}")
     _echo_ons_status()
+
+
+@metrics_app.command("match")
+def metrics_match(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    resamples: Annotated[int, typer.Option(min=10, help="Bootstrap resamples.")] = 500,
+    baseline: Annotated[
+        str | None,
+        typer.Option(help="Committed baseline JSON (default: <golden>/match/baseline.json)."),
+    ] = None,
+    update_baseline: Annotated[
+        bool, typer.Option("--update-baseline", help="Write the current nDCG@10 as the baseline.")
+    ] = False,
+) -> None:
+    """Rank the synthetic posting pools and report nDCG@10, P@10, Recall@50 and MAP (FR-33)."""
+    match_command(golden, seed, resamples, baseline, update_baseline)
+
+
+_BASELINE_HELP = "Committed baseline JSON (default: <golden>/<set>/baseline.json)."
+_UPDATE_HELP = "Write the current numbers as the baseline instead of gating."
+
+
+@metrics_app.command("cv-parse")
+def metrics_cv_parse(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    baseline: Annotated[str | None, typer.Option(help=_BASELINE_HELP)] = None,
+    update_baseline: Annotated[bool, typer.Option("--update-baseline", help=_UPDATE_HELP)] = False,
+) -> None:
+    """Parser accuracy per CV template on the synthetic CVs (FR-34)."""
+    stage_command("cv-parse", golden, baseline, update_baseline)
+
+
+@metrics_app.command("pii")
+def metrics_pii(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+    baseline: Annotated[str | None, typer.Option(help=_BASELINE_HELP)] = None,
+    update_baseline: Annotated[bool, typer.Option("--update-baseline", help=_UPDATE_HELP)] = False,
+) -> None:
+    """PII recall, precision and F2 against known spans (FR-34)."""
+    stage_command("pii", golden, baseline, update_baseline)
+
+
+@metrics_app.command("fairness")
+def metrics_fairness(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+) -> None:
+    """Name-swap probes (gate) and pronoun, year and gap swaps (warn only) (FR-27)."""
+    fairness_command(golden)

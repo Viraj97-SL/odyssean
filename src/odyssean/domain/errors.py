@@ -82,3 +82,55 @@ class BoardNotFound(SourceUnavailable):
 
 class ConfigurationError(OdysseanError):
     """The configuration cannot be used as given (for example a missing optional driver)."""
+
+
+class CVParseError(OdysseanError):
+    """A CV file could not be parsed in the sandbox (crash, bad output, unknown job)."""
+
+
+class CVParseTimeout(CVParseError):
+    """The sandboxed parser exceeded its wall-time limit and was killed (FR-1, T-24)."""
+
+
+class CVValidationError(OdysseanError):
+    """A CV file was refused before any parser saw it (FR-1). Subclasses name the reason."""
+
+
+class CVUnsupportedType(CVValidationError):
+    """The extension is not .pdf or .docx."""
+
+
+class CVBadMagic(CVValidationError):
+    """The file's leading bytes do not match its extension, or the container is unreadable."""
+
+
+class CVTooLarge(CVValidationError):
+    """The file exceeds `cv.max_bytes`."""
+
+
+class CVTooManyPages(CVValidationError):
+    """The PDF exceeds `cv.max_pages`."""
+
+
+class CVActiveContent(CVValidationError):
+    """The file carries active content (scripts, macros, embedded objects) and is refused."""
+
+
+class DoclingUnavailable(CVParseError):
+    """python-docx could not read the file and the Docling environment is not installed."""
+
+
+class NoExtractableText(CVParseError):
+    """The file has no text layer (an image-only scan); OCR is out of scope (FR-2)."""
+
+
+class ProfileNotFound(OdysseanError):
+    """No stored profile (or no such item in it) for the requested CV."""
+
+
+class ProfileEditConflict(OdysseanError):
+    """A re-parse would replace user edits; it needs `confirm_overwrite` (FR-6)."""
+
+
+class MatchRunAborted(OdysseanError):
+    """The CV a match run was reading was deleted while it ran; the run stops (FR-7)."""

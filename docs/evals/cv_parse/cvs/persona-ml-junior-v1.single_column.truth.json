@@ -1,0 +1,84 @@
+{
+  "canaries": [
+    {
+      "type": "name",
+      "value": "Tamsin Corbel"
+    },
+    {
+      "type": "email",
+      "value": "tamsin.corbel@example.org"
+    },
+    {
+      "type": "phone",
+      "value": "07700 900312"
+    },
+    {
+      "type": "postcode",
+      "value": "ZZ21 1XX"
+    },
+    {
+      "type": "ni_number",
+      "value": "QQ 48 55 64 B"
+    },
+    {
+      "type": "address",
+      "value": "24 Placeholder Row"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/synthetic-tamsin-corbel"
+    }
+  ],
+  "education": [
+    {
+      "degree": "BSc Computer Science",
+      "end_year": 2021,
+      "institution": "University of Fictionshire",
+      "start_year": 2018
+    }
+  ],
+  "expected_parse": "ok",
+  "identity": {
+    "address": "24 Placeholder Row",
+    "email": "tamsin.corbel@example.org",
+    "linkedin": "https://www.linkedin.com/in/synthetic-tamsin-corbel",
+    "name": "Tamsin Corbel",
+    "phone": "07700 900312",
+    "postcode": "ZZ21 1XX"
+  },
+  "persona_id": "persona-ml-junior-v1",
+  "roles": [
+    {
+      "bullets": [
+        "Trained and evaluated PyTorch classifiers on tabular and text data.",
+        "Built pandas and NumPy feature pipelines used by three product teams."
+      ],
+      "employer": "Northwind Traders Ltd",
+      "end": null,
+      "start": "2023-10",
+      "title": "Junior Machine Learning Engineer"
+    },
+    {
+      "bullets": [
+        "Wrote SQL reports and a scikit-learn churn model for the finance team.",
+        "Automated weekly dashboards, cutting preparation time by half."
+      ],
+      "employer": "Fabrikam Holdings Ltd",
+      "end": "2023-09",
+      "start": "2022-02",
+      "title": "Data Analyst"
+    }
+  ],
+  "schema_version": 1,
+  "skills": [
+    "Python",
+    "PyTorch",
+    "NumPy",
+    "scikit-learn",
+    "pandas",
+    "SQL"
+  ],
+  "summary": "Junior machine learning engineer with two years building and evaluating supervised models in Python and PyTorch.",
+  "synthetic": true,
+  "template": "single_column"
+}
