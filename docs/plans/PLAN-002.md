@@ -210,7 +210,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C67 Explanation faithfulness evaluator
 - [ ] C68 Red-team runner
 - [x] C69 Service layer
-- [ ] C70 CLI groups match (partial: match and privacy done; metrics subcommands pending C62, C64, C66)
+- [x] C70 CLI groups match, privacy and metrics
 - [x] C71 Offline end-to-end test
 - [ ] C72 Write ADR-0004
 - [x] C73 UI app factory and server guard

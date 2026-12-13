@@ -17,6 +17,9 @@ from pydantic import BaseModel, ValidationError
 from odyssean.domain.errors import OdysseanError
 from odyssean.metrics.cv_parse_eval import GATED as CV_PARSE_GATED
 from odyssean.metrics.cv_parse_eval import CvParseReport, run_cv_parse_eval
+from odyssean.metrics.datasets import load_sets
+from odyssean.metrics.fairness import run_name_swap_gate, run_signal_swaps
+from odyssean.metrics.match_arena import match_arena
 from odyssean.metrics.match_eval import (
     GateBaseline,
     GateResult,
@@ -27,7 +30,6 @@ from odyssean.metrics.pii_eval import GATED as PII_GATED
 from odyssean.metrics.pii_eval import PiiReport, run_pii_eval
 from odyssean.metrics.regression import (
     Baseline,
-    Regression,
     TemplateScores,
     baseline_from,
 )
@@ -102,14 +104,10 @@ def match_metrics(
 
 @dataclass(frozen=True)
 class StageMetrics:
-    """A per-template harness result: its text and the regressions against the baseline."""
+    """A harness result: its printable report and whether its gate held."""
 
     text: str
-    failures: list[Regression]
-
-    @property
-    def passed(self) -> bool:
-        return not self.failures
+    passed: bool
 
 
 def _stage(
@@ -142,7 +140,7 @@ def cv_parse_metrics(
         {**report.templates, "overall": report.overall}, CV_PARSE_GATED,
     )  # fmt: skip
     failures = report.check(committed) if committed else []
-    return StageMetrics(report.render(failures if committed else None), failures)
+    return StageMetrics(report.render(failures if committed else None), not failures)
 
 
 def pii_metrics(
@@ -159,4 +157,19 @@ def pii_metrics(
         {**report.templates, "overall": report.overall}, PII_GATED,
     )  # fmt: skip
     failures = report.check(committed) if committed else []
-    return StageMetrics(report.render(failures if committed else None), failures)
+    return StageMetrics(report.render(failures if committed else None), not failures)
+
+
+POOL_STRIDE: Final = 3  # the fixed 150-job probe set: every third sanity posting
+
+
+def fairness_metrics(golden: str | None) -> StageMetrics:
+    """Run the name-swap gate (redaction on, off) and the warn-only signal swaps (FR-27)."""
+    root = golden_root(golden)
+    pool = load_sets(root).find("match", "sanity")
+    if pool is None or not (root / "fairness").is_dir():
+        raise MetricsInputError("the match sanity pools or the fairness set are missing")
+    with match_arena(list(pool.items)[::POOL_STRIDE]) as arena:
+        gate = run_name_swap_gate(root, arena=arena)
+        signals = run_signal_swaps(root, arena=arena)
+    return StageMetrics(gate.render() + "\n" + signals.render(), gate.passed)

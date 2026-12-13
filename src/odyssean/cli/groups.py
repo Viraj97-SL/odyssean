@@ -12,7 +12,7 @@ from sqlalchemy import Connection
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
-from odyssean.cli.metrics import baseline_command, match_command, stage_command
+from odyssean.cli.metrics import baseline_command, fairness_command, match_command, stage_command
 from odyssean.config.settings import load_settings
 from odyssean.dedup.audit import explain, render_explanation
 from odyssean.domain.employer import ATS_VENDORS, Employer, make_employer_id
@@ -251,3 +251,11 @@ def metrics_pii(
 ) -> None:
     """PII recall, precision and F2 against known spans (FR-34)."""
     stage_command("pii", golden, baseline, update_baseline)
+
+
+@metrics_app.command("fairness")
+def metrics_fairness(
+    golden: Annotated[str | None, typer.Option(help="Golden-set directory.")] = None,
+) -> None:
+    """Name-swap probes (gate) and pronoun, year and gap swaps (warn only) (FR-27)."""
+    fairness_command(golden)

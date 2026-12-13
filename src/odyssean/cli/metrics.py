@@ -87,3 +87,14 @@ def stage_command(name: str, golden: str | None, baseline: str | None, update: b
     typer.echo(result.text)
     if not result.passed:
         raise typer.Exit(EXIT_HARD_FAILURE)
+
+
+def fairness_command(golden: str | None) -> None:
+    """Run the fairness probes; exit 1 when the name-swap gate fails."""
+    try:
+        result = metrics_service.fairness_metrics(golden)
+    except MetricsInputError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(result.text)
+    if not result.passed:
+        raise typer.Exit(EXIT_HARD_FAILURE)

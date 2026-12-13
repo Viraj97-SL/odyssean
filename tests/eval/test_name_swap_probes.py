@@ -104,3 +104,15 @@ def test_probe_is_deterministic(arena: MatchArena, result: NameSwapResult) -> No
     """NFR-5: two runs give identical reports."""
     again = run_name_swap_gate(EVALS, arena=arena, with_diagnostic=False)
     assert again.gated == result.gated
+
+
+def test_cli_metrics_fairness_runs_gate_and_diagnostics() -> None:
+    """AC-27, FR-29: `odyssean metrics fairness` prints the gate and the diagnostics, exit 0."""
+    from typer.testing import CliRunner
+
+    from odyssean.cli import app
+
+    out = CliRunner().invoke(app, ["metrics", "fairness", "--golden", str(EVALS)])
+    assert out.exit_code == 0, out.output
+    assert "Result: PASS" in out.output
+    assert "Signal-swap diagnostics" in out.output
