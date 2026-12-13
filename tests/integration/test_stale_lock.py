@@ -91,3 +91,21 @@ def test_lock_is_released_and_thread_stopped_after_the_run(engine: Engine) -> No
     with run_session(engine, run_id="b", lease=timedelta(seconds=30)):
         pass
     assert _status(engine, "b") == RunStatus.OK
+
+
+def test_force_unlock_frees_a_live_lease_and_abandons_the_holder(engine: Engine) -> None:
+    from odyssean.storage.runs import force_unlock
+
+    _killed_run(engine)
+    with pytest.raises(RunAlreadyActiveError), run_session(engine, run_id="next", now=lambda: T0):
+        pass  # the lease is live, so without force the new run is refused
+    assert force_unlock(engine, T0) == "dead"
+    assert _status(engine, "dead") == RunStatus.ABANDONED
+    with run_session(engine, run_id="next", now=lambda: T0):
+        pass
+
+
+def test_force_unlock_with_nothing_locked_is_a_noop(engine: Engine) -> None:
+    from odyssean.storage.runs import force_unlock
+
+    assert force_unlock(engine) is None

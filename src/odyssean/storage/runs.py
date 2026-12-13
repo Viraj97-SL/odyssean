@@ -23,7 +23,7 @@ from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Any, Final
 
-from sqlalchemy import Connection, Engine, insert, select, update
+from sqlalchemy import Connection, Engine, delete, insert, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from odyssean.storage.tables import run, run_lock, source_status
@@ -126,6 +126,29 @@ def _take_over_expired(conn: Connection, run_id: str, now: datetime, expires: da
         .values(status=RunStatus.ABANDONED, finished_at=now)
     )
     return True
+
+
+def force_unlock(engine: Engine, now: datetime | None = None) -> str | None:
+    """Release the run lock whatever its lease says; the holder's run becomes `abandoned`.
+
+    For an operator who knows the holder is dead (a killed container) and will not wait for the
+    lease to lapse. Returns the run id that held the lock, or None when nothing was locked. A
+    live holder's next heartbeat then raises `RunLockLostError`, so it stops instead of racing.
+    """
+    stamp = now or _utc_now()
+    with engine.begin() as conn:
+        holder = conn.execute(
+            select(run_lock.c.run_id).where(run_lock.c.id == LOCK_ID)
+        ).scalar_one_or_none()
+        if holder is None:
+            return None
+        conn.execute(delete(run_lock).where(run_lock.c.id == LOCK_ID))
+        conn.execute(
+            update(run)
+            .where(run.c.run_id == holder, run.c.status == RunStatus.RUNNING)
+            .values(status=RunStatus.ABANDONED, finished_at=stamp)
+        )
+    return str(holder)
 
 
 def _check_resumable(engine: Engine, run_id: str) -> None:
