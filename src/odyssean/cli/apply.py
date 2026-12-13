@@ -39,7 +39,15 @@ if TYPE_CHECKING:  # the service layer imports the browser layer, which needs th
     from odyssean.services import apply as service
     from odyssean.services.apply_env import ApplyEnvironment
 
-apply_app = typer.Typer(help="Assisted apply (opt-in, M6).", no_args_is_help=True)
+apply_app = typer.Typer(
+    help="Assisted apply (opt-in, M6).",
+    epilog=(
+        "Odyssean never submits an application: it pre-fills approved values in a visible "
+        "browser and you click Submit yourself. Only allowlisted ATS hosts are used; LinkedIn "
+        "and Indeed are never automated."
+    ),
+    no_args_is_help=True,
+)
 
 AppIdArg = Annotated[str, typer.Argument(help="Application id (from `apply plan`).")]
 YesOption = Annotated[bool, typer.Option("--yes", help="Do not ask for confirmation.")]

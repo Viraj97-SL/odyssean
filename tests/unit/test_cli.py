@@ -154,3 +154,22 @@ def test_min_cell_defaults_to_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ODYSSEAN_SNAPSHOT_MIN_CELL", "35")
     result = runner.invoke(app, ["snapshot", "build"])
     assert "min_cell=35" in result.output
+
+
+def test_help_carries_the_responsible_use_disclaimer() -> None:
+    """THREAT_MODEL 7.2, NFR-9: `--help` states no affiliation, no warranty and the user's duty."""
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0
+    text = " ".join(result.output.split()).lower()
+    assert "no affiliation" in text
+    assert "no warranty" in text
+    assert "terms" in text
+
+
+def test_apply_help_states_the_human_submits() -> None:
+    """FR-26, NFR-9: `apply --help` says the tool never submits and the user clicks Submit."""
+    result = runner.invoke(app, ["apply", "--help"])
+    assert result.exit_code == 0
+    text = " ".join(result.output.split()).lower()
+    assert "never submits" in text
+    assert "you click submit" in text

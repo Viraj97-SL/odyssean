@@ -9,10 +9,17 @@ from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.cli.gating import FeatureGatedGroup
 from odyssean.config.settings import load_settings
 
+DISCLAIMER = (
+    "Odyssean has no affiliation with any job source or employer and comes with no warranty. "
+    "You are responsible for following each source's terms of service and the law that applies "
+    "to you. Assisted apply never submits an application: you click Submit yourself."
+)
+
 app = typer.Typer(
     name="odyssean",
     cls=FeatureGatedGroup,
     help="Self-hosted UK/London AI/ML job toolkit and weekly market snapshot.",
+    epilog=DISCLAIMER,
     no_args_is_help=True,
     add_completion=False,
 )
