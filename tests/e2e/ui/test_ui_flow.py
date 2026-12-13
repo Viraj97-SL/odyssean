@@ -139,7 +139,7 @@ def test_ui_flow_in_a_real_browser(
     page.get_by_role("button", name="Run matching now").click()
     page.wait_for_selector("ol.ranked")
     assert page.locator("ol.ranked li").count() >= 1
-    assert page.locator("ol.ranked li h3 a").first.inner_text().startswith("Engineer")
+    assert page.locator("ol.ranked li h2 a").first.inner_text().startswith("Engineer")
 
     page.get_by_role("button", name="Save Engineer j-match").click()
     page.wait_for_url("**notice=marked_saved")

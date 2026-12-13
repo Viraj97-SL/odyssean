@@ -134,7 +134,7 @@ button.destructive { background: var(--danger); border-color: var(--danger); }
 .ranked { margin: 0; padding: 0; list-style: none; }
 .ranked > li { display: grid; grid-template-columns: 3rem 1fr auto; gap: 0.25rem 1rem; align-items: start; padding: 1rem 0; border-top: 1px solid var(--rule); }
 .rank { font: 600 1.8rem/1 var(--serif); color: var(--accent); }
-.ranked h3 { margin: 0; font: 600 1.1rem/1.3 var(--serif); }
+.ranked h2 { margin: 0; font: 600 1.1rem/1.3 var(--serif); }
 .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .tag { display: inline-block; padding: 0 0.5rem; border: 1px solid var(--accent); border-radius: 999px; font-size: 0.8rem; }
 

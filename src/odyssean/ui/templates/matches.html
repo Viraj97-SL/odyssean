@@ -39,9 +39,9 @@
   <li>
     <span class="rank" aria-hidden="true">{{ entry.match.rank }}</span>
     <div>
-      <h3>
+      <h2>
         <a href="/jobs/{{ entry.match.job_id | urlencode }}">{% if entry.job %}{{ entry.job.title }} at {{ entry.job.company_name }}{% else %}(job no longer stored){% endif %}</a>
-      </h3>
+      </h2>
       <p class="muted">Rank {{ entry.match.rank }}, score {{ "%.3f" | format(entry.match.score) }}{% if entry.match.mark %} <span class="tag">{{ entry.match.mark }}</span>{% endif %}</p>
     </div>
     <div class="actions">
