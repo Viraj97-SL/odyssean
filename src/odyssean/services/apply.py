@@ -39,10 +39,12 @@ from odyssean.apply.answers.draft import AnswerLLM
 from odyssean.apply.approval import approve, edit_field, reject_field, verify_approval
 from odyssean.apply.audit import AuditLog, AuditRecord, VerifyResult
 from odyssean.apply.caps import CapGuard, HostPacer, record_cap_changes
+from odyssean.apply.flow.confirm import ConfirmationObserver
 from odyssean.apply.flow.handwritten import HandWrittenFlow
 from odyssean.apply.flow.machine import State
+from odyssean.apply.flow.watch import ConfirmationWatcher
 from odyssean.apply.models import ApplicationPlan, FormSchema
-from odyssean.apply.open import CvFile, OpenRequest, OpenResult, open_and_fill
+from odyssean.apply.open import BrowserSession, CvFile, OpenRequest, OpenResult, open_and_fill
 from odyssean.apply.plan import PlanRequest, PlanResult, SchemaLoader, plan_application
 from odyssean.apply.plan_store import PlanNotFoundError, load_plan
 from odyssean.apply.preconditions import Blocker
@@ -451,6 +453,28 @@ def open_application(ctx: ApplyContext, application_id: str, *, fill: bool) -> O
             pace=lambda: pacer.wait(host),
         )
     )
+
+
+def confirmation_watcher(
+    ctx: ApplyContext, application_id: str, session: BrowserSession
+) -> Callable[[], None]:
+    """A `tick` that observes the user's open browser for confirmation evidence (A37, FR-23).
+
+    It only reads the page; the user alone clicks Submit. Evidence is audited before the state
+    moves to `confirmed`, so the user need not run `mark-submitted` by hand.
+    """
+    plan = _plan_of(ctx, application_id)
+    adapter = ctx.env.registry.get(plan.ats)
+    if adapter is None:
+        return lambda: None
+    observer = ConfirmationObserver(ctx.flow(), ctx.audit, ctx.env.allowlist)
+    return ConfirmationWatcher(
+        application_id=application_id,
+        page=session.page,
+        adapter=adapter,
+        allowlist=ctx.env.allowlist,
+        observer=observer,
+    ).tick
 
 
 # ---- tracking ---------------------------------------------------------------------------------

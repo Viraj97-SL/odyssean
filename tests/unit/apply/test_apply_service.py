@@ -50,7 +50,7 @@ def _environment(*hosts: str) -> ApplyEnvironment:
         opener=_refuse_browser,  # type: ignore[arg-type]
         schema_loader=greenhouse_schema_loader,
         fetch_posting=_unused,  # type: ignore[arg-type]
-        wait_for_user=lambda session: None,
+        wait_for_user=lambda session, tick: None,
     )
 
 

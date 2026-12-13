@@ -155,7 +155,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] A34 Greenhouse adapter against the A18 pack
 - [ ] A35 Lever adapter against the A19 pack
 - [ ] A36 Ashby adapter against the A20 pack
-- [ ] A37 Confirmation evidence
+- [x] A37 Confirmation evidence
 - [ ] A38 Bot-wall detector and stop
 - [ ] A39 Fill engine
 - [ ] A40 Select, radio, checkbox group and date fill

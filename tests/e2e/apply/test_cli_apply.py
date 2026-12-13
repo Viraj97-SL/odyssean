@@ -13,7 +13,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from apply_harness import ats_page, ats_server  # noqa: F401 - fixtures `page` and `server`
+from apply_harness import (  # noqa: F401 - fixtures `page` and `server`
+    ats_page,
+    ats_server,
+    human_click_submit,
+    human_fill_required,
+)
 from cvgen.generate import write_persona
 from sqlalchemy import update
 from typer.testing import CliRunner
@@ -173,7 +178,7 @@ def stack(
             opener=lambda spec: BrowserSession(page, lambda: None),
             schema_loader=lambda adapter, url: _load,
             fetch_posting=_open,
-            wait_for_user=lambda session: None,
+            wait_for_user=lambda session, tick: None,
             harness_headless=True,
         )
 
@@ -237,6 +242,49 @@ def test_full_flow_against_the_mock_server(stack: MockAtsServer, page: Any) -> N
     assert _run("abandon", second_id, "--yes").exit_code == 0
     assert "abandoned" in _run("status", second_id).output
     assert stack.posts() == []
+
+
+@pytest.mark.browser
+@pytest.mark.enable_socket
+def test_open_records_confirmation_evidence_without_mark_submitted(
+    stack: MockAtsServer, page: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """FR-23, AC-23, G3 (A37 wiring): the user's own Submit is observed and recorded.
+
+    The harness plays the human inside `wait_for_user` and clicks Submit; the tool only watches.
+    Before that click the server has seen no POST, and afterwards exactly the harness's one.
+    """
+    import dataclasses
+
+    app_id = _application_id(_run("plan", JOB_ID).output)
+    assert _run("approve", app_id, "--yes").exit_code == 0
+    cv = tmp_path / "cv.pdf"
+    cv.write_bytes(b"%PDF-1.4 synthetic")
+    posts_before_click: list[int] = []
+
+    def human(session: Any, tick: Any) -> None:
+        posts_before_click.append(len(stack.posts()))
+        tick()  # looking at the filled, unsubmitted form proves nothing
+        human_fill_required(session.page, stack, "greenhouse", "gh01", cv)
+        human_click_submit(session.page)
+        tick()
+
+    original = cli_apply.build_environment
+
+    def with_human(settings: Settings, apply_settings: Any) -> apply_env.ApplyEnvironment:
+        return dataclasses.replace(original(settings, apply_settings), wait_for_user=human)
+
+    monkeypatch.setattr(cli_apply, "build_environment", with_human)
+    opened = _run("open", app_id, "--fill")
+    assert opened.exit_code == 0, opened.output
+    assert posts_before_click == [0]  # the tool never submitted
+    assert len(stack.posts()) == 1  # only the harness (the user) did
+    status = _run("status", app_id).output
+    assert "confirmed" in status
+    assert "user_attested" not in status
+    trail = _run("audit", app_id).output
+    assert "confirmation_evidence" in trail
+    assert "ok" in _run("audit", app_id, "verify").output.lower()
 
 
 def test_consent_refusal_exits_3_with_a_clear_message(

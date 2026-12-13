@@ -36,7 +36,10 @@ from odyssean.domain.errors import ConfigurationError
 from odyssean.domain.policy import RateLimit
 
 SchemaLoaderFactory = Callable[[AtsAdapter, str], SchemaLoader | None]
-WaitForUser = Callable[[BrowserSession], None]
+Tick = Callable[[], None]
+# Holds the browser open until the user is done. It calls `tick` now and then (and once more at
+# the end) so the tool can observe, never act on, the page the user is looking at (A37).
+WaitForUser = Callable[[BrowserSession, Tick], None]
 
 POSTING_SOURCE_ID: Final = "apply_posting"
 POSTING_RATE: Final = RateLimit(requests_per_minute=30)

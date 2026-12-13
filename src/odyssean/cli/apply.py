@@ -13,9 +13,10 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+import threading
 from collections.abc import Callable, Coroutine, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
 import typer
@@ -42,21 +43,33 @@ apply_app = typer.Typer(help="Assisted apply (opt-in, M6).", no_args_is_help=Tru
 
 AppIdArg = Annotated[str, typer.Argument(help="Application id (from `apply plan`).")]
 YesOption = Annotated[bool, typer.Option("--yes", help="Do not ask for confirmation.")]
+TICK_SECONDS: Final = 1.0  # how often the open browser is observed for confirmation (A37)
 OVERRIDE_PROMPT: Final = "An application for this job already exists. Plan another anyway?"
 _POLICY_ERRORS: Final = (LaunchRefused, ProfileRefused, ConsentRefusedError)
 _FAILURES: Final = (OdysseanError, ApprovalError, OutcomeRefusedError, IllegalTransitionError)
 
 
-def _wait_in_terminal(session: BrowserSession) -> None:
-    """Keep the browser alive until the user is done with it, then the caller closes it."""
+def _wait_in_terminal(session: BrowserSession, tick: Callable[[], None]) -> None:
+    """Keep the browser alive until the user is done with it, then the caller closes it.
+
+    The Enter key is read on a helper thread so this thread can keep observing the page (the
+    browser API is not thread-safe); `tick` only reads, it never acts (A37).
+    """
     typer.echo(
         "The form is open and filled in. Review it, then submit it yourself in the browser.\n"
         "Press Enter here when you are finished (this closes the browser)."
     )
-    try:
-        input()
-    except EOFError:
-        return
+    done = threading.Event()
+
+    def _read_enter() -> None:
+        with suppress(EOFError):
+            input()
+        done.set()
+
+    threading.Thread(target=_read_enter, daemon=True).start()
+    while not done.wait(timeout=TICK_SECONDS):
+        tick()
+    tick()
 
 
 def build_environment(settings: Settings, apply_settings: ApplySettings) -> ApplyEnvironment:
@@ -221,10 +234,17 @@ def open_form(
             typer.echo(f"stopped: apply by hand at {result.fallback.apply_url}")
         try:
             if result.state is State.FILLED_AWAITING_USER:
-                ctx.env.wait_for_user(result.session)
+                ctx.env.wait_for_user(
+                    result.session,
+                    service.confirmation_watcher(ctx, application_id, result.session),
+                )
         finally:
             result.session.close()
-    typer.echo(f"next: {service.NEXT_STEP.get(result.state.value, '')}")
+        report = service.application_status(ctx, application_id)
+        next_step = report.next_step
+        if report.application.state != result.state.value:
+            typer.echo(f"state now: {report.application.state}")
+    typer.echo(f"next: {next_step}")
 
 
 @apply_app.command("status")
