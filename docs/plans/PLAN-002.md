@@ -57,7 +57,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 | C05 | W0 Foundation | CV store schema and its own Alembic environment (forward-only, backup copy before migrating via `storage.migrate` helper): `cv_file`, `profile`, `redacted_text`, `embedding`, `match_run`, `match_result`, `explanation_cache`, `consent`, `counters` | FR-38, FR-7, NFR-3 | tests/integration/test_cv_store_migrations.py::test_empty_db_and_rerun_noop; ::test_backup_before_migrate | C04 |
 | C06 | W0 Foundation | Snapshot-image guard: the dependency export of the base install and (once T78 lands) the built image contain no CV tables, migrations, models or config. Dependency-list half lands now; image half lands with T78 | FR-38; AC-38; T-38 | tests/unit/test_store_separation.py::test_base_export_has_no_cv_deps; tests/integration/test_snapshot_image_contents.py (skipped until T78) | C01, C05 |
 | C07 | W1 Eval-first assets | Synthetic CV generator A: structured persona spec to ground-truth JSON plus a single-column PDF (reportlab, dev only) and DOCX (python-docx); planted PII canaries (name, email, phone, postcode, NI number, address, LinkedIn); no real data | FR-34; D4; NFR-8 | tests/unit/test_cv_generator.py::test_ground_truth_matches_rendered_text; ::test_canaries_present_and_synthetic | T07 |
-| C08 | W1 Eval-first assets | Synthetic CV generator B: two-column, table and sidebar PDF templates with ground truth; protected-attribute content (photo placeholder, DOB, marital status, nationality, referees) for FR-5 | FR-34, FR-5 | tests/unit/test_cv_generator.py::test_two_column_template_interleaves_naively | C07 |
+| C08 | W1 Eval-first assets | Synthetic CV generator B: two-column, table and sidebar PDF templates with ground truth; protected-attribute content (photo placeholder, DOB, marital status, nationality, referees) for FR-5 | FR-34, FR-5 | tests/unit/test_cv_templates.py::test_two_column_template_interleaves_naively | C07 |
 | C09 | W1 Eval-first assets | Synthetic CV generator C: scanned (image-only) PDF via Pillow, 30 CVs across 5 templates committed under `docs/evals/cv_parse/`, adversarial files (hidden text, zero-width injection, oversize, wrong magic bytes, 12-page, pathological parser-timeout file) | FR-34, FR-1, FR-28; AC-1 | tests/eval/test_cv_parse_set_hygiene.py (no real PII patterns, manifest present, via `metrics.golden`) | C08 |
 | C10 | W1 Eval-first assets | Synthetic personas (3) and 150-posting pool per persona: posting generator reusing `metrics.sanity.PostingSpec` so relevance is known by construction (sanity subset), plus UK-style distractors and near-misses | FR-33; D4 | tests/eval/test_match_sanity_known_truth.py | T70 |
 | C11 | W1 Eval-first assets | Silver grading of the 3 x 150 pairs (0 to 3) with the existing labelling tool (`metrics.labelling`, two labellers plus adjudicator), manifest with kappa, PABAK, prompt hashes; frozen in `docs/evals/match/` [maintainer approves spend] | FR-33; EXP-016; EXP-010 | tests/eval/test_golden_set_hygiene.py on `docs/evals/match`; kappa at least 0.6 recorded | C10, T73 |
@@ -121,7 +121,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 | C69 | W10 CLI | Service layer (`odyssean.services`) for cv, profile, match, privacy and metrics actions, called by CLI now and by UI later; CLI groups `cv` and `profile` (add, show, edit, delete, redact-preview; skills add, remove, list; prefs set) | FR-29, FR-32; AC-29 | tests/e2e/test_cli_cv_match.py::test_cv_add_show_edit_delete; tests/unit/test_cli.py::test_help_all_commands | C28, C29, C30, C34, C03 |
 | C70 | W10 CLI | CLI groups `match` (run, list, explain), `privacy` (status, consent, revoke, preview, models fetch), `metrics` (match, cv-parse, pii, fairness); exit code 3 on policy refusal | FR-29, FR-10; AC-29 | tests/e2e/test_cli_cv_match.py::test_cv_add_then_match_run_then_explain | C56, C60, C38, C64, C66, C62, C69, C89 |
 | C71 | W10 CLI | Offline end-to-end test: `cv add`, `match run`, `match explain` with sockets blocked and no keys; with the `ml` extra absent the run completes `degraded` | FR-11; AC-11 | tests/integration/test_offline_end_to_end.py (pytest-socket) | C70 |
-| C72 | W11 Local UI | Write ADR-0004 (UI stack) as Proposed: options A (FastAPI, Jinja2, HTMX), B (Streamlit, NiceGUI), C (SPA), evidence from section 7 of this plan; accepted after maintainer approval of option A (open question 4) [maintainer decides] | FR-30..FR-32; 8.5; ADR rule | tests/unit/test_docs_links.py::test_adr_0004_links_resolve | - |
+| C72 | W11 Local UI | Write ADR-0004 (UI stack) as Proposed: options A (FastAPI, Jinja2, HTMX), B (Streamlit, NiceGUI), C (SPA), evidence from section 7 of this plan; accepted after maintainer approval of option A (open question 4) [maintainer decides] | FR-30..FR-32; 8.5; ADR rule | tests/unit/test_adr_links.py::test_adr_0004_links_resolve | - |
 | C73 | W11 Local UI | UI app factory and server guard: FastAPI, loopback-only bind, `--i-understand-no-auth` for other hosts, `Host` header allowlist (400 on foreign Host), CSP without external sources, no telemetry, no third-party assets | FR-31; AC-31; T-36 | tests/unit/ui/test_security_headers_host_csrf.py::test_loopback_bind_and_foreign_host_400 | C72, C02, C01 |
 | C74 | W11 Local UI | CSRF tokens for every state-changing route (stdlib `hmac` and `secrets`, no new package), upload limit enforcement shared with C15, Jinja2 autoescape and escaped `<script>` test | FR-31; AC-31 | tests/unit/ui/test_security_headers_host_csrf.py::test_post_without_csrf_403; ::test_script_tag_rendered_escaped; ::test_upload_over_limit_refused | C73, C15 |
 | C75 | W11 Local UI | Vendor htmx 2.0.11 (0BSD) into `ui/static/` with provenance file and SRI-style hash test; no CDN; static serving only | FR-31; T-03 | tests/unit/ui/test_vendored_assets.py::test_htmx_hash_matches_manifest_and_no_external_urls | C73 |
@@ -148,7 +148,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C05 CV store schema and its own Alembic environment
 - [ ] C06 Snapshot-image guard
 - [x] C07 Synthetic CV generator A
-- [ ] C08 Synthetic CV generator B
+- [x] C08 Synthetic CV generator B
 - [x] C09 Synthetic CV generator C
 - [x] C10 Synthetic personas
 - [x] C11 Silver grading of the 3 x 150 pairs
@@ -212,7 +212,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C69 Service layer
 - [x] C70 CLI groups match, privacy and metrics
 - [x] C71 Offline end-to-end test
-- [ ] C72 Write ADR-0004
+- [x] C72 Write ADR-0004
 - [x] C73 UI app factory and server guard
 - [x] C74 CSRF tokens for every state-changing route
 - [x] C75 Vendor htmx 2.0.11
