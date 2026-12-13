@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "_banners.html" as banners %}
+{% macro in_context(span) %}
+{% set s = around(span) %}
+<blockquote class="evidence">{{ s.before }}<mark>{{ s.quote }}</mark>{{ s.after }}</blockquote>
+{% endmacro %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<p><a href="/matches">Back to matches</a></p>
+<h1>{{ job.title }} at {{ job.company_name }}</h1>
+<p class="muted">{{ job.job_id }}{% if result.match %} | rank {{ result.match.rank }}, score {{ "%.3f" | format(result.match.score) }}{% if result.match.mark %} | <span class="tag">{{ result.match.mark }}</span>{% endif %}{% endif %}</p>
+
+{{ banners.stale(corpus) }}
+{{ banners.degraded(reasons) }}
+
+{% if result.match %}
+<div class="actions">
+  {% for action, label in [("saved", "Save"), ("dismissed", "Dismiss"), ("clear", "Clear mark")] %}
+  {% if not (action == "clear" and not result.match.mark) and result.match.mark != action %}
+  <form method="post" action="/matches/mark">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="job_id" value="{{ job.job_id }}">
+    <input type="hidden" name="mark" value="{{ action }}">
+    <input type="hidden" name="back" value="{{ back }}">
+    <button type="submit" class="quiet">{{ label }}</button>
+  </form>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="panel" aria-labelledby="matched-heading">
+  <h2 id="matched-heading">Matched skills</h2>
+  {% for claim in result.explanation.matched_skills %}
+  <div>
+    <p><strong>{{ claim.text }}</strong></p>
+    {% if claim.job_evidence %}<p class="muted">In the posting:</p>{{ in_context(claim.job_evidence) }}{% endif %}
+    {% if claim.cv_evidence %}<p class="muted">In your CV: &ldquo;{{ claim.cv_evidence.quote }}&rdquo;</p>{% endif %}
+  </div>
+  {% else %}<p class="muted">No skills matched.</p>{% endfor %}
+</section>
+
+<section class="panel" aria-labelledby="fit-heading">
+  <h2 id="fit-heading">Fit with your filters</h2>
+  <ul>
+    {% for a in result.explanation.alignment %}
+    <li><strong>{{ a.dimension }}</strong>: {{ {"aligned": "fits", "not_aligned": "does not fit", "unknown": "unknown"}[a.status] }}. {{ a.detail }}</li>
+    {% else %}<li class="muted">No filters set.</li>{% endfor %}
+  </ul>
+</section>
+
+<section class="panel" aria-labelledby="gaps-heading">
+  <h2 id="gaps-heading">Gaps</h2>
+  <p class="muted">Skills the posting asks for that your CV does not evidence.</p>
+  {% for gap in result.gaps %}
+  <div>
+    <p><strong>{{ gap.label }}</strong> <span class="tag">{{ gap.severity }}</span></p>
+    {% if gap.job_evidence %}{{ in_context(gap.job_evidence) }}{% endif %}
+  </div>
+  {% else %}<p class="muted">No gaps found.</p>{% endfor %}
+</section>
+
+{% if result.dropped %}
+<p class="muted">{{ result.dropped }} claim(s) failed the faithfulness check and were left out.</p>
+{% endif %}
+{% endblock %}

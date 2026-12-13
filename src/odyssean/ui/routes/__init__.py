@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from odyssean.ui.routes import common, cv, matches, privacy, profile
+from odyssean.ui.routes import common, cv, jobs, matches, privacy, profile
 
 
 def install(app: FastAPI) -> None:
@@ -12,4 +12,5 @@ def install(app: FastAPI) -> None:
     app.include_router(cv.router)
     app.include_router(profile.router)
     app.include_router(matches.router)
+    app.include_router(jobs.router)
     app.include_router(privacy.router)
