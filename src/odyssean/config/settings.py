@@ -147,6 +147,7 @@ class MatchingSettings(BaseModel):
     rerank_m: int = Field(default=50, ge=1)
     llm_judge_enabled: bool = False
     llm_judge_k: int = Field(default=15, ge=1)
+    llm_rephrase_enabled: bool = False  # optional wording of the structured explanation (C61)
     # Skill coverage (FR-19) and its fusion with the reranker score; provisional until EXP-010.
     coverage_essential_weight: float = Field(default=2.0, ge=0)
     coverage_optional_weight: float = Field(default=1.0, ge=0)
