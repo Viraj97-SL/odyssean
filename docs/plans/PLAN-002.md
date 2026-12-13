@@ -209,7 +209,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] C66 metrics cv-parse and metrics pii
 - [ ] C67 Explanation faithfulness evaluator
 - [ ] C68 Red-team runner
-- [ ] C69 Service layer
+- [x] C69 Service layer
 - [ ] C70 CLI groups match
 - [ ] C71 Offline end-to-end test
 - [ ] C72 Write ADR-0004

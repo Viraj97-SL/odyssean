@@ -1,0 +1,164 @@
+"""CV actions: add, show, edit, delete and redaction preview (FR-1, FR-6, FR-7, FR-9, C69).
+
+`add_cv_file` validates and stores the file, extracts its text in the sandbox, parses it
+deterministically and saves the profile. Text is never logged or returned except by `show`
+(the profile) and `redact_preview` (redacted text), both for the local owner.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Final
+
+from sqlalchemy import Engine, select
+
+from odyssean.config.settings import Settings
+from odyssean.cv.delete import DeleteReport, delete_cv, verify_cv_deleted
+from odyssean.cv.ingest import CVRecord, add_cv
+from odyssean.cv.parse import parse_cv_text
+from odyssean.cv.profile_store import (
+    load_profile,
+    remove_education,
+    remove_role,
+    save_parsed_profile,
+)
+from odyssean.cv.sandbox import run_sandboxed
+from odyssean.domain.errors import NoExtractableText, ProfileNotFound
+from odyssean.privacy.gate import find_residuals
+from odyssean.privacy.redaction import RedactedText, Redactor
+from odyssean.profile.models import CandidateProfile
+from odyssean.services.store import cv_engine, resolve_cv_id
+from odyssean.storage.cv_tables import cv_file
+
+_JOBS: Final = {".pdf": "extract_pdf", ".docx": "extract_docx"}
+
+
+@dataclass(frozen=True)
+class AddResult:
+    """A stored and parsed CV; `profile.parse_report` is what the user is shown."""
+
+    cv_id: str
+    profile: CandidateProfile
+
+
+@dataclass(frozen=True)
+class DeleteOutcome:
+    report: DeleteReport
+    remaining: list[str] | None  # None unless verification was requested
+
+
+@dataclass(frozen=True)
+class RedactPreview:
+    """Redacted CV text and the kinds of the user's identifiers still in it (never values)."""
+
+    text: str
+    counts: dict[str, int]
+    residual_kinds: tuple[str, ...]
+    model_detector: bool
+
+
+def _extract_text(settings: Settings, record: CVRecord) -> tuple[str, str]:
+    """Run the extractor in the sandbox; return (text, method)."""
+    job = _JOBS[record.extension]
+    result: dict[str, Any] = run_sandboxed(
+        job,
+        {"path": record.stored_path},
+        timeout_s=settings.cv.parse_timeout_s,
+        memory_mb=settings.cv.parse_memory_mb,
+    )
+    text = str(result.get("text", ""))
+    if not text.strip():
+        raise NoExtractableText("no text could be extracted from the file")
+    return text, str(result.get("method", job))
+
+
+def _record_of(engine: Engine, cv_id: str) -> CVRecord:
+    with engine.connect() as conn:
+        row = conn.execute(select(cv_file).where(cv_file.c.cv_id == cv_id)).first()
+    if row is None:
+        raise ProfileNotFound("no such CV is stored")
+    return CVRecord(row.cv_id, row.content_hash, row.extension, row.page_count, row.stored_path)
+
+
+def add_cv_file(settings: Settings, source: Path, *, confirm_overwrite: bool = False) -> AddResult:
+    """Store `source`, parse it and save the profile.
+
+    Raises a `CVValidationError` subtype for a refused file, `CVParseError` for an extraction
+    failure and `ProfileEditConflict` if the stored profile has user edits and the caller has not
+    confirmed the overwrite.
+    """
+    with cv_engine(settings) as engine:
+        record = add_cv(engine, settings, source)
+        text, method = _extract_text(settings, record)
+        parsed = parse_cv_text(
+            text,
+            source_file_hash=record.content_hash,
+            parse_method=method,
+            page_count=record.page_count,
+        )
+        stored = save_parsed_profile(
+            engine, record.cv_id, parsed, confirm_overwrite=confirm_overwrite
+        )
+    return AddResult(record.cv_id, stored)
+
+
+def show_profile(settings: Settings, cv_id: str | None = None) -> tuple[str, CandidateProfile]:
+    """The profile of `cv_id` (default: the latest CV)."""
+    with cv_engine(settings) as engine:
+        resolved = resolve_cv_id(engine, cv_id)
+        stored = load_profile(engine, resolved)
+    if stored is None:
+        raise ProfileNotFound("no profile is stored for this CV")
+    return resolved, stored
+
+
+def edit_profile(
+    settings: Settings,
+    cv_id: str | None = None,
+    *,
+    remove_role_index: int | None = None,
+    remove_education_index: int | None = None,
+) -> CandidateProfile:
+    """Remove a role or an education entry by its position in the stored profile."""
+    with cv_engine(settings) as engine:
+        resolved = resolve_cv_id(engine, cv_id)
+        stored = load_profile(engine, resolved)
+        if stored is None:
+            raise ProfileNotFound("no profile is stored for this CV")
+        if remove_role_index is not None:
+            stored = remove_role(engine, resolved, remove_role_index)
+        if remove_education_index is not None:
+            stored = remove_education(engine, resolved, remove_education_index)
+    return stored
+
+
+def delete_cv_everywhere(
+    settings: Settings, cv_id: str | None = None, *, verify: bool = False
+) -> DeleteOutcome:
+    """Delete the CV and everything derived from it; optionally list what remains."""
+    with cv_engine(settings) as engine:
+        resolved = resolve_cv_id(engine, cv_id)
+        report = delete_cv(engine, settings, resolved)
+        remaining = verify_cv_deleted(engine, settings, resolved) if verify else None
+    return DeleteOutcome(report, remaining)
+
+
+def redact_preview(settings: Settings, cv_id: str | None = None) -> RedactPreview:
+    """What redaction would send on: pattern pass only, fully local (no model is downloaded).
+
+    Names are caught only when a name model is installed, so the residual scan reports any of
+    the profile's own identifiers that are still present.
+    """
+    with cv_engine(settings) as engine:
+        resolved = resolve_cv_id(engine, cv_id)
+        stored = load_profile(engine, resolved)
+        if stored is None:
+            raise ProfileNotFound("no profile is stored for this CV")
+        text, _ = _extract_text(settings, _record_of(engine, resolved))
+    redactor = Redactor()
+    redacted: RedactedText = redactor.redact(
+        text, protected_terms=[r.employer for r in stored.roles]
+    )
+    residual = find_residuals(redacted.text, stored.identity)
+    return RedactPreview(redacted.text, redacted.counts, residual, redactor.has_model_detector)
