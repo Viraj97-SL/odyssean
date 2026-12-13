@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_report.html" as report_macros %}
+{% block title %}Your CV{% endblock %}
+{% block content %}
+<h1>Your CV</h1>
+<p class="lede">Upload a PDF or DOCX. It is read on this machine, in a sandbox, and kept in your local data folder.</p>
+{% if conflict %}
+<p class="problem" role="alert">Your profile has edits that a fresh parse would replace. Tick the box below and choose the file again to replace them.</p>
+{% endif %}
+<form method="post" action="/cv" enctype="multipart/form-data" class="panel stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="cv-file">CV file (.pdf or .docx, up to {{ max_mb }} MB)</label>
+    <input id="cv-file" type="file" name="file" accept=".pdf,.docx" required>
+  </div>
+  <div class="field inline">
+    <input id="replace-edits" type="checkbox" name="replace_edits" value="yes"{% if conflict %} checked{% endif %}>
+    <label for="replace-edits">Replace my profile edits if this CV was already added</label>
+  </div>
+  <button type="submit">Upload and parse</button>
+</form>
+{% if profile %}
+{{ report_macros.parse_report(profile.parse_report) }}
+<p><a class="button" href="/profile">Review and edit your profile</a></p>
+{% elif not conflict %}
+<p class="muted">No CV is stored yet.</p>
+{% endif %}
+{% endblock %}

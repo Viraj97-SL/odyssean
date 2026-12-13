@@ -13,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from odyssean.config.settings import CVSettings, Settings, UISettings
 from odyssean.ui.csrf import CsrfSigner
+from odyssean.ui.routes import install as install_routes
 from odyssean.ui.security import HostGuard, SecurityHeaders, allowed_hosts, csrf_protect
 from odyssean.ui.uploads import UploadLimit, upload_router
 
@@ -52,6 +53,7 @@ def create_app(
         return templates.TemplateResponse(request, "index.html", {})
 
     app.include_router(upload_router(limits))
+    install_routes(app)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")  # no CDN (FR-31)
     app.add_middleware(UploadLimit, limits=limits)
     app.add_middleware(HostGuard, hosts=hosts, port=settings.port)

@@ -7,6 +7,7 @@ deterministically and saves the profile. Text is never logged or returned except
 
 from __future__ import annotations
 
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
@@ -101,6 +102,18 @@ def add_cv_file(settings: Settings, source: Path, *, confirm_overwrite: bool = F
             engine, record.cv_id, parsed, confirm_overwrite=confirm_overwrite
         )
     return AddResult(record.cv_id, stored)
+
+
+def add_cv_bytes(
+    settings: Settings, data: bytes, filename: str, *, confirm_overwrite: bool = False
+) -> AddResult:
+    """`add_cv_file` for an upload: the bytes are staged in a private temporary directory that
+    keeps the original suffix (the type check reads it), then follow the same path as the CLI."""
+    suffix = Path(filename).suffix.lower()
+    with tempfile.TemporaryDirectory(prefix="odyssean-upload-") as staging:
+        source = Path(staging) / f"upload{suffix}"
+        source.write_bytes(data)
+        return add_cv_file(settings, source, confirm_overwrite=confirm_overwrite)
 
 
 def show_profile(settings: Settings, cv_id: str | None = None) -> tuple[str, CandidateProfile]:
