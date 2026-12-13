@@ -1,7 +1,7 @@
 """apply tables in the CV store: applications, application_events, audit_log, ack
 
-Revision ID: 0002
-Revises: 0001
+Revision ID: 0003
+Revises: 0002
 
 Folds the former apply-store history (baseline plus the nullable `audit_log.application_id`).
 """
@@ -13,8 +13,8 @@ from alembic import op
 
 from odyssean.storage.types import UtcDateTime
 
-revision: str = "0002"
-down_revision: str | None = "0001"
+revision: str = "0003"
+down_revision: str | None = "0002"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
