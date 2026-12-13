@@ -184,8 +184,8 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] A63 EXP-017
 - [ ] A64 ADR-0005 apply orchestration (drafted, awaiting maintainer; Proposed)
 - [x] A65 apply doctor
-- [ ] A66 Maintainer real-site runbook
-- [ ] A67 CI extension
+- [ ] A66 Maintainer real-site runbook (runbook written; maintainer run pending)
+- [x] A67 CI extension
 - [ ] A68 Docs and gate
 - [x] A69 Performance budget markers
 
