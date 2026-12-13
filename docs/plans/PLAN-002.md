@@ -219,7 +219,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C76 UI pages A
 - [x] C77 UI pages B
 - [x] C78 UI page C
-- [ ] C79 Route-to-CLI parity test
+- [x] C79 Route-to-CLI parity test
 - [ ] C80 UI end-to-end with Playwright against localhost only
 - [~] C81 EXP-009 (partial: light arms done, see docs/experiments/EXP-009.md; Docling, pypdfium2 and GLiNER arms still open)
 - [ ] C82 EXP-010
