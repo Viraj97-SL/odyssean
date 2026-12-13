@@ -10,7 +10,7 @@
 .pack .field { display: block; counter-increment: field; padding: 1rem 0 1rem 2.5rem;
   border-bottom: 1px solid var(--rule); position: relative; transition: background-color 150ms ease; }
 .pack .field::before { content: counter(field); position: absolute; left: 0; top: 1rem;
-  font: 700 1.6rem var(--serif); color: var(--rule); }
+  font: 700 1.6rem var(--serif); color: var(--muted); }
 .pack .field:hover { background-color: #efe7d4; }
 .field-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
 .value { font: 1.1rem var(--serif); margin: 0.4rem 0; white-space: pre-wrap; }

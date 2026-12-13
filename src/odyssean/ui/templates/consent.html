@@ -13,13 +13,13 @@
 <p class="notice">You have already consented to this wording.</p>
 {% endif %}
 {% if not review.flag_allows %}
-<p class="problem" role="alert">Your configuration does not allow {{ review.provider }} to receive redacted CV text, so consent is refused whatever you choose here. Turn the setting on in your configuration first.</p>
+<p class="problem" id="consent-refused" role="alert">Your configuration does not allow {{ review.provider }} to receive redacted CV text, so consent is refused whatever you choose here. Turn the setting on in your configuration first.</p>
 {% endif %}
 
 <form method="post" action="/privacy/consent/{{ review.provider | urlencode }}" class="panel stack">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field inline">
-    <input id="consent-confirm" type="checkbox" name="confirm" value="yes" aria-describedby="consent-text">
+    <input id="consent-confirm" type="checkbox" name="confirm" value="yes" aria-describedby="consent-text{% if not review.flag_allows %} consent-refused{% endif %}"{% if not review.flag_allows %} aria-invalid="true"{% endif %}>
     <label for="consent-confirm">{{ review.question }}</label>
   </div>
   <button type="submit">Record my choice</button>
