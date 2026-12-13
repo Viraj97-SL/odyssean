@@ -70,19 +70,24 @@ async def _execute(
     resume: str | None = None,
 ) -> tuple[int, str]:
     employers = _employers(engine)
-    async with wiring.make_http_client(settings) as http:
-        result = await run_pipeline(
-            engine,
-            registry,
-            http,
-            run_id=resume or wiring.new_run_id(),
-            config=wiring.run_config(settings),
-            sources=sources or None,
-            employers=employers,
-            stages=stages,
-            llm_usage=wiring.llm_usage(settings),
-            resume=resume is not None,
-        )
+    observability = wiring.make_observability(settings)
+    try:
+        async with wiring.make_http_client(settings) as http:
+            result = await run_pipeline(
+                engine,
+                registry,
+                http,
+                run_id=resume or wiring.new_run_id(),
+                config=wiring.run_config(settings),
+                sources=sources or None,
+                employers=employers,
+                stages=stages,
+                llm_usage=wiring.llm_usage(settings),
+                resume=resume is not None,
+                observability=observability,
+            )
+    finally:
+        observability.close()
     typer.echo(render_summary(result.report))
     return exit_code(result.report, policy), result.run_id
 
@@ -100,6 +105,23 @@ def _weekly_snapshot(settings: Settings, engine: Engine, run_id: str, *, confirm
     with exit_on_domain_errors():
         result = weekly.send_snapshot(settings, out, confirm=confirm)
     snapshot_cli.report_send(result, engine, run_id)
+
+
+def _guarded_weekly_snapshot(
+    settings: Settings, engine: Engine, run_id: str, *, confirm: bool
+) -> None:
+    """The weekly snapshot step; a failure pings the healthcheck as failed and alerts (FR-16/17)."""
+    try:
+        _weekly_snapshot(settings, engine, run_id, confirm=confirm)
+    except typer.Exit as exc:
+        if exc.exit_code != 0:
+            wiring.make_observability(settings).notify_step_failed(run_id, "snapshot", "Exit")
+        raise
+    except Exception as exc:
+        wiring.make_observability(settings).notify_step_failed(
+            run_id, "snapshot", type(exc).__name__
+        )
+        raise
 
 
 def _run_live(
@@ -125,7 +147,7 @@ def _run_live(
                 _execute(engine, settings, registry, sources, stages, policy, resume)
             )
             if code == 0 and weekly_confirm is not None:
-                _weekly_snapshot(settings, engine, run_id, confirm=weekly_confirm)
+                _guarded_weekly_snapshot(settings, engine, run_id, confirm=weekly_confirm)
         finally:
             engine.dispose()
     raise typer.Exit(code)

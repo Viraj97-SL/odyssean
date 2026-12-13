@@ -32,6 +32,7 @@ EXPECTED_TABLES = {
     "run",
     "run_lock",
     "run_source",
+    "run_event",
     "skill",
     "job_skill",
     "job_observation",

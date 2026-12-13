@@ -163,6 +163,9 @@ class Settings(BaseSettings):
     fetch_batch_size: int = Field(default=100, ge=1, le=10_000)
     # How long a crashed run can block the next one (SPEC-004 FR-5); a live run extends it itself.
     run_lease_minutes: int = Field(default=30, ge=1, le=1_440)
+    # Worker threads for blocking work started from the event loop (DNS lookups and the few
+    # connectors that call `asyncio.to_thread`). Bounds the process's thread count.
+    io_threads: int = Field(default=16, ge=2, le=256)
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     salary: SalarySettings = SalarySettings()

@@ -1,7 +1,7 @@
 # SPEC-004: Data persistence, analytics store and run observability
 | Field | Value |
 |---|---|
-| Status | Approved (maintainer request, 2026-12-13) |
+| Status | Implemented (2026-12-13) |
 | Owner | Repo maintainer |
 | Created / Updated | 2026-12-13 / 2026-12-13 |
 | Related | SPEC-001 (NFR-3, NFR-4, FR-28, FR-31, FR-33, FR-37); ADR-0009 (incremental persistence and resume), ADR-0010 (analytics schema), ADR-0011 (observability); THREAT_MODEL |

@@ -3,7 +3,8 @@
 - raw layer:     `raw_posting` (PII-stripped payload per fetch), `reject`
 - clean layer:   `job` (normalised, deduplicated; as-posted structured salary lives here)
 - curated layer: `job_enrichment` (derived and versioned, with provenance)
-- support:       `run`, `run_lock`, `run_source`, `source_status`, `employer`, `sponsor`
+- support:       `run`, `run_lock`, `run_source`, `run_event`, `source_status`, `employer`,
+                 `sponsor`
 - analytics:     `skill`, `job_skill`, `job_observation`, `snapshot`, `snapshot_metric`, `company`
 
 Each layer is rebuildable from the one below, so lower layers never reference upper ones.
@@ -78,6 +79,20 @@ run_source = Table(  # one row per (run, source): live progress while fetching, 
     Column("finished_at", UtcDateTime),
     Column("error_type", String(64)),
     Column("error_message", Text),
+)
+
+run_event = Table(  # the run timeline: run, source and stage lifecycle, in order
+    "run_event",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(64), ForeignKey("run.run_id"), nullable=False, index=True),
+    Column("at", UtcDateTime, nullable=False),
+    Column("kind", String(32), nullable=False),
+    Column("source", String(64)),
+    Column("stage", String(32)),
+    Column("status", String(16)),
+    Column("message", Text),  # redacted, short; never posting text
+    Column("data", JSON),  # small counters
 )
 
 source_status = Table(  # latest result per source; history lives in the run reports

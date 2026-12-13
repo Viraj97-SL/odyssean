@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
@@ -265,3 +266,19 @@ async def test_pacer_wait_counts_against_the_deadline(engine: Engine) -> None:
 async def test_deadline_can_be_disabled(engine: Engine) -> None:
     result = await _run(engine, FakeConnector("good"), config=_deadline_config(None))
     assert result.sources[0].status is SourceStatus.OK  # type: ignore[attr-defined]
+
+
+async def test_event_loop_thread_pool_is_capped_by_io_threads(engine: Engine) -> None:
+    """Blocking work started with to_thread/getaddrinfo cannot fan out past `io_threads`."""
+    from dataclasses import replace
+
+    async with make_http() as http:
+        await run_pipeline(
+            engine, make_registry(), http, run_id="r", config=replace(CONFIG, io_threads=2),
+            sources=[],
+        )  # fmt: skip
+    names = await asyncio.gather(
+        *(asyncio.to_thread(lambda: threading.current_thread().name) for _ in range(8))
+    )
+    assert {n.rsplit("_", 1)[0] for n in names} == {"odyssean-io"}
+    assert len(set(names)) <= 2

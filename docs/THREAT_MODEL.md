@@ -237,6 +237,13 @@ Update triggers (CLAUDE.md): new trust boundary, new data store, new external in
 3. Whether a vulnerability-reporting bounty is in scope (currently no).
 4. Whether the apply allowlist should be user-extensible, and if so what acknowledgement it needs.
 
+### 10.1 SPEC-004 additions (storage and observability)
+
+- **T-33 Raw postings written while fetching.** PII is stripped in the sink before the first write, so the database never holds unstripped text even after a crash; the `pii_removed` provenance count is not kept for these rows. Mitigation: the existing `pii_stripped` CHECK.
+- **T-34 Analytics store.** `job_skill`, `job_observation`, `snapshot_metric` and `company` hold derived, non-personal data. Suppressed snapshot cells store no value or count, so the store cannot be used to undo small-cell suppression.
+- **T-35 Observability egress.** The healthcheck URL (a secret, never logged; failures log the error type only) and the optional OTLP endpoint are the only new outbound paths, both off by default. Spans, events and alerts carry ids, statuses, counts and error types, never posting text, URLs or error messages; messages pass the redactor.
+- **T-36 Forced unlock.** `runs unlock --force` can release a live run's lock; the holder's next heartbeat raises `RunLockLostError`, so it stops rather than races. It is a local, operator-only command.
+
 ## 11. Proposed additions (SPEC-002/003)
 
 Status: proposed with SPEC-002 and SPEC-003 (both Draft); to be merged into sections 2 to 5 when the specs are approved. IDs continue from T-32. Status values as in the header.

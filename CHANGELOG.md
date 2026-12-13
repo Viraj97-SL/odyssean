@@ -2,6 +2,18 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Added (SPEC-004: data persistence, analytics store and run observability)
+- Incremental persistence: each source writes its postings in batches (`ODYSSEAN_FETCH_BATCH_SIZE`, default 100) while it fetches, tracked in a new `run_source` ledger, so a crash or a killed container loses at most one batch. `odyssean run --resume RUN_ID` and `ingest --resume` continue a failed or abandoned run without refetching finished sources. Normalise and lifecycle read from the database, so memory no longer grows with the run.
+- Run lock: the lease is now 30 minutes (`ODYSSEAN_RUN_LEASE_MINUTES`) and a heartbeat thread extends it every lease/3 while the run is alive. A lapsed lock is taken over and its run marked `abandoned`; `odyssean runs unlock --force` releases one at once.
+- Analytics store (migrations 0004 to 0006): `skill`, `job_skill`, `job_observation`, `snapshot`, `snapshot_metric`, `company`, `run_source`, `run_event`, and the views `v_job_full` and `v_role_skill_salary`. Skills are back-filled from existing enrichment. Every snapshot build stores its aggregates (suppressed cells keep no value or count).
+- Observability: `odyssean runs list` and `runs show RUN_ID` (works while a run is going), a `run_event` timeline, INFO progress per page and batch, `ODYSSEAN_LOG_FORMAT=json|text`, an optional failure alert email (`ODYSSEAN_ALERT_ON_FAILURE`, off by default), an optional healthchecks.io-style ping (`ODYSSEAN_HEALTHCHECK_URL`) and optional OpenTelemetry spans (extra `otel`, active only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set).
+- `ODYSSEAN_IO_THREADS` (default 16) caps the event loop's thread pool, which carries DNS lookups and any connector that calls `asyncio.to_thread`.
+
+### Fixed (SPEC-004)
+- Logging was never configured, so every INFO line was dropped and a Railway run looked dead for 30 minutes. The CLI now calls `configure_logging` from `ODYSSEAN_LOG_LEVEL`; httpx, httpcore and ats_scrapers log WARNING and above only.
+- A killed container left the run lock for 12 hours and blocked the next run. See the lock entry above.
+- Circular import `pipeline.runner` -> `report` -> `cli` -> `wiring` -> `pipeline.runner`: exit codes now live in `odyssean/exit_codes.py`.
+
 ### Fixed
 - A run could sit silent for hours on a slow, rate-paced source (for example SmartRecruiters fetching one page per posting at 60 requests a minute) with nothing written until every source ended. Each source now has a deadline (`ODYSSEAN_SOURCE_DEADLINE_SECONDS`, default 1800, 0 disables) that includes rate-limiter waits; a source that runs out of time keeps its postings, is reported degraded (failed if empty) with `SourceDeadlineExceeded`, and the run continues. Source start and finish are now logged.
 

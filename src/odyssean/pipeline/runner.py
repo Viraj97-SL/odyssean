@@ -17,6 +17,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -30,6 +31,8 @@ from odyssean.connectors.registry import SourceRegistry, SourceState
 from odyssean.domain.employer import Employer
 from odyssean.domain.errors import PolicyViolation
 from odyssean.llm.accounting import UsageReport
+from odyssean.observability.alerts import Problem
+from odyssean.observability.observer import Observability, RunObserver
 from odyssean.pipeline.reference import refresh_reference
 from odyssean.pipeline.report import RunReport, build_report
 from odyssean.pipeline.sink import DEFAULT_BATCH_SIZE, PostingSink
@@ -52,13 +55,16 @@ from odyssean.storage.run_sources import (
 )
 from odyssean.storage.runs import (
     DEFAULT_LEASE,
+    RunAlreadyActiveError,
     RunHandle,
+    RunNotResumableError,
     RunStatus,
     record_source_result,
     run_session,
 )
 from odyssean.storage.tables import run
 
+DEFAULT_IO_THREADS = 16
 logger = logging.getLogger("odyssean.pipeline")
 
 DEFAULT_MAX_CONCURRENT_SOURCES: Final = 4
@@ -80,6 +86,7 @@ class RunConfig:
     max_concurrent_sources: int = DEFAULT_MAX_CONCURRENT_SOURCES
     max_postings: int | None = None
     fetch_batch_size: int = DEFAULT_BATCH_SIZE  # postings per database write while fetching
+    io_threads: int = DEFAULT_IO_THREADS  # cap on the event loop's default thread pool
     source_deadline_seconds: float | None = DEFAULT_SOURCE_DEADLINE_SECONDS  # None: no limit
     lease: timedelta = DEFAULT_LEASE
     reference_dir: Path | None = None  # `<data_dir>/reference`; None skips reference refresh
@@ -128,6 +135,7 @@ async def _fan_out(
     *,
     handle: RunHandle,
     sink: PostingSink,
+    observer: RunObserver,
     employers: tuple[Employer, ...],
     config: RunConfig,
 ) -> list[SourceResult]:
@@ -140,8 +148,9 @@ async def _fan_out(
         if connector is None:  # pragma: no cover - enabled sources always have a connector
             raise RuntimeError(f"no connector for {source_id}")
         async with gate:
-            with bind_context(run_id=run_id, source=source_id):
+            with bind_context(run_id=run_id, source=source_id), observer.source_span(source_id):
                 mark_running(handle.engine, run_id, source_id, config.now())
+                observer.source_started(source_id)
                 result, _ = await fetch_source(
                     connector,
                     http,
@@ -154,9 +163,20 @@ async def _fan_out(
                     batch_size=config.fetch_batch_size,
                 )
                 _finish(handle.engine, run_id, result, config.now())
+                _report_source(observer, result)
                 return result
 
     return list(await asyncio.gather(*(one(s) for s in source_ids)))
+
+
+def _report_source(observer: RunObserver, result: SourceResult) -> None:
+    observer.source_finished(
+        result.source_id,
+        result.status.value,
+        postings=result.postings,
+        pages=result.pages,
+        error_type=result.error_type,
+    )
 
 
 def _finish(engine: Engine, run_id: str, result: SourceResult, at: datetime) -> None:
@@ -255,15 +275,39 @@ def _record_sources(handle: RunHandle, results: list[SourceResult], at: datetime
             )
 
 
-def _run_stage(handle: RunHandle, stage: Stage, ctx: StageContext) -> StageResult:
+def _run_stage(
+    handle: RunHandle, stage: Stage, ctx: StageContext, observer: RunObserver
+) -> StageResult:
     started = time.monotonic()
-    try:
-        with handle.transaction() as conn:
-            counts = stage.run(conn, ctx)
-    except Exception as exc:  # noqa: BLE001 - stage boundary: record the failure, roll back, stop
-        logger.error("stage failed", extra={"stage": stage.name, "error_type": type(exc).__name__})
-        return StageResult(stage.name, "failed", {}, time.monotonic() - started, type(exc).__name__)
-    return StageResult(stage.name, "ok", counts, time.monotonic() - started)
+    observer.stage_started(stage.name)
+    with bind_context(stage=stage.name), observer.stage_span(stage.name):
+        logger.info("stage started", extra={"stage": stage.name})
+        try:
+            with handle.transaction() as conn:
+                counts = stage.run(conn, ctx)
+        except Exception as exc:  # noqa: BLE001 - stage boundary: record the failure, roll back, stop
+            logger.error("stage failed", extra={"error_type": type(exc).__name__})
+            outcome = StageResult(
+                stage.name, "failed", {}, time.monotonic() - started, type(exc).__name__
+            )
+        else:
+            outcome = StageResult(stage.name, "ok", counts, time.monotonic() - started)
+            logger.info("stage finished", extra={"seconds": round(outcome.duration_seconds, 1)})
+    observer.stage_finished(stage.name, outcome.status, outcome.counts, outcome.error_type)
+    return outcome
+
+
+def _problems(sources: Sequence[SourceResult], stages: Sequence[StageResult]) -> list[Problem]:
+    """What an alert should name: failed or degraded sources and failed stages, by error type."""
+    found = [
+        Problem("source", s.source_id, s.status.value, s.error_type)
+        for s in sources
+        if s.status in (SourceStatus.FAILED, SourceStatus.DEGRADED)
+    ]
+    found.extend(
+        Problem("stage", s.name, s.status, s.error_type) for s in stages if s.status == "failed"
+    )
+    return found
 
 
 def _overall_status(sources: list[SourceResult], stages: list[StageResult]) -> RunStatus:
@@ -289,48 +333,75 @@ async def run_pipeline(
     stages: Sequence[Stage] | None = None,
     llm_usage: Callable[[], UsageReport] | None = None,
     resume: bool = False,
+    observability: Observability | None = None,
 ) -> RunResult:
     """Run fetch then stages under the run lock and return what happened (never raises on a
     failing source or stage; raises `PolicyViolation`/`UnknownSource` for a bad request,
     `RunAlreadyActiveError` if another run is active and `RunNotResumableError` for a bad
-    `resume`). With `resume`, sources already finished for this run are not fetched again."""
+    `resume`). With `resume`, sources already finished for this run are not fetched again.
+    `observability` adds spans, pings and alerts; the run timeline is always recorded."""
     to_run, skipped = _plan(registry, sources)
-    stage_list = list(stages) if stages is not None else [NormaliseStage(config)]
+    # `asyncio.timeout` cannot interrupt a thread, so blocking work (DNS lookups, connectors that
+    # call `to_thread`) is bounded by a capped pool here and by each client's own socket timeout;
+    # the per-source deadline then stops *waiting* for it. See ADR-0011.
+    asyncio.get_running_loop().set_default_executor(
+        ThreadPoolExecutor(max_workers=config.io_threads, thread_name_prefix="odyssean-io")
+    )
+    observer = (observability or Observability()).for_run(engine, run_id, config.now)
+    with bind_context(run_id=run_id), observer.run_span():
+        try:
+            return await _execute(
+                engine, registry, http, run_id, config, observer,
+                _Request(to_run, skipped, employers, stages, llm_usage, resume),
+            )  # fmt: skip
+        except (RunAlreadyActiveError, RunNotResumableError):
+            raise  # nothing of this run started: no event, ping or alert
+        except BaseException as exc:
+            observer.run_crashed(type(exc).__name__)
+            raise
+
+
+@dataclass(frozen=True)
+class _Request:
+    """What to run, after `_plan`."""
+
+    to_run: list[str]
+    skipped: list[str]
+    employers: tuple[Employer, ...]
+    stages: Sequence[Stage] | None
+    llm_usage: Callable[[], UsageReport] | None
+    resume: bool
+
+
+async def _execute(
+    engine: Engine,
+    registry: SourceRegistry,
+    http: HttpClient,
+    run_id: str,
+    config: RunConfig,
+    observer: RunObserver,
+    request: _Request,
+) -> RunResult:
+    stage_list = list(request.stages) if request.stages is not None else [NormaliseStage(config)]
     with run_session(
-        engine, run_id=run_id, now=config.now, lease=config.lease, resume=resume
+        engine, run_id=run_id, now=config.now, lease=config.lease, resume=request.resume
     ) as handle:
         started = _run_started_at(engine, run_id, config.now())
-        to_fetch, new_skipped = _plan_sources(engine, run_id, to_run, skipped, resume=resume)
-        sink = PostingSink(engine, run_id, retention_days=config.raw_retention_days)
-        fetched = await _fan_out(
-            registry, http, to_fetch, handle=handle, sink=sink, employers=employers, config=config
+        observer.run_started(resumed=request.resume)
+        to_fetch, new_skipped = _plan_sources(
+            engine, run_id, request.to_run, request.skipped, resume=request.resume
         )
-        handle.heartbeat()
-        refreshed = (
-            await refresh_reference(
-                handle,
-                registry,
-                http,
-                to_fetch,
-                reference_dir=config.reference_dir,
-                now=config.now,
-            )
-            if config.reference_dir is not None
-            else {}
+        results = await _fetch_phase(
+            engine,
+            registry,
+            http,
+            handle,
+            observer,
+            config,
+            request.employers,
+            to_fetch,
+            new_skipped,
         )
-        fresh = [refreshed.get(r.source_id, r) for r in fetched]
-        for result in refreshed.values():
-            _finish(engine, run_id, result, config.now())
-        skipped_now = [
-            SourceResult(s, SourceStatus.SKIPPED, reason=_skip_reason(registry, s))
-            for s in new_skipped
-        ]
-        for result in skipped_now:
-            _finish(engine, run_id, result, config.now())
-        _record_sources(handle, fresh + skipped_now, config.now())
-        by_id = _ledger_results(engine, run_id)
-        by_id.update({r.source_id: r for r in fresh + skipped_now})
-        results = [by_id[s] for s in sorted(by_id)]
         ctx = StageContext(
             run_id,
             config.now,
@@ -339,7 +410,7 @@ async def run_pipeline(
         stage_results: list[StageResult] = []
         for stage in stage_list:
             handle.heartbeat()
-            outcome = _run_stage(handle, stage, ctx)
+            outcome = _run_stage(handle, stage, ctx, observer)
             stage_results.append(outcome)
             if outcome.status == "failed":
                 break
@@ -353,10 +424,56 @@ async def run_pipeline(
             sources=results,
             stages=stage_results,
             registry=registry,
-            llm=llm_usage() if llm_usage else None,
+            llm=request.llm_usage() if request.llm_usage else None,
         )
         handle.set_outcome(status, report.model_dump(mode="json"))
+        observer.run_finished(status.value, _problems(results, stage_results))
     return RunResult(run_id, status, started, finished, report, results, stage_results)
+
+
+async def _fetch_phase(
+    engine: Engine,
+    registry: SourceRegistry,
+    http: HttpClient,
+    handle: RunHandle,
+    observer: RunObserver,
+    config: RunConfig,
+    employers: tuple[Employer, ...],
+    to_fetch: list[str],
+    new_skipped: list[str],
+) -> list[SourceResult]:
+    """Fetch, refresh reference data, record every source; returns all sources of the run."""
+    run_id = handle.run_id
+    sink = PostingSink(engine, run_id, retention_days=config.raw_retention_days)
+    fetched = await _fan_out(
+        registry,
+        http,
+        to_fetch,
+        handle=handle,
+        sink=sink,
+        observer=observer,
+        employers=employers,
+        config=config,
+    )
+    handle.heartbeat()
+    refreshed = (
+        await refresh_reference(
+            handle, registry, http, to_fetch, reference_dir=config.reference_dir, now=config.now
+        )
+        if config.reference_dir is not None
+        else {}
+    )
+    fresh = [refreshed.get(r.source_id, r) for r in fetched]
+    skipped_now = [
+        SourceResult(s, SourceStatus.SKIPPED, reason=_skip_reason(registry, s)) for s in new_skipped
+    ]
+    for result in [*refreshed.values(), *skipped_now]:
+        _finish(engine, run_id, result, config.now())
+        _report_source(observer, result)
+    _record_sources(handle, fresh + skipped_now, config.now())
+    by_id = _ledger_results(engine, run_id)
+    by_id.update({r.source_id: r for r in fresh + skipped_now})
+    return [by_id[s] for s in sorted(by_id)]
 
 
 def _run_started_at(engine: Engine, run_id: str, default: datetime) -> datetime:

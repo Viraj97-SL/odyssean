@@ -28,6 +28,10 @@ llm-gemini = [
     "google-genai>=3.9,<4",
 ]
 llm-openai = []
+otel = [
+    "opentelemetry-sdk>=1.30,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.30,<2",
+]
 
 [project.scripts]
 odyssean = "odyssean.cli:app"
@@ -85,6 +89,10 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = ["datasketch", "datasketch.*"]
 ignore_missing_imports = true  # datasketch ships no type stubs or py.typed marker
+
+[[tool.mypy.overrides]]
+module = ["opentelemetry", "opentelemetry.*"]
+ignore_missing_imports = true  # the `otel` extra is optional; its modules are absent without it
 
 [tool.pytest.ini_options]
 minversion = "9.0"

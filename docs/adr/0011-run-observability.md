@@ -27,3 +27,7 @@ We choose Option C. LangSmith/Langfuse tracing stays an optional later addition 
 - Positive: visible progress, a durable timeline, unattended alerting, and a path to any trace backend, with no cost by default.
 - Negative / accepted trade-offs: observability code sits in the run path (guarded so it cannot fail the run); the database is also a log store (small rows, per run).
 - Follow-ups and revisit trigger: LLM-client tracing when SPEC-002 makes LLM calls routine; retention for `run_event` if it grows.
+
+## Addendum: blocking work
+
+Connectors reached through `ats-scrapers` run `afetch()` on our loop, but the library calls `asyncio.to_thread` for its httpcloak paths. `asyncio.timeout` cannot interrupt a thread, so the per-source deadline stops waiting while the thread ends on its client's socket timeout. The runner installs a capped default executor (`ODYSSEAN_IO_THREADS`, 16) so the process thread count stays bounded.

@@ -162,6 +162,28 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Action taken: the test accepts both and matches on `pii_stripped`.
 - Tags: #postgres #testing
 
+## 2026-12-13: logging was never configured
+- Context: a weekly run on Railway printed nothing for 30+ minutes except WARNING lines from a library.
+- What happened: `configure_logging` existed and was tested, but no production code called it. Python's last-resort handler prints WARNING and above only, so every INFO line was dropped.
+- Root cause: a helper with unit tests but no test that the CLI wires it.
+- Lesson: test the wiring, not only the helper: one CLI-level test that an INFO line reaches stderr.
+- Action taken: root CLI callback configures logging; `test_run_logs_progress_at_info_through_the_cli`.
+- Tags: #logging #cli
+
+## 2026-12-13: a 12 hour lease and a heartbeat after fetch
+- Context: a redeploy killed the container mid-run; the next run was refused for 12 hours.
+- Root cause: `finally` never ran on SIGKILL, the lease was 12h and only extended after the fetch phase.
+- Lesson: a lock's lifetime must be short and renewed by something independent of the work (a heartbeat thread), and takeover must mark the dead run so it can be resumed.
+- Action taken: 30 minute lease, `_KeepAlive` thread, takeover marks `abandoned`, `runs unlock --force`.
+- Tags: #locking #railway
+
+## 2026-12-13: a circular import and a test-environment quirk
+- Context: `tests/unit/test_runner.py` failed at collection; later `test_single_import_root` failed under `python -m pytest`.
+- Root cause: `pipeline.report` imported exit codes from `cli`, whose package imports `wiring`, which imports the runner. Separately, `python -m pytest` puts the repo root on `sys.path`, so `src.odyssean` imports as a second package.
+- Lesson: shared constants belong in a leaf module; run `pytest` (not `python -m pytest`) for the layout test.
+- Action taken: `odyssean/exit_codes.py`. The layout failure is environmental and unchanged.
+- Tags: #imports #testing
+
 ## Template
 ## YYYY-MM-DD: <short title>
 - Context:

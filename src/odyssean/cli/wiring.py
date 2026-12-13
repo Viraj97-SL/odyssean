@@ -23,6 +23,7 @@ from odyssean.connectors.registry import SourceRegistry
 from odyssean.connectors.shipped import build_registry
 from odyssean.llm.accounting import BudgetedLLM, LLMBudget, UsageReport
 from odyssean.llm.factory import build_llm_client
+from odyssean.observability.observer import Observability
 from odyssean.pipeline.runner import RunConfig
 
 REFERENCE_DIRNAME: Final = "reference"
@@ -61,6 +62,7 @@ def run_config(settings: Settings) -> RunConfig:
         raw_retention_days=settings.raw_retention_days,
         source_deadline_seconds=settings.source_deadline_seconds or None,
         fetch_batch_size=settings.fetch_batch_size,
+        io_threads=settings.io_threads,
         lease=timedelta(minutes=settings.run_lease_minutes),
         reference_dir=reference_dir(settings.data_dir),
     )
@@ -74,6 +76,11 @@ def llm_usage(settings: Settings) -> Callable[[], UsageReport]:
     """Usage of the configured LLM client; the default no-op client reports zero calls."""
     budget = LLMBudget(settings.llm.max_calls_per_run, settings.llm.max_cost_usd_per_run)
     return BudgetedLLM(build_llm_client(settings.llm), budget).report
+
+
+def make_observability(settings: Settings) -> Observability:
+    """Tracer, healthcheck pinger and failure alerter, each only if configured (SPEC-004)."""
+    return Observability.from_settings(settings, os.environ)
 
 
 def new_run_id() -> str:

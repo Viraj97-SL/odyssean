@@ -37,3 +37,25 @@ Exit 0 also means the run report row exists, so a separate freshness probe is
 
 A build never leaves a half-written snapshot: it writes to a temporary directory and renames it on
 success. Concurrent runs are refused with exit 1 by the run lock.
+
+
+## Resuming, locks and monitoring (SPEC-004)
+
+- **Progress.** Logs go to stderr as JSON lines (`ODYSSEAN_LOG_FORMAT=text` for a terminal) and carry
+  `run_id`, `source` and `stage`. Each source logs `source progress` per page and batch. In another
+  shell, `odyssean runs list` and `odyssean runs show RUN_ID` show the sources and the event
+  timeline of a run that is still going.
+- **A container was killed.** Postings fetched so far are stored. The run lock lapses 30 minutes
+  after the last heartbeat (`ODYSSEAN_RUN_LEASE_MINUTES`) and the next run takes it over, marking
+  the dead run `abandoned`. To continue it without refetching finished sources:
+  `odyssean run --resume RUN_ID` (the id is in `runs list`). To free the lock immediately:
+  `odyssean runs unlock --force`. A degraded source is not retried on resume.
+- **Alerts.** `ODYSSEAN_ALERT_ON_FAILURE=true` emails the configured recipients when a run fails
+  or degrades (run id, status and error types only; not held back by `ODYSSEAN_EMAIL_DRY_RUN`).
+  `ODYSSEAN_HEALTHCHECK_URL` is pinged at `/start`, on success and at `/fail`, so a run that never
+  starts or never ends is caught by the monitor too.
+- **Tracing.** `uv sync --extra otel` and set `OTEL_EXPORTER_OTLP_ENDPOINT` to export spans for
+  run, source and stage. Without the endpoint nothing is imported.
+- **Threads.** Blocking work that a connector starts with `to_thread` cannot be cancelled by the
+  per-source deadline; the deadline stops waiting for it, the client's socket timeout ends it and
+  `ODYSSEAN_IO_THREADS` caps how many run at once.
