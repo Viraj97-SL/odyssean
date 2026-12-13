@@ -24,7 +24,7 @@ from enum import StrEnum
 from typing import Any, Final
 
 from sqlalchemy import Connection, Engine, delete, insert, select, update
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import IntegrityError
 
 from odyssean.storage.tables import run, run_lock, source_status
 
@@ -90,6 +90,11 @@ class RunHandle:
         with self._engine.begin() as conn:
             yield conn
 
+    def ensure_lock(self) -> None:
+        """Raise `RunLockLostError` if the heartbeat found the lock taken over (FR-5)."""
+        if self.lock_lost:
+            raise RunLockLostError(f"run {self.run_id} lost the run lock; stopping")
+
     def heartbeat(self) -> None:
         """Extend the lease from now; raises `RunLockLostError` if the lock is no longer ours."""
         with self._engine.begin() as conn:
@@ -122,7 +127,7 @@ def _take_over_expired(conn: Connection, run_id: str, now: datetime, expires: da
         return False
     conn.execute(
         update(run)
-        .where(run.c.run_id == holder, run.c.status == RunStatus.RUNNING)
+        .where(run.c.run_id == holder, run.c.run_id != run_id, run.c.status == RunStatus.RUNNING)
         .values(status=RunStatus.ABANDONED, finished_at=now)
     )
     return True
@@ -151,15 +156,20 @@ def force_unlock(engine: Engine, now: datetime | None = None) -> str | None:
     return str(holder)
 
 
-def _check_resumable(engine: Engine, run_id: str) -> None:
-    with engine.connect() as conn:
-        status = conn.execute(
-            select(run.c.status).where(run.c.run_id == run_id)
-        ).scalar_one_or_none()
-    if status is None:
+def _claim_for_resume(conn: Connection, run_id: str) -> None:
+    """Flip a not-ok run back to `running` in the same transaction that takes the lock, so two
+    resumes of one run cannot both pass (the loser sees rowcount 0 and is refused)."""
+    claimed = conn.execute(
+        update(run)
+        .where(run.c.run_id == run_id, run.c.status != RunStatus.OK)
+        .values(status=RunStatus.RUNNING, finished_at=None)
+    )
+    if claimed.rowcount == 1:
+        return
+    exists = conn.execute(select(run.c.run_id).where(run.c.run_id == run_id)).first()
+    if exists is None:
         raise RunNotResumableError(f"run {run_id} does not exist")
-    if status == RunStatus.OK:
-        raise RunNotResumableError(f"run {run_id} already finished ok; start a new run")
+    raise RunNotResumableError(f"run {run_id} already finished ok; start a new run")
 
 
 def _acquire(
@@ -167,6 +177,8 @@ def _acquire(
 ) -> None:
     expires = now + lease
     with engine.begin() as conn:
+        if resume:
+            _claim_for_resume(conn, run_id)  # first: a refusal must not have touched the lock
         if not _take_over_expired(conn, run_id, now, expires):
             try:
                 with conn.begin_nested():
@@ -178,13 +190,7 @@ def _acquire(
             except IntegrityError:
                 holder = conn.execute(select(run_lock.c.run_id)).scalar_one_or_none()
                 raise RunAlreadyActiveError(f"run {holder} is already in progress") from None
-        if resume:
-            conn.execute(
-                update(run)
-                .where(run.c.run_id == run_id)
-                .values(status=RunStatus.RUNNING, finished_at=None)
-            )
-        else:
+        if not resume:
             conn.execute(
                 insert(run).values(run_id=run_id, started_at=now, status=RunStatus.RUNNING)
             )
@@ -200,7 +206,7 @@ def _release(
     with engine.begin() as conn:
         conn.execute(
             update(run)
-            .where(run.c.run_id == run_id)
+            .where(run.c.run_id == run_id, run.c.status == RunStatus.RUNNING)
             .values(status=status, finished_at=finished, report=report)
         )
         conn.execute(run_lock.delete().where(run_lock.c.id == LOCK_ID, run_lock.c.run_id == run_id))
@@ -230,7 +236,7 @@ class _KeepAlive:
                 self._handle.lock_lost = True
                 logger.error("run lock lost", extra={"run_id": self._handle.run_id})
                 return
-            except SQLAlchemyError as exc:  # a missed beat is survivable; the next one retries
+            except Exception as exc:  # noqa: BLE001 - a dead heartbeat lets another run take over
                 logger.warning("heartbeat failed", extra={"error_type": type(exc).__name__})
 
 
@@ -252,8 +258,6 @@ def run_session(
     id is continued (`RunNotResumableError` if it is missing or already `ok`). While the block
     runs, a background thread keeps the lease alive unless `keep_alive` is false.
     """
-    if resume:
-        _check_resumable(engine, run_id)
     _acquire(engine, run_id, now(), lease, resume=resume)
     handle = RunHandle(engine, run_id, now=now, lease=lease)
     beat = _KeepAlive(handle, lease.total_seconds() / HEARTBEATS_PER_LEASE) if keep_alive else None

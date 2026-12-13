@@ -16,12 +16,12 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Coroutine, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 from sqlalchemy import Engine, select
 
@@ -166,7 +166,46 @@ async def _fan_out(
                 _report_source(observer, result)
                 return result
 
-    return list(await asyncio.gather(*(one(s) for s in source_ids)))
+    return await _supervised(handle, [one(s) for s in source_ids])
+
+
+LOCK_WATCH_SECONDS = 1.0
+
+
+async def _supervised(
+    handle: RunHandle, coroutines: list[Coroutine[Any, Any, SourceResult]]
+) -> list[SourceResult]:
+    """Run the sources together: one raising cancels its siblings (none keeps writing after the
+    run has failed and released its lock), and a lost lock cancels them all."""
+    group = asyncio.ensure_future(_gather_all(coroutines))
+    watcher = asyncio.ensure_future(_watch_lock(handle))
+    try:
+        await asyncio.wait({group, watcher}, return_when=asyncio.FIRST_COMPLETED)
+        if not group.done():  # the watcher fired: the lock is gone
+            group.cancel()
+            await asyncio.gather(group, return_exceptions=True)
+            handle.ensure_lock()
+        return group.result()
+    finally:
+        watcher.cancel()
+        if not group.done():
+            group.cancel()
+            await asyncio.gather(group, return_exceptions=True)
+        await asyncio.gather(watcher, return_exceptions=True)
+
+
+async def _gather_all(coroutines: list[Coroutine[Any, Any, SourceResult]]) -> list[SourceResult]:
+    try:
+        async with asyncio.TaskGroup() as tasks:
+            created = [tasks.create_task(c) for c in coroutines]
+    except BaseExceptionGroup as group:
+        raise group.exceptions[0] from None  # callers handle the first real cause, not the group
+    return [t.result() for t in created]
+
+
+async def _watch_lock(handle: RunHandle) -> None:
+    while not handle.lock_lost:
+        await asyncio.sleep(LOCK_WATCH_SECONDS)
 
 
 def _report_source(observer: RunObserver, result: SourceResult) -> None:
@@ -278,6 +317,7 @@ def _record_sources(handle: RunHandle, results: list[SourceResult], at: datetime
 def _run_stage(
     handle: RunHandle, stage: Stage, ctx: StageContext, observer: RunObserver
 ) -> StageResult:
+    handle.ensure_lock()  # a run that lost its lock must not write stages beside the new holder
     started = time.monotonic()
     observer.stage_started(stage.name)
     with bind_context(stage=stage.name), observer.stage_span(stage.name):
@@ -344,21 +384,25 @@ async def run_pipeline(
     # `asyncio.timeout` cannot interrupt a thread, so blocking work (DNS lookups, connectors that
     # call `to_thread`) is bounded by a capped pool here and by each client's own socket timeout;
     # the per-source deadline then stops *waiting* for it. See ADR-0011.
-    asyncio.get_running_loop().set_default_executor(
-        ThreadPoolExecutor(max_workers=config.io_threads, thread_name_prefix="odyssean-io")
-    )
+    pool = ThreadPoolExecutor(max_workers=config.io_threads, thread_name_prefix="odyssean-io")
+    asyncio.get_running_loop().set_default_executor(pool)
     observer = (observability or Observability()).for_run(engine, run_id, config.now)
-    with bind_context(run_id=run_id), observer.run_span():
-        try:
-            return await _execute(
-                engine, registry, http, run_id, config, observer,
-                _Request(to_run, skipped, employers, stages, llm_usage, resume),
-            )  # fmt: skip
-        except (RunAlreadyActiveError, RunNotResumableError):
-            raise  # nothing of this run started: no event, ping or alert
-        except BaseException as exc:
-            observer.run_crashed(type(exc).__name__)
-            raise
+    try:
+        with bind_context(run_id=run_id), observer.run_span():
+            try:
+                return await _execute(
+                    engine, registry, http, run_id, config, observer,
+                    _Request(to_run, skipped, employers, stages, llm_usage, resume),
+                )  # fmt: skip
+            except (RunAlreadyActiveError, RunNotResumableError):
+                raise  # nothing of this run started: no event, ping or alert
+            except BaseException as exc:
+                observer.run_crashed(type(exc).__name__)
+                raise
+    finally:
+        # Do not leak the pool across runs on one loop; a thread stuck in blocking work is left to
+        # end on its own socket timeout rather than holding the process up.
+        pool.shutdown(wait=False, cancel_futures=True)
 
 
 @dataclass(frozen=True)
@@ -444,7 +488,9 @@ async def _fetch_phase(
 ) -> list[SourceResult]:
     """Fetch, refresh reference data, record every source; returns all sources of the run."""
     run_id = handle.run_id
-    sink = PostingSink(engine, run_id, retention_days=config.raw_retention_days)
+    sink = PostingSink(
+        engine, run_id, retention_days=config.raw_retention_days, guard=handle.ensure_lock
+    )
     fetched = await _fan_out(
         registry,
         http,

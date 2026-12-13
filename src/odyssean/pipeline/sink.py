@@ -17,7 +17,7 @@ from datetime import timedelta
 from typing import Any, Final
 
 from sqlalchemy import Engine, insert
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import DisconnectionError, OperationalError, SQLAlchemyError
 
 from odyssean.domain.raw import RawPosting
 from odyssean.pii.posting import strip_raw_posting
@@ -37,8 +37,16 @@ class PersistenceError(RuntimeError):
 class PostingSink:
     """Persists batches for one run. PII is stripped here, before the first write (FR-15)."""
 
-    def __init__(self, engine: Engine, run_id: str, *, retention_days: int) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        run_id: str,
+        *,
+        retention_days: int,
+        guard: Callable[[], None] | None = None,
+    ) -> None:
         self._engine = engine
+        self._guard = guard  # raises when this run may no longer write (its lock was taken over)
         self._run_id = run_id
         self._retention = timedelta(days=retention_days)
         self.pii_removed: Counter[str] = Counter()
@@ -46,16 +54,29 @@ class PostingSink:
     def write_batch(
         self, source: str, postings: Sequence[RawPosting], *, pages: int, total: int
     ) -> None:
+        if self._guard is not None:
+            self._guard()
         rows = [self._row(p) for p in postings]
         try:
-            with self._engine.begin() as conn:
-                if rows:
-                    conn.execute(insert(raw_posting), rows)
-                record_progress(conn, self._run_id, source, pages=pages, postings=total)
+            try:
+                self._write(source, rows, pages, total)
+            except (OperationalError, DisconnectionError) as exc:
+                # A dropped connection: the pool has discarded it, so one retry gets a fresh one.
+                logger.warning(
+                    "retrying a batch after a database connection error",
+                    extra={"source": source, "error_type": type(exc).__name__},
+                )
+                self._write(source, rows, pages, total)
         except SQLAlchemyError as exc:
             raise PersistenceError(
                 f"could not store a batch for {source}: {type(exc).__name__}"
             ) from exc
+
+    def _write(self, source: str, rows: list[dict[str, Any]], pages: int, total: int) -> None:
+        with self._engine.begin() as conn:
+            if rows:
+                conn.execute(insert(raw_posting), rows)
+            record_progress(conn, self._run_id, source, pages=pages, postings=total)
 
     def _row(self, posting: RawPosting) -> dict[str, Any]:
         stripped = strip_raw_posting(posting)
