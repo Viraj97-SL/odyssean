@@ -136,6 +136,7 @@ markers = [
     "slow: needs a real model download or heavy extras; excluded from the default run",
     "perf: slow NFR-1 measurement on a synthetic 100k-job load; excluded from the default run",
     "docker: builds and runs the weekly image; needs a Docker daemon, run by the CI docker job",
+    "browser: drives Chromium against localhost pages only (needs `playwright install chromium`)",
 ]
 
 [tool.coverage.run]
