@@ -162,9 +162,9 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [ ] A41 CV upload field
 - [x] A42 Unsupported-form detection
 - [x] A43 Untrusted page content
-- [ ] A44 AnswerContext builder from the redacted ScoringView
-- [ ] A45 Answer drafter through GatedLLMClient
-- [ ] A46 Rule-based answer verifier
+- [x] A44 AnswerContext builder from the redacted ScoringView
+- [x] A45 Answer drafter through GatedLLMClient
+- [x] A46 Rule-based answer verifier
 - [x] A47 Per-form caps
 - [ ] A48 Optional ClaimVerifier layer
 - [x] A49 Preconditions and duplicate guard
