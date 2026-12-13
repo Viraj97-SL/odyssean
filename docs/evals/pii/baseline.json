@@ -2,21 +2,21 @@
   "tolerance": 0.02,
   "templates": {
     "overall": {
-      "recall": 0.9048,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "f2": 0.9223,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "plain": {
-      "recall": 0.8571,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "f2": 0.8824,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "protected": {
-      "recall": 0.9286,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "f2": 0.942,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "traps_only": {

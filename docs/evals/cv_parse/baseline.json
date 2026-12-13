@@ -2,24 +2,24 @@
   "tolerance": 0.02,
   "templates": {
     "overall": {
-      "field_accuracy": 0.5444,
-      "skills_f1": 0.6993,
-      "roles_f1": 0.5946,
-      "education_f1": 0.8293,
-      "hallucination_rate": 0.2486,
-      "omission_rate": 0.3565,
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0,
       "scan_refused": 1.0
     },
     "scanned": {
       "scan_refused": 1.0
     },
     "sidebar": {
-      "field_accuracy": 0.3556,
-      "skills_f1": 0.5957,
-      "roles_f1": 0.6,
-      "education_f1": 0.9091,
-      "hallucination_rate": 0.4507,
-      "omission_rate": 0.2778
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     },
     "single_column": {
       "field_accuracy": 0.9333,
@@ -30,20 +30,20 @@
       "omission_rate": 0.0
     },
     "table": {
-      "field_accuracy": 0.5333,
-      "skills_f1": 0.8571,
-      "roles_f1": 0.0,
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
       "education_f1": 1.0,
-      "hallucination_rate": 0.2222,
-      "omission_rate": 0.2222
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     },
     "two_column": {
-      "field_accuracy": 0.3556,
-      "skills_f1": 0.0,
-      "roles_f1": 0.4444,
-      "education_f1": 0.0,
-      "hallucination_rate": 0.3333,
-      "omission_rate": 0.9259
+      "field_accuracy": 0.9333,
+      "skills_f1": 1.0,
+      "roles_f1": 1.0,
+      "education_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "omission_rate": 0.0
     }
   }
 }
