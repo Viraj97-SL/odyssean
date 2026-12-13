@@ -15,15 +15,18 @@ root of its own (`--golden docs/evals/heldout3`), synthetic from top to bottom, 
 
 Layouts (`scripts/cvgen/heldout3.py`), each with its own header and date format: `europass` (label
 column, `Title at Employer`, `DD/MM/YYYY`), `academic` (`Employer -- Title`, `Sep 2017 to Apr 2019`,
-a publications list), `compact_skills_bar` (`Title @ Employer`, `2019-03 -> Present`, skills in a bar
+a publications list), `compact_skills_bar` (`Title @ Employer`, `2019-03 – Present`, skills in a bar
 and no skills section), `photo_box` (photo placeholder, two-line name with pronouns, full month
 names, `Employer - Title`) and `timeline_rail` (dates wrapped over two lines in a left rail,
 `Title (Employer)`). PII header shapes: `plain_header`, `two_line_pronouns`, `surname_first`,
 `pronoun_own_line`, `title_suffix`.
 
-Known generator defect, left in place so the first run stays the first run: Helvetica has no glyph
-for the arrow in `compact_skills_bar`, so its dates are extracted as `2021-06 fi Present`. No parser
-could read them; read that layout's numbers as a generator artefact, not a parser result.
+Generator defect, fixed after the first run: Helvetica has no glyph for the arrow that
+`compact_skills_bar` used as its date separator, so its dates were extracted as `2021-06 fi Present`
+and no parser could read them. The first-run `baseline.json` files (field accuracy 0.516) included
+that defect. The layout now uses an en dash (`2021-06 – Present`) and the PDFs and manifest were
+regenerated; truth files are unchanged. EXP-009 round 3 reports the corrected number separately,
+labelled as a re-run after a generator fix.
 
 ## Run, regenerate
 

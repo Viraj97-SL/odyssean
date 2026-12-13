@@ -20,7 +20,7 @@
       "expected_parse": "ok",
       "file": "cvs/ho3-iona-marchetti.compact_skills_bar.pdf",
       "persona_id": "ho3-iona-marchetti",
-      "sha256": "631b990834a28c934705a296a1518d2e78e30c02b17a9f679271d20b3161619b",
+      "sha256": "53802814f0f462a53fa2dd48855aa9d5f3fe91eee55e4a9756ab57aa7c80e701",
       "template": "compact_skills_bar",
       "truth": "cvs/ho3-iona-marchetti.compact_skills_bar.truth.json"
     },
@@ -60,7 +60,7 @@
       "expected_parse": "ok",
       "file": "cvs/ho3-zoe-okonkwo-reyes.compact_skills_bar.pdf",
       "persona_id": "ho3-zoe-okonkwo-reyes",
-      "sha256": "9f8cfc13c037fb2436d3a0009ede197b6d5caf11cc60ba908bc60ae915c2c3cc",
+      "sha256": "ec3efe195466fadf927565dfddaa1e372082549ed4549803f0d120667b966117",
       "template": "compact_skills_bar",
       "truth": "cvs/ho3-zoe-okonkwo-reyes.compact_skills_bar.truth.json"
     },
@@ -100,7 +100,7 @@
       "expected_parse": "ok",
       "file": "cvs/ho3-rhys-penhallow-ashdown.compact_skills_bar.pdf",
       "persona_id": "ho3-rhys-penhallow-ashdown",
-      "sha256": "7bc936f30afc5c9a40032d3b8d8f8f9d37eef069bb51e98ea3a246c33c8de8d6",
+      "sha256": "a21309c082be780385e4b9955fb249a49f6038ba578dba12ee430234d4b455d9",
       "template": "compact_skills_bar",
       "truth": "cvs/ho3-rhys-penhallow-ashdown.compact_skills_bar.truth.json"
     },
