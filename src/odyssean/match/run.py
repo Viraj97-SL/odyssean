@@ -39,6 +39,7 @@ from odyssean.match.coverage import (
     requirements_from_job,
 )
 from odyssean.match.filters import FilterResult, HardFilters, apply_filters
+from odyssean.match.hybrid import fuse_hybrid
 from odyssean.match.results import ResultsStore, StoredMatch
 from odyssean.match.stages import (
     Bm25Retriever,
@@ -46,7 +47,6 @@ from odyssean.match.stages import (
     Reranker,
     Retriever,
     StageUnavailableError,
-    reciprocal_rank_fusion,
 )
 from odyssean.match.status import (
     RunStatus,
@@ -214,12 +214,10 @@ class _Pipeline:
         if lexical is None and dense is None:  # nothing retrieved: rank every candidate
             ids = [j.job_id for j in jobs][:n]
             return [RetrievalHit(i, 0.0, r) for r, i in enumerate(ids, 1)], {}
+        hits = fuse_hybrid(lexical or [], dense or [], self.settings.rerank_m)
         if lexical and dense:
-            hits = reciprocal_rank_fusion(lexical, dense)
             signals["rrf"] = hits
-        else:
-            hits = lexical or dense or []
-        return hits[: self.settings.rerank_m], signals
+        return hits, signals
 
     def _dense(self, query: str, jobs: list[Job]) -> list[RetrievalHit] | None:
         dense = self.services.dense

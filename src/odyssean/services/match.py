@@ -32,6 +32,7 @@ from odyssean.match.candidates import load_jobs
 from odyssean.match.filters import HardFilters
 from odyssean.match.results import Mark, ResultsStore, StoredMatch
 from odyssean.match.run import MatchOutcome, MatchRequest, MatchServices, run_match
+from odyssean.match.services import build_match_services
 from odyssean.privacy.gate import RedactionGate
 from odyssean.privacy.log_guard import guard_profile_in_logs
 from odyssean.privacy.redaction import Redactor
@@ -143,7 +144,7 @@ def run_matching(
             job_engine=jobs,
             cv_engine=engine,
             settings=settings.matching,
-            services=services,
+            services=services or build_match_services(settings),
         )
     return MatchRunResult(resolved, outcome)
 

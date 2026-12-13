@@ -191,7 +191,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C48 Embedder protocol, registry, SBERT adapter (real-model run pending: needs ml extra and a pinned manifest entry)
 - [x] C49 JobBERT-v2 adapter (real-model run pending: needs ml extra and a pinned manifest entry)
 - [x] C50 VectorIndex protocol with in-process exact cosine search
-- [ ] C51 Hybrid retrieval
+- [x] C51 Hybrid retrieval (tested with a fake embedder; real-model run pending: needs ml extra)
 - [ ] C52 Reranker protocol and bge-reranker-v2-m3 adapter
 - [x] C53 Skill-coverage score
 - [x] C54 Stage status model

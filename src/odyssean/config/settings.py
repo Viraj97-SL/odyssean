@@ -141,6 +141,7 @@ class MatchingSettings(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     embedder: Literal["sbert", "jobbert"] = "sbert"
+    dense_enabled: bool = False  # no embedder unless the user opts in (needs the ml extra)
     reranker: Literal["bge", "none"] = "bge"
     retrieve_n: int = Field(default=200, ge=1)
     rerank_m: int = Field(default=50, ge=1)
