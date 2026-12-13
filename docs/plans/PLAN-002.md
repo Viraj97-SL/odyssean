@@ -202,7 +202,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C59 Gap analysis
 - [x] C60 Faithfulness check
 - [ ] C61 Optional LLM rephrase of the structured explanation
-- [ ] C62 Name-swap probe harness and CI gate
+- [x] C62 Name-swap probe harness and CI gate
 - [ ] C63 Other signal-swap diagnostics
 - [ ] C64 metrics match
 - [ ] C65 Baseline and comparison arms for EXP-010
