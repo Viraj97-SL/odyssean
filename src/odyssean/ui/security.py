@@ -25,7 +25,8 @@ SECURITY_HEADERS: Final = {
     "content-security-policy": CSP,
     "x-content-type-options": "nosniff",
     "x-frame-options": "DENY",
-    "referrer-policy": "no-referrer",
+    # not no-referrer: Chromium then sends `Origin: null` on form POSTs, which CSRF refuses
+    "referrer-policy": "same-origin",
     "cache-control": "no-store",  # profile pages hold CV data
     "cross-origin-resource-policy": "same-origin",
     "cross-origin-opener-policy": "same-origin",
