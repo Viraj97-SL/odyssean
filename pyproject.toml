@@ -39,6 +39,12 @@ ml = [
     "sentence-transformers>=6.3,<7",
     "bm25s>=0.3.17,<0.4",
 ]
+cv-ml-lite = [  # EXP-018: traditional ML for CV parsing; no torch, no transformers
+    "pdfplumber>=0.11.11,<0.12",
+    "scikit-learn>=1.10,<2",
+    "python-crfsuite>=0.9.12,<0.10",
+    "spacy>=3.8.21,<3.9",
+]
 ui = [
     "fastapi>=0.168,<1",
     "uvicorn>=0.56,<1",
@@ -96,6 +102,9 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "T20", "PT", "
 "src/odyssean/cv/extractors.py" = ["RUF001"]
 "src/odyssean/cv/identity.py" = ["RUF001"]
 "src/odyssean/cv/protected.py" = ["RUF001"]
+# EXP-018: CV text uses real dash, bullet and quote glyphs; the tables are one-line markdown rows.
+"src/odyssean/cv/ml/*.py" = ["RUF001"]
+"scripts/cvml/run_eval.py" = ["E501"]
 "tests/unit/cv/test_profile.py" = ["S101", "RUF001"]
 
 [tool.ruff.lint.flake8-tidy-imports]
@@ -123,6 +132,10 @@ ignore_missing_imports = true  # no py.typed marker; used only for the PDF page 
 [[tool.mypy.overrides]]
 module = ["gliner", "gliner.*"]
 ignore_missing_imports = true  # optional `cv` extra, imported lazily; not installed in light envs
+
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*", "pycrfsuite", "spacy", "spacy.*"]
+ignore_missing_imports = true  # optional `cv-ml-lite` extra (EXP-018), imported lazily
 
 [tool.pytest.ini_options]
 minversion = "9.0"

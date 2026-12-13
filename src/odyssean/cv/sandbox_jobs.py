@@ -75,6 +75,12 @@ def _extract_pdf(payload: dict[str, Any]) -> dict[str, Any]:
     return extract_pdf_job(payload)
 
 
+def _ml_line_probs(payload: dict[str, Any]) -> dict[str, Any]:
+    from odyssean.cv.ml.loader import context_job  # opt-in `cv-ml-lite` extra: import lazily
+
+    return context_job(payload)
+
+
 JOBS: Final[dict[str, Job]] = {
     "echo": _echo,
     "heartbeat": _heartbeat,
@@ -86,4 +92,5 @@ JOBS: Final[dict[str, Job]] = {
     "spawn_grandchild": _spawn_grandchild,
     "extract_docx": _extract_docx,
     "extract_pdf": _extract_pdf,
+    "ml_line_probs": _ml_line_probs,
 }

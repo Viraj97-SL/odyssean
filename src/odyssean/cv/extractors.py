@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from odyssean.cv.dates import DateRange, find_date_range
+from odyssean.cv.hooks import active_hooks
 from odyssean.cv.offsets import NormalisedText
 from odyssean.cv.sections import Section
 from odyssean.cv.titles import title_comes_first
@@ -110,6 +111,9 @@ def _order(header: str, parts: tuple[str, str]) -> bool | None:
     """True when `header` reads title first, False when employer first, None when undecided."""
     if _AT.search(header):
         return True
+    hooks = active_hooks()
+    if hooks is not None and (verdict := hooks.title_first(header, *parts)) is not None:
+        return verdict  # opt-in sequence tagger (EXP-018)
     return title_comes_first(*parts)
 
 
@@ -143,6 +147,9 @@ def _is_anchor(line: _Line) -> tuple[DateRange, str] | None:
     found = find_date_range(line.text)
     if found is None:
         return None
+    hooks = active_hooks()
+    if hooks is not None and hooks.vetoes_anchor(line.start, line.text):
+        return None  # opt-in line classifier says this is not a role header (EXP-018)
     _, rest = _split_dated(line)
     if len(rest.split()) > _MAX_HEADER_WORDS:
         return None  # a sentence that mentions years, not a role header
