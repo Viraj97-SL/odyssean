@@ -6,7 +6,7 @@ from enum import StrEnum
 
 from sqlalchemy import Connection, Table, delete
 
-from odyssean.storage.tables import job, job_enrichment, raw_posting, reject
+from odyssean.storage.tables import job, job_enrichment, job_skill, raw_posting, reject
 
 
 class Layer(StrEnum):
@@ -17,7 +17,7 @@ class Layer(StrEnum):
 
 # Tables per layer, upper layers first so deletes respect foreign keys.
 _LAYER_TABLES: dict[Layer, tuple[Table, ...]] = {
-    Layer.CURATED: (job_enrichment,),
+    Layer.CURATED: (job_skill, job_enrichment),
     Layer.CLEAN: (job,),
     Layer.RAW: (raw_posting, reject),
 }

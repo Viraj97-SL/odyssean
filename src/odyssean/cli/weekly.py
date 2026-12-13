@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import Engine
@@ -24,6 +24,7 @@ from odyssean.snapshot.publish import (
 )
 from odyssean.snapshot.rows import week_label
 from odyssean.snapshot.send import find_snapshot_dir, load_email, snapshot_root
+from odyssean.snapshot.store import record_snapshot
 from odyssean.snapshot.suppression import MinCell
 
 
@@ -48,8 +49,13 @@ def build_snapshot(
     min_cell: MinCell,
     out_dir: Path,
     sources: Sequence[str] | None = None,
+    run_id: str | None = None,
 ) -> Published:
-    """Gate, aggregate, validate and write; nothing on any refusal."""
+    """Gate, aggregate, validate and write; nothing on any refusal.
+
+    Once the files are written, the aggregates are also stored in `snapshot` and
+    `snapshot_metric` (SPEC-004 FR-9); suppressed cells are stored flagged, never published.
+    """
     registry = wiring.load_registry(settings)
     ids = registry.source_ids()
     policies = [registry.policy(i) for i in ids if i not in REFERENCE_IDS]
@@ -68,13 +74,22 @@ def build_snapshot(
         linkedin_chars=settings.snapshot.linkedin_char_limit,
         salary_divergence_threshold=settings.snapshot.salary_divergence_threshold,
     )
-    return publish(
+    published = publish(
         bundle.data,
         bundle.notes,
         limits,
         out_dir,
         manifest_json=bundle.manifest.model_dump_json(indent=2) + "\n",
     )
+    with engine.begin() as conn:
+        record_snapshot(
+            conn,
+            bundle.data,
+            run_id=run_id,
+            built_at=datetime.now(UTC),
+            params=bundle.manifest.parameters.model_dump(mode="json"),
+        )
+    return published
 
 
 def send_snapshot(settings: Settings, snapshot_dir: Path, *, confirm: bool) -> SendResult | None:

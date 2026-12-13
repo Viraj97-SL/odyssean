@@ -21,7 +21,7 @@ from odyssean.domain.job import Job
 from odyssean.domain.raw import RawPosting
 from odyssean.normalise.pipeline import NormalisedPosting, normalise_posting
 from odyssean.storage.tables import job as job_table
-from odyssean.storage.tables import raw_posting, reject
+from odyssean.storage.tables import job_observation, raw_posting, reject
 
 _JOB_COLUMNS = frozenset(column.name for column in job_table.columns)
 RUN_CHUNK = 1_000
@@ -135,6 +135,39 @@ def store_normalised(
     return counts
 
 
+def _observation(job: Job, run_id: str) -> dict[str, Any]:
+    """The job as this run saw it: open, with the salary as posted now (SPEC-004 FR-8)."""
+    return {
+        "run_id": run_id,
+        "job_id": job.job_id,
+        "source": job.source,
+        "seen_at": job.last_seen_at,
+        "is_open": True,
+        "salary_min": job.salary_min,
+        "salary_max": job.salary_max,
+        "salary_currency": job.salary_currency,
+        "salary_period": job.salary_period.value if job.salary_period else None,
+    }
+
+
+def _record_observations(
+    conn: Connection, run_id: str, observed: dict[str, dict[str, Any]]
+) -> None:
+    """Insert the observations not already stored for this run (a resumed run repeats stages)."""
+    if not observed:
+        return
+    stored = set(
+        conn.execute(
+            select(job_observation.c.job_id).where(
+                job_observation.c.run_id == run_id, job_observation.c.job_id.in_(list(observed))
+            )
+        ).scalars()
+    )
+    fresh = [row for job_id, row in observed.items() if job_id not in stored]
+    if fresh:
+        conn.execute(insert(job_observation), fresh)
+
+
 def normalise_run(
     conn: Connection, run_id: str, *, description_max_chars: int, chunk_size: int = RUN_CHUNK
 ) -> NormaliseCounts:
@@ -156,6 +189,7 @@ def normalise_run(
         ).all()
         if not rows:
             return counts
+        observed: dict[str, dict[str, Any]] = {}
         for raw_id, payload in rows:
             counts.received += 1
             result = normalise_posting(
@@ -163,6 +197,9 @@ def normalise_run(
             )
             counts.pii_removed.update(result.strip_counts)
             _apply_result(conn, result, int(raw_id), run_id, counts)
+            if result.job is not None:
+                observed.setdefault(result.job.job_id, _observation(result.job, run_id))
+        _record_observations(conn, run_id, observed)
         last_id = int(rows[-1][0])
 
 

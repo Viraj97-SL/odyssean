@@ -93,7 +93,7 @@ def _weekly_snapshot(settings: Settings, engine: Engine, run_id: str, *, confirm
 
     minimum = snapshot_cli.resolve_cli_min_cell(None, override=False)
     out = snapshot_cli.build_and_report(
-        settings, week=None, out=None, min_cell=minimum, sources=None, confirm=False
+        settings, week=None, out=None, min_cell=minimum, sources=None, confirm=False, run_id=run_id
     )
     if out is None:
         return

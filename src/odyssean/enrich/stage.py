@@ -1,8 +1,9 @@
 """The enrichment stage: fills the curated layer from the clean layer (FR-27, FR-28).
 
-A job is enriched when it has no `job_enrichment` row or its row carries another
-`enrichment_version`. Rows are read in `job_id` order and written in chunks, so memory stays flat
-and a rebuild from an empty curated layer is identical run to run (AC-28).
+The skills also go to the normalised `skill`/`job_skill` tables and the `company` dimension is
+kept in step (SPEC-004). A job is enriched when it has no `job_enrichment` row or its row carries
+another `enrichment_version`. Rows are read in `job_id` order and written in chunks, so memory
+stays flat and a rebuild from an empty curated layer is identical run to run (AC-28).
 """
 
 from __future__ import annotations
@@ -13,7 +14,9 @@ from typing import Any, Final
 from sqlalchemy import Connection, delete, insert, select
 
 from odyssean.config.settings import SalarySettings
+from odyssean.enrich.company_sync import sync_companies
 from odyssean.enrich.job import ENRICHMENT_VERSION, EnrichContext, EnrichInput, enrich_job
+from odyssean.enrich.skill_store import write_job_skills
 from odyssean.enrich.sponsorship import load_sponsor_index
 from odyssean.pipeline.stage import StageContext
 from odyssean.storage.tables import job, job_enrichment, raw_posting
@@ -60,6 +63,7 @@ def _write(conn: Connection, rows: list[dict[str, Any]]) -> None:
         delete(job_enrichment).where(job_enrichment.c.job_id.in_([r["job_id"] for r in rows]))
     )
     conn.execute(insert(job_enrichment), rows)
+    write_job_skills(conn, rows)
 
 
 def enrich_pending(
@@ -70,6 +74,7 @@ def enrich_pending(
     pending = list(_pending(conn))  # materialised: the writes below must not disturb the cursor
     for start in range(0, len(pending), CHUNK):
         _write(conn, [enrich_job(item, ctx) for item in pending[start : start + CHUNK]])
+    sync_companies(conn)
     return len(pending)
 
 
