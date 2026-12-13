@@ -1,6 +1,62 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-13: remove the browser profile only after the driver has exited, and never probe a pid on Windows
+- Context: A07, A55: throwaway profile lifecycle and the captcha-stop e2e test
+- What happened: `test_captcha_stop` errored at teardown: the fixture deleted the throwaway profile while Chromium still held `chrome_debug.log`, and Windows raised `PermissionError`; separately, `os.kill(pid, 0)` is not a safe liveness probe on Windows
+- Root cause: Windows will not delete a file an open process holds, and a pid probe can signal the wrong thing
+- Lesson: enter the profile as a context outside `sync_playwright` so cleanup runs after the driver stops (the production closer already did); detect a crashed run with an OS file lock held for the run (msvcrt on Windows, fcntl elsewhere) and sweep only `run-*` directories that carry our marker file; 20 consecutive full-file runs now pass
+- Action taken: fixture order fixed in `apply_harness.py` and two other e2e files; lock-based sweep in `profile_dir.py`
+- Tags: #windows #playwright #testing
+
+## 2026-12-13: Playwright's sync API only dispatches page events while you call it, and leaves an event loop running in its thread
+- Context: A37 wiring and A55: confirmation watcher and the service layer
+- What happened: `page.on("request")` handlers fire only while the tool calls the page API, so a confirmation watcher must tick (every second) and a user who submits and closes the browser within about 1 s is missed; `asyncio.run` raised in the same thread because the sync API keeps a loop alive
+- Root cause: the sync API pumps events from inside its own calls and runs on a loop in the calling thread
+- Lesson: poll on the main thread (the browser API is single-threaded) with the Enter key read on a helper thread, plus one last tick at the end; run coroutines on a worker thread when the thread already has a running loop; document the 1 s gap in THREAT_MODEL T-48 and leave `mark-submitted` as the escape hatch
+- Action taken: `ConfirmationWatcher.tick`, a worker-thread helper in `cli/apply.py`
+- Tags: #playwright #asyncio #apply
+
+## 2026-12-13: a static ban on write verbs shapes the design: observe the user's POST, never make one
+- Context: A08, A09, A37: no-submit proofs and confirmation evidence
+- What happened: the static tests forbid attributes named `submit` or `requestSubmit`, write-method strings, `auth=` and credential header names anywhere in the apply package, and `ActionGuard` has no click, press or evaluate verb at all (a custom widget is opened inside `select_option` or `check`); confirmation evidence therefore had to come from a page-initiated POST seen as a browser request event, never from a tool click
+- Root cause: a safety property that is only a convention erodes; one that a scan can falsify does not
+- Lesson: make the forbidden thing impossible to express, prove it with an AST scan, and design observers (the watcher, the confirmation rule) around reading what the user did; the cost is that an element the page wires to submit through JavaScript but that looks like a plain option cannot be recognised statically, so the user-only-submits design and the e2e never-submits test remain the backstop
+- Action taken: `test_no_submit_call_exists_in_apply_source`, `apply/readonly.py`, `tests/e2e/apply/test_never_submits.py`
+- Tags: #safety #testing #apply
+
+## 2026-12-13: Playwright does not route the hops of a redirect chain, so a redirect to an off-list host is detected after it is sent
+- Context: A04: navigation guard wiring
+- What happened: `route.continue_`, `fallback` and `fetch` with `fulfill` all skip redirect hops (verified), so redirects can only be judged at the `request` event
+- Root cause: Chromium follows redirects inside its network stack; Playwright only sees the first hop of a navigation
+- Lesson: judge redirects at the `request` event, send the page to `about:blank` and end the run as `failed` (`left_allowlist`); preventing the hop would need `route.fetch(max_redirects=0)` for every navigation, which swaps Chromium's network stack for Playwright's (different TLS and header fingerprint, bot-wall risk) and was refused
+- Action taken: THREAT_MODEL T-44 states the residual risk
+- Tags: #playwright #security
+
+## 2026-12-13: two branches each claimed Alembic revision 0002 in the CV store, giving two heads
+- Context: A10: apply tables in the CV store, after the SPEC-002 sync
+- What happened: the apply branch added `0002_apply_tables` while SPEC-002 added `0002_job_mark`; after the merge alembic saw two heads
+- Root cause: revision numbers in a shared history are claimed by whichever lane lands first; the apply lane took `0002` provisionally (its A10 note says to renumber if SPEC-002 added its own) and both did
+- Lesson: chain the later migration onto the earlier one (it became `0003_apply_tables`, revising `0002_job_mark`); when two lanes share a migration history, agree the next number first, and keep each migration self-contained so renumbering is a one-line change
+- Action taken: `33efe5d`; a test that upgrades from `0001` keeping CV rows with a pre-migration snapshot
+- Tags: #alembic #merging
+
+## 2026-12-13: EXP-017: LangGraph passed the same conformance suite but added weight and no recovery benefit
+- Context: A62, A63: hand-written flow against a LangGraph prototype
+- What happened: both flows passed 8 of 8 conformance tests; the LangGraph module was 167 lines against 128 (+30%), its import took about 1.7 s against about 4 ms, it added 15 packages and about 12 MB (including `langsmith`, a telemetry client), and the median time of an 8-call path was within noise (about 230 against 246 ms)
+- Root cause: the safety properties (transition table, expected-state guard, audit chain, store) sit in `StateMachine` and the store, not in the orchestrator, so a graph library adds sequencing only
+- Lesson: keep the hand-written flow as the default and LangGraph out of the base install; the prototype stays behind the `apply-langgraph` extra for re-running; the decision is the maintainer's (ADR-0005 is Proposed). Limits: one machine, one prototype by the baseline's author, no timeout scenario, no checkpointer-backed variant; revisit if the flow gains real branching
+- Action taken: `docs/experiments/EXP-017.md`, `docs/adr/0005-apply-orchestration.md`
+- Tags: #experiment #langgraph #apply
+
+## 2026-12-13: the shared conformance suite and the fixture-truth tests catch drift that unit tests miss
+- Context: A14, A32, A39, A17
+- What happened: the conformance suite caught a wrong audit event name in the LangGraph `conclude`; the mock-form truth test caught "start date" being read as a notice period (it matched employment start dates); a naive multipart parser counted an empty file part as filled; `el.labels[0]` of a radio inside a question-wide label returned the outer question
+- Root cause: each of these only fails on realistic structure, not on hand-made inputs
+- Lesson: run every classifier and mapper over the whole fixture pack with ground truth, and keep one suite that every implementation of a protocol must pass
+- Action taken: `test_every_field_has_truth_label`, `FlowConformance`, `test_blank_file_part_does_not_satisfy_required_file`
+- Tags: #testing #fixtures
+
 ## 2026-12-12: pin the weekly image with a numeric USER and check it without a Docker daemon
 - Context: T78, Dockerfile for the weekly job on a Windows dev machine
 - What happened: the Docker client is installed but no daemon runs, so the image could not be built locally; `uvx hadolint-py` installs the binary as `hadolint.exe`; hadolint DL3066 wants a numeric USER

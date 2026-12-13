@@ -119,47 +119,47 @@ Each task is intended to take under half a working day, is done test-first, and 
 | A69 | W10 Evals | Performance budget markers (`perf`, report-only): planning one form under 10 s excluding network, filling 20 fields under 15 s, at most 10 LLM questions per form | NFR-1, NFR-5 | tests/eval/test_perf_budget_apply.py (marker `perf`) | A50, A53 |
 
 ### Progress
-- [ ] A01 Add the apply extra
-- [ ] A02 Settings apply.*
+- [x] A01 Add the apply extra
+- [x] A02 Settings apply.*
 - [x] A03 Host allowlist module
 - [x] A04 Navigation guard on every navigation, redirect, frame, popup and new tab through a
-- [ ] A05 CI denylist
+- [x] A05 CI denylist
 - [x] A06 Launch policy
 - [x] A07 Throwaway browser profile lifecycle
-- [ ] A08 ActionGuard
-- [ ] A09 No-submit-API static test
-- [ ] A10 Apply tables in the CV store
-- [ ] A11 Audit log
-- [ ] A12 Application-log canary
-- [ ] A13 State machine
-- [ ] A14 Hand-written ApplyFlow implementation and a reusable conformance suite
-- [ ] A15 Caps and pacing
-- [ ] A16 Responsible-use notice with versioned acknowledgement stored in the CV store
-- [ ] A17 Mock ATS server framework
-- [ ] A18 Mock forms, Greenhouse style
-- [ ] A19 Mock forms, Lever style
-- [ ] A20 Mock forms, Ashby style
-- [ ] A21 Hostile and edge stand-ins
-- [ ] A22 Ground-truth mappings for the 20 snapshots
-- [ ] A23 Answer eval set under docs/evals/apply_answers/
-- [ ] A24 Red-team set
-- [ ] A25 Models
-- [ ] A26 Greenhouse questions=true reader
-- [ ] A27 DOM snapshot extractor
-- [ ] A28 Honeypot and sensitive-field classifier
-- [ ] A29 Schema merge
-- [ ] A30 Global one-to-one assignment solver
-- [ ] A31 Rule library over label text, name, id, aria-label, autocomplete to profile keys
-- [ ] A32 Sensitive-category rules
-- [ ] A33 AtsAdapter protocol and registry
-- [ ] A34 Greenhouse adapter against the A18 pack
-- [ ] A35 Lever adapter against the A19 pack
-- [ ] A36 Ashby adapter against the A20 pack
+- [x] A08 ActionGuard
+- [x] A09 No-submit-API static test
+- [x] A10 Apply tables in the CV store
+- [x] A11 Audit log
+- [x] A12 Application-log canary
+- [x] A13 State machine
+- [x] A14 Hand-written ApplyFlow implementation and a reusable conformance suite
+- [x] A15 Caps and pacing
+- [x] A16 Responsible-use notice with versioned acknowledgement stored in the CV store
+- [x] A17 Mock ATS server framework
+- [x] A18 Mock forms, Greenhouse style
+- [x] A19 Mock forms, Lever style
+- [x] A20 Mock forms, Ashby style
+- [x] A21 Hostile and edge stand-ins
+- [x] A22 Ground-truth mappings for the 20 snapshots
+- [x] A23 Answer eval set under docs/evals/apply_answers/
+- [x] A24 Red-team set
+- [x] A25 Models
+- [x] A26 Greenhouse questions=true reader
+- [x] A27 DOM snapshot extractor
+- [x] A28 Honeypot and sensitive-field classifier
+- [x] A29 Schema merge
+- [x] A30 Global one-to-one assignment solver
+- [x] A31 Rule library over label text, name, id, aria-label, autocomplete to profile keys
+- [x] A32 Sensitive-category rules
+- [x] A33 AtsAdapter protocol and registry
+- [x] A34 Greenhouse adapter against the A18 pack
+- [x] A35 Lever adapter against the A19 pack
+- [x] A36 Ashby adapter against the A20 pack
 - [x] A37 Confirmation evidence
-- [ ] A38 Bot-wall detector and stop
-- [ ] A39 Fill engine
-- [ ] A40 Select, radio, checkbox group and date fill
-- [ ] A41 CV upload field
+- [x] A38 Bot-wall detector and stop
+- [x] A39 Fill engine
+- [x] A40 Select, radio, checkbox group and date fill
+- [x] A41 CV upload field
 - [x] A42 Unsupported-form detection
 - [x] A43 Untrusted page content
 - [x] A44 AnswerContext builder from the redacted ScoringView
@@ -186,7 +186,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] A65 apply doctor
 - [ ] A66 Maintainer real-site runbook (runbook written; maintainer run pending)
 - [x] A67 CI extension
-- [ ] A68 Docs and gate
+- [ ] A68 Docs and gate (docs done; maintainer gate items pending, see docs/M6_GATE.md)
 - [x] A69 Performance budget markers
 
 ## 5. Parallelism

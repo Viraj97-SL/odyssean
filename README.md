@@ -6,14 +6,14 @@ Odyssean is a self-hosted, open-source toolkit for finding UK/London AI/ML jobs.
 
 ## Status
 
-**Pre-alpha.** The core engine and the weekly snapshot work end to end and are what this README documents: policy-checked ingestion from public sources, cleaning, de-duplication, enrichment, a run report, and the weekly snapshot (charts, email, LinkedIn text). CV matching with explanations (M5) and assisted apply (M6) are designed but not built yet; see [docs/ROADMAP.md](docs/ROADMAP.md) for the stage map and milestones (M0 to M7). There is no packaged release: you install from a clone.
+**Pre-alpha.** The core engine and the weekly snapshot work end to end and are what this README documents: policy-checked ingestion from public sources, cleaning, de-duplication, enrichment, a run report, and the weekly snapshot (charts, email, LinkedIn text). CV matching with explanations (M5) is specified in SPEC-002 and not documented here. Assisted apply (M6) is built and tested against local mock forms only: it is off by default, has not been run against a real ATS page, and its release gate still needs the maintainer (see [docs/M6_GATE.md](docs/M6_GATE.md)). See [docs/ROADMAP.md](docs/ROADMAP.md) for the stage map and milestones (M0 to M7). There is no packaged release: you install from a clone.
 
 ## Why it's different
 
 - **Self-hosted and private.** Your CV, saved searches and application history live in a local database you control. There is no Odyssean account and no Odyssean server.
 - **Explainable matching, with published evals.** Every match comes with reasons and gaps. Ranking and explanation quality are measured against golden sets in `docs/evals/`, and regressions block merges. The sets are silver (AI-labelled by two different LLMs, adjudicated by a third, with agreement reported) plus small synthetic sanity subsets with known ground truth; no human labels are claimed.
 - **Built for the UK market.** Visa sponsorship is checked against the Home Office sponsor register, and salaries are normalised to GBP and annual figures.
-- **You click Submit.** Assisted apply fills public forms and drafts answers grounded in your CV. Every submission needs your explicit approval. Dry-run is the default, and each action is written to an audit log.
+- **You click Submit.** Assisted apply fills public forms and drafts answers grounded in your CV, and it never submits: there is no submit command, verb or code path. Every fill needs your explicit approval, dry-run is the default, and each action is written to a hash-chained audit log. See [Assisted apply](#assisted-apply-opt-in).
 - **ATS-first, legal sourcing.** Prefers public job-board endpoints (Greenhouse, Lever, Ashby and similar) and official data. Connectors that carry terms-of-service risk ship disabled. LinkedIn and Indeed are never scraped or automated.
 
 ## Architecture
@@ -84,6 +84,33 @@ Exit codes and settings are in [docs/runbooks/weekly-run.md](docs/runbooks/weekl
 ### Exit codes
 
 `0` success, `1` a failure (a stage or source failed, the database is not ready, a send failed), `2` a usage error, `3` a policy refusal where nothing is published.
+
+## Assisted apply (opt-in)
+
+Assisted apply opens a job's application form in a visible browser and types in values you have reviewed and approved. The stance, which is enforced by code and tests and not only by policy:
+
+- **The tool never submits.** There is no submit command, and no click, Enter press, `form.submit()` or `requestSubmit()` is available to the automation. You read the form and press Submit yourself. If you do not want to submit, run `odyssean apply abandon`.
+- **Off by default.** Set `ODYSSEAN_FEATURES_ASSISTED_APPLY=true` and install the extra (`uv sync --extra apply`, then `uv run playwright install chromium`). The first `apply` command shows a responsible-use notice that you must acknowledge; non-interactive runs are refused.
+- **Allowlisted ATS hosts only.** Greenhouse, Lever and Ashby application pages, matched by exact host. Redirects, frames and popups to any other host end the run. LinkedIn and Indeed are never automated, and there is no CAPTCHA solving, stealth, proxy or fingerprint handling: a CAPTCHA or bot wall stops the tool and hands the page back to you.
+- **Low volume.** One application at a time, a daily cap (default 5) and a per-employer cooldown (default 7 days), set in the config file only and not by command-line flags.
+- **Grounded and approved.** Sensitive questions (right to work, sponsorship, criminal record, disability, demographics, salary and similar) are never answered by a model. Free-text answers are drafted only when you have configured a provider and consented, and each must cite your profile. Nothing is typed until you approve the review pack, and any later edit withdraws the approval.
+
+```bash
+uv run odyssean apply doctor                    # Playwright and Chromium versions; installs nothing
+uv run odyssean apply plan <job_id>             # dry run: review pack, no browser opened
+uv run odyssean apply approve <application_id>  # approve (optionally --edit FIELD=VALUE, --reject FIELD)
+uv run odyssean apply open <application_id> --fill   # visible browser, approved values only; you press Submit
+uv run odyssean apply status <application_id>   # state and next step
+uv run odyssean apply mark-submitted <application_id>  # only if no confirmation page was seen
+uv run odyssean apply list --funnel             # tracking, with --csv for an export
+uv run odyssean apply outcome <application_id> <outcome>
+uv run odyssean apply audit <application_id> verify    # check the hash chain
+uv run odyssean apply abandon <application_id>
+```
+
+`plan` works for Greenhouse postings; Lever and Ashby have no public form API, so `plan` stops and shows the link for you to apply by hand. An application is `confirmed` only when a recognised confirmation page is seen after your submit; otherwise it stays `submit_unconfirmed` until you run `mark-submitted`, which is recorded as `user_attested`. The review pack also has an approval-queue page in the local UI (`/apply/approvals`; approve and reject only, opening the form stays a CLI step); no `ui` command starts that server yet. Exit codes follow the table above, with `3` for every policy refusal (feature off, notice not acknowledged, no approval, a cap, a host off the allowlist, a duplicate). The first run against a real ATS page is a maintainer check: see [docs/runbooks/apply-real-site.md](docs/runbooks/apply-real-site.md).
+
+Every `odyssean --help` ends with a short disclaimer: no affiliation with any source or employer, no warranty, and you remain responsible for each site's terms and the law that applies to you.
 
 ## Configuration
 
