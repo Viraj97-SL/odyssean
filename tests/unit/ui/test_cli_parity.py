@@ -209,7 +209,9 @@ def test_every_read_route_is_mapped() -> None:
     assert _routes("GET") == set(READ_ROUTES)
 
 
-@pytest.mark.parametrize("words", [*READ_ROUTES.values(), *{c.cli for c in CASES}], ids=" ".join)
+@pytest.mark.parametrize(
+    "words", [*READ_ROUTES.values(), *sorted({c.cli for c in CASES})], ids=" ".join
+)
 def test_each_mapped_cli_command_exists(words: tuple[str, ...]) -> None:
     """AC-32: the command a route maps to is a real, documented (`--help`) command."""
     assert _cli_resolves(words)
