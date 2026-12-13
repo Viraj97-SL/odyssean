@@ -63,8 +63,10 @@ jobs:
         shell: bash
         run: uv export --no-dev --all-extras --no-hashes --no-emit-project | uv run python scripts/licence_gate.py
 
+  # G3 gate (SPEC-003 A60): the tool never submits, never calls an ATS submit API and never uses
+  # stealth. One light job: apply extra and Chromium only. Mark `apply-safety` as a required check.
   apply-safety:
-    name: apply extra (safety checks)
+    name: apply-safety
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,6 +88,18 @@ jobs:
         run: uv export --no-dev --extra apply --no-hashes --no-emit-project | uv run --no-sync python scripts/licence_gate.py
       - name: Install Chromium
         run: uv run --no-sync playwright install --with-deps chromium
+      - name: G3 static proofs (guard verb set, no submit API, launch args, denylist)
+        run: >-
+          uv run --no-sync pytest -q --no-cov
+          tests/unit/apply/test_action_guard.py
+          tests/unit/apply/test_no_submit_api.py
+          tests/unit/apply/test_launch_args.py
+          tests/unit/test_no_stealth_denylist.py
+      - name: G3 e2e proofs (zero POSTs before the human submits; red-team gating set)
+        run: >-
+          uv run --no-sync pytest -q --no-cov
+          tests/e2e/apply/test_never_submits.py
+          tests/eval/test_redteam_apply.py
       - name: Apply tests against the localhost mock ATS
         run: uv run --no-sync pytest -q --no-cov tests/unit/apply tests/integration/apply tests/e2e/apply
 
