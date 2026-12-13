@@ -20,6 +20,7 @@ from odyssean.cv.contact import (
     lift_contact_lines,
     unwrap_lines,
 )
+from odyssean.cv.hooks import active_hooks
 from odyssean.cv.sections import HEADING_ALIASES
 from odyssean.cv.titles import TITLE_MODIFIERS, TITLE_NOUNS, is_title_like
 from odyssean.profile.models import Identity
@@ -257,4 +258,8 @@ def extract_identity(
     header = _contact_fields(lines)
     stray = _contact_fields(unwrap_lines([line.strip() for line in stray_lines]))
     merged = {key: header[key] or stray[key] for key in header}
-    return Identity(name=_name(lines), **merged)
+    name = _name(lines)
+    hooks = active_hooks()
+    if hooks is not None:
+        name = hooks.header_name(lines, name)  # opt-in name model (EXP-018)
+    return Identity(name=name, **merged)

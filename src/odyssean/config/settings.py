@@ -30,6 +30,7 @@ class FeatureSettings(BaseModel):
 
     cv_tailoring: bool = False  # FR-36: stub only in SPEC-001
     cv_matching: bool = False  # SPEC-002: CV parsing, matching and UI; off until the M5 gate
+    cv_ml_hooks: bool = False  # EXP-018: opt-in line classifier for headings; needs `cv-ml-lite`
 
 
 class SnapshotSettings(BaseModel):

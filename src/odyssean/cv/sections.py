@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Final, Literal
+from typing import Final, Literal, cast
 
+from odyssean.cv.hooks import ABSTAIN, NOT_A_HEADING, CvHooks, active_hooks
 from odyssean.cv.titles import TITLE_NOUNS
 
 SectionKind = Literal["summary", "experience", "education", "skills", "projects"]
@@ -127,11 +128,26 @@ def _match_line(line: str, line_start: int) -> _Heading | None:
     return _Heading(kind, line.strip(), line_start, line_start + len(line))
 
 
+def _hooked(hooks: CvHooks, line: str, position: int, rule: _Heading | None) -> _Heading | None:
+    """The rule's heading, overruled by an opt-in hook (EXP-018) that has an opinion."""
+    vote = hooks.heading(position, line)
+    if vote == ABSTAIN:
+        return rule
+    if vote == NOT_A_HEADING:
+        return None
+    if rule is not None and rule.kind == vote:
+        return rule  # keeps the body start of a heading fused with its first line
+    return _Heading(cast("HeadingKind", vote), line.strip(), position, position + len(line))
+
+
 def _headings(text: str) -> list[_Heading]:
     found: list[_Heading] = []
     position = 0
+    hooks = active_hooks()
     for line in text.split("\n"):
         heading = _match_line(line, position)
+        if hooks is not None:
+            heading = _hooked(hooks, line, position, heading)
         if heading is not None:
             found.append(heading)
         position += len(line) + 1
