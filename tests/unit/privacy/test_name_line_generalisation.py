@@ -1,0 +1,47 @@
+"""FR-8, EXP-009 held-out evaluation: the pattern-only name rule on header shapes it never saw.
+
+The first rule found the name only on a header-shaped first line followed by contact details. The
+held-out PII set added a job title above the name, a name in capitals, an honorific with
+credentials, and contact details that sit at the end of the document. A line that is not a name
+(a job title, `Curriculum Vitae`) must still never be redacted as one.
+"""
+
+import pytest
+
+from odyssean.privacy.redaction import Redactor
+
+CONTACT = "ada.example@example.net | 07700 900123\n10 Specimen Lane, Leeds ZZ9 9ZZ\n"
+BODY = "Summary\nBuilds models.\nExperience\nEngineer, Northwind Labs\nJan 2021 - Present\n"
+
+
+def _names(text: str) -> list[str]:
+    return [text[s.start : s.end] for s in Redactor().spans(text) if s.label == "person_name"]
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        (f"Machine Learning Engineer\nAda Example\n{CONTACT}{BODY}", "Ada Example"),
+        (f"ADA EXAMPLE\n{CONTACT}{BODY}", "ADA EXAMPLE"),
+        (f"Dr Ada Example, MSc\n{CONTACT}{BODY}", "Ada Example"),
+        (f"Ada Example\n{BODY}Skills\nPython\n{CONTACT}", "Ada Example"),
+        (f"Ada Example\nData Engineer\n{BODY}{CONTACT}", "Ada Example"),
+    ],
+)
+def test_name_is_found_in_other_header_shapes(text: str, name: str) -> None:
+    """FR-8: title first, capitals, honorific and credentials, contact details at the end."""
+    assert _names(text) == [name]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"Curriculum Vitae\n{CONTACT}{BODY}",
+        f"Machine Learning Engineer\n{CONTACT}{BODY}",
+        f"Machine Learning Engineer\n{BODY}",
+        f"Ada Example\n{BODY}",  # no contact details anywhere: still not read as a name
+    ],
+)
+def test_lines_that_are_not_names_stay(text: str) -> None:
+    """FR-8: a document title, a job title, or a header with no contact details is kept."""
+    assert _names(text) == []

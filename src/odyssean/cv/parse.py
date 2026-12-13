@@ -12,11 +12,12 @@ from __future__ import annotations
 import re
 from typing import Final
 
+from odyssean.cv.contact import LiftedContact, lift_contact_lines
 from odyssean.cv.evidence import apply_evidence
 from odyssean.cv.extractors import extract_education, extract_roles
 from odyssean.cv.identity import extract_identity
 from odyssean.cv.offsets import NormalisedText, normalise
-from odyssean.cv.protected import drop_protected
+from odyssean.cv.protected import ProtectedDrop, drop_protected
 from odyssean.cv.sections import Section, SplitResult, split_sections
 from odyssean.cv.skill_map import map_cv_skills
 from odyssean.cv.verify import verify_profile
@@ -121,9 +122,16 @@ def _count_fields(profile: CandidateProfile) -> int:
     return len(profile.roles) + len(profile.education) + len(profile.skills) + len(profile.projects)
 
 
+def _prepare(text: str) -> tuple[ProtectedDrop, LiftedContact]:
+    """Protected lines blanked, then contact lines outside the header blanked (offsets kept)."""
+    protected = drop_protected(text)
+    return protected, lift_contact_lines(protected.text, split_sections(protected.text).preamble)
+
+
 def span_basis_text(text: str) -> str:
-    """The text a profile's source spans index into: protected sections dropped, then normalised."""
-    return normalise(drop_protected(text).text).text
+    """The text a profile's source spans index into: protected and stray contact lines dropped,
+    then normalised."""
+    return normalise(_prepare(text)[1].text).text
 
 
 def parse_cv_text(
@@ -135,8 +143,8 @@ def parse_cv_text(
     profile_id: str | None = None,
 ) -> CandidateProfile:
     """Deterministic parse of extracted CV text into a verified profile (no LLM)."""
-    protected = drop_protected(text)
-    clean = protected.text
+    protected, lifted = _prepare(text)
+    clean = lifted.text
     norm = normalise(clean)
     split = split_sections(clean)
     sections = _sections(split)
@@ -163,7 +171,7 @@ def parse_cv_text(
         profile_id=profile_id or f"profile_{source_file_hash[:16]}",
         parse_method=parse_method,
         source_file_hash=source_file_hash,
-        identity=extract_identity(clean, split.preamble),
+        identity=extract_identity(clean, split.preamble, lifted.lines),
         summary=_summary(norm, sections.get("summary")),
         roles=roles.items if roles else [],
         education=education.items if education else [],

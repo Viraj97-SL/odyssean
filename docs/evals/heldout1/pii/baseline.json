@@ -9,45 +9,45 @@
       "trap_fp_rate": 0.0
     },
     "caps_name": {
-      "recall": 0.8571,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.0,
-      "f2": 0.8824,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "footer_contact": {
-      "recall": 0.8571,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.0,
-      "f2": 0.8824,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "honorific": {
-      "recall": 0.8571,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.0,
-      "f2": 0.8824,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "overall": {
-      "recall": 0.8651,
+      "recall": 0.9762,
       "direct_recall": 1.0,
-      "name_recall": 0.0556,
-      "f2": 0.8805,
+      "name_recall": 0.8333,
+      "f2": 0.9809,
       "trap_fp_rate": 0.0
     },
     "sidebar_last": {
-      "recall": 0.8571,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.0,
-      "f2": 0.8824,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "title_first": {
-      "recall": 0.9048,
+      "recall": 1.0,
       "direct_recall": 1.0,
-      "name_recall": 0.3333,
-      "f2": 0.8716,
+      "name_recall": 1.0,
+      "f2": 1.0,
       "trap_fp_rate": 0.0
     },
     "traps_only": {

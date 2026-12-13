@@ -1,11 +1,11 @@
 """Date ranges as CVs write them, to month precision (FR-3, FR-14, C25). Stdlib only, no model.
 
 `find_date_range` locates the first valid range in a line: `Mar 2021 - Present`, `03/2021 to
-01/2023`, `2021-03 - 2023-01`, `2019 - 2021`. Month names, numeric months and ISO months are
-understood, as are open-ended ranges (`Present`, `Current`, `Now`, `Ongoing`, `To date`). Year-only
-points are accepted but flagged `approximate`: a start becomes January and an end December, so a
-consumer never mistakes the guess for a stated month. A range whose end precedes its start is not
-a range (the parser keeps looking).
+01/2023`, `2021-03 - 2023-01`, `2021/03 - 2023/01`, `2019 - 2021`. Month names, numeric months and
+ISO months are understood, as are open-ended ranges (`Present`, `Current`, `Now`, `Ongoing`,
+`To date`). Year-only points are accepted but flagged `approximate`: a start becomes January and an
+end December, so a consumer never mistakes the guess for a stated month. A range whose end
+precedes its start is not a range (the parser keeps looking).
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ _NAME: Final = (
 )
 _YEAR: Final = r"(?:19|20)\d{2}"
 _POINT: Final = (
-    rf"(?:(?P<{{p}}iy>{_YEAR})-(?P<{{p}}im>0[1-9]|1[0-2])(?!\d)"  # 2021-03
+    rf"(?:(?P<{{p}}iy>{_YEAR})[-/.](?P<{{p}}im>0[1-9]|1[0-2])(?!\d)"  # 2021-03, 2021/03, 2021.03
     rf"|(?P<{{p}}name>{_NAME})\.?,?\s+(?P<{{p}}ny>{_YEAR})"  # Mar 2021
     rf"|(?P<{{p}}nm>0?[1-9]|1[0-2])\s*[/.]\s*(?P<{{p}}my>{_YEAR})"  # 03/2021
     rf"|(?P<{{p}}yy>{_YEAR}))"  # 2021
