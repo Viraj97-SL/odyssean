@@ -29,7 +29,7 @@ _PATTERNS: Final[dict[str, re.Pattern[str]]] = {
         rf"^\s*age{_LABEL_END}|^\s*aged\s+\d{{1,2}}\b|^\s*\d{{1,2}}\s+years?\s+old\b", _FLAGS
     ),
     "marital_status": re.compile(
-        rf"^\s*(?:marital\s+status|relationship\s+status){_LABEL_END}"
+        r"^\s*(?:marital\s+status|relationship\s+status)\b"
         r"|^\s*(?:single|married|divorced|widowed|separated|civil\s+partnership)\s*$",
         _FLAGS,
     ),

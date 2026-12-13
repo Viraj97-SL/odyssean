@@ -140,10 +140,16 @@ def _strip_bullet(line: _Line) -> tuple[int, int]:
 
 @dataclass(frozen=True)
 class _Entry:
-    header: int  # index of the header line
+    first: int  # index of the first header line (a header that wrapped spans two lines)
+    header: int  # index of the last header line
     date: int  # index of the date line (may equal `header`)
     dates: DateRange
     header_text: str
+
+
+def _wraps_into_header(line: _Line) -> bool:
+    """A plain line (no bullet, no dates) that may be the first half of a wrapped header."""
+    return _BULLET.match(line.text) is None and find_date_range(line.text) is None
 
 
 def _entries(lines: list[_Line], warnings: list[str]) -> list[_Entry]:
@@ -159,7 +165,12 @@ def _entries(lines: list[_Line], warnings: list[str]) -> list[_Entry]:
             warnings.append("a date range with no role header above it was skipped")
             continue
         text = rest if rest else lines[header].text
-        entries.append(_Entry(header, index, dates, text))
+        first = header
+        if not rest and _title_employer(text) is None and header - 1 > consumed:
+            joined = f"{lines[header - 1].text} {text}"
+            if _wraps_into_header(lines[header - 1]) and _title_employer(joined):
+                first, text = header - 1, joined
+        entries.append(_Entry(first, header, index, dates, text))
         consumed = index
     return entries
 
@@ -175,9 +186,9 @@ def extract_roles(text: str, norm: NormalisedText, section: Section) -> Extracti
         if pair is None:
             warnings.append("a role header could not be split into title and employer")
             continue
-        stop = entries[number + 1].header if number + 1 < len(entries) else len(lines)
+        stop = entries[number + 1].first if number + 1 < len(entries) else len(lines)
         body = lines[entry.date + 1 : stop]
-        ranges = [(lines[entry.header].start, lines[entry.header].end)]
+        ranges = [(lines[entry.first].start, lines[entry.header].end)]
         if entry.date != entry.header:
             ranges.append((lines[entry.date].start, lines[entry.date].end))
         description_spans = _spans(norm, [_strip_bullet(line) for line in body])
@@ -212,6 +223,22 @@ def _institution_degree(header: str) -> tuple[str | None, str | None] | None:
     return (first, None) if _INSTITUTION.search(first) else None
 
 
+_MAX_WRAP_WORDS: Final = 3  # a wrapped institution leaves at most this many words on line two
+
+
+def _education_item(line: _Line, norm: NormalisedText, warnings: list[str]) -> Education | None:
+    pair = _institution_degree(line.text)
+    if pair is None or pair[0] is None:
+        warnings.append("an education line could not be understood")
+        return None
+    return Education(
+        institution=pair[0],
+        degree=pair[1],
+        spans=_spans(norm, [(line.start, line.end)]),
+        provenance="parsed",
+    )
+
+
 def extract_education(text: str, norm: NormalisedText, section: Section) -> Extraction[Education]:
     """Education entries: institution, degree and years, each with header and date spans."""
     items: list[Education] = []
@@ -225,20 +252,41 @@ def extract_education(text: str, norm: NormalisedText, section: Section) -> Extr
             previous = None
             continue
         if not (_INSTITUTION.search(rest) or _DEGREE.search(rest)):
+            if previous is not None and _is_wrap_tail(line):
+                previous = _rejoin(items, previous, line, norm, warnings)
             continue
-        pair = _institution_degree(rest)
-        if pair is None or pair[0] is None:
-            warnings.append("an education line could not be understood")
+        item = _education_item(_Line(rest, line.start, line.end), norm, warnings)
+        if item is None:
             continue
-        item = Education(
-            institution=pair[0],
-            degree=pair[1],
-            spans=_spans(norm, [(line.start, line.end)]),
-            provenance="parsed",
-        )
         items.append(_with_years(item, dates, norm, None) if dates else item)
         previous = (len(items) - 1, line) if dates is None else None
     return Extraction(items, warnings)
+
+
+def _is_wrap_tail(line: _Line) -> bool:
+    """The short second half of a header that wrapped: no bullet, no dates, a few words."""
+    return (
+        _BULLET.match(line.text) is None
+        and find_date_range(line.text, allow_single_year=True) is None
+        and len(line.text.split()) <= _MAX_WRAP_WORDS
+    )
+
+
+def _rejoin(
+    items: list[Education],
+    previous: tuple[int, _Line],
+    tail: _Line,
+    norm: NormalisedText,
+    warnings: list[str],
+) -> tuple[int, _Line] | None:
+    """Re-read the awaiting header together with the line it wrapped onto."""
+    index, head = previous
+    joined = _Line(f"{head.text} {tail.text}", head.start, tail.end)
+    item = _education_item(joined, norm, warnings)
+    if item is None:
+        return previous
+    items[index] = item
+    return index, joined
 
 
 def _with_years(

@@ -18,6 +18,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any, Final, Literal, Protocol
 
+from odyssean.cv.dates import find_date_range
 from odyssean.domain.errors import NoExtractableText
 
 LayoutKind = Literal["single_column", "two_column", "sidebar", "table"]
@@ -100,8 +101,11 @@ def _find_gutter(counts: list[int], limit: float) -> tuple[int, int] | None:
     return best
 
 
-def page_gutter(words: Sequence[Word]) -> LayoutKind | None:
-    """`two_column` or `sidebar` when the words of one page split around a gutter, else None."""
+def find_gutter_split(words: Sequence[Word]) -> tuple[LayoutKind, float] | None:
+    """`(kind, split_x)` when the words of one page split around a gutter, else None.
+
+    `kind` is `two_column` or `sidebar`; `split_x` is where the gutter ends, so the right column
+    starts there. A line of the left column that runs a little into the gutter stays whole."""
     if len(words) < 2:
         return None
     low = int(min(w.x0 for w in words))
@@ -115,7 +119,13 @@ def page_gutter(words: Sequence[Word]) -> LayoutKind | None:
     if min(len(left), len(right)) < MIN_SIDE_SHARE * len(words):
         return None
     narrow = min(split - low, high - split) / (high - low)
-    return "sidebar" if narrow < SIDEBAR_MAX_WIDTH_SHARE else "two_column"
+    return ("sidebar" if narrow < SIDEBAR_MAX_WIDTH_SHARE else "two_column"), low + gutter[1] + 1
+
+
+def page_gutter(words: Sequence[Word]) -> LayoutKind | None:
+    """`two_column` or `sidebar` when the words of one page split around a gutter, else None."""
+    found = find_gutter_split(words)
+    return found[0] if found else None
 
 
 def layout_from_words(
@@ -132,6 +142,119 @@ def layout_from_words(
     return LayoutReport(kind, len(pages), char_count / page_count, table_count, len(gutters))
 
 
+_WHITESPACE: Final = re.compile(r"\s+")
+
+
+def _is_date_range(text: str) -> bool:
+    found = find_date_range(text)
+    return found is not None and found.begin == 0 and found.finish == len(text)
+
+
+def _date_tail(cell: str) -> tuple[str, str] | None:
+    """`(lines before, date range)` when the cell ends in a date range, else None."""
+    lines = [line.strip() for line in cell.split("\n") if line.strip()]
+    for index in range(len(lines)):
+        stamp = _WHITESPACE.sub(" ", " ".join(lines[index:]))
+        if _is_date_range(stamp):
+            return "\n".join(lines[:index]), stamp
+    return None
+
+
+def row_text(cells: Sequence[str]) -> str:
+    """One table row as lines of CV text.
+
+    A date cell (a section heading may sit above its dates) moves after the first line of its
+    neighbour, which is how a single-column CV reads; any other two-cell row is `label: value`."""
+    filled = [cell.strip() for cell in cells if cell and cell.strip()]
+    if len(filled) <= 1:
+        return filled[0] if filled else ""
+    if len(filled) == 2:
+        for dated, other in (filled, filled[::-1]):
+            tail = _date_tail(dated)
+            if tail is not None:
+                preface, stamp = tail
+                head, _, rest = other.partition("\n")
+                return "\n".join(part for part in (preface, head, stamp, rest) if part)
+        *above, label = filled[0].split("\n")
+        pair = f"{_WHITESPACE.sub(' ', label).strip()}: {_WHITESPACE.sub(' ', filled[1])}"
+        return "\n".join([*above, pair])
+    return "\n".join(filled)
+
+
+_BANNER_MIN_RATIO: Final = 1.4  # a banner line is set at least this much larger than the body
+_TextLine = tuple[float, str]  # (font size of the line, text)
+
+
+def banner_first(
+    left: Sequence[_TextLine], right: Sequence[_TextLine], body_size: float
+) -> list[str]:
+    """Column lines in reading order, a large heading line (the name) first.
+
+    A sidebar CV puts the name at the top of the main column but the contact details in the
+    sidebar; reading the sidebar first would leave the name after them. The first line of a
+    column, when set well above the body size, is read before both columns."""
+    banners = [
+        column[0]
+        for column in (left, right)
+        if column and column[0][0] >= _BANNER_MIN_RATIO * body_size
+    ]
+    top = max(banners, key=lambda line: line[0], default=None)
+    rest = [line for line in [*left, *right] if line is not top]
+    return [line[1] for line in ([top] if top else []) + rest]
+
+
+def _side_lines(page: Any, split: float, *, left: bool) -> list[_TextLine]:
+    side = page.filter(lambda obj: obj.get("object_type") != "char" or (obj["x0"] < split) == left)
+    return [
+        (max(c["size"] for c in line["chars"]), line["text"]) for line in side.extract_text_lines()
+    ]
+
+
+def _column_text(page: Any, split: float) -> str:
+    """The columns of a page one after the other, each read top to bottom, name line first."""
+    sizes = sorted(c["size"] for c in page.chars)
+    body = sizes[len(sizes) // 2] if sizes else 0.0
+    left = _side_lines(page, split, left=True)
+    right = _side_lines(page, split, left=False)
+    return "\n".join(banner_first(left, right, body))
+
+
+def _table_text(page: Any, tables: list[Any]) -> str:
+    """Text outside tables by line, and each table row as `row_text`, in vertical order."""
+
+    def outside(obj: dict[str, Any]) -> bool:
+        if obj.get("object_type") != "char":
+            return True
+        return not any(
+            t.bbox[0] <= obj["x0"]
+            and obj["x1"] <= t.bbox[2]
+            and t.bbox[1] <= obj["top"] <= t.bbox[3]
+            for t in tables
+        )
+
+    items: list[tuple[float, str]] = [
+        (line["top"], line["text"]) for line in page.filter(outside).extract_text_lines()
+    ]
+    for table in tables:
+        for row in table.rows:
+            cells = [
+                page.within_bbox(cell).extract_text() or "" if cell else "" for cell in row.cells
+            ]
+            items.append((row.bbox[1], row_text(cells)))
+    return "\n".join(text for _, text in sorted(items, key=lambda item: item[0]) if text)
+
+
+def _page_text(page: Any, words: list[Word]) -> str:
+    """Reading-order text of one page: table rows, columns one after the other, or plain."""
+    tables = page.find_tables()
+    if tables:
+        return _table_text(page, tables)
+    found = find_gutter_split(words)
+    if found is not None:
+        return _column_text(page, found[1])
+    return str(page.extract_text() or "")
+
+
 class PdfplumberExtractor:
     """Extractor A: pdfplumber text in reading order plus the layout report."""
 
@@ -145,8 +268,9 @@ class PdfplumberExtractor:
         tables = chars = 0
         with pdfplumber.open(BytesIO(data)) as pdf:
             for page in pdf.pages:
-                texts.append(page.extract_text() or "")
-                boxes.append([Word(w["x0"], w["x1"]) for w in page.extract_words()])
+                words = [Word(w["x0"], w["x1"]) for w in page.extract_words()]
+                texts.append(_page_text(page, words))
+                boxes.append(words)
                 tables += len(page.find_tables())
                 chars += len(page.chars)
         layout = layout_from_words(boxes, table_count=tables, char_count=chars)
