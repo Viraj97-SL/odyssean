@@ -16,7 +16,7 @@ from typing import Any, Final
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 from sqlalchemy import Engine, select, update
 
-from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_OK
+from odyssean.exit_codes import EXIT_HARD_FAILURE, EXIT_OK
 from odyssean.connectors.registry import SourceRegistry
 from odyssean.delivery.models import SendResult
 from odyssean.domain.policy import tos_review_age_days, tos_review_is_stale

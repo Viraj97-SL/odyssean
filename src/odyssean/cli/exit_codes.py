@@ -1,10 +1,7 @@
-"""Process exit codes (SPEC-001 8.3)."""
+"""Process exit codes (SPEC-001 8.3); defined in `odyssean.exit_codes` and re-exported here."""
 
 from __future__ import annotations
 
-from typing import Final
+from odyssean.exit_codes import EXIT_HARD_FAILURE, EXIT_OK, EXIT_POLICY_REFUSAL, EXIT_USAGE
 
-EXIT_OK: Final = 0
-EXIT_HARD_FAILURE: Final = 1
-EXIT_USAGE: Final = 2  # also what Click uses for bad arguments
-EXIT_POLICY_REFUSAL: Final = 3  # ineligible source, avoid-tier enable, validation gate
+__all__ = ["EXIT_HARD_FAILURE", "EXIT_OK", "EXIT_POLICY_REFUSAL", "EXIT_USAGE"]
