@@ -6,7 +6,7 @@ import json
 import logging
 import re
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, datetime
@@ -14,6 +14,7 @@ from typing import IO, Any
 
 REDACTED_EMAIL = "[email]"
 REDACTED_PHONE = "[phone]"
+REDACTED_PROFILE = "[profile]"
 REDACTED_SECRET = "[secret]"  # noqa: S105 - marker text, not a credential
 ROOT_LOGGER = "odyssean"
 
@@ -30,11 +31,40 @@ _KEYED_SECRET = re.compile(
 _BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
 _TOKEN_PREFIXES = re.compile(r"\b(?:sk-|AIza|ghp_|xox[bap]-)[A-Za-z0-9_-]{12,}")
 _SECRET_KEY_NAMES = ("password", "passwd", "secret", "token", "api_key", "apikey", "authorization")
+MIN_SENSITIVE_CHARS = 4  # shorter values would mangle ordinary words
 _STANDARD_ATTRS = frozenset(logging.makeLogRecord({}).__dict__) | {"message", "asctime"}
 
 
+_sensitive: re.Pattern[str] | None = None
+
+
+def register_sensitive_values(values: Iterable[str]) -> None:
+    """Add profile values (name, address, ...) that must never reach a log line (T-20).
+
+    Matching ignores case and runs of whitespace. Values under `MIN_SENSITIVE_CHARS` are skipped.
+    The registry only grows until `clear_sensitive_values` and lives in memory only.
+    """
+    global _sensitive
+    held = _sensitive.pattern.split("|") if _sensitive is not None else []
+    new = {
+        r"\s+".join(re.escape(part) for part in value.split())
+        for value in values
+        if len(" ".join(value.split())) >= MIN_SENSITIVE_CHARS
+    }
+    merged = sorted({*held, *new}, key=lambda item: (-len(item), item))
+    _sensitive = re.compile("|".join(merged), re.IGNORECASE) if merged else None
+
+
+def clear_sensitive_values() -> None:
+    """Forget every registered value (tests, and after the CV is deleted)."""
+    global _sensitive
+    _sensitive = None
+
+
 def redact_text(text: str) -> str:
-    """Replace emails, UK phone numbers and secrets in `text` with fixed markers."""
+    """Replace registered profile values, emails, UK phone numbers and secrets with markers."""
+    if _sensitive is not None:
+        text = _sensitive.sub(REDACTED_PROFILE, text)
     text = _URL_CREDENTIALS.sub(rf"\1{REDACTED_SECRET}\2", text)
     text = _KEYED_SECRET.sub(rf"\1\2{REDACTED_SECRET}", text)
     text = _BEARER.sub(f"Bearer {REDACTED_SECRET}", text)

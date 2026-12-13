@@ -179,7 +179,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C36 Consent
 - [x] C37 GatedLLMClient
 - [x] C38 privacy status and privacy preview
-- [ ] C39 No-CV-in-logs
+- [x] C39 No-CV-in-logs
 - [ ] C40 Optional LLM field proposer for parsing
 - [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
 - [ ] C42 Evidence strength

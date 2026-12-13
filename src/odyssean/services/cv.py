@@ -27,6 +27,7 @@ from odyssean.cv.profile_store import (
 from odyssean.cv.sandbox import run_sandboxed
 from odyssean.domain.errors import NoExtractableText, ProfileNotFound
 from odyssean.privacy.gate import find_residuals
+from odyssean.privacy.log_guard import guard_profile_in_logs
 from odyssean.privacy.redaction import RedactedText, Redactor
 from odyssean.profile.models import CandidateProfile
 from odyssean.services.store import cv_engine, resolve_cv_id
@@ -101,6 +102,7 @@ def add_cv_file(settings: Settings, source: Path, *, confirm_overwrite: bool = F
         stored = save_parsed_profile(
             engine, record.cv_id, parsed, confirm_overwrite=confirm_overwrite
         )
+    guard_profile_in_logs(stored)
     return AddResult(record.cv_id, stored)
 
 
@@ -123,6 +125,7 @@ def show_profile(settings: Settings, cv_id: str | None = None) -> tuple[str, Can
         stored = load_profile(engine, resolved)
     if stored is None:
         raise ProfileNotFound("no profile is stored for this CV")
+    guard_profile_in_logs(stored)
     return resolved, stored
 
 
