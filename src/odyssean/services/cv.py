@@ -7,6 +7,7 @@ deterministically and saves the profile. Text is never logged or returned except
 
 from __future__ import annotations
 
+import logging
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,7 @@ from sqlalchemy import Engine, select
 
 from odyssean.config.settings import Settings
 from odyssean.cv.delete import DeleteReport, delete_cv, verify_cv_deleted
+from odyssean.cv.hooks import CvHooks, use_hooks
 from odyssean.cv.ingest import CVRecord, add_cv
 from odyssean.cv.llm_extract import propose_fields
 from odyssean.cv.parse import parse_cv_text
@@ -26,7 +28,7 @@ from odyssean.cv.profile_store import (
     save_parsed_profile,
 )
 from odyssean.cv.sandbox import run_sandboxed
-from odyssean.domain.errors import NoExtractableText, ProfileNotFound
+from odyssean.domain.errors import NoExtractableText, OdysseanError, ProfileNotFound
 from odyssean.llm.sync import run_sync
 from odyssean.privacy.gate import RedactionGate, find_residuals
 from odyssean.privacy.log_guard import guard_profile_in_logs
@@ -36,6 +38,7 @@ from odyssean.services import llm as llm_service
 from odyssean.services.store import cv_engine, resolve_cv_id
 from odyssean.storage.cv_tables import cv_file
 
+logger = logging.getLogger("odyssean.cv")
 _JOBS: Final = {".pdf": "extract_pdf", ".docx": "extract_docx"}
 
 
@@ -78,6 +81,26 @@ def _extract_text(settings: Settings, record: CVRecord) -> tuple[str, str]:
     if not text.strip():
         raise NoExtractableText("no text could be extracted from the file")
     return text, str(result.get("method", job))
+
+
+def _ml_hooks(settings: Settings, record: CVRecord, text: str, method: str) -> CvHooks | None:
+    """The opt-in line-classifier hooks (EXP-018), or None: off by default, PDFs only, and any
+    failure of the optional model leaves the rules alone."""
+    if not settings.features.cv_ml_hooks or method != "pdfplumber":
+        return None
+    from odyssean.cv.ml.loader import hooks_from_probs  # `cv-ml-lite` extra: import lazily
+
+    try:
+        result: dict[str, Any] = run_sandboxed(
+            "ml_line_probs",
+            {"path": record.stored_path, "text": text},
+            timeout_s=settings.cv.parse_timeout_s,
+            memory_mb=settings.cv.parse_memory_mb,
+        )
+        return hooks_from_probs(text, result["probs"])
+    except (OdysseanError, ValueError, KeyError, ImportError) as exc:
+        logger.warning("cv_ml_hooks skipped: %s", type(exc).__name__)
+        return None
 
 
 def _record_of(engine: Engine, cv_id: str) -> CVRecord:
@@ -126,12 +149,13 @@ def add_cv_file(
             llm_service.require_consent(settings, engine, access)
         record = add_cv(engine, settings, source)
         text, method = _extract_text(settings, record)
-        parsed = parse_cv_text(
-            text,
-            source_file_hash=record.content_hash,
-            parse_method=method,
-            page_count=record.page_count,
-        )
+        with use_hooks(_ml_hooks(settings, record, text, method)):
+            parsed = parse_cv_text(
+                text,
+                source_file_hash=record.content_hash,
+                parse_method=method,
+                page_count=record.page_count,
+            )
         status, reason = None, None
         if access is not None:
             parsed, status, reason = _propose(settings, engine, parsed, text, access, gate)
