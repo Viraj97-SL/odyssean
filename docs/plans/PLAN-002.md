@@ -180,7 +180,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 - [x] C37 GatedLLMClient
 - [x] C38 privacy status and privacy preview
 - [x] C39 No-CV-in-logs
-- [ ] C40 Optional LLM field proposer for parsing
+- [x] C40 Optional LLM field proposer for parsing (stub-tested; real-model run pending: needs a key)
 - [x] C41 CV skill mapper reusing enrich.skills.extract_skills and the lexicon so CV and job
 - [x] C42 Evidence strength
 - [x] C43 ESCO skill-to-skill relations

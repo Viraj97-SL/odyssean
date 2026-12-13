@@ -169,6 +169,8 @@ class CVSettings(BaseModel):
     max_pages: int = Field(default=10, ge=1)
     parse_timeout_s: int = Field(default=60, ge=1)
     parse_memory_mb: int = Field(default=2048, ge=64)  # address-space cap of the parse sandbox
+    # Optional LLM field proposer (C40). Needs a provider and, for a cloud one, consent (FR-10).
+    llm_extraction_enabled: bool = False
 
 
 class UISettings(BaseModel):
