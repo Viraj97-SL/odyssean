@@ -3,7 +3,7 @@
 - raw layer:     `raw_posting` (PII-stripped payload per fetch), `reject`
 - clean layer:   `job` (normalised, deduplicated; as-posted structured salary lives here)
 - curated layer: `job_enrichment` (derived and versioned, with provenance)
-- support:       `run`, `run_lock`, `source_status`, `employer`, `sponsor`
+- support:       `run`, `run_lock`, `run_source`, `source_status`, `employer`, `sponsor`
 
 Each layer is rebuildable from the one below, so lower layers never reference upper ones.
 `dedup_merge` is the clean layer's merge audit trail (FR-19). The `snapshot_manifest` table of
@@ -62,6 +62,21 @@ run_lock = Table(  # at most one row: the primary key is pinned to 1, so a secon
     Column("acquired_at", UtcDateTime, nullable=False),
     Column("expires_at", UtcDateTime, nullable=False),  # a crashed run's lock lapses here
     CheckConstraint("id = 1", name="single_row"),
+)
+
+run_source = Table(  # one row per (run, source): live progress while fetching, then the outcome
+    "run_source",
+    metadata,
+    Column("run_id", String(64), ForeignKey("run.run_id"), primary_key=True),
+    Column("source", String(64), primary_key=True),
+    Column("status", String(16), nullable=False),  # pending running ok degraded failed skipped
+    Column("pages", Integer, nullable=False, server_default="0"),
+    Column("postings", Integer, nullable=False, server_default="0"),
+    Column("complete", Boolean, nullable=False, server_default=true()),
+    Column("started_at", UtcDateTime),
+    Column("finished_at", UtcDateTime),
+    Column("error_type", String(64)),
+    Column("error_message", Text),
 )
 
 source_status = Table(  # latest result per source; history lives in the run reports

@@ -153,6 +153,11 @@ class Settings(BaseSettings):
     # Most seconds one source may spend fetching in a run (including rate-limiter waits) before it
     # is cut off and reported degraded; 0 disables the limit.
     source_deadline_seconds: float = Field(default=1800.0, ge=0)
+    # Postings per database write while a source is fetched (SPEC-004 FR-1): a crash loses at most
+    # one batch, and a run holds at most this many postings per source in memory.
+    fetch_batch_size: int = Field(default=100, ge=1, le=10_000)
+    # How long a crashed run can block the next one (SPEC-004 FR-5); a live run extends it itself.
+    run_lease_minutes: int = Field(default=30, ge=1, le=1_440)
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     salary: SalarySettings = SalarySettings()

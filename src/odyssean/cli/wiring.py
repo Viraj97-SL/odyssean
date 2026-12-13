@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 import uuid
 from collections.abc import Callable, Mapping
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Final
 
@@ -60,6 +60,8 @@ def run_config(settings: Settings) -> RunConfig:
         description_max_chars=settings.description_max_chars,
         raw_retention_days=settings.raw_retention_days,
         source_deadline_seconds=settings.source_deadline_seconds or None,
+        fetch_batch_size=settings.fetch_batch_size,
+        lease=timedelta(minutes=settings.run_lease_minutes),
         reference_dir=reference_dir(settings.data_dir),
     )
 

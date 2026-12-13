@@ -32,6 +32,13 @@ NOT_READY: Final = "the database is not ready; run `odyssean db migrate` first."
 SourceOption = Annotated[
     list[str] | None, typer.Option("--source", help="Limit to a source (repeatable).")
 ]
+ResumeOption = Annotated[
+    str | None,
+    typer.Option(
+        "--resume",
+        help="Continue a failed or abandoned run by id: finished sources are not fetched again.",
+    ),
+]
 FailOnDegraded = Annotated[
     bool, typer.Option("--fail-on-degraded", help="Exit 1 when the run is degraded.")
 ]
@@ -60,6 +67,7 @@ async def _execute(
     sources: Sequence[str] | None,
     stages: Sequence[Stage],
     policy: ExitPolicy,
+    resume: str | None = None,
 ) -> tuple[int, str]:
     employers = _employers(engine)
     async with wiring.make_http_client(settings) as http:
@@ -67,12 +75,13 @@ async def _execute(
             engine,
             registry,
             http,
-            run_id=wiring.new_run_id(),
+            run_id=resume or wiring.new_run_id(),
             config=wiring.run_config(settings),
             sources=sources or None,
             employers=employers,
             stages=stages,
             llm_usage=wiring.llm_usage(settings),
+            resume=resume is not None,
         )
     typer.echo(render_summary(result.report))
     return exit_code(result.report, policy), result.run_id
@@ -99,6 +108,7 @@ def _run_live(
     *,
     full: bool,
     weekly_confirm: bool | None = None,
+    resume: str | None = None,
 ) -> None:
     """Run the pipeline; `weekly_confirm` not None also builds the snapshot (and sends if True)."""
     settings = load_settings()
@@ -112,7 +122,7 @@ def _run_live(
         engine = create_db_engine(settings)
         try:
             code, run_id = asyncio.run(
-                _execute(engine, settings, registry, sources, stages, policy)
+                _execute(engine, settings, registry, sources, stages, policy, resume)
             )
             if code == 0 and weekly_confirm is not None:
                 _weekly_snapshot(settings, engine, run_id, confirm=weekly_confirm)
@@ -167,12 +177,14 @@ def ingest(
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Fetch but store nothing.")] = False,
     fail_on_degraded: FailOnDegraded = False,
     fail_on_source_failure: FailOnSource = False,
+    resume: ResumeOption = None,
 ) -> None:
     """Fetch postings into the raw layer (PII stripped) and normalise them."""
     if dry_run:
         _run_dry(source)
     else:
-        _run_live(source, ExitPolicy(fail_on_degraded, fail_on_source_failure), full=False)
+        policy = ExitPolicy(fail_on_degraded, fail_on_source_failure)
+        _run_live(source, policy, full=False, resume=resume)
 
 
 def process(
@@ -210,6 +222,7 @@ def run(
     source: SourceOption = None,
     fail_on_degraded: FailOnDegraded = False,
     fail_on_source_failure: FailOnSource = False,
+    resume: ResumeOption = None,
 ) -> None:
     """Ingest and process (and, with --weekly, build the snapshot)."""
     if dry_run:
@@ -220,6 +233,7 @@ def run(
             ExitPolicy(fail_on_degraded, fail_on_source_failure),
             full=True,
             weekly_confirm=confirm if weekly_snapshot else None,
+            resume=resume,
         )
 
 

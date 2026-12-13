@@ -159,3 +159,14 @@ def test_exit_code_follows_the_policy_flags(
     _serve(monkeypatch, fake_time, degraded)
     one = ["ingest", "--source", "greenhouse", "--source", "hn_whos_hiring", "--fail-on-degraded"]
     assert runner.invoke(app, one).exit_code == EXIT_HARD_FAILURE
+
+
+def test_resume_of_an_unknown_run_exits_one(
+    monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime
+) -> None:
+    """SPEC-004 FR-4: `--resume` names a run that does not exist: a clear error, exit 1."""
+    _ready()
+    _serve(monkeypatch, fake_time, RecordedWeb())
+    result = runner.invoke(app, ["run", "--resume", "nope", "--source", "greenhouse"])
+    assert result.exit_code == EXIT_HARD_FAILURE
+    assert "does not exist" in result.output

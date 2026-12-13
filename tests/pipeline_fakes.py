@@ -92,3 +92,50 @@ def make_registry(*connectors: FakeConnector, environ: dict[str, str] | None = N
     for connector in connectors:
         registry.register(connector)
     return registry
+
+
+class Crash(BaseException):
+    """Raised by a connector to simulate the process dying mid-fetch."""
+
+
+class PagedConnector:
+    """Yields `count` postings, `per_page` to a page, counting pages like a real connector.
+
+    `on_page` is called with the page number just before that page's postings are yielded (a
+    place to look at the database while the fetch is still running). `crash_after` raises
+    `Crash` once that many postings were yielded.
+    """
+
+    def __init__(
+        self,
+        source_id: str,
+        *,
+        count: int,
+        per_page: int,
+        on_page: Callable[[int], None] | None = None,
+        crash_after: int | None = None,
+        description: str = "Build models.",
+    ) -> None:
+        self.policy = make_policy(source_id)
+        self.allowed_hosts = frozenset({"api.example.com"})
+        self.count, self.per_page, self.on_page = count, per_page, on_page
+        self.crash_after, self.description = crash_after, description
+        self.fetches = 0
+
+    async def fetch(self, ctx: FetchContext) -> AsyncIterator[RawPosting]:
+        self.fetches += 1
+        for n in range(self.count):
+            if n % self.per_page == 0:
+                ctx.stats.pages_fetched += 1
+                if self.on_page:
+                    self.on_page(ctx.stats.pages_fetched)
+            if self.crash_after is not None and n >= self.crash_after:
+                raise Crash
+            yield ctx.posting(
+                source_job_id=f"{ctx.source_id}-{n}",
+                title="Machine Learning Engineer",
+                company_name="Acme Ltd",
+                location_raw="London",
+                source_url=f"https://example.com/{ctx.source_id}/{n}",
+                description=self.description,
+            )

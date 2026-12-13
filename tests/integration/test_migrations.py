@@ -145,3 +145,20 @@ def test_cli_db_init_and_migrate_are_idempotent() -> None:
         result = runner.invoke(app, command)
         assert result.exit_code == 0, result.output
     assert "up to date" in result.output
+
+
+def test_run_source_table_is_created_and_downgrades(engine: Engine, tmp_path: Path) -> None:
+    """SPEC-004 FR-12: migration 0004 adds `run_source`; downgrading to 0003 removes it."""
+    from alembic import command
+    from alembic.config import Config
+
+    upgrade_to_head(engine, snapshot_dir=tmp_path / "snapshots")
+    assert "run_source" in inspect(engine).get_table_names()
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    with engine.begin() as conn:
+        config.attributes["connection"] = conn
+        command.downgrade(config, "0003")
+    assert "run_source" not in inspect(engine).get_table_names()
+    upgrade_to_head(engine, snapshot_dir=tmp_path / "snapshots")
+    assert "run_source" in inspect(engine).get_table_names()

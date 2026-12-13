@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import Connection, insert, select
+from sqlalchemy import Connection, delete, insert, select
 
 from odyssean.dedup.exact import record_sighting
 from odyssean.domain.job import Job
@@ -24,6 +24,7 @@ from odyssean.storage.tables import job as job_table
 from odyssean.storage.tables import raw_posting, reject
 
 _JOB_COLUMNS = frozenset(column.name for column in job_table.columns)
+RUN_CHUNK = 1_000
 
 
 @dataclass
@@ -97,6 +98,25 @@ def _write_rejects(
     counts.rejected_postings += 1
 
 
+def _apply_result(
+    conn: Connection,
+    result: NormalisedPosting,
+    raw_id: int,
+    run_id: str,
+    counts: NormaliseCounts,
+) -> None:
+    """Route one normalised posting: a reject, a sighting of a known job, or a new job."""
+    posting = result.posting
+    if result.job is None:
+        _write_rejects(conn, result, run_id, counts)
+    elif _is_known(conn, posting.source, posting.source_job_id):
+        record_sighting(conn, posting.source, posting.source_job_id, posting.fetched_at)
+        counts.existing += 1
+    else:
+        conn.execute(insert(job_table).values(**_job_values(result.job, raw_id)))
+        counts.normalised += 1
+
+
 def store_normalised(
     conn: Connection,
     run_id: str,
@@ -111,15 +131,39 @@ def store_normalised(
         counts.pii_removed.update(result.strip_counts)
         posting = result.posting
         raw_id = _insert_raw(conn, posting, run_id, raw_retention_days)
-        if result.job is None:
-            _write_rejects(conn, result, run_id, counts)
-        elif _is_known(conn, posting.source, posting.source_job_id):
-            record_sighting(conn, posting.source, posting.source_job_id, posting.fetched_at)
-            counts.existing += 1
-        else:
-            conn.execute(insert(job_table).values(**_job_values(result.job, raw_id)))
-            counts.normalised += 1
+        _apply_result(conn, result, raw_id, run_id, counts)
     return counts
+
+
+def normalise_run(
+    conn: Connection, run_id: str, *, description_max_chars: int, chunk_size: int = RUN_CHUNK
+) -> NormaliseCounts:
+    """Normalise the run's stored raw rows into the clean layer, in id order and bounded chunks.
+
+    The rows were stripped of personal data when they were written. The stage is idempotent:
+    this run's earlier rejects are cleared first, and a job that already exists is only counted
+    as seen again, so a resumed run can call it twice (SPEC-004 FR-4).
+    """
+    conn.execute(delete(reject).where(reject.c.run_id == run_id))
+    counts = NormaliseCounts()
+    last_id = 0
+    while True:
+        rows = conn.execute(
+            select(raw_posting.c.id, raw_posting.c.payload)
+            .where(raw_posting.c.run_id == run_id, raw_posting.c.id > last_id)
+            .order_by(raw_posting.c.id)
+            .limit(chunk_size)
+        ).all()
+        if not rows:
+            return counts
+        for raw_id, payload in rows:
+            counts.received += 1
+            result = normalise_posting(
+                RawPosting.model_validate(payload), description_max_chars=description_max_chars
+            )
+            counts.pii_removed.update(result.strip_counts)
+            _apply_result(conn, result, int(raw_id), run_id, counts)
+        last_id = int(rows[-1][0])
 
 
 def normalise_postings(

@@ -31,6 +31,7 @@ EXPECTED_TABLES = {
     "reject",
     "run",
     "run_lock",
+    "run_source",
     "source_status",
     "employer",
     "sponsor",

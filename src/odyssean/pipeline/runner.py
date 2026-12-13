@@ -1,11 +1,14 @@
 """The async pipeline runner (NFR-3, FR-33).
 
 `run_pipeline` takes the run lock, fans out over the sources that may run (bounded by a
-semaphore), records each source's result, then runs the stages one after another, each in its
-own transaction. A source that fails, or a stage that raises, is recorded and never silent; one
-failing source does not stop the others. Every connector gets a client bound to the hosts it
-declared (T-25). The run lock lease is configurable and the runner heartbeats between steps
-(PLAN-001 section 12, item 17).
+semaphore) writing each source's postings to the database in batches as they arrive, records
+each source's result in `run_source`, then runs the stages one after another, each in its own
+transaction and each reading the postings back from the database. `resume=True` continues a
+failed or abandoned run without fetching finished sources again (SPEC-004, ADR-0009).
+
+A source that fails, or a stage that raises, is recorded and never silent; one failing source
+does not stop the others. Every connector gets a client bound to the hosts it declared (T-25).
+The run lock lease is configurable and kept alive by a heartbeat (PLAN-001 section 12, item 17).
 """
 
 from __future__ import annotations
@@ -19,17 +22,17 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Final
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, select
 
 from odyssean.config.logging import bind_context
 from odyssean.connectors.http.client import HttpClient
 from odyssean.connectors.registry import SourceRegistry, SourceState
 from odyssean.domain.employer import Employer
 from odyssean.domain.errors import PolicyViolation
-from odyssean.domain.raw import RawPosting
 from odyssean.llm.accounting import UsageReport
 from odyssean.pipeline.reference import refresh_reference
 from odyssean.pipeline.report import RunReport, build_report
+from odyssean.pipeline.sink import DEFAULT_BATCH_SIZE, PostingSink
 from odyssean.pipeline.stage import (
     NormaliseStage,
     SourceResult,
@@ -39,6 +42,14 @@ from odyssean.pipeline.stage import (
     StageResult,
     fetch_source,
 )
+from odyssean.storage.run_sources import (
+    FINISHED_STATUSES,
+    finish_source,
+    load_sources,
+    mark_running,
+    register_sources,
+    reset_sources,
+)
 from odyssean.storage.runs import (
     DEFAULT_LEASE,
     RunHandle,
@@ -46,6 +57,7 @@ from odyssean.storage.runs import (
     record_source_result,
     run_session,
 )
+from odyssean.storage.tables import run
 
 logger = logging.getLogger("odyssean.pipeline")
 
@@ -67,6 +79,7 @@ class RunConfig:
     raw_retention_days: int
     max_concurrent_sources: int = DEFAULT_MAX_CONCURRENT_SOURCES
     max_postings: int | None = None
+    fetch_batch_size: int = DEFAULT_BATCH_SIZE  # postings per database write while fetching
     source_deadline_seconds: float | None = DEFAULT_SOURCE_DEADLINE_SECONDS  # None: no limit
     lease: timedelta = DEFAULT_LEASE
     reference_dir: Path | None = None  # `<data_dir>/reference`; None skips reference refresh
@@ -113,19 +126,23 @@ async def _fan_out(
     http: HttpClient,
     source_ids: list[str],
     *,
-    run_id: str,
+    handle: RunHandle,
+    sink: PostingSink,
     employers: tuple[Employer, ...],
     config: RunConfig,
-) -> list[tuple[SourceResult, list[RawPosting]]]:
+) -> list[SourceResult]:
+    """Fetch the sources concurrently; postings go to the database in batches as they arrive."""
     gate = asyncio.Semaphore(max(1, config.max_concurrent_sources))
+    run_id = handle.run_id
 
-    async def one(source_id: str) -> tuple[SourceResult, list[RawPosting]]:
+    async def one(source_id: str) -> SourceResult:
         connector = registry.get_connector(source_id)
         if connector is None:  # pragma: no cover - enabled sources always have a connector
             raise RuntimeError(f"no connector for {source_id}")
         async with gate:
             with bind_context(run_id=run_id, source=source_id):
-                return await fetch_source(
+                mark_running(handle.engine, run_id, source_id, config.now())
+                result, _ = await fetch_source(
                     connector,
                     http,
                     run_id=run_id,
@@ -133,9 +150,89 @@ async def _fan_out(
                     max_postings=config.max_postings,
                     now=config.now,
                     deadline_seconds=config.source_deadline_seconds,
+                    sink=sink,
+                    batch_size=config.fetch_batch_size,
                 )
+                _finish(handle.engine, run_id, result, config.now())
+                return result
 
     return list(await asyncio.gather(*(one(s) for s in source_ids)))
+
+
+def _finish(engine: Engine, run_id: str, result: SourceResult, at: datetime) -> None:
+    finish_source(
+        engine,
+        run_id,
+        result.source_id,
+        status=result.status.value,
+        at=at,
+        pages=result.pages,
+        postings=result.postings,
+        complete=result.complete,
+        error_type=result.error_type,
+        error_message=result.reason,
+    )
+
+
+def _plan_sources(
+    engine: Engine,
+    run_id: str,
+    to_run: list[str],
+    skipped: list[str],
+    *,
+    resume: bool,
+) -> tuple[list[str], list[str]]:
+    """Register the run's sources; on resume keep finished ones and reset the rest.
+
+    Returns the sources to fetch now and the sources to record as skipped now.
+    """
+    known = {row.source: row for row in load_sources(engine, run_id)} if resume else {}
+    done = {s for s, row in known.items() if row.status in FINISHED_STATUSES}
+    to_fetch = [s for s in to_run if s not in done]
+    new_skipped = [s for s in skipped if s not in done]
+    reset_sources(engine, run_id, [s for s in to_fetch if s in known])
+    register_sources(engine, run_id, to_fetch + new_skipped)
+    unfinished = [s for s, row in known.items() if row.status not in FINISHED_STATUSES]
+    for source in sorted(set(unfinished) - set(to_fetch) - set(new_skipped)):
+        # interrupted and not retried this time: say so rather than leave it "running"
+        _mark_interrupted(engine, run_id, source)
+    return to_fetch, new_skipped
+
+
+def _mark_interrupted(engine: Engine, run_id: str, source: str) -> None:
+    finish_source(
+        engine,
+        run_id,
+        source,
+        status=SourceStatus.FAILED.value,
+        at=_utc_now(),
+        pages=0,
+        postings=0,
+        complete=False,
+        error_type="Interrupted",
+        error_message="the run ended before this source finished and it was not retried",
+    )
+
+
+def _ledger_results(engine: Engine, run_id: str) -> dict[str, SourceResult]:
+    """Every source of the run as a `SourceResult`, read back from `run_source`."""
+    out: dict[str, SourceResult] = {}
+    for row in load_sources(engine, run_id):
+        try:
+            status = SourceStatus(row.status)
+        except ValueError:  # still pending or running: it never reported an outcome
+            status = SourceStatus.FAILED
+        out[row.source] = SourceResult(
+            source_id=row.source,
+            status=status,
+            reason=row.error_message,
+            error_type=row.error_type,
+            postings=row.postings,
+            pages=row.pages,
+            complete=row.complete,
+            duration_seconds=row.duration_seconds,
+        )
+    return out
 
 
 def _record_sources(handle: RunHandle, results: list[SourceResult], at: datetime) -> None:
@@ -191,35 +288,53 @@ async def run_pipeline(
     employers: tuple[Employer, ...] = (),
     stages: Sequence[Stage] | None = None,
     llm_usage: Callable[[], UsageReport] | None = None,
+    resume: bool = False,
 ) -> RunResult:
     """Run fetch then stages under the run lock and return what happened (never raises on a
-    failing source or stage; raises `PolicyViolation`/`UnknownSource` for a bad request and
-    `RunAlreadyActiveError` if another run is active)."""
+    failing source or stage; raises `PolicyViolation`/`UnknownSource` for a bad request,
+    `RunAlreadyActiveError` if another run is active and `RunNotResumableError` for a bad
+    `resume`). With `resume`, sources already finished for this run are not fetched again."""
     to_run, skipped = _plan(registry, sources)
-    started = config.now()
     stage_list = list(stages) if stages is not None else [NormaliseStage(config)]
-    with run_session(engine, run_id=run_id, now=config.now, lease=config.lease) as handle:
+    with run_session(
+        engine, run_id=run_id, now=config.now, lease=config.lease, resume=resume
+    ) as handle:
+        started = _run_started_at(engine, run_id, config.now())
+        to_fetch, new_skipped = _plan_sources(engine, run_id, to_run, skipped, resume=resume)
+        sink = PostingSink(engine, run_id, retention_days=config.raw_retention_days)
         fetched = await _fan_out(
-            registry, http, to_run, run_id=run_id, employers=employers, config=config
+            registry, http, to_fetch, handle=handle, sink=sink, employers=employers, config=config
         )
         handle.heartbeat()
         refreshed = (
             await refresh_reference(
-                handle, registry, http, to_run, reference_dir=config.reference_dir, now=config.now
+                handle,
+                registry,
+                http,
+                to_fetch,
+                reference_dir=config.reference_dir,
+                now=config.now,
             )
             if config.reference_dir is not None
             else {}
         )
-        results = [refreshed.get(r.source_id, r) for r, _ in fetched] + [
-            SourceResult(s, SourceStatus.SKIPPED, reason=_skip_reason(registry, s)) for s in skipped
+        fresh = [refreshed.get(r.source_id, r) for r in fetched]
+        for result in refreshed.values():
+            _finish(engine, run_id, result, config.now())
+        skipped_now = [
+            SourceResult(s, SourceStatus.SKIPPED, reason=_skip_reason(registry, s))
+            for s in new_skipped
         ]
-        results.sort(key=lambda r: r.source_id)
-        _record_sources(handle, results, config.now())
+        for result in skipped_now:
+            _finish(engine, run_id, result, config.now())
+        _record_sources(handle, fresh + skipped_now, config.now())
+        by_id = _ledger_results(engine, run_id)
+        by_id.update({r.source_id: r for r in fresh + skipped_now})
+        results = [by_id[s] for s in sorted(by_id)]
         ctx = StageContext(
             run_id,
-            {r.source_id: p for r, p in fetched},
             config.now,
-            {r.source_id: r.complete for r, _ in fetched},
+            {r.source_id: r.complete for r in results if r.status is not SourceStatus.SKIPPED},
         )
         stage_results: list[StageResult] = []
         for stage in stage_list:
@@ -242,3 +357,10 @@ async def run_pipeline(
         )
         handle.set_outcome(status, report.model_dump(mode="json"))
     return RunResult(run_id, status, started, finished, report, results, stage_results)
+
+
+def _run_started_at(engine: Engine, run_id: str, default: datetime) -> datetime:
+    """When the run first started (a resumed run keeps its original start)."""
+    with engine.connect() as conn:
+        found = conn.execute(select(run.c.started_at).where(run.c.run_id == run_id)).scalar()
+    return found if isinstance(found, datetime) else default

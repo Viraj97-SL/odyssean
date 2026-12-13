@@ -48,6 +48,16 @@ def previous_run_ids(conn: Connection, source: str, current_run_id: str) -> set[
     return {r[0] for r in rows}
 
 
+def seen_source_job_ids(conn: Connection, run_id: str, source: str) -> set[str]:
+    """Source job ids stored for `source` in this run (read from the database, not from memory)."""
+    rows = conn.execute(
+        select(raw_posting.c.source_job_id).where(
+            raw_posting.c.run_id == run_id, raw_posting.c.source == source
+        )
+    )
+    return {r[0] for r in rows}
+
+
 def _reopen(conn: Connection, source: str, seen_ids: Collection[str]) -> int:
     if not seen_ids:
         return 0
@@ -108,14 +118,16 @@ class LifecycleStage:
 
     def run(self, conn: Connection, ctx: StageContext) -> dict[str, int]:
         closed = held = reopened = 0
-        for source, postings in ctx.postings.items():
+        for source, complete in sorted(ctx.complete.items()):
+            if not complete:  # a partial or failed fetch closes nothing (FR-31)
+                continue
             counts = close_missing(
                 conn,
                 source,
-                seen_ids={p.source_job_id for p in postings},
+                seen_ids=seen_source_job_ids(conn, ctx.run_id, source),
                 previous_ids=previous_run_ids(conn, source, ctx.run_id),
                 closed_at=ctx.now(),
-                complete=ctx.complete.get(source, False),
+                complete=True,
             )
             closed, held, reopened = (
                 closed + counts.closed,
