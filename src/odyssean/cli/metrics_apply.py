@@ -7,11 +7,14 @@ from pathlib import Path
 import typer
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
+from odyssean.metrics.apply_answers import ApplyAnswersError, run_apply_answers
 from odyssean.metrics.apply_map import ApplyMapError, ApplyMapReport, run_apply_map
 from odyssean.metrics.apply_map_gate import baseline_from, load_baseline, regressions
 
 DEFAULT_FORMS = "tests/fixtures/apply"
 REPORT_NAME = "apply_map.json"
+DEFAULT_ANSWERS = "docs/evals/apply_answers"
+ANSWERS_REPORT_NAME = "apply_answers.json"
 
 
 def _fail(message: str) -> typer.Exit:
@@ -57,3 +60,24 @@ def apply_map_command(
             typer.echo(f"regression: {problem}", err=True)
         if problems:
             raise typer.Exit(EXIT_HARD_FAILURE)
+
+
+def apply_answers_command(
+    set_dir: str | None, seed: int, sanity_floor: float, out: str | None
+) -> None:
+    """Score answer groundedness; exit 1 when the run is invalid or the gate fails."""
+    try:
+        report = run_apply_answers(
+            Path(set_dir or DEFAULT_ANSWERS), seed=seed, sanity_floor=sanity_floor
+        )
+    except (ApplyAnswersError, OSError) as error:
+        raise _fail(str(error)) from error
+    typer.echo(report.summary())
+    if out:
+        target = Path(out)
+        target.mkdir(parents=True, exist_ok=True)
+        (target / ANSWERS_REPORT_NAME).write_text(
+            report.model_dump_json(indent=2), encoding="utf-8"
+        )
+    if not report.gate_passed:
+        raise typer.Exit(EXIT_HARD_FAILURE)
