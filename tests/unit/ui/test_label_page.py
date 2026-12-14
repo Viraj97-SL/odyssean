@@ -3,12 +3,11 @@ flag, keyboard operable, and calls the same service functions as the CLI."""
 
 import re
 from collections.abc import Callable, Iterator
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from label_env import LabelEnv, MakeEnv, env_factory
+from label_env import LabelEnv, MakeEnv
 from odyssean.config.settings import Settings, UISettings
 from odyssean.evals.service import read_records
 from odyssean.ui.app import create_app
@@ -17,11 +16,6 @@ from ui_helpers import csrf_token
 BASE = "http://127.0.0.1:8765"
 TELLS = ("cluster", "similarity", "score", "retrieval", "bm25", "suggest", "predicted")
 Build = Callable[..., tuple[TestClient, LabelEnv]]
-
-
-@pytest.fixture
-def make_env(tmp_path: Path) -> MakeEnv:
-    return env_factory(tmp_path)
 
 
 @pytest.fixture
