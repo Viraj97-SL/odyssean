@@ -12,7 +12,13 @@ from dataclasses import dataclass
 
 from odyssean.evals.records import ArmRecord
 from odyssean.evals.retrieval_arms import ARM_NAMES, LLM_ARMS
-from odyssean.evals.retrieval_runner import NDCG_METRIC
+from odyssean.evals.retrieval_runner import (
+    COST_PER_1000,
+    CPU_PER_1000,
+    LATENCY_P50,
+    LATENCY_P95,
+    NDCG_METRIC,
+)
 from odyssean.evals.retrieval_stats import (
     DEFAULT_RESAMPLES,
     DEFAULT_SEED,
@@ -32,6 +38,10 @@ class ArmRow:
     ndcg: Estimate | None
     vs_bm25: Estimate | None
     vs_best_deterministic: Estimate | None
+    latency_p50_ms: Estimate | None = None
+    latency_p95_ms: Estimate | None = None
+    cost_per_1000: Estimate | None = None  # LLM dollars per 1,000 queries
+    cpu_per_1000: Estimate | None = None  # compute proxy: CPU seconds per 1,000 queries
 
 
 @dataclass(frozen=True)
@@ -41,11 +51,12 @@ class RetrievalReport:
     best_deterministic: str | None
     resamples: int
     seed: int
+    hardware_class: str | None = None
 
 
-def _ndcg(record: ArmRecord) -> Estimate | None:
+def _metric(record: ArmRecord, name: str) -> Estimate | None:
     for m in record.outcome.metrics:
-        if m.name == NDCG_METRIC and m.value is not None:
+        if m.name == name and m.value is not None:
             low = m.value if m.ci_low is None else m.ci_low
             high = m.value if m.ci_high is None else m.ci_high
             return Estimate(m.value, low, high, m.n)
@@ -71,7 +82,7 @@ def best_deterministic_arm(records: dict[str, ArmRecord]) -> str | None:
     best: tuple[float, str] | None = None
     for name in ARM_NAMES:
         record = records.get(name)
-        est = _ndcg(record) if record and name not in LLM_ARMS else None
+        est = _metric(record, NDCG_METRIC) if record and name not in LLM_ARMS else None
         if est is not None and (best is None or est.value > best[0]):
             best = (est.value, name)
     return best[1] if best else None
@@ -100,9 +111,16 @@ def build_report(
                 name,
                 record.outcome.status,
                 record.outcome.reason,
-                _ndcg(record),
+                _metric(record, NDCG_METRIC),
                 vs_bm25,
                 vs_best,
+                _metric(record, LATENCY_P50),
+                _metric(record, LATENCY_P95),
+                _metric(record, COST_PER_1000),
+                _metric(record, CPU_PER_1000),
             )
         )
-    return RetrievalReport(experiment, tuple(rows), best_name, resamples, seed)
+    hardware = sorted({r.manifest.hardware_class for r in records if r.outcome.status == "ok"})
+    return RetrievalReport(
+        experiment, tuple(rows), best_name, resamples, seed, ", ".join(hardware) or None
+    )

@@ -168,7 +168,12 @@ def test_rerun_from_recordings_gives_identical_numbers(tmp_path: Path) -> None:
     store = tmp_path / "rec"
     first = _run_all(_backends(_client(store, "record")))
     second = _run_all(_backends(_client(store, "replay")))
-    assert [r.outcome for r in first] == [r.outcome for r in second]
+    assert [r.outcome.per_query for r in first] == [r.outcome.per_query for r in second]
+    stable = {"ndcg_at_10", "cost_usd_per_1000_queries", "llm_calls_per_1000_queries"}
+    for a, b in zip(first, second, strict=True):
+        assert [m for m in a.outcome.metrics if m.name in stable] == [
+            m for m in b.outcome.metrics if m.name in stable
+        ]  # latency and CPU time are measurements, so they differ between runs
 
 
 def test_missing_recording_refuses_the_judge_arm(tmp_path: Path) -> None:
@@ -232,3 +237,37 @@ def test_statistics_known_values() -> None:
     assert diff.low > 0
     assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50) == 5
     assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95) == 10
+
+
+def test_latency_and_cost_fields(tmp_path: Path) -> None:
+    """FR-16, NFR-8: p50/p95 latency, cost and compute proxy per 1,000 queries, with intervals."""
+    ticks = iter(
+        t for i in range(12) for t in (float(i), float(i) + (i + 1) / 1000)
+    )  # query i takes (i + 1) ms
+    cpu = iter(t for i in range(12) for t in (float(i), float(i) + 0.002))  # 2 ms CPU per query
+    backends = _backends(_client(tmp_path / "rec", "record"))
+    record = run_retrieval_arm(
+        "hybrid_rerank_judge", _pair_set(), backends, _manifest("hybrid_rerank_judge"),
+        seed=7, resamples=RESAMPLES, clock=lambda: next(ticks), cpu_clock=lambda: next(cpu),
+    )  # fmt: skip
+    metrics = {m.name: m for m in record.outcome.metrics}
+    p50, p95 = metrics["latency_p50_ms"], metrics["latency_p95_ms"]
+    assert p50.value == pytest.approx(6.0)
+    assert p95.value == pytest.approx(12.0)
+    for m in (p50, p95):
+        assert m.ci_low is not None
+        assert m.ci_high is not None
+        assert m.ci_low <= (m.value or 0) <= m.ci_high
+        assert m.n == 12
+    cost = metrics["cost_usd_per_1000_queries"]
+    assert cost.value == pytest.approx(1000 * 4 * 0.0002)  # four judged postings per query
+    assert metrics["cpu_seconds_per_1000_queries"].value == pytest.approx(2.0)
+    assert metrics["llm_calls_per_1000_queries"].value == pytest.approx(4000.0)
+    assert record.manifest.hardware_class == "test-hw"
+    report = build_report("EXP-019", [record], seed=7, resamples=RESAMPLES)
+    row = next(r for r in report.rows if r.arm == "hybrid_rerank_judge")
+    assert row.latency_p95_ms is not None
+    assert row.latency_p95_ms.value == pytest.approx(12.0)
+    assert row.cost_per_1000 is not None
+    assert row.cost_per_1000.value == pytest.approx(0.8)
+    assert report.hardware_class == "test-hw"
