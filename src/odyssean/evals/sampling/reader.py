@@ -1,0 +1,79 @@
+"""Read-only access to the LOCAL jobs database for sampling (SPEC-005 FR-1, NFR-2, T-57).
+
+Refuses, with `SamplingRefusedError` (exit 3), anything that is not a SQLite file inside `data_dir`:
+a PostgreSQL URL, an in-memory database, a file elsewhere, a file that does not exist (so a typo
+never creates an empty database). The connection is opened with SQLite's `mode=ro`, so a write
+fails even if the code is wrong. The error text never echoes the URL, which may hold a password.
+Only sources whose publication policy is `aggregate_ok` (ADR-0002) are eligible; a source with no
+known policy fails closed.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Mapping
+from pathlib import Path
+
+from sqlalchemy import Engine, create_engine, select
+from sqlalchemy.engine.url import make_url
+from sqlalchemy.exc import ArgumentError
+
+from odyssean.config.settings import Settings
+from odyssean.domain.errors import OdysseanError
+from odyssean.domain.policy import Publication
+from odyssean.evals.sampling.sample import Candidate
+from odyssean.storage.engine import resolve_database_url
+from odyssean.storage.tables import job, job_enrichment
+
+REFUSAL = "refused: only an existing local SQLite file inside data_dir may be sampled"
+
+
+class SamplingRefusedError(OdysseanError):
+    """The database may not be sampled; the CLI maps this to exit code 3."""
+
+
+def _sqlite_path(raw: str) -> Path:
+    """The file named by a path or a `sqlite:` URL; anything else is refused."""
+    if "://" not in raw:
+        return Path(raw)
+    try:
+        url = make_url(raw)
+    except ArgumentError as exc:
+        raise SamplingRefusedError(REFUSAL) from exc
+    if url.get_backend_name() != "sqlite" or not url.database or url.database == ":memory:":
+        raise SamplingRefusedError(REFUSAL)
+    return Path(url.database)
+
+
+def local_sqlite_path(settings: Settings, database: str | None = None) -> Path:
+    """Resolve the database to sample, or refuse."""
+    raw = database if database is not None else resolve_database_url(settings)
+    path = _sqlite_path(raw).resolve()
+    if not path.is_relative_to(settings.data_dir.resolve()) or not path.is_file():
+        raise SamplingRefusedError(REFUSAL)
+    return path
+
+
+def open_local_readonly(settings: Settings, database: str | None = None) -> Engine:
+    """A read-only engine on the local jobs database (see the module docstring)."""
+    uri = f"file:{local_sqlite_path(settings, database).as_posix()}?mode=ro"
+    return create_engine("sqlite://", creator=lambda: sqlite3.connect(uri, uri=True))
+
+
+def read_candidates(engine: Engine, policies: Mapping[str, Publication]) -> list[Candidate]:
+    """Canonical, enriched jobs of `aggregate_ok` sources, as sampler candidates."""
+    eligible = [s for s, policy in policies.items() if policy is Publication.AGGREGATE_OK]
+    query = (
+        select(
+            job.c.job_id,
+            job.c.source,
+            job_enrichment.c.role_family,
+            job_enrichment.c.seniority,
+            job.c.description_hash,
+        )
+        .join(job_enrichment, job_enrichment.c.job_id == job.c.job_id)
+        .where(job.c.is_canonical.is_(True), job.c.source.in_(eligible))
+        .order_by(job.c.job_id)
+    )
+    with engine.connect() as conn:
+        return [Candidate(*row) for row in conn.execute(query)]
