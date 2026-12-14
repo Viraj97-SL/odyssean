@@ -27,7 +27,7 @@ from odyssean.domain.job import (
     WorkModel,
 )
 from odyssean.evals.pair_set import PairCandidate, PairQuery
-from odyssean.llm.protocol import LLMClient, LLMResponse
+from odyssean.llm.protocol import LLMResponse
 from odyssean.llm.sync import run_sync
 from odyssean.match.bm25 import Bm25Index, RetrievalHit
 from odyssean.match.embedder_registry import build_embedder
@@ -55,6 +55,17 @@ LLM_ARMS: Final = frozenset({"hybrid_rerank_judge"})
 HYBRID_DENSE: Final = "sbert"
 _INVALID_JUDGE_SCORE: Final = 0.0
 _EPOCH: Final = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+class CompletionClient(Protocol):
+    """What the judge arm needs of an LLM client (a `RecordingClient` satisfies it)."""
+
+    @property
+    def name(self) -> str: ...
+
+    async def complete(
+        self, prompt: str, *, max_output_tokens: int | None = None
+    ) -> LLMResponse: ...
 
 
 class ModelUnavailableError(Exception):
@@ -90,11 +101,11 @@ RerankerFactory = Callable[[], Reranker]
 class Backends:
     embedder: EmbedderFactory
     reranker: RerankerFactory
-    judge_client: LLMClient | None = None
+    judge_client: CompletionClient | None = None
     settings: MatchingSettings = field(default_factory=MatchingSettings)
 
 
-def default_backends(settings: Settings, judge_client: LLMClient | None = None) -> Backends:
+def default_backends(settings: Settings, judge_client: CompletionClient | None = None) -> Backends:
     """Backends over verified local model directories; a missing model is `unavailable`."""
 
     def embedder(name: str) -> Embedder:
@@ -254,7 +265,7 @@ class JudgeArm:
 
     name = "hybrid_rerank_judge"
 
-    def __init__(self, base: RerankArm, client: LLMClient, judge_k: int) -> None:
+    def __init__(self, base: RerankArm, client: CompletionClient, judge_k: int) -> None:
         self._base = base
         self._client = client
         self._k = judge_k

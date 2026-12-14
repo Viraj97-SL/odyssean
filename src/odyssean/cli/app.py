@@ -7,6 +7,7 @@ import typer
 from odyssean.cli import (
     apply,
     cv,
+    eval_run,
     groups,
     llm,
     match,
@@ -72,4 +73,5 @@ app.add_typer(match.match_app, name="match")
 app.add_typer(privacy.privacy_app, name="privacy")
 app.add_typer(apply.apply_app, name="apply")
 app.add_typer(llm.llm_app, name="llm")
+app.add_typer(eval_run.eval_app, name="eval")
 app.command("ui")(ui.ui)
