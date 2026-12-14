@@ -7,8 +7,10 @@ fails when the section in the current document no longer hashes to the recorded 
 from __future__ import annotations
 
 import hashlib
+import json
 import re
-from typing import Final
+from pathlib import Path
+from typing import Any, Final
 
 DECISION_HEADING: Final = "Metrics and decision rule"
 _HEADING: Final = re.compile(r"^##\s+(?P<title>.+?)\s*$", re.MULTILINE)
@@ -46,3 +48,35 @@ def check_decision_rule_unchanged(recorded_hash: str, exp_text: str) -> None:
             f"(recorded {recorded_hash[:12]}, now {current[:12]}); "
             "supersede the experiment instead of editing it"
         )
+
+
+def find_results_files(root: Path) -> list[Path]:
+    """Frozen results files `<root>/<set>/results/EXP-*.json`, sorted."""
+    return sorted(root.glob("*/results/EXP-*.json"))
+
+
+def _manifests(data: Any) -> list[dict[str, Any]]:
+    if isinstance(data, dict) and isinstance(data.get("manifest"), dict):
+        return [data["manifest"]]
+    if isinstance(data, dict) and isinstance(data.get("records"), list):
+        found = [r["manifest"] for r in data["records"] if isinstance(r, dict) and "manifest" in r]
+        if found:
+            return found
+    raise PreregistrationError("results file holds no manifest")
+
+
+def check_results_file(results_path: Path, exp_path: Path) -> None:
+    """Every manifest in the results file must carry a rule hash that matches the EXP document."""
+    try:
+        data = json.loads(results_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PreregistrationError(f"cannot read results file {results_path.name}") from exc
+    exp_text = exp_path.read_text(encoding="utf-8")
+    for manifest in _manifests(data):
+        recorded = manifest.get("decision_rule_hash")
+        if not isinstance(recorded, str) or not recorded:
+            raise PreregistrationError(
+                f"{results_path.name}: a manifest lacks decision_rule_hash, so the rule cannot "
+                "be verified"
+            )
+        check_decision_rule_unchanged(recorded, exp_text)
