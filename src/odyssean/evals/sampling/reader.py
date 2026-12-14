@@ -20,9 +20,11 @@ from sqlalchemy.exc import ArgumentError
 
 from odyssean.config.settings import Settings
 from odyssean.domain.errors import OdysseanError
+from odyssean.domain.job import Job
 from odyssean.domain.policy import Publication
 from odyssean.evals.sampling.duplicates import PairRow
 from odyssean.evals.sampling.sample import Candidate
+from odyssean.match.candidates import load_jobs
 from odyssean.storage.engine import resolve_database_url
 from odyssean.storage.tables import job, job_enrichment
 
@@ -99,3 +101,19 @@ def read_candidates(engine: Engine, policies: Mapping[str, Publication]) -> list
     )
     with engine.connect() as conn:
         return [Candidate(*row) for row in conn.execute(query)]
+
+
+def read_open_jobs(engine: Engine, policies: Mapping[str, Publication]) -> list[Job]:
+    """Open, canonical, enriched jobs of `aggregate_ok` sources as `Job` models."""
+    query = (
+        select(job.c.job_id)
+        .join(job_enrichment, job_enrichment.c.job_id == job.c.job_id)
+        .where(
+            job.c.is_canonical.is_(True),
+            job.c.closed_at.is_(None),
+            job.c.source.in_(_eligible(policies)),
+        )
+    )
+    with engine.connect() as conn:
+        ids = [str(row[0]) for row in conn.execute(query)]
+        return load_jobs(conn, ids)
