@@ -9,6 +9,8 @@ import pytest
 
 from odyssean.config.settings import Settings
 from odyssean.domain.job import Job
+from odyssean.evals.experiments.retrieval_arms import ARM_NAMES, Backends, default_backends
+from odyssean.evals.experiments.run import RunRefusedError
 from odyssean.evals.manifest import RunManifest
 from odyssean.evals.pair_set import (
     PairCandidate,
@@ -17,11 +19,9 @@ from odyssean.evals.pair_set import (
     PairSetError,
     load_pair_set,
 )
-from odyssean.evals.retrieval_arms import ARM_NAMES, Backends, default_backends
 from odyssean.evals.retrieval_report import build_report
 from odyssean.evals.retrieval_runner import run_retrieval_arm
 from odyssean.evals.retrieval_stats import paired_difference, percentile, query_ndcg
-from odyssean.evals.run import RunRefusedError
 from odyssean.llm.protocol import LLMResponse
 from odyssean.llm.recording import RecordingClient, RecordingStore
 from odyssean.match.text import job_text

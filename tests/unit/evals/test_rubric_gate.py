@@ -3,8 +3,8 @@
 from pathlib import Path
 
 import pytest
-from label_env import MakeEnv, write_rubric
 
+from label_env import MakeEnv, write_rubric
 from odyssean.evals.rubric import RubricNotApprovedError, approved_rubric_version
 from odyssean.evals.service import read_records, save_label
 

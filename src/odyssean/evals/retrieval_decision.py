@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from odyssean.evals.retrieval_arms import LLM_ARMS
+from odyssean.evals.experiments.retrieval_arms import LLM_ARMS
 from odyssean.evals.retrieval_report import BASELINE_ARM, ArmRow, RetrievalReport
 from odyssean.evals.retrieval_stats import Estimate
 

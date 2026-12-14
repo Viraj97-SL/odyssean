@@ -10,8 +10,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from odyssean.evals.experiments.retrieval_arms import ARM_NAMES, LLM_ARMS
 from odyssean.evals.records import ArmRecord
-from odyssean.evals.retrieval_arms import ARM_NAMES, LLM_ARMS
 from odyssean.evals.retrieval_runner import (
     COST_PER_1000,
     CPU_PER_1000,

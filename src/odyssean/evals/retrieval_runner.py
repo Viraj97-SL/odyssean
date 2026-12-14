@@ -1,7 +1,8 @@
 """Run one EXP-019 arm over a pair set and return its record (FR-15, FR-16).
 
 An arm whose model is not installed becomes a skipped record with a typed reason; an arm that
-needs a recording that does not exist aborts the run (see `evals.run`). Nothing is downloaded.
+needs a recording that does not exist aborts the run (see `evals.experiments.run`).
+Nothing is downloaded.
 """
 
 from __future__ import annotations
@@ -9,15 +10,16 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 
-from odyssean.evals.manifest import RunManifest
-from odyssean.evals.pair_set import PairSet
-from odyssean.evals.records import ArmOutcome, ArmRecord, MetricValue
-from odyssean.evals.retrieval_arms import (
+from odyssean.evals.experiments.retrieval_arms import (
     Backends,
     ModelUnavailableError,
     RetrievalArm,
     build_arm,
 )
+from odyssean.evals.experiments.run import run_arm
+from odyssean.evals.manifest import RunManifest
+from odyssean.evals.pair_set import PairSet
+from odyssean.evals.records import ArmOutcome, ArmRecord, MetricValue
 from odyssean.evals.retrieval_stats import (
     DEFAULT_RESAMPLES,
     DEFAULT_SEED,
@@ -28,7 +30,6 @@ from odyssean.evals.retrieval_stats import (
     percentile_estimate,
     query_ndcg,
 )
-from odyssean.evals.run import run_arm
 
 NDCG_METRIC = "ndcg_at_10"
 UNDEFINED_METRIC = "queries_without_relevant"
