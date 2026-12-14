@@ -35,5 +35,10 @@ Thumbs.db
 # Agent worktrees
 .claude/worktrees/
 
+# Local text cache of postings under human labelling (SPEC-005 FR-3); never committed
+**/eval/*/postings.jsonl
+**/eval/*/labels.local.jsonl
+**/eval/*/sample.json
+
 # Labelling answer cache (T76)
 .odyssean-cache/
