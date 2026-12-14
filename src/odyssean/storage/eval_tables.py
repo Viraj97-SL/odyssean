@@ -23,6 +23,7 @@ eval_run = Table(
     Column("reason", Text),  # why an arm was skipped
     Column("exp_blob_hash", String(64), nullable=False),
     Column("manifest", JSON, nullable=False),
+    Column("per_query", JSON, nullable=False),  # query id -> value of the primary metric
     Column("created_at", UtcDateTime, nullable=False),
 )
 

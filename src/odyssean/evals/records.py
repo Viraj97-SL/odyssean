@@ -10,7 +10,7 @@ import hashlib
 from datetime import UTC, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Engine, delete, insert, select
 
 from odyssean.evals.manifest import RunManifest
@@ -35,6 +35,7 @@ class ArmOutcome(BaseModel):
     status: Literal["ok", "skipped"]
     reason: str | None = None
     metrics: list[MetricValue]
+    per_query: dict[str, float] = Field(default_factory=dict)  # query id -> primary metric
 
 
 class ArmRecord(BaseModel):
@@ -62,6 +63,7 @@ def save_record(engine: Engine, record: ArmRecord) -> None:
                 reason=record.outcome.reason,
                 exp_blob_hash=record.manifest.exp_blob_hash,
                 manifest=record.manifest.model_dump(mode="json"),
+                per_query=record.outcome.per_query,
                 created_at=datetime.now(UTC),
             )
         )
@@ -101,7 +103,12 @@ def load_records(engine: Engine, experiment: str) -> list[ArmRecord]:
                 ArmRecord(
                     run_id=run.run_id,
                     manifest=RunManifest.model_validate(run.manifest),
-                    outcome=ArmOutcome(status=run.status, reason=run.reason, metrics=metrics),
+                    outcome=ArmOutcome(
+                        status=run.status,
+                        reason=run.reason,
+                        metrics=metrics,
+                        per_query=run.per_query,
+                    ),
                 )
             )
     return records

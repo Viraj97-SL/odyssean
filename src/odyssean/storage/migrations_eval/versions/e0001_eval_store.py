@@ -25,6 +25,7 @@ def upgrade() -> None:
         sa.Column("reason", sa.Text(), nullable=True),
         sa.Column("exp_blob_hash", sa.String(length=64), nullable=False),
         sa.Column("manifest", sa.JSON(), nullable=False),
+        sa.Column("per_query", sa.JSON(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("run_id", name=op.f("pk_eval_run")),
     )
