@@ -11,7 +11,7 @@ known policy fails closed.
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from sqlalchemy import Engine, create_engine, select
@@ -22,12 +22,14 @@ from odyssean.config.settings import Settings
 from odyssean.domain.errors import OdysseanError
 from odyssean.domain.job import Job
 from odyssean.domain.policy import Publication
+from odyssean.evals.cache import PostingText
 from odyssean.evals.sampling.duplicates import PairRow
 from odyssean.evals.sampling.sample import Candidate
 from odyssean.match.candidates import load_jobs
 from odyssean.storage.engine import resolve_database_url
 from odyssean.storage.tables import job, job_enrichment
 
+_ID_CHUNK = 500
 REFUSAL = "refused: only an existing local SQLite file inside data_dir may be sampled"
 
 
@@ -117,3 +119,16 @@ def read_open_jobs(engine: Engine, policies: Mapping[str, Publication]) -> list[
     with engine.connect() as conn:
         ids = [str(row[0]) for row in conn.execute(query)]
         return load_jobs(conn, ids)
+
+
+def read_texts(engine: Engine, job_ids: Sequence[str]) -> list[PostingText]:
+    """The stored (already PII-stripped) text of these jobs, for the local text cache."""
+    wanted = sorted(set(job_ids))
+    found: list[PostingText] = []
+    with engine.connect() as conn:
+        for start in range(0, len(wanted), _ID_CHUNK):
+            query = select(
+                job.c.job_id, job.c.description_text, job.c.description_hash, job.c.truncated
+            ).where(job.c.job_id.in_(wanted[start : start + _ID_CHUNK]))
+            found += [PostingText(*row) for row in conn.execute(query)]
+    return found

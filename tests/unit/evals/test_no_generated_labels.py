@@ -178,7 +178,7 @@ def test_no_llm_import_no_preselect() -> None:
 def test_service_import_closure_is_clean() -> None:
     """FR-5: importing the service pulls in no llm, enrich or match module, even indirectly."""
     code = (
-        "import sys, odyssean.evals.service, odyssean.evals.human_set; "
+        "import sys, odyssean.evals.service, odyssean.evals.freeze, odyssean.evals.human_set; "
         "bad = sorted(m for m in sys.modules if m.startswith(('odyssean.llm', "
         "'odyssean.enrich', 'odyssean.match'))); print(bad)"
     )
