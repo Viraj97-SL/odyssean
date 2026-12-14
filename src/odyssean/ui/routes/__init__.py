@@ -7,7 +7,7 @@ from collections.abc import Callable
 from fastapi import FastAPI
 
 from odyssean.config.settings import Settings
-from odyssean.ui.routes import common, cv, jobs, matches, privacy, profile
+from odyssean.ui.routes import common, cv, jobs, label, matches, privacy, profile
 from odyssean.ui.routes.approvals import UiError, approvals_router, render_error
 
 
@@ -19,4 +19,5 @@ def install(app: FastAPI, load_apply_settings: Callable[[], Settings]) -> None:
     app.include_router(matches.router)
     app.include_router(jobs.router)
     app.include_router(privacy.router)
+    app.include_router(label.router)
     app.include_router(approvals_router(load_apply_settings))

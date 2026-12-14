@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Label{% endblock %}
+{% block content %}
+<h1>Label</h1>
+<p class="lede">Your own judgement, one item at a time. Nothing is suggested and nothing is pre-filled. Every label is saved when you submit it.</p>
+{% if rows %}
+<ul class="entries">
+  {% for row in rows %}
+  <li>
+    <p><strong>{{ row.set_name }}</strong><br>
+      {{ row.labelled }} labelled, {{ row.skipped }} skipped, {{ row.remaining }} left of {{ row.total }}.</p>
+    <a class="button" href="/label/{{ row.set_name }}">Continue</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No sample yet. Run <code>odyssean eval sample</code> first.</p>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,4 @@
-"""Helpers for the labelling tests: a data dir with a sample, cached texts and a rubric."""
+"""Helpers shared by the labelling tests: a data dir with a sample, cached texts, a rubric."""
 
 import hashlib
 from collections.abc import Callable
