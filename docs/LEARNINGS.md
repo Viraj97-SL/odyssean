@@ -1,6 +1,14 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-14: `socket_disabled` blocks loopback too, so lazy connections must open before it
+- Context: the offline dedup test (AC-19) on the Postgres leg, SPEC-004 merge
+- What happened: `test_rerun_from_clean_matches_without_network[postgres]` errored at setup with `SocketBlockedError`; the SQLite leg passed
+- Root cause: pytest-socket's `socket_disabled` blocks `getaddrinfo` even for the IP literal 127.0.0.1, and pg8000 connects lazily, so the connection was first opened after sockets were off; listing the fixture last in the signature did not guarantee otherwise
+- Lesson: a test that must run offline should connect first (leave a pooled connection open), then call `pytest_socket.disable_socket()` inside the test and `enable_socket()` in a `finally`; do not rely on fixture order
+- Action taken: the test seeds and opens a connection, then disables sockets around the dedup runs
+- Tags: #testing #postgres #pytest-socket
+
 ## 2026-12-13: two branches each add CV-store migration 0003, so there are two Alembic heads
 - Context: wiring the LLM stages and the judge cache on feat/SPEC-002-cv-matching while feat/SPEC-003-assisted-apply added the apply tables to the same CV store (C86 follow-up, LLM wiring)
 - What happened: both branches continue from revision `0002` and the SPEC-003 one is named `0003`; merged as is, Alembic reports multiple heads and `migrate_cv_store` cannot pick one. A test that lists the store's tables (`CV_TABLES`) also changes on both sides

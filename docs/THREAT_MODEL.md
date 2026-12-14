@@ -269,7 +269,7 @@ Update triggers (CLAUDE.md): new trust boundary, new data store, new external in
 
 ## 11. Merged additions (SPEC-002 and SPEC-003)
 
-Status: both sets of additions are merged. SPEC-002 content (T-33 to T-40, A12, A13, TB9) is in sections 2 to 5 (11.1 below is a pointer); SPEC-003 content (T-41 to T-51) is in section 5.6 (11.2 below is a pointer). IDs continue from T-32. Status values as in the header.
+Status: both sets of additions are merged. SPEC-002 content (T-33 to T-40, A12, A13, TB9) is in sections 2 to 5 (11.1 below is a pointer); SPEC-003 content (T-41 to T-51) is in section 5.6 (11.2 below is a pointer). IDs continue from T-32; SPEC-004's storage and observability threats are T-53 to T-56 (section 10.1). Status values as in the header.
 
 New trust boundary and stores: TB9, A12 and A13 are in sections 4 and 2; SPEC-003 adds the apply audit log and application records to A12 and the pinned Playwright build to A13.
 
