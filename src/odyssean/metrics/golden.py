@@ -31,10 +31,15 @@ SANITY_DIR: Final = "sanity"
 TEXT_SUFFIXES: Final = frozenset({".md", ".json", ".jsonl", ".txt", ".yaml", ".yml", ".csv"})
 # Folders with their own layout (no golden.jsonl, rubric or kappa): not golden sets, but still
 # scanned. They may plant fiction-range PII canaries; `cv_parse` also holds PDF and DOCX files.
-OWN_LAYOUT_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam"})
+OWN_LAYOUT_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam", "human"})
 CANARY_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam"})
 BINARY_DIRS: Final = frozenset({"cv_parse"})
 BINARY_SUFFIXES: Final = frozenset({".pdf", ".docx"})
+HUMAN_DIR: Final = "human"  # the only place `human` labels may live (SPEC-005 FR-6)
+# Keys that would carry posting or CV text; human items hold ids, hashes and labels only.
+HUMAN_TEXT_KEYS: Final = frozenset(
+    {"description", "description_text", "text", "body", "title", "posting_text", "cv_text", "url"}
+)
 _PHRASE_DOCS: Final = ("README.md", "rubric.md")
 _MISLABEL: Final = re.compile(r"\bgold(?:[- ]standard)?\b|human[- ]label", re.IGNORECASE)
 _NEGATION: Final = re.compile(r"\b(?:not|never|no|nothing|isn't|aren't|without)\b", re.IGNORECASE)
@@ -43,6 +48,7 @@ _NEGATION: Final = re.compile(r"\b(?:not|never|no|nothing|isn't|aren't|without)\
 class LabelQuality(StrEnum):
     SILVER_AI = "silver_ai"
     SYNTHETIC_KNOWN = "synthetic_known"
+    HUMAN = "human"  # the maintainer's own labels (SPEC-005); only under docs/evals/human/
 
 
 class Provenance(StrEnum):
@@ -77,7 +83,10 @@ class GoldenItem(BaseModel):
             raise ValueError("synthetic_known items belong in the sanity split, and only they")
         if is_sanity and self.provenance is not Provenance.SYNTHETIC:
             raise ValueError("sanity items must have provenance synthetic")
-        if self.provenance is Provenance.PUBLIC and self.source_url is None:
+        if self.label_quality is LabelQuality.HUMAN:
+            if is_sanity or self.source_url is not None:
+                raise ValueError("human items are dev or held_out and carry no source_url")
+        elif self.provenance is Provenance.PUBLIC and self.source_url is None:
             raise ValueError("public items must name their source_url")
         return self
 
@@ -159,7 +168,7 @@ def _scan_file(path: Path, root: Path) -> list[str]:
     found = _pii_categories(text, allow_canaries=_in_dirs(path, root, CANARY_DIRS))
     if found:
         problems.append(f"{rel}: PII patterns found ({', '.join(sorted(found))})")
-    if path.name in _PHRASE_DOCS:
+    if path.name in _PHRASE_DOCS and not _in_dirs(path, root, frozenset({HUMAN_DIR})):
         for number, line in enumerate(text.splitlines(), start=1):
             if _MISLABEL.search(line) and not _NEGATION.search(line):
                 problems.append(
@@ -247,7 +256,10 @@ def _check_golden_file(root: Path, manifest: GoldenManifest) -> tuple[list[Golde
     items, _, errors = _load_items(path, root)
     problems.extend(errors)
     problems.extend(
-        f"{manifest.golden_file}: item {i.item_id} is synthetic_known; it belongs in sanity/"
+        f"{manifest.golden_file}: item {i.item_id} is human; human labels belong only under "
+        f"docs/evals/{HUMAN_DIR}/"
+        if i.label_quality is LabelQuality.HUMAN
+        else f"{manifest.golden_file}: item {i.item_id} is synthetic_known; it belongs in sanity/"
         for i in items
         if i.label_quality is not LabelQuality.SILVER_AI
     )
@@ -269,6 +281,30 @@ def _check_sanity(root: Path) -> tuple[list[GoldenItem], list[str]]:
     if not items:
         problems.append(f"{SANITY_DIR}/: no valid items")
     return items, problems
+
+
+def is_human_dir(path: Path) -> bool:
+    """True when `path` is `docs/evals/human` or below it."""
+    parts = path.parts
+    return any(parts[i] == "evals" and parts[i + 1] == HUMAN_DIR for i in range(len(parts) - 1))
+
+
+def check_human_items(items: list[GoldenItem], root: Path) -> list[str]:
+    """Violations of the human-label rules for `items` that live in `root` (SPEC-005 FR-6).
+
+    `human` is accepted only under docs/evals/human/, and an item holds ids, hashes and labels,
+    never posting text.
+    """
+    problems: list[str] = []
+    for item in items:
+        if item.label_quality is not LabelQuality.HUMAN:
+            problems.append(f"item {item.item_id}: only human items are checked here")
+            continue
+        if not is_human_dir(root):
+            problems.append(f"item {item.item_id}: human labels belong only under docs/evals/human")
+        if HUMAN_TEXT_KEYS & {key.lower() for key in item.input}:
+            problems.append(f"item {item.item_id}: holds posting text; keep ids and hashes only")
+    return problems
 
 
 def _duplicates(items: list[GoldenItem]) -> list[str]:

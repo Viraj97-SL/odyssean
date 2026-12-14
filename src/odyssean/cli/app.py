@@ -18,6 +18,7 @@ from odyssean.cli import (
     sources,
     ui,
 )
+from odyssean.cli import eval as eval_cli
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.cli.gating import FeatureGatedGroup
 from odyssean.config.logging import configure_logging
@@ -73,3 +74,4 @@ app.add_typer(privacy.privacy_app, name="privacy")
 app.add_typer(apply.apply_app, name="apply")
 app.add_typer(llm.llm_app, name="llm")
 app.command("ui")(ui.ui)
+app.add_typer(eval_cli.eval_app, name="eval")
