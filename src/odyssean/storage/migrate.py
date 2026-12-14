@@ -25,6 +25,7 @@ logger = logging.getLogger("odyssean.storage")
 
 MIGRATIONS_DIR = Path(__file__).parent / "migrations"
 CV_MIGRATIONS_DIR = Path(__file__).parent / "migrations_cv"
+EVAL_MIGRATIONS_DIR = Path(__file__).parent / "migrations_eval"
 VERSION_TABLE = "alembic_version"
 
 

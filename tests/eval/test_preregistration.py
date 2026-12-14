@@ -1,0 +1,129 @@
+"""FR-20, FR-21: EXP documents are pre-registered and their decision rule cannot move."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from odyssean.evals.prereg import (
+    PreregistrationError,
+    check_results_file,
+    decision_rule_hash,
+    extract_section,
+    find_results_files,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+EXP_019 = ROOT / "docs" / "experiments" / "EXP-019.md"
+TEMPLATE_SECTIONS = [
+    "Question",
+    "Hypothesis",
+    "Baseline",
+    "Candidates",
+    "Dataset",
+    "Metrics and decision rule",
+    "Method",
+    "Results",
+    "Analysis",
+    "Decision",
+    "Follow-ups",
+]
+ARMS = ["BM25", "SBERT", "JobBERT-v2", "hybrid RRF", "reranker", "LLM judge"]
+
+
+def test_exp019_sections_nonempty() -> None:
+    """FR-20: EXP-019 states every pre-registration section, and no result, before any run."""
+    text = EXP_019.read_text(encoding="utf-8")
+    assert "| Status | Pre-registered (not run) |" in text
+    for title in TEMPLATE_SECTIONS:
+        assert extract_section(text, title), f"section {title!r} is empty"
+    candidates = extract_section(text, "Candidates")
+    for arm in ARMS:
+        assert arm in candidates, f"arm {arm!r} missing from Candidates"
+    rule = extract_section(text, "Metrics and decision rule")
+    for needle in (
+        "nDCG@10",
+        "paired bootstrap",
+        "excludes zero",
+        "resamples",
+        "seed",
+        "p50",
+        "p95",
+        "per 1,000 queries",
+        "minimum detectable difference",
+        "best deterministic arm",
+        "default unchanged",
+        "negative results",
+    ):
+        assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
+    assert "not yet labelled" in extract_section(text, "Dataset").lower()
+
+
+def test_results_sections_hold_no_numbers_before_a_run() -> None:
+    """FR-20: Results, Analysis and Decision are placeholders while the status says not run."""
+    text = EXP_019.read_text(encoding="utf-8")
+    for title in ("Results", "Analysis", "Decision"):
+        body = extract_section(text, title)
+        assert "not run" in body.lower()
+        assert not re.search(r"\d", re.sub(r"[A-Z]+-\d+", "", body)), title
+
+
+def test_extract_section_rejects_unknown_title() -> None:
+    """FR-20: asking for a section that is not there is an error, never an empty string."""
+    with pytest.raises(PreregistrationError):
+        extract_section("# T\n\n## Question\nx\n", "Nope")
+
+
+_EXP = (
+    "# EXP-099: T\n\n## Hypothesis\nh\n\n"
+    "## Metrics and decision rule (fixed before running)\nBeat BM25 by a positive interval.\n\n"
+    "## Results\nnone yet\n"
+)
+
+
+def _results(tmp_path: Path, rule_hash: str, name: str = "EXP-099.json") -> Path:
+    path = tmp_path / "results" / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {"records": [{"manifest": {"experiment": "EXP-099", "decision_rule_hash": rule_hash}}]}
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_rule_hash_unchanged_after_results(tmp_path: Path) -> None:
+    """FR-20: editing the decision rule after results exist fails; other sections may change."""
+    exp = tmp_path / "EXP-099.md"
+    exp.write_text(_EXP, encoding="utf-8")
+    results = _results(tmp_path, decision_rule_hash(_EXP))
+    check_results_file(results, exp)  # untouched: passes
+    exp.write_text(_EXP.replace("none yet", "table goes here"), encoding="utf-8")
+    check_results_file(results, exp)  # Results section may be filled in
+    exp.write_text(_EXP.replace("positive interval", "any positive delta"), encoding="utf-8")
+    with pytest.raises(PreregistrationError, match="changed after results"):
+        check_results_file(results, exp)
+    exp.write_text(_EXP.replace("## Metrics and decision rule", "## Metrics"), encoding="utf-8")
+    with pytest.raises(PreregistrationError):
+        check_results_file(results, exp)  # removing the section is also a change
+
+
+def test_results_without_a_rule_hash_are_refused(tmp_path: Path) -> None:
+    """FR-20: a results file that does not carry the hash cannot be checked, so it fails."""
+    exp = tmp_path / "EXP-099.md"
+    exp.write_text(_EXP, encoding="utf-8")
+    bare = tmp_path / "results" / "EXP-099.json"
+    bare.parent.mkdir()
+    bare.write_text(json.dumps({"records": [{"manifest": {}}]}), encoding="utf-8")
+    with pytest.raises(PreregistrationError, match="decision_rule_hash"):
+        check_results_file(bare, exp)
+
+
+def test_every_committed_results_file_matches_its_exp_rule() -> None:
+    """FR-20: each frozen results file under docs/evals/human matches its EXP document today."""
+    for results in find_results_files(ROOT / "docs" / "evals" / "human"):
+        exp = ROOT / "docs" / "experiments" / f"{results.stem}.md"
+        assert exp.is_file(), f"{results} has no {exp.name}"
+        check_results_file(results, exp)

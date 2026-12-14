@@ -12,6 +12,7 @@ content hash, so unchanged inputs never reach the model twice (NFR-5).
 
 from __future__ import annotations
 
+import hashlib
 import math
 from collections.abc import Sequence
 from typing import Final, Protocol
@@ -103,6 +104,19 @@ class LLMJudge:
 def _prompt(view_text: str, posting_text: str) -> str:
     data = data_block({"candidate": view_text, "job": {"posting": posting_text}})
     return _PROMPT.format(notice=SECURITY_NOTICE, data=data)
+
+
+JUDGE_PROMPT_HASH: Final = hashlib.sha256(_PROMPT.encode("utf-8")).hexdigest()
+
+
+def build_judge_prompt(view_text: str, posting_text: str) -> str:
+    """The judge prompt for one candidate text and one posting text (used by the EXP harness)."""
+    return _prompt(view_text, posting_text)
+
+
+def parse_judge_score(text: str) -> float | None:
+    """The clamped 0..1 score of a judge answer, or None when it is not valid."""
+    return _score(text)
 
 
 def _score(text: str) -> float | None:
