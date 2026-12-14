@@ -1,5 +1,8 @@
 # Human labelling rubric (rubric-v1)
 
+
+Version: rubric-v1
+Status: draft
 **Status: Draft, for maintainer review before labelling starts.** Version string: `rubric-v1`.
 FR-8 of [SPEC-005](../../specs/SPEC-005-measured-ai-layer-and-agents.md) requires the maintainer to
 approve this file before the first label is saved; each manifest records the version. A change after
