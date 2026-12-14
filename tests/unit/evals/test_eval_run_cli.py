@@ -8,9 +8,9 @@ from typer.testing import CliRunner
 
 from odyssean.cli import app
 from odyssean.config.settings import Settings
+from odyssean.evals.experiments.retrieval_arms import ARM_NAMES
 from odyssean.evals.pair_set import PairCandidate, PairQuery, PairSet
 from odyssean.evals.records import load_records
-from odyssean.evals.retrieval_arms import ARM_NAMES
 from odyssean.storage.eval_store import ensure_eval_store
 
 EXP = "# EXP-098: Synthetic\n\n## Metrics and decision rule (fixed before running)\nBeat BM25.\n"

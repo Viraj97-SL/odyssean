@@ -17,21 +17,23 @@ import typer
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
 from odyssean.cli.live_options import ApprovalOption, LiveOption, exit_on_live_refusal
 from odyssean.config.settings import Settings, load_settings
-from odyssean.evals.manifest import ManifestError, RunManifest, collect_manifest
-from odyssean.evals.pair_set import PairSet, PairSetError, load_pair_set
-from odyssean.evals.records import ArmRecord, load_records, save_record
-from odyssean.evals.retrieval_arms import (
+from odyssean.domain.errors import OdysseanError
+from odyssean.evals.experiments.retrieval_arms import (
     ARM_NAMES,
     LLM_ARMS,
     Backends,
     candidate_job,
     default_backends,
 )
+from odyssean.evals.experiments.run import RunRefusedError, build_llm_client
+from odyssean.evals.manifest import ManifestError, RunManifest, collect_manifest
+from odyssean.evals.pair_set import PairSet, PairSetError, load_pair_set
+from odyssean.evals.pair_set_build import build_pair_set, write_pair_set
+from odyssean.evals.records import ArmRecord, load_records, save_record
 from odyssean.evals.retrieval_decision import evaluate_rule, render_markdown
 from odyssean.evals.retrieval_report import build_report
 from odyssean.evals.retrieval_runner import ManifestFactory, run_retrieval_arm
 from odyssean.evals.retrieval_stats import DEFAULT_RESAMPLES, DEFAULT_SEED
-from odyssean.evals.run import RunRefusedError, build_llm_client
 from odyssean.llm.factory import build_llm_client as build_provider_client
 from odyssean.llm.protocol import LLMError
 from odyssean.llm.recording import Mode, RecordingClient, RecordingStore
@@ -42,6 +44,21 @@ from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 ALL_ARMS: Final = "all"
 CHARS_PER_TOKEN: Final = 4
 EXP_DIR: Final = Path("docs") / "experiments"
+
+
+def _build_from_labels(set_name: str, evals_root: Path, target: Path) -> None:
+    """Write the local pair file from the frozen human labels and the text cache."""
+    try:
+        built = build_pair_set(load_settings().data_dir, evals_root, set_name)
+        write_pair_set(built.pair_set, target)
+    except (PairSetError, OdysseanError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE) from exc
+    count = sum(len(q.candidates) for q in built.pair_set.queries)
+    typer.echo(
+        f"built {target}: {len(built.pair_set.queries)} queries, {count} graded pairs, "
+        f"{built.unsure_skipped} unsure skipped (local file; do not commit)"
+    )
 
 
 def _judge_workload(pairs: PairSet, window: int) -> tuple[int, int]:
@@ -108,7 +125,22 @@ def _manifest_factory(
 
 def eval_run(
     experiment: Annotated[str, typer.Argument(help="EXP id, for example EXP-019.")],
-    pairs: Annotated[Path, typer.Option("--pairs", help="Local pair-set JSON (never committed).")],
+    pairs: Annotated[
+        Path,
+        typer.Option(
+            "--pairs", help="Local pair-set JSON (never committed; output with --from-labels)."
+        ),
+    ],
+    from_labels: Annotated[
+        str | None,
+        typer.Option("--from-labels", help="Build --pairs from this frozen human set first."),
+    ] = None,
+    evals_root: Annotated[
+        Path, typer.Option("--evals-root", help="The docs/evals folder holding human/.")
+    ] = Path("docs/evals"),
+    build_only: Annotated[
+        bool, typer.Option("--build-only", help="With --from-labels: write the pair file, stop.")
+    ] = False,
     arm: Annotated[str, typer.Option("--arm", help=f"One of {', '.join(ARM_NAMES)}, or all.")] = (
         ALL_ARMS
     ),
@@ -122,6 +154,13 @@ def eval_run(
     approve_usd: ApprovalOption = None,
 ) -> None:
     """Run arms over the pair set, store each record, print the table and the rule verdicts."""
+    if from_labels is not None:
+        _build_from_labels(from_labels, evals_root, pairs)
+        if build_only:
+            return
+    elif build_only:
+        typer.echo("error: --build-only needs --from-labels", err=True)
+        raise typer.Exit(EXIT_HARD_FAILURE)
     arms = list(ARM_NAMES) if arm == ALL_ARMS else [arm]
     command = shlex.join(
         ["odyssean", "eval", "run", experiment, "--pairs", str(pairs), "--arm", arm,
