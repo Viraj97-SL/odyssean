@@ -3,8 +3,8 @@
 |---|---|
 | Status | Approved (maintainer, 2026-12-14, blanket approval of the plan) |
 | Spec | SPEC-005 (Approved 2026-12-14) |
-| ADRs | ADR-0002, ADR-0004, ADR-0005, ADR-0011 (consumed). New, numbered at the next free IDs: ADR-0012 AI defaults and gate tolerances (L43); ADR-0013 trace backend and GenAI convention version (L54); ADR-0014 agent framework (L64). ADR-0006 stays reserved by PLAN-002 for matching defaults; see assumption 3 |
-| Experiments | EXP-019 retrieval (L26, L40), EXP-020 enrichment (L30, L41), EXP-021 judge calibration (L35, L42), EXP-022 agent framework (L55, L64), EXP-023 agents against deterministic baselines (L83). Numbered after EXP-018; EXP-010 to EXP-012 stay as PLAN-002 reserved them, see assumption 3 |
+| ADRs | ADR-0002, ADR-0004, ADR-0005, ADR-0011 (consumed). New, numbered at the next free IDs: ADR-0012 AI defaults and gate tolerances (L43); ADR-0013 trace backend and GenAI convention version (L54); ADR-0014 agent framework (L64). ADR-0006 stays reserved by PLAN-002 for matching defaults; see assumption 3; ADR-0012 supersedes it (Decision 10) |
+| Experiments | EXP-019 retrieval (L26, L40), EXP-020 enrichment (L30, L41), EXP-021 judge calibration (L35, L42), EXP-022 agent framework (L55, L64), EXP-023 agents against deterministic baselines (L83). Numbered after EXP-018; EXP-019 and EXP-021 supersede EXP-010 and EXP-012; EXP-011 stays reserved (assumption 3) |
 | Owner / Created | Repo maintainer / 2026-12-14 |
 | Tasks | 97 (27 need the maintainer: 22 marked `[maintainer]`, 5 `[maintainer review]`) |
 
@@ -93,7 +93,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 | **Phase 2: three pre-registered experiments** | | | | | |
 | L24 | W4 Experiments | Eval store: engine factory, owner-only file, own Alembic environment, migration `0001` (`eval_run`, `eval_result`), backup before migrate, drift test | FR-15 | tests/integration/test_eval_store_migrations.py::test_empty_db_rerun_noop_and_drift | - |
 | L25 | W4 Experiments | `eval run` runner and manifest (commit, dirty flag, lock hash, hardware class, seeds, data hashes, models, prompt hashes, command, EXP blob hash) | FR-15, FR-20; NFR-8 | tests/unit/evals/test_run_manifest.py::test_manifest_fields_and_rerun_identical | L24 |
-| L26 | W4 Experiments | [maintainer review] Write EXP-019 (retrieval) from the template before any run: hypothesis, six arms, nDCG@10, latency, cost, decision rule, stated target or "none" (open question 3) | FR-16, FR-20 | tests/eval/test_preregistration.py::test_exp019_sections_nonempty | L16, L25 |
+| L26 | W4 Experiments | [maintainer review] Write EXP-019 (retrieval) from the template before any run: hypothesis, six arms, nDCG@10, latency, cost, decision rule, no absolute target; decision rule: beat BM25 with the paired 95% bootstrap interval excluding zero, and state the minimum detectable difference (SPEC-005 Decisions 3 and 6) | FR-16, FR-20 | tests/eval/test_preregistration.py::test_exp019_sections_nonempty | L16, L25 |
 | L27 | W4 Experiments | Retrieval arm runner on the human pairs (adapt the match arena): BM25, SBERT, JobBERT-v2, hybrid RRF, plus reranker, plus judge; bootstrap intervals; paired differences to the best deterministic arm | FR-16 | tests/eval/test_exp019_harness.py::test_six_arms_intervals_paired | L25 |
 | L28 | W4 Experiments | Per-arm latency (p50, p95) and cost per 1,000 queries capture, with hardware class | FR-16; NFR-8 | tests/eval/test_exp019_harness.py::test_latency_and_cost_fields | L27 |
 | L29 | W4 Experiments | [maintainer] Pin model checksums for SBERT, JobBERT-v2 and the reranker in `models_manifest.json` (M5 gate B1) | FR-16; T-39 | tests/unit/privacy/test_model_integrity.py (existing) green with real entries | - |
@@ -144,7 +144,7 @@ Each task is intended to take under half a working day, is done test-first, and 
 | L72 | W8 Agent B | Analyst tools `list_metrics`, `get_metric`, `compare_weeks`, `calc` over `snapshot_metric`; reference ids; suppressed returns no value | FR-42; T-63 | tests/unit/agents/test_analyst_tools.py::test_no_suppressed_values_exact_calc | L58 |
 | L73 | W8 Agent B | Draft schema and deterministic numeric checker (every number tool-returned, units and rounding policy, direction words) | FR-43; T-63 | tests/unit/agents/test_numeric_checker.py::test_wrong_rounded_invented_direction | L72 |
 | L74 | W8 Agent B | Suppression rule in the checker and a static test that no agent module imports delivery or snapshot send | FR-44, FR-45; T-63 | tests/unit/agents/test_analyst_no_send.py::test_no_delivery_import_draft_only | L73 |
-| L75 | W8 Agent B | Draft file plus pending proposal; review command following the answer to open question 7 | FR-45 | tests/unit/agents/test_analyst_no_send.py::test_output_is_draft_and_proposal | L60, L74 |
+| L75 | W8 Agent B | Draft file plus pending proposal; CLI review command: draft written to a file and shown, never merged into or sent with the Westwatch email (SPEC-005 Decision 7) | FR-45 | tests/unit/agents/test_analyst_no_send.py::test_output_is_draft_and_proposal | L60, L74 |
 | L76 | W8 Agent B | Frozen regression set (synthetic weeks, adversarial drafts) and metrics: raw faithfulness, unsupported-claim rate, cost per issue | FR-46 | tests/eval/test_analyst_regression.py::test_faithfulness_rates_and_cost | L73 |
 | L77 | W8 Agent B | Template commentary baseline from the same metrics | FR-49 | tests/unit/agents/test_analyst_baseline.py::test_template_numbers_all_tool_sourced | L72 |
 | L78 | W8 Agent B | [maintainer] Scenarios and recordings for Agent B; live run with approved estimate; review one real draft | FR-10, FR-13, FR-46 | analyst scenario suite from replay | L75, L76, L77, L39 |
@@ -214,7 +214,7 @@ Rule (NFR-1, FR-14): estimate = calls x (input tokens x input price + output tok
 | Agent B live (L78) | scenarios x n x `agents.max_calls` | `<measure>` | `<measure>` | `<fill>` | `<fill>` | `<fill>` | `<maintainer>` |
 | EXP-023 (L83) | baselines 0; agents reuse recordings where possible | `<measure>` | `<measure>` | `<fill>` | `<fill>` | `<fill>` | `<maintainer>` |
 | Scheduled live evals (L91) | monthly cap, not a call count | n/a | n/a | n/a | n/a | cap `<maintainer sets>` | `<maintainer>` |
-| Ceilings per phase | Open question 5 in SPEC-005 | | | | | `<maintainer sets>` | |
+| Ceilings per phase | SPEC-005 Decision 5: placeholders, filled at run time from current prices and approved per run | | | | | `<fill at run time>` | |
 
 The trial count t, the number of scenarios and the call caps are set in each EXP document before the run, so the table can be completed.
 
@@ -222,7 +222,7 @@ The trial count t, the number of scenarios and the call caps are set in each EXP
 | # | Risk | Likelihood / impact | Mitigation |
 |---|---|---|---|
 | 1 | Labelling takes longer than planned and stalls Phase 2 | High / Medium | Sessions of 50, save per submit, start with L14 while L02 to L21 proceed in parallel |
-| 2 | The local database has too few postings in some strata | Medium / Medium | Floor with shortfall record; widen sources (open question 2); sample after a larger run |
+| 2 | The local database has too few postings in some strata | Medium / Medium | Floor with shortfall record; widening beyond `aggregate_ok` needs a new decision (SPEC-005 Decision 2); sample after a larger run |
 | 3 | Real-model runs differ from replay and the gate gives false comfort | Medium / Medium | Scheduled live evals (L91); any prompt or model change forces new recordings (L87) |
 | 4 | Pydantic AI or the MCP SDK brings heavy or conflicting dependencies | Medium / Medium | Extras, EXP-022 measures weight, `uv lock` check first in L63 and L80 |
 | 5 | A trace backend licence is not acceptable | Medium / Low | Compare three; the choice is a maintainer decision (L54) |
@@ -231,7 +231,7 @@ The trial count t, the number of scenarios and the call caps are set in each EXP
 | 8 | A task exceeds half a day | Medium / Low | Split at RED-test time (named in section 5) |
 | 9 | Agents appear to work in replay but fail on real boards | Medium / Medium | Live run in L71 uses `sources check` against real boards at the shared rate limit |
 | 10 | Spend overrun | Low / Medium | Caps, estimates, approvals, replay default |
-| 11 | Dashboards on production need a database role | Medium / Low | Example reads a local database; production access is the maintainer's choice (open question 11) |
+| 11 | Dashboards on production need a database role | Medium / Low | Example reads a local database; the repo never ships production details or connects to production (SPEC-005 Decision 11) |
 | 12 | Writing outpaces evidence in Phase 6 | Medium / Medium | Test ties every figure to a result file (L95) |
 
 ## 12. Rollback
@@ -245,10 +245,10 @@ Merge into `docs/THREAT_MODEL.md` at each phase gate, with statuses tied to name
 
 ## 14. Assumptions and open items
 1. Phase 0 is done and `main` includes SPEC-004; `snapshot_metric`, `run_source` and `run_event` exist as SPEC-004 describes.
-2. SPEC-005 open questions 1 to 12 are answered at the SPEC gate or in the task that needs them (7 in L75, 5 in L39, 3 and 4 in L26 and L43, 1 and 2 before L05 runs for real).
-3. **Numbering and overlap.** The next free IDs were taken as EXP-019 to EXP-023 and ADR-0012 to ADR-0014. PLAN-002 and M5_GATE still list EXP-010, EXP-011, EXP-012 and ADR-0006 as pending, and EXP-019 and EXP-021 overlap the first and third. This plan proposes that EXP-010 and EXP-012 close as superseded once EXP-019 and EXP-021 run on human labels, and that ADR-0012 carries the matching defaults ADR-0006 was reserved for. EXP-011 (fairness, redaction on and off) is not replaced. The maintainer confirms in L44.
+2. SPEC-005 open questions 1 to 12 were settled on 2026-12-14 (maintainer blanket approval) and are recorded as Decisions 1 to 12 in SPEC-005 section 11. The tasks that apply them: L05 (2), L10 and L11 (8), L26 (3, 6), L39 (5), L43 and L88 (4), L75 (7), L85 (11), L36 and L42 (12).
+3. **Numbering and overlap.** The next free IDs were taken as EXP-019 to EXP-023 and ADR-0012 to ADR-0014. PLAN-002 and M5_GATE still list EXP-010, EXP-011, EXP-012 and ADR-0006 as pending, and EXP-019 and EXP-021 overlap the first and third. Decided (SPEC-005 Decision 10): EXP-019 and EXP-021 supersede EXP-010 and EXP-012, the explanation-faithfulness judge check folds into EXP-021, and ADR-0012 supersedes the reserved ADR-0006. EXP-011 (fairness, redaction on and off) is not replaced and stays reserved. PLAN-002 and M5_GATE carry the "superseded by" notes; L44 only records the outcome.
 4. Task prefix `L` is my choice; the spec's brief suggested `M`, which clashes with milestone names.
 5. `tests/unit/test_docs_links.py` checks only the README, M6_GATE and the runbooks. L23 extends its list to this plan, the spec and the gate file so links in them are checked.
-6. The labelling page and the CLI call the same service functions (SPEC-002 FR-32 parity); open question 8 may remove the page.
+6. The labelling page and the CLI call the same service functions (SPEC-002 FR-32 parity); Decision 8 keeps the page as the primary surface.
 7. The eval store may point at PostgreSQL for Grafana; the SQLite default is enough for everything else.
 8. Fresh facts about third-party licences, OWASP MCP guidance, the GenAI conventions and provider prices were not available to me when writing; every such item is a task (L48, L52, L82, L39) and nothing here states them as known.

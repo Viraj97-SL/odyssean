@@ -32,9 +32,9 @@ Gate from the [roadmap](ROADMAP.md): "nDCG target met". Spec: [SPEC-002](specs/S
 Validate the key with a cheap call (model listing) before building on it (see LEARNINGS, 2026-12-12). Set it as `ODYSSEAN_LLM_API_KEY` with `ODYSSEAN_LLM_PROVIDER=gemini`, `ODYSSEAN_PRIVACY_CLOUD_GEMINI_ALLOW_REDACTED_CV_TEXT=true`, and record consent with `odyssean privacy consent gemini`.
 
 - [ ] C11: silver grading of the 3 x 150 match pairs (`python -m odyssean.metrics.silver_run`; two labellers plus an adjudicator; freeze the set and its manifest in `docs/evals/match/`)
-- [ ] C65 and C82, EXP-010: baseline and comparison arms (BM25, SBERT, JobBERT-v2, hybrid RRF, reranker, skill coverage, judge, LLM-score-all); decide embedder default, fusion weights and judge use; write ADR-0006
+- [ ] C65 and C82, EXP-010: baseline and comparison arms (BM25, SBERT, JobBERT-v2, hybrid RRF, reranker, skill coverage, judge, LLM-score-all); decide embedder default, fusion weights and judge use; write ADR-0006 (Superseded by EXP-019 and ADR-0012 in [SPEC-005](specs/SPEC-005-measured-ai-layer-and-agents.md); ADR-0006 is not written.)
 - [ ] C83, EXP-011: fairness with redaction on and off across embedders and reranker
-- [ ] C84, EXP-012: explanation faithfulness with a real, sanity-calibrated judge (kappa at least 0.6; unsupported-claim rate against the 2% provisional target)
+- [ ] C84, EXP-012: explanation faithfulness with a real, sanity-calibrated judge (kappa at least 0.6; unsupported-claim rate against the 2% provisional target) (Superseded by EXP-021 in [SPEC-005](specs/SPEC-005-measured-ai-layer-and-agents.md); EXP-011 stays reserved.)
 - [ ] Real-model runs of the three LLM stages (field proposer C40, judge C55, rephrase C61), which are stub-tested only
 - [ ] The nDCG@10 target is met against the frozen silver set (`odyssean metrics match`)
 
