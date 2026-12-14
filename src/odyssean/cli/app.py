@@ -8,6 +8,7 @@ from odyssean.cli import (
     apply,
     cv,
     groups,
+    llm,
     match,
     pipeline,
     privacy,
@@ -70,4 +71,5 @@ app.add_typer(profile.profile_app, name="profile")
 app.add_typer(match.match_app, name="match")
 app.add_typer(privacy.privacy_app, name="privacy")
 app.add_typer(apply.apply_app, name="apply")
+app.add_typer(llm.llm_app, name="llm")
 app.command("ui")(ui.ui)
