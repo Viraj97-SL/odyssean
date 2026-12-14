@@ -1,14 +1,19 @@
 """SPEC-005 FR-4, FR-5 (AC-4, AC-5), T-58: the service never defaults, guesses or pre-fills."""
 
+import ast
+import dataclasses
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
-from label_env import MakeEnv
 from typer.testing import CliRunner
 
+from label_env import MakeEnv
 from odyssean.cli import app
 from odyssean.evals.labels import LabelRejectedError
-from odyssean.evals.service import read_records, save_label, show_item, status
+from odyssean.evals.service import ItemPart, ItemView, read_records, save_label, show_item, status
 
 
 def test_no_default_save_without_choice_422(make_env: MakeEnv) -> None:
@@ -130,3 +135,73 @@ def test_cli_refuses_without_rubric(make_env: MakeEnv, monkeypatch: pytest.Monke
     assert result.exit_code == 2
     assert "approved" in result.output
     assert not Path(env.data_dir / "eval" / "postings" / "labels.local.jsonl").exists()
+
+
+# -- L12: static guards -----------------------------------------------------------------------
+
+SRC = Path(__file__).resolve().parents[3] / "src" / "odyssean"
+FORBIDDEN = ("odyssean.llm", "odyssean.enrich", "odyssean.match")
+LABELLING_FILES = [
+    *sorted(p for p in (SRC / "evals").glob("*.py")),
+    SRC / "cli" / "eval_label.py",
+    SRC / "ui" / "routes" / "label.py",
+]
+TEMPLATES = [SRC / "ui" / "templates" / "label.html", SRC / "ui" / "templates" / "label_index.html"]
+ALLOWED_ROOTS = {"view", "part", "row", "set_name", "error", "csrf_token", "field", "values",
+                 "value", "loop", "notice", "active", "labelling", "rows"}  # fmt: skip
+
+
+def _imports(path: Path) -> set[str]:
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            names.add(node.module)
+            names.update(f"{node.module}.{alias.name}" for alias in node.names)
+    return names
+
+
+def test_no_llm_import_no_preselect() -> None:
+    """FR-5: the labelling code imports no llm, enrich or match module, and no template
+    pre-selects, so the system cannot generate, guess or pre-fill a label."""
+    assert LABELLING_FILES
+    for path in LABELLING_FILES:
+        bad = [n for n in _imports(path) if n.startswith(FORBIDDEN)]
+        assert bad == [], f"{path.name} imports {bad}"
+    for template in TEMPLATES:
+        text = template.read_text(encoding="utf-8")
+        assert not re.search(r"\b(checked|selected|default)\b", text, re.IGNORECASE), template.name
+
+
+def test_service_import_closure_is_clean() -> None:
+    """FR-5: importing the service pulls in no llm, enrich or match module, even indirectly."""
+    code = (
+        "import sys, odyssean.evals.service, odyssean.evals.human_set; "
+        "bad = sorted(m for m in sys.modules if m.startswith(('odyssean.llm', "
+        "'odyssean.enrich', 'odyssean.match'))); print(bad)"
+    )
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "[]"
+
+
+def test_page_shows_no_system_value() -> None:
+    """FR-4: templates read only the view, whose fields are text and the allowed values."""
+    assert {f.name for f in dataclasses.fields(ItemView)} == {
+        "set_name", "item_id", "position", "total", "parts", "persona_text", "choices",
+    }  # fmt: skip
+    assert {f.name for f in dataclasses.fields(ItemPart)} == {"heading", "text"}
+    for template in TEMPLATES:
+        text = template.read_text(encoding="utf-8")
+        for expression in re.findall(r"{{(.*?)}}|{%(.*?)%}", text):
+            used = " ".join(expression)
+            if used.split()[:1] and used.split()[0] in {"block", "endblock", "extends"}:
+                continue
+            roots = set(re.findall(r"(?<![\w.\"'])([a-z_]+)(?=[\s.|()\[]|$)", used))
+            keywords = {"if", "else", "elif", "endif", "for", "endfor", "in", "is", "none", "not",
+                        "replace", "capitalize", "items", "first",
+                        "index", "and", "or", "set"}  # fmt: skip
+            unknown = roots - ALLOWED_ROOTS - keywords
+            assert unknown == set(), f"{template.name}: {unknown} in {used.strip()}"
