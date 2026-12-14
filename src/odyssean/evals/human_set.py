@@ -91,6 +91,7 @@ class SetMeta:
     frozen_on: date
     intra_rater: IntraRater | None = None
     arms_used: tuple[str, ...] = ()
+    skipped: int = 0  # items the human skipped: counted here, not written to the labels file
 
 
 def write_human_set(root: Path, items: list[GoldenItem], meta: SetMeta) -> HumanManifest:
@@ -107,6 +108,8 @@ def write_human_set(root: Path, items: list[GoldenItem], meta: SetMeta) -> Human
     root.mkdir(parents=True, exist_ok=True)
     target.write_bytes(canonical_jsonl(items))
     counts = {"items": len(items), **Counter(i.split.value for i in items)}
+    if meta.skipped:
+        counts["skipped"] = meta.skipped
     built = HumanManifest(
         set_name=meta.set_name,
         set_version=meta.set_version,

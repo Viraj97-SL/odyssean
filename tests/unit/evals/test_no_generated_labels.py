@@ -144,6 +144,7 @@ FORBIDDEN = ("odyssean.llm", "odyssean.enrich", "odyssean.match")
 LABELLING_FILES = [
     *sorted(p for p in (SRC / "evals").glob("*.py")),
     SRC / "cli" / "eval_label.py",
+    SRC / "cli" / "eval_freeze.py",
     SRC / "ui" / "routes" / "label.py",
 ]
 TEMPLATES = [SRC / "ui" / "templates" / "label.html", SRC / "ui" / "templates" / "label_index.html"]
