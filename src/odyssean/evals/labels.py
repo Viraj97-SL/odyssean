@@ -113,6 +113,7 @@ class LabelRecord(_Strict):
     job_ids: tuple[str, ...] = Field(min_length=1, max_length=2)
     description_hashes: tuple[str, ...] = Field(min_length=1, max_length=2)
     persona_id: str | None = None
+    rubric_version: str = Field(min_length=1)
     decision: Decision
     labels: dict[str, Any] = Field(default_factory=dict)
     repeat: bool = False  # a consistency re-presentation of an earlier item (FR-7)
@@ -126,6 +127,17 @@ class LabelRecord(_Strict):
         if self.decision is Decision.LABELLED:
             validate_labels(self.set_name, self.labels)
         return self
+
+
+def choices_for(set_name: str) -> dict[str, tuple[str | int, ...]]:
+    """The allowed values per field, for display. Nothing here is a default or a suggestion."""
+    if set_name == SET_POSTINGS:
+        return {"role_family": (*ROLE_FAMILIES, UNSURE), "seniority": (*SENIORITIES, UNSURE)}
+    if set_name == SET_PAIRS:
+        return {"duplicate": DUPLICATE_CHOICES}
+    if set_name == SET_RELEVANCE:
+        return {"grade": GRADE_CHOICES}
+    raise LabelRejectedError(f"unknown label set: {set_name}")
 
 
 def to_golden_item(record: LabelRecord, split: Split) -> GoldenItem:

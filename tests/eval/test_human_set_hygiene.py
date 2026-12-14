@@ -136,6 +136,7 @@ def _record(item_id: str, **labels: object) -> LabelRecord:
         set_name="postings",
         job_ids=(item_id,),
         description_hashes=("a" * 64,),
+        rubric_version="rubric-test",
         decision=Decision.LABELLED,
         labels=dict(labels) or {"role_family": "other", "seniority": "unknown"},
     )
@@ -217,11 +218,12 @@ def test_a_skip_has_no_labels() -> None:
     """FR-5: `skip` is an explicit, recorded decision and carries no label values."""
     skipped = LabelRecord(
         item_id="job-a", set_name="postings", job_ids=("job-a",),
-        description_hashes=("a" * 64,), decision=Decision.SKIP,
+        description_hashes=("a" * 64,), rubric_version="rubric-test", decision=Decision.SKIP,
     )  # fmt: skip
     assert to_golden_item(skipped, Split.DEV).labels == {"decision": "skip"}
     with pytest.raises(ValueError, match="no labels"):
         LabelRecord(
             item_id="job-a", set_name="postings", job_ids=("job-a",),
-            description_hashes=("a" * 64,), decision=Decision.SKIP, labels={"role_family": "other"},
+            description_hashes=("a" * 64,), rubric_version="rubric-test",
+            decision=Decision.SKIP, labels={"role_family": "other"},
         )  # fmt: skip
