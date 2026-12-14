@@ -21,6 +21,7 @@ from sqlalchemy.exc import ArgumentError
 from odyssean.config.settings import Settings
 from odyssean.domain.errors import OdysseanError
 from odyssean.domain.policy import Publication
+from odyssean.evals.sampling.duplicates import PairRow
 from odyssean.evals.sampling.sample import Candidate
 from odyssean.storage.engine import resolve_database_url
 from odyssean.storage.tables import job, job_enrichment
@@ -60,9 +61,30 @@ def open_local_readonly(settings: Settings, database: str | None = None) -> Engi
     return create_engine("sqlite://", creator=lambda: sqlite3.connect(uri, uri=True))
 
 
+def _eligible(policies: Mapping[str, Publication]) -> list[str]:
+    return [s for s, policy in policies.items() if policy is Publication.AGGREGATE_OK]
+
+
+def read_pair_rows(engine: Engine, policies: Mapping[str, Publication]) -> list[PairRow]:
+    """Every job (canonical or merged) of `aggregate_ok` sources, for duplicate-pair drawing."""
+    query = (
+        select(
+            job.c.job_id,
+            job.c.dedup_cluster_id,
+            job.c.source,
+            job.c.company_norm,
+            job.c.description_text,
+            job.c.description_hash,
+        )
+        .where(job.c.source.in_(_eligible(policies)))
+        .order_by(job.c.job_id)
+    )
+    with engine.connect() as conn:
+        return [PairRow(*row) for row in conn.execute(query)]
+
+
 def read_candidates(engine: Engine, policies: Mapping[str, Publication]) -> list[Candidate]:
     """Canonical, enriched jobs of `aggregate_ok` sources, as sampler candidates."""
-    eligible = [s for s, policy in policies.items() if policy is Publication.AGGREGATE_OK]
     query = (
         select(
             job.c.job_id,
@@ -72,7 +94,7 @@ def read_candidates(engine: Engine, policies: Mapping[str, Publication]) -> list
             job.c.description_hash,
         )
         .join(job_enrichment, job_enrichment.c.job_id == job.c.job_id)
-        .where(job.c.is_canonical.is_(True), job.c.source.in_(eligible))
+        .where(job.c.is_canonical.is_(True), job.c.source.in_(_eligible(policies)))
         .order_by(job.c.job_id)
     )
     with engine.connect() as conn:

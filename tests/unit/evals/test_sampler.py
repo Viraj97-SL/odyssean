@@ -15,6 +15,7 @@ from odyssean.evals.sampling.reader import (
     SamplingRefusedError,
     open_local_readonly,
     read_candidates,
+    read_pair_rows,
 )
 from odyssean.evals.sampling.sample import Candidate, corpus_id, draw_postings
 from odyssean.storage.tables import job, job_enrichment, metadata
@@ -141,6 +142,7 @@ def test_readonly_local_only_and_policy_filter(tmp_path: Path) -> None:
         conn.execute(text("DELETE FROM job"))
     candidates = read_candidates(engine, POLICIES)
     assert sorted(c.source for c in candidates) == ["ok_a", "ok_b"]  # unlisted fails closed
+    assert sorted(r.source for r in read_pair_rows(engine, POLICIES)) == ["ok_a", "ok_b"]
     engine.dispose()
     assert db_file.stat().st_size > 0
 
