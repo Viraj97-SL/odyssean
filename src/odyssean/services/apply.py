@@ -76,6 +76,7 @@ from odyssean.profile.models import CandidateProfile, ScoringView
 from odyssean.profile.scoring_view import build_scoring_view
 from odyssean.services.apply_env import ApplyEnvironment
 from odyssean.services.apply_jobs import JobSummary, lookup_job
+from odyssean.services.llm import LLMAccess, require_consent
 from odyssean.services.store import NO_CV_MESSAGE, resolve_cv_id
 from odyssean.storage.cv_tables import cv_file
 
@@ -243,6 +244,9 @@ def _drafting(
     """The drafter and the redacted view it may see; an empty view when drafting is off."""
     if ctx.settings.llm.provider == "none":
         return _DraftingLLM(None), ScoringView()
+    # AC-16: consent comes first, before any adapter is built, so a refusal (exit 3) cannot be
+    # masked by an adapter that is not installed (`LLMUnavailableError` would turn drafting off).
+    require_consent(ctx.settings, ctx.engine, LLMAccess(prompt=prompt, interactive=interactive))
     gate = RedactionGate(Redactor())
     terms = tuple(r.employer for r in profile.roles)
     try:
@@ -254,7 +258,6 @@ def _drafting(
             prompt=prompt,
             interactive=interactive,
         )
-        client.require_consent()  # AC-16: configured cloud adapter without consent -> exit 3
         return _DraftingLLM(client), build_scoring_view(profile, gate)
     except (LLMError, GateBlockedError) as error:
         return _DraftingLLM(None, f"{type(error).__name__}: {error}"[:200]), ScoringView()
