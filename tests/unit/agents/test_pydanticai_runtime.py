@@ -29,4 +29,5 @@ def test_default_install_does_not_import_pydantic_ai() -> None:
         "sys.exit(1 if 'pydantic_ai' in sys.modules else 0)"
     )
     # fixed interpreter and a literal script: nothing untrusted reaches the call
-    assert subprocess.run([sys.executable, "-c", code], check=False).returncode  # noqa: S603 == 0
+    completed = subprocess.run([sys.executable, "-c", code], check=False)  # noqa: S603
+    assert completed.returncode == 0
