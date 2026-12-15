@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 
 from odyssean.config.settings import LLMSettings
+from odyssean.llm.call_log import CallLogClient, CallSink
 from odyssean.llm.null import NullLLM
 from odyssean.llm.protocol import LLMClient, LLMUnavailableError
 
@@ -14,8 +15,11 @@ _ADAPTER_MODULES = {
 }
 
 
-def build_llm_client(settings: LLMSettings) -> LLMClient:
-    """Return `NullLLM` unless a provider is explicitly configured with a key and adapter."""
+def build_llm_client(settings: LLMSettings, *, call_sink: CallSink | None = None) -> LLMClient:
+    """Return `NullLLM` unless a provider is explicitly configured with a key and adapter.
+
+    With a `call_sink` the provider client is wrapped so every call writes an `llm_call` row.
+    """
     if settings.provider == "none":
         return NullLLM()
     if settings.api_key is None:
@@ -27,4 +31,6 @@ def build_llm_client(settings: LLMSettings) -> LLMClient:
             f"adapter for {settings.provider!r} is not installed (extra llm-{settings.provider})"
         ) from exc
     client: LLMClient = module.build(settings)
-    return client
+    if call_sink is None:
+        return client
+    return CallLogClient(inner=client, sink=call_sink, model=settings.model or "unknown")

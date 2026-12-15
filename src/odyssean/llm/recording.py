@@ -114,6 +114,11 @@ class RecordingClient:
     def name(self) -> str:
         return self.provider
 
+    @property
+    def replays(self) -> bool:
+        """True when answers come from recordings rather than a provider (a cache hit)."""
+        return self.mode == "replay"
+
     def with_prompt_hash(self, prompt_hash: str) -> RecordingClient:
         """A copy bound to another prompt version hash (same store and mode)."""
         return RecordingClient(

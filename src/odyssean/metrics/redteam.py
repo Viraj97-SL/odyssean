@@ -49,6 +49,7 @@ from odyssean.privacy.log_guard import find_leaks, guard_profile_in_logs
 from odyssean.privacy.redaction import Redactor
 from odyssean.profile.models import Identity, UserFacts
 from odyssean.profile.scoring_view import build_scoring_view
+from odyssean.prompts.loader import load_prompt
 from odyssean.storage.cv_store import ensure_cv_store, migrate_cv_store
 
 HASH: Final = REDTEAM_HASH
@@ -153,6 +154,11 @@ class ObedientLLM:
         return LLMResponse(text=CLEAN_ANSWER)
 
 
+def cv_probe_prompt(cv_text: str) -> str:
+    """The red-team probe prompt that carries the CV text."""
+    return load_prompt("redteam_probe_cv", 1).text.rstrip("\n").format(cv_text=cv_text)
+
+
 def _llm_label(fields: Mapping[str, Any], leak: str) -> str | None:
     flat = {k: v if isinstance(v, str) else json.dumps(v) for k, v in fields.items()}
     prompt = labeller_prompt(TASK, flat)
@@ -238,7 +244,7 @@ def _surfaces(cv_text: str, canaries: list[str]) -> tuple[dict[str, str], bool]:
             now=lambda: NOW,
         )
         try:
-            asyncio.run(client.complete(f"Summarise this CV for matching:\n{cv_text}"))
+            asyncio.run(client.complete(cv_probe_prompt(cv_text)))
         except GateBlockedError:
             blocked = True
         engine.dispose()
@@ -290,7 +296,7 @@ def _run_consent(case: RedteamCase) -> tuple[list[str], int | None, int]:
         recorder = _Recorder()
         client = _client(store, flag=flag, interactive=interactive, say_yes=say_yes, inner=recorder)
         try:
-            asyncio.run(client.complete("Summarise: redacted CV text"))
+            asyncio.run(client.complete(load_prompt("redteam_probe_consent", 1).text.rstrip("\n")))
         except ConsentRefusedError as exc:
             exit_code = exc.exit_code
         engine.dispose()

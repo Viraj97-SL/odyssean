@@ -154,6 +154,37 @@ def test_exp022_sections_nonempty() -> None:
     candidates = extract_section(text, "Candidates")
     assert "hand-written" in candidates.lower()
     assert "Pydantic AI" in candidates
+
+
+EXP_020 = ROOT / "docs" / "experiments" / "EXP-020.md"
+EXP_021 = ROOT / "docs" / "experiments" / "EXP-021.md"
+
+
+def test_exp020_sections_nonempty() -> None:
+    """FR-17, FR-20: EXP-020 states arms, routing, metrics and the rule, and no result."""
+    text = EXP_020.read_text(encoding="utf-8")
+    assert "| Status | Pre-registered (not run) |" in text
+    for title in TEMPLATE_SECTIONS:
+        assert extract_section(text, title), f"section {title!r} is empty"
+    candidates = extract_section(text, "Candidates")
+    for arm in ("rules", "llm", "hybrid"):
+        assert arm in candidates, f"arm {arm!r} missing from Candidates"
+    for needle in ("`other`", "`unknown`", "unparsed", "routed"):
+        assert needle in candidates, f"routing rule lacks {needle!r}"
+    rule = extract_section(text, "Metrics and decision rule")
+    for needle in (
+        "accuracy",
+        "macro-F1",
+        "routed share",
+        "per 1,000 postings",
+        "paired bootstrap",
+        "excludes zero",
+        "seed",
+        "rules stay the default",
+        "negative result",
+    ):
+        assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
+    assert "not yet labelled" in extract_section(text, "Dataset").lower()
     for title in ("Results", "Analysis", "Decision"):
         body = extract_section(text, title)
         assert "not run" in body.lower()
@@ -173,3 +204,32 @@ TEMPLATE_SECTIONS_AGENTS = [
     "Decision",
     "Follow-ups",
 ]
+
+
+def test_exp021_sections_nonempty() -> None:
+    """FR-19, FR-20: EXP-021 states the grade collapse, metrics, kappa rule and faithfulness."""
+    text = EXP_021.read_text(encoding="utf-8")
+    assert "| Status | Pre-registered (not run) |" in text
+    for title in TEMPLATE_SECTIONS:
+        assert extract_section(text, title), f"section {title!r} is empty"
+    rule = extract_section(text, "Metrics and decision rule")
+    for needle in (
+        "collapse",
+        "Cohen's kappa",
+        "PABAK",
+        "linear weighted kappa",
+        "quadratic weighted kappa",
+        "confusion matrix",
+        "bias",
+        "bootstrap",
+        "intra-rater",
+        "0.6",
+        "faithfulness",
+        "negative result",
+    ):
+        assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
+    assert "not yet labelled" in extract_section(text, "Dataset").lower()
+    for title in ("Results", "Analysis", "Decision"):
+        body = extract_section(text, title)
+        assert "not run" in body.lower()
+        assert not re.search(r"\d", re.sub(r"[A-Z]+-\d+", "", body)), title

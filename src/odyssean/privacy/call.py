@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from odyssean.llm.call_context import NO_PROMPT_HASH, prompt_scope
 from odyssean.llm.protocol import LLMDisabledError, LLMError
 from odyssean.privacy.consent import ConsentRefusedError
 from odyssean.privacy.gate import GateBlockedError
@@ -39,11 +40,20 @@ def _degraded(reason: str) -> CallResult:
 
 
 async def guarded_complete(
-    client: GatedLLMClient, prompt: str, *, max_output_tokens: int | None = None
+    client: GatedLLMClient,
+    prompt: str,
+    *,
+    max_output_tokens: int | None = None,
+    prompt_hash: str = NO_PROMPT_HASH,
 ) -> CallResult:
-    """Send `prompt` through the gated client; map refusals and failures to a status."""
+    """Send `prompt` through the gated client; map refusals and failures to a status.
+
+    `prompt_hash` is the SHA-256 of the prompt file the text was rendered from; the `llm_call`
+    recorder stores it with the call (FR-29).
+    """
     try:
-        response = await client.complete(prompt, max_output_tokens=max_output_tokens)
+        with prompt_scope(prompt_hash):
+            response = await client.complete(prompt, max_output_tokens=max_output_tokens)
     except LLMDisabledError:
         return _refused("no LLM provider is configured")
     except ConsentRefusedError as exc:

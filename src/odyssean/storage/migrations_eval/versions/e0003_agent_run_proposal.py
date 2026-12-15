@@ -1,10 +1,7 @@
 """Eval store: agent_run and proposal (SPEC-005 FR-37, PLAN-005 L60).
 
 Revision ID: e0003
-Revises: e0001
-
-NOTE FOR MERGE: this lane was cut before e0002 (`llm_call`, observability lane) existed. At merge
-set `down_revision` to "e0002" so the chain is e0001 -> e0002 -> e0003.
+Revises: e0002
 """
 
 from collections.abc import Sequence
@@ -13,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "e0003"
-down_revision: str | None = "e0001"
+down_revision: str | None = "e0002"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

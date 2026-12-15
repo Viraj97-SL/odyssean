@@ -1,12 +1,23 @@
 """Table definitions of the eval store (FR-15), apart from the jobs and CV metadata.
 
 One `eval_run` row per arm run, carrying the full manifest; one `eval_result` row per metric of
-that run. The store never holds posting or CV text.
+that run; one `llm_call` row per LLM call (FR-29). The store never holds posting or CV text.
 """
 
 from __future__ import annotations
 
-from sqlalchemy import JSON, Column, Float, ForeignKey, Integer, MetaData, String, Table, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    Float,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+)
 
 from odyssean.storage.tables import NAMING_CONVENTION
 from odyssean.storage.types import UtcDateTime
@@ -71,4 +82,21 @@ proposal = Table(
     Column("status", String(16), nullable=False),  # pending | approved | rejected
     Column("created_at", UtcDateTime, nullable=False),
     Column("decided_at", UtcDateTime),
+)
+
+llm_call = Table(  # one row per LLM call: ids, hashes, counts and statuses, never content (FR-29)
+    "llm_call",
+    eval_metadata,
+    Column("call_id", String(64), primary_key=True),
+    Column("provider", String(32), nullable=False),
+    Column("model", String(128), nullable=False),
+    Column("prompt_hash", String(64), nullable=False),  # SHA-256 of the prompt file; "" if none
+    Column("input_tokens", Integer, nullable=False),
+    Column("output_tokens", Integer, nullable=False),
+    Column("cost_usd", Float, nullable=False),
+    Column("latency_ms", Integer, nullable=False),
+    Column("cache_hit", Boolean, nullable=False),
+    Column("outcome", String(16), nullable=False),  # ok | error
+    Column("error_type", String(64)),  # exception class name only
+    Column("created_at", UtcDateTime, nullable=False),
 )

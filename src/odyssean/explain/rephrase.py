@@ -27,6 +27,7 @@ from odyssean.privacy.call import CallStatus, guarded_complete
 from odyssean.privacy.fence import SECURITY_NOTICE, data_block
 from odyssean.privacy.llm import GatedLLMClient
 from odyssean.profile.models import ScoringView
+from odyssean.prompts.loader import load_prompt
 
 MAX_TEXT_CHARS: Final = 400
 MAX_ITEMS: Final = 100
@@ -34,13 +35,7 @@ MAX_OUTPUT_TOKENS: Final = 2000
 SCHEMA_REASON: Final = "LLM output did not match the schema"
 FACTS_REASON: Final = "rephrased text added facts that are not in the structure"
 CHECK_REASON: Final = "rephrased text failed the faithfulness check"
-_PROMPT: Final = (
-    "Reword each item in plain, friendly English for a job seeker. Keep every fact and add "
-    "none: no new skills, numbers, employers or claims. A skill that is not evidenced in the "
-    "CV must never be described as missing or lacking.\n{notice}\n"
-    'Answer with one JSON object and nothing else: {{"items": [{{"id": <the same id>, '
-    '"text": <the reworded text>}}]}} with exactly the ids you were given.\n\n{data}\n'
-)
+_PROMPT: Final = load_prompt("rephrase", 1)
 
 
 class _Item(BaseModel):
@@ -123,8 +118,10 @@ async def rephrase(
     original = structured_texts(explanation, gaps)
     if not original:
         return _fallback(explanation, gaps, "skipped", "nothing to rephrase")
-    prompt = _PROMPT.format(notice=SECURITY_NOTICE, data=data_block({"items": original}))
-    call = await guarded_complete(client, prompt, max_output_tokens=MAX_OUTPUT_TOKENS)
+    prompt = _PROMPT.text.format(notice=SECURITY_NOTICE, data=data_block({"items": original}))
+    call = await guarded_complete(
+        client, prompt, max_output_tokens=MAX_OUTPUT_TOKENS, prompt_hash=_PROMPT.sha256
+    )
     if call.text is None:
         return _fallback(explanation, gaps, call.status, call.reason)
     try:
