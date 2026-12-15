@@ -16,7 +16,7 @@ from here (FR-26); see `odyssean.observability.content` for the opt-in, redacted
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any, Final
 
@@ -103,6 +103,10 @@ class ChatSpan:
                 ODYSSEAN_OUTCOME: "ok",
             },
         )
+
+    def add_content(self, attributes: Mapping[str, str]) -> None:
+        """Add redacted content attributes from `ContentCapture` (empty when capture is off)."""
+        set_attributes(self._span, dict(attributes))
 
 
 @contextmanager

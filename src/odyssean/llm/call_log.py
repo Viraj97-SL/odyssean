@@ -15,7 +15,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Literal, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Engine, insert
@@ -25,6 +25,9 @@ from odyssean.llm.protocol import LLMClient, LLMResponse
 from odyssean.observability import genai
 from odyssean.observability.tracing import NoopTracer, Tracer
 from odyssean.storage.eval_tables import llm_call
+
+if TYPE_CHECKING:  # content imports the privacy layer, which imports the LLM factory
+    from odyssean.observability.content import ContentCapture
 
 logger = logging.getLogger("odyssean.llm")
 
@@ -74,6 +77,7 @@ class CallLogClient:
     sink: CallSink
     model: str = "unknown"
     tracer: Tracer = field(default_factory=NoopTracer)
+    content: ContentCapture | None = None
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
     name: str = field(init=False)
     enabled: bool = field(init=False)
@@ -98,6 +102,8 @@ class CallLogClient:
                 self._record(started, None, type(exc).__name__, replays)
                 raise
             chat.finish(response, cache_hit=replays)
+            if self.content is not None:
+                chat.add_content(self.content.attributes(prompt=prompt, response=response.text))
         self._record(started, response, None, replays)
         return response
 
