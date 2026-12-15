@@ -22,5 +22,5 @@ SELECT format('GRANT USAGE ON SCHEMA public TO %I', :'ro_user') \gexec
 SELECT format('GRANT SELECT ON TABLE %s TO %I', t, :'ro_user')
 FROM unnest(ARRAY[
   'run', 'run_source', 'source_status', 'snapshot', 'job_observation',
-  'job_enrichment', 'dedup_merge'
+  'job_enrichment', 'dedup_merge', 'ai_metric'
 ]) AS t \gexec
