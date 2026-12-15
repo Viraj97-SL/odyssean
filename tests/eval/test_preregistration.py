@@ -127,3 +127,49 @@ def test_every_committed_results_file_matches_its_exp_rule() -> None:
         exp = ROOT / "docs" / "experiments" / f"{results.stem}.md"
         assert exp.is_file(), f"{results} has no {exp.name}"
         check_results_file(results, exp)
+
+
+EXP_022 = ROOT / "docs" / "experiments" / "EXP-022.md"
+
+
+def test_exp022_sections_nonempty() -> None:
+    """FR-32, FR-20: EXP-022 states arms, metrics, rule and branching trigger before any run."""
+    text = EXP_022.read_text(encoding="utf-8")
+    assert "| Status | Pre-registered (not run) |" in text
+    for title in TEMPLATE_SECTIONS_AGENTS:
+        assert extract_section(text, title), f"section {title!r} is empty"
+    rule = extract_section(text, "Metrics and decision rule")
+    for needle in (
+        "conformance",
+        "pass^k",
+        "code size",
+        "import time",
+        "install size",
+        "cap enforcement",
+        "branching trigger",
+        "negative results",
+        "LangGraph",
+    ):
+        assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
+    candidates = extract_section(text, "Candidates")
+    assert "hand-written" in candidates.lower()
+    assert "Pydantic AI" in candidates
+    for title in ("Results", "Analysis", "Decision"):
+        body = extract_section(text, title)
+        assert "not run" in body.lower()
+        assert not re.search(r"\d", re.sub(r"[A-Z]+-\d+", "", body)), title
+
+
+TEMPLATE_SECTIONS_AGENTS = [
+    "Question",
+    "Hypothesis",
+    "Baseline",
+    "Candidates",
+    "Dataset",
+    "Metrics and decision rule",
+    "Method",
+    "Results",
+    "Analysis",
+    "Decision",
+    "Follow-ups",
+]
