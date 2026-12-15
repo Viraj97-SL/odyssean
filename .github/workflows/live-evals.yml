@@ -1,0 +1,67 @@
+name: Live evals
+
+# FR-57, T-65: live capability evals make real, paid LLM calls. They run only on a schedule or by
+# hand, never on a pull request or a fork's push, and never as a required check. They stay off
+# until the maintainer sets the repository variable LIVE_EVAL_MONTHLY_CAP_USD above zero and the
+# price and workload variables below; the preflight step prints the estimate first and refuses
+# otherwise. Nothing here holds a price or a key: secrets are referenced by name only.
+#
+# Repository variables (Settings > Secrets and variables > Actions > Variables):
+#   LIVE_EVAL_MONTHLY_CAP_USD, LIVE_EVAL_INPUT_USD_PER_MTOK, LIVE_EVAL_OUTPUT_USD_PER_MTOK,
+#   LIVE_EVAL_MAX_CALLS, LIVE_EVAL_INPUT_TOKENS_PER_CALL, LIVE_EVAL_OUTPUT_TOKENS_PER_CALL,
+#   LIVE_EVAL_MODEL.   Repository secret: LIVE_EVAL_GEMINI_API_KEY.
+on:
+  schedule:
+    - cron: "23 5 1 * *"  # monthly: one capped run per month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-evals
+  cancel-in-progress: false
+
+env:
+  UV_FROZEN: "1"
+  PYTHONUTF8: "1"
+
+jobs:
+  live-evals:
+    name: live capability evals (capped)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install (light extras, no torch)
+        run: uv sync --extra ui --extra llm-gemini
+      - name: Print the estimate and refuse unless the cap and prices are set
+        env:
+          LIVE_EVAL_MONTHLY_CAP_USD: ${{ vars.LIVE_EVAL_MONTHLY_CAP_USD }}
+          LIVE_EVAL_INPUT_USD_PER_MTOK: ${{ vars.LIVE_EVAL_INPUT_USD_PER_MTOK }}
+          LIVE_EVAL_OUTPUT_USD_PER_MTOK: ${{ vars.LIVE_EVAL_OUTPUT_USD_PER_MTOK }}
+          LIVE_EVAL_MAX_CALLS: ${{ vars.LIVE_EVAL_MAX_CALLS }}
+          LIVE_EVAL_INPUT_TOKENS_PER_CALL: ${{ vars.LIVE_EVAL_INPUT_TOKENS_PER_CALL }}
+          LIVE_EVAL_OUTPUT_TOKENS_PER_CALL: ${{ vars.LIVE_EVAL_OUTPUT_TOKENS_PER_CALL }}
+        run: uv run --no-sync python scripts/live_eval_preflight.py
+      - name: Live capability evals (BudgetedLLM stops at the cap; none collected yet is fine)
+        env:
+          ODYSSEAN_LLM_PROVIDER: gemini
+          ODYSSEAN_LLM_API_KEY: ${{ secrets.LIVE_EVAL_GEMINI_API_KEY }}
+          ODYSSEAN_LLM_MODEL: ${{ vars.LIVE_EVAL_MODEL }}
+          ODYSSEAN_LLM_INPUT_USD_PER_MTOK: ${{ vars.LIVE_EVAL_INPUT_USD_PER_MTOK }}
+          ODYSSEAN_LLM_OUTPUT_USD_PER_MTOK: ${{ vars.LIVE_EVAL_OUTPUT_USD_PER_MTOK }}
+          ODYSSEAN_LLM_MAX_COST_USD_PER_RUN: ${{ vars.LIVE_EVAL_MONTHLY_CAP_USD }}
+          ODYSSEAN_LLM_MAX_CALLS_PER_RUN: ${{ vars.LIVE_EVAL_MAX_CALLS }}
+        shell: bash
+        run: |
+          set +e
+          uv run --no-sync pytest -q --no-cov --force-enable-socket -m live tests
+          code=$?
+          if [ "$code" -eq 5 ]; then echo "no live capability tests collected yet"; exit 0; fi
+          exit "$code"
