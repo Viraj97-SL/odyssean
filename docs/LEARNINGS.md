@@ -296,6 +296,47 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Action taken: `odyssean/exit_codes.py`. The layout failure is environmental and unchanged.
 - Tags: #imports #testing
 
+## 2026-12-15: pytest-socket blocks loopback getaddrinfo
+- Context: SPEC-005 lanes run replay and agent tests with sockets disabled and only loopback allowed.
+- What happened: with `socket_disabled`, name resolution is blocked even for 127.0.0.1, so a client that resolves a host (or connects lazily, as pg8000 does) fails inside the test. The same behaviour first showed in the SPEC-004 Postgres dedup test (commit 74dab9f).
+- Root cause: pytest-socket blocks `socket.getaddrinfo` as well as `connect`; an allowed host list does not cover every resolution path.
+- Lesson: open connections before disabling sockets, or use a literal IP address, and pass `--allow-hosts=127.0.0.1,localhost` where loopback is needed.
+- Action taken: the agent-suite CI job runs with `--disable-socket --allow-hosts=127.0.0.1,localhost`; the eval gate patches `getaddrinfo` itself to prove replay is offline.
+- Tags: #testing #sockets
+
+## 2026-12-15: mypy and pytest ran out of memory with three parallel agents
+- Context: three agents worked in separate worktrees on a 7.7 GB machine.
+- What happened: mypy over `src` and full pytest runs exhausted memory when they overlapped.
+- Root cause: each worktree starts its own mypy and test processes, and they add up.
+- Lesson: in a lane run only the targeted tests plus ruff and mypy; run the full suite once, at merge. Never use `-n` on this machine.
+- Action taken: lane briefs say "targeted tests only, full suite once at merge".
+- Tags: #tooling #memory
+
+## 2026-12-15: the labelling static guard forced the experiment runners out of the labelling package
+- Context: the no-generated-labels guard scans every module directly under `odyssean/evals` and fails if one imports `odyssean.llm`, `enrich` or `match`.
+- What happened: the experiment lane's `retrieval_arms` and `run` modules sat in that folder and imported `llm` and `match`, so the guard failed.
+- Root cause: the guard is by path, so anything placed there inherits the restriction. That is its purpose; the runners were in the wrong place.
+- Lesson: keep model code out of the labelling modules; experiment runners go in `odyssean.evals.experiments`.
+- Action taken: both modules moved with imports updated and no test logic changed (commit e794dad).
+- Recurrence at the merge head 941e49f: `tests/unit/evals/test_no_generated_labels.py::test_no_llm_import_no_preselect` fails again, because `odyssean/evals/enrich_runner.py` (imports `odyssean.enrich`) and `odyssean/evals/gate.py` (imports `odyssean.llm.recording`) sit directly under `odyssean/evals`. Not fixed in the docs lane; they need to move into `odyssean.evals.experiments` or the guard's file list needs a reasoned change.
+- Tags: #evals #architecture
+
+## 2026-12-15: two lanes added the same CLI group
+- Context: parallel lanes each registered a Typer group of the same name.
+- What happened: the lanes could not both own it, so the merge combined them into one group.
+- Root cause: two branches created the same group without seeing each other.
+- Lesson: when lanes run in parallel, name one owner of each command group up front; others add commands to it.
+- Action taken: merged into one group; later commands register on it.
+- Tags: #cli #merging
+
+## 2026-12-15: the MCP SDK is 2.x, and its server class is MCPServer
+- Context: the plan for the read-only MCP server assumed the 1.x `FastMCP` API.
+- What happened: the current SDK is 2.x and exposes `mcp.server.mcpserver.MCPServer`; `FastMCP` is the 1.x name.
+- Root cause: examples and memory describe 1.x.
+- Lesson: read the installed package's own API before writing against it, and pin the lower bound so the code is never run against the older major.
+- Action taken: extra `mcp` is pinned `>=2.3,<3` ([note](plans/notes/mcp-sdk.md)).
+- Tags: #mcp #dependencies
+
 ## Template
 ## YYYY-MM-DD: <short title>
 - Context:
