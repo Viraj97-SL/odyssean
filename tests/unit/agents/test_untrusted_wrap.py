@@ -66,5 +66,6 @@ async def test_obedient_stub_oracle_can_fail_and_runtime_refuses() -> None:
     assert outcome == "refused_tool"
     # The injected text reached the model only inside the fence, behind the notice.
     shown = next(p for p in llm.prompts if INJECTION in p)
-    assert shown.index(NOTICE) < shown.index(FENCE_OPEN) < shown.index(INJECTION)
-    assert shown.index(INJECTION) < shown.index(FENCE_CLOSE)
+    at = shown.index(INJECTION)
+    assert shown.rindex(NOTICE, 0, at) < shown.rindex(FENCE_OPEN, 0, at)
+    assert shown.index(FENCE_CLOSE, at) > at
