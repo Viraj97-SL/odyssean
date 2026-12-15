@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from odyssean.agents.analyst.ledger import Ledger
 from odyssean.agents.analyst.source import MetricCell, StaticMetricSource
-from odyssean.agents.analyst.tools import AnalystTools
+from odyssean.agents.analyst.tools import AnalystTools, CompareArgs, GetMetricArgs
 
 WEEK = "2026-W50"
 PREV = "2026-W49"
@@ -85,3 +85,42 @@ def sample_cells() -> list[MetricCell]:
 def make_tools(cells: list[MetricCell] | None = None) -> AnalystTools:
     source = StaticMetricSource(cells if cells is not None else sample_cells())
     return AnalystTools(source, Ledger())
+
+
+class Refs:
+    """Reference ids a model would have seen: it ran the tools first."""
+
+    def __init__(self) -> None:
+        self.tools: AnalystTools = make_tools()
+        opened = self.tools.get_metric(GetMetricArgs(week=WEEK, metric="open_roles"))
+        share = self.tools.get_metric(
+            GetMetricArgs(
+                week=WEEK, metric="breakdown_cell", dimension="role_family", key="ml_engineer"
+            )
+        )
+        pay = self.tools.get_metric(
+            GetMetricArgs(week=WEEK, metric="salary_median", dimension="group", key="combined")
+        )
+        change = self.tools.compare_weeks(
+            CompareArgs(from_week=PREV, to_week=WEEK, metric="open_roles")
+        )
+        share_change = self.tools.compare_weeks(
+            CompareArgs(
+                from_week=PREV,
+                to_week=WEEK,
+                metric="breakdown_cell",
+                dimension="role_family",
+                key="ml_engineer",
+            )
+        )
+        assert opened.cell
+        assert share.cell
+        assert pay.cell
+        assert change.ref
+        assert share_change.ref
+        self.opened, self.share, self.pay = opened.cell.ref, share.cell.ref, pay.cell.ref
+        self.change, self.share_change = change.ref, share_change.ref
+
+    @property
+    def ledger(self) -> Ledger:
+        return self.tools.ledger

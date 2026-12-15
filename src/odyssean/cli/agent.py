@@ -18,12 +18,14 @@ from odyssean.agents.proposals import (
     Status,
     export_employer_csv,
 )
+from odyssean.cli.agent_analyst import analyst_app
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.config.settings import load_settings
 from odyssean.storage.eval_store import ensure_eval_store, eval_store_path, migrate_eval_store
 
 agent_app = typer.Typer(help="Review proposals made by agents.", no_args_is_help=True)
 EXPORT_DIRNAME = "exports"
+agent_app.add_typer(analyst_app, name="analyst")
 
 
 def _store() -> tuple[ProposalStore, Path]:

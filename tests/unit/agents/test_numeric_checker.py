@@ -7,51 +7,12 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from analyst_helpers import PREV, WEEK, make_tools
+from analyst_helpers import PREV, WEEK, Refs
 from odyssean.agents.analyst.checker import check_draft
 from odyssean.agents.analyst.draft import AnalystDraft, Claim, Paragraph
 from odyssean.agents.analyst.ledger import Ledger, Quantity
 from odyssean.agents.analyst.numbers import round_half_up
-from odyssean.agents.analyst.tools import AnalystTools, CalcArgs, CompareArgs, GetMetricArgs
-
-
-class Refs:
-    """Reference ids a model would have seen: it ran the tools first."""
-
-    def __init__(self) -> None:
-        self.tools: AnalystTools = make_tools()
-        opened = self.tools.get_metric(GetMetricArgs(week=WEEK, metric="open_roles"))
-        share = self.tools.get_metric(
-            GetMetricArgs(
-                week=WEEK, metric="breakdown_cell", dimension="role_family", key="ml_engineer"
-            )
-        )
-        pay = self.tools.get_metric(
-            GetMetricArgs(week=WEEK, metric="salary_median", dimension="group", key="combined")
-        )
-        change = self.tools.compare_weeks(
-            CompareArgs(from_week=PREV, to_week=WEEK, metric="open_roles")
-        )
-        share_change = self.tools.compare_weeks(
-            CompareArgs(
-                from_week=PREV,
-                to_week=WEEK,
-                metric="breakdown_cell",
-                dimension="role_family",
-                key="ml_engineer",
-            )
-        )
-        assert opened.cell
-        assert share.cell
-        assert pay.cell
-        assert change.ref
-        assert share_change.ref
-        self.opened, self.share, self.pay = opened.cell.ref, share.cell.ref, pay.cell.ref
-        self.change, self.share_change = change.ref, share_change.ref
-
-    @property
-    def ledger(self) -> Ledger:
-        return self.tools.ledger
+from odyssean.agents.analyst.tools import CalcArgs, CompareArgs, GetMetricArgs
 
 
 def draft(*claims: tuple[str, list[str]]) -> AnalystDraft:
