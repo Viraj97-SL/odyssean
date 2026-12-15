@@ -10,8 +10,8 @@ import pytest
 from typer.testing import CliRunner
 
 from odyssean.cli import app
-from odyssean.evals import gate
-from odyssean.evals.gate import ReplayResult
+from odyssean.evals.experiments import gate
+from odyssean.evals.experiments.gate import ReplayResult
 from odyssean.evals.gate_lock import gates_hash
 from odyssean.llm.recording import RecordingMissError
 

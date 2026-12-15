@@ -25,7 +25,6 @@ from odyssean.evals.enrich_decision import (
     evaluate_enrich_rule,
     render_enrich_markdown,
 )
-from odyssean.evals.enrich_runner import run_enrich_arm
 from odyssean.evals.enrich_set import (
     EnrichSet,
     EnrichSetError,
@@ -34,6 +33,7 @@ from odyssean.evals.enrich_set import (
     write_enrich_set,
 )
 from odyssean.evals.experiments.enrich_arms import ENRICH_ARM_NAMES, ENRICH_LLM_ARMS, rules_for
+from odyssean.evals.experiments.enrich_runner import run_enrich_arm
 from odyssean.evals.experiments.run import RunRefusedError, build_llm_client
 from odyssean.evals.manifest import ManifestError
 from odyssean.evals.records import load_records, save_record

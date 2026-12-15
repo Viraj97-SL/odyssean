@@ -318,7 +318,7 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Root cause: the guard is by path, so anything placed there inherits the restriction. That is its purpose; the runners were in the wrong place.
 - Lesson: keep model code out of the labelling modules; experiment runners go in `odyssean.evals.experiments`.
 - Action taken: both modules moved with imports updated and no test logic changed (commit e794dad).
-- Recurrence at the merge head 941e49f: `tests/unit/evals/test_no_generated_labels.py::test_no_llm_import_no_preselect` fails again, because `odyssean/evals/enrich_runner.py` (imports `odyssean.enrich`) and `odyssean/evals/gate.py` (imports `odyssean.llm.recording`) sit directly under `odyssean/evals`. Not fixed in the docs lane; they need to move into `odyssean.evals.experiments` or the guard's file list needs a reasoned change.
+- Recurrence at the merge head 941e49f: the same guard failed again, because `odyssean/evals/enrich_runner.py` (imports `odyssean.enrich`) and `odyssean/evals/gate.py` (imports `odyssean.llm.recording`) sat directly under `odyssean/evals`. Fixed: both moved into `odyssean.evals.experiments` with imports updated and no behaviour or guard change; `tests/unit/evals/test_no_generated_labels.py::test_no_llm_import_no_preselect` passes again.
 - Tags: #evals #architecture
 
 ## 2026-12-15: two lanes added the same CLI group

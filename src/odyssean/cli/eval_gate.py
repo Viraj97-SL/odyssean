@@ -8,7 +8,7 @@ from typing import Annotated
 import typer
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
-from odyssean.evals.gate import (
+from odyssean.evals.experiments.gate import (
     DEFAULT_BASELINES,
     DEFAULT_GATES,
     DEFAULT_LOCK,

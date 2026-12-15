@@ -14,14 +14,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from odyssean.evals.enrich_runner import (
+from odyssean.evals.experiments.enrich_arms import ENRICH_ARM_NAMES, ENRICH_LLM_ARMS
+from odyssean.evals.experiments.enrich_runner import (
     COST_PER_1000,
     FALLBACKS,
     FIELDS,
     metric_name,
     routed_share_name,
 )
-from odyssean.evals.experiments.enrich_arms import ENRICH_ARM_NAMES, ENRICH_LLM_ARMS
 from odyssean.evals.records import ArmRecord
 from odyssean.evals.retrieval_stats import (
     DEFAULT_RESAMPLES,

@@ -12,9 +12,9 @@ from odyssean.evals.enrich_decision import (
     evaluate_enrich_rule,
     render_enrich_markdown,
 )
-from odyssean.evals.enrich_runner import COST_PER_1000, run_enrich_arm
 from odyssean.evals.enrich_set import EnrichItem, EnrichSet
 from odyssean.evals.experiments.enrich_arms import ENRICH_ARM_NAMES
+from odyssean.evals.experiments.enrich_runner import COST_PER_1000, run_enrich_arm
 from odyssean.evals.experiments.run import RunRefusedError
 from odyssean.evals.labels import SalaryLabel
 from odyssean.evals.manifest import RunManifest

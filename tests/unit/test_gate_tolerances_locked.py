@@ -53,7 +53,7 @@ def test_tolerances_are_no_looser_than_decision_4() -> None:
 
 def test_eval_gate_refuses_a_changed_gates_file(tmp_path: Path) -> None:
     """T-66: the gate itself fails when the tolerances no longer match the lock."""
-    from odyssean.evals.gate import run_gate
+    from odyssean.evals.experiments.gate import run_gate
 
     baselines = tmp_path / "baselines.json"
     baselines.write_text(
