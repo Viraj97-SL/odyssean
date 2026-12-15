@@ -18,11 +18,13 @@ from odyssean.agents.proposals import (
     Status,
     export_employer_csv,
 )
+from odyssean.cli.agent_discover import discover_app
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
 from odyssean.config.settings import load_settings
 from odyssean.storage.eval_store import ensure_eval_store, eval_store_path, migrate_eval_store
 
 agent_app = typer.Typer(help="Review proposals made by agents.", no_args_is_help=True)
+agent_app.add_typer(discover_app, name="discover")
 EXPORT_DIRNAME = "exports"
 
 

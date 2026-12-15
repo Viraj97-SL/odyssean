@@ -20,7 +20,6 @@ from typing import Final, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from odyssean.cli.sources import CHECK_SAMPLE_POSTINGS, checkable_sources
 from odyssean.connectors.ats.base import AtsConnector
 from odyssean.connectors.http.client import HttpClient
 from odyssean.connectors.registry import SourceRegistry
@@ -88,6 +87,10 @@ class SourcesCheckVerifier:
         self._now = now
 
     async def verify(self, ats_vendor: str, board_slug: str) -> BoardCheck:
+        # The `sources check` helpers live in the CLI package, whose import loads this one, so
+        # they are imported here, at call time, to keep the two from importing each other.
+        from odyssean.cli.sources import CHECK_SAMPLE_POSTINGS, checkable_sources
+
         vendor = ats_vendor.strip().lower()
         if vendor not in ATS_VENDORS:
             return _refused(vendor, board_slug, "not a declared ATS vendor")
