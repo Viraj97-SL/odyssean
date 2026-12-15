@@ -1,0 +1,11 @@
+{
+  "uid": "odyssean-monitoring",
+  "title": "Odyssean monitoring",
+  "tags": ["odyssean"],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "5m",
+  "time": { "from": "now-90d", "to": "now" },
+  "panels": []
+}
