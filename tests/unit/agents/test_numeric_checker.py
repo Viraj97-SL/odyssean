@@ -210,3 +210,16 @@ def test_comparison_with_a_suppressed_side_gives_nothing_to_cite() -> None:
         "direction_unsupported",
         "suppressed_label",
     ]
+
+
+def test_idioms_are_not_direction_words_and_small_changes_are_not_flat() -> None:
+    """FR-43: "made up 12%" is not a rise; a change shown as 0.4% can be "up" but not "flat"."""
+    r = Refs()
+    assert codes(r, ("ML engineers made up 12% of roles.", [r.share])) == []
+    assert codes(r, ("Roles broken down by family.", [])) == []
+    tiny = Ledger()
+    tiny.register("d_tiny", {"delta": Quantity(Decimal("3"), "count", change=True)})
+    tiny.register("d_pct", {"pct": Quantity(Decimal("0.4"), "percent", change=True)})
+    assert check_draft(draft(("Roles were up 0.4%.", ["d_pct"])), tiny).passed
+    flat = check_draft(draft(("Roles were flat at 0.4%.", ["d_pct"])), tiny)
+    assert [v.code for v in flat.violations] == ["direction_mismatch"]

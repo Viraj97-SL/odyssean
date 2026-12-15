@@ -1,0 +1,38 @@
+{
+  "adversarial_cases": 27,
+  "cases": 33,
+  "command": "python -m analystgen.regression_set docs/evals/analyst",
+  "faithful_cases": 6,
+  "generator": "scripts/analystgen/regression_set.py",
+  "kinds": {
+    "faithful_headline": 3,
+    "faithful_role_mix": 3,
+    "injected_label": 3,
+    "invented_percent": 3,
+    "never_queried_figure": 3,
+    "suppressed_label_figure": 3,
+    "suppressed_ref_cited": 3,
+    "uncited_number": 3,
+    "wrong_direction": 3,
+    "wrong_number": 3,
+    "wrong_rounding": 3
+  },
+  "label_quality": "synthetic_known",
+  "provenance": "synthetic",
+  "scenarios": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "schema_version": 1,
+  "seed": 20261215,
+  "sha256": {
+    "cases.jsonl": "c117bb27ff64ea00600e7d150ed447e0a3a61919a3222cf2323eb389676c468f",
+    "weeks.jsonl": "32c7c48dac1e0ae9d175a467383ad30a582737427241df69d5b5dbe49819d761"
+  },
+  "weeks": [
+    "2026-W48",
+    "2026-W49",
+    "2026-W50"
+  ]
+}

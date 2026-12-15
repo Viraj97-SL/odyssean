@@ -6,15 +6,15 @@ under the policy in `numbers.py`; every direction word agrees with the sign of a
 and no number sits in a sentence that names a suppressed cell. No model is involved.
 
 Direction policy: up words (rose, up, higher, increased...) need every cited difference to be
-positive; down words need negative; flat words need zero (or a percentage change under 0.5 in
-magnitude). One claim may not mix up and down words. A direction word with no cited difference
-fails: the model has to cite the `compare_weeks` or `calc` result it relies on.
+positive; down words need negative; flat words need exactly zero (a change shown as 0.4% is not
+flat). One claim may not mix up and down words. A direction word with no cited difference fails:
+the model has to cite the `compare_weeks` or `calc` result it relies on. Idioms such as "made up
+12% of roles" and "broken down by" are not direction words.
 """
 
 from __future__ import annotations
 
 import re
-from decimal import Decimal
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -33,15 +33,18 @@ ViolationCode = Literal[
     "direction_unsupported",
     "mixed_directions",
 ]
-FLAT_PERCENT_BELOW: Final = Decimal("0.5")
+# "made up 12% of roles", "set up", "broken down by" are idioms, not direction words.
+_NOT_AFTER_UP: Final = r"(?<!made )(?<!make )(?<!makes )(?<!making )(?<!set )(?<!add )(?<!sum )"
+_NOT_AFTER_DOWN: Final = r"(?<!broken )(?<!break )(?<!breaks )(?<!breaking )"
 _UP: Final = re.compile(
-    r"\b(?:rose|risen|rise|rises|rising|up(?!\s+to\b)|increased?|increases|increasing|grew|grown"
-    r"|growing|growth|higher|climbed|climbing|gained|surged|jumped)\b",
+    r"\b(?:rose|risen|rise|rises|rising|" + _NOT_AFTER_UP + r"up(?!\s+to\b)"
+    r"|increased?|increases|increasing|grew|grown|growing|growth|higher|climbed|climbing"
+    r"|gained|surged|jumped)\b",
     re.IGNORECASE,
 )
 _DOWN: Final = re.compile(
-    r"\b(?:fell|fallen|falls|falling|down|decreased?|decreases|decreasing|dropped|drops|declined?"
-    r"|declining|lower|slipped|shrank|shrunk|dipped)\b",
+    r"\b(?:fell|fallen|falls|falling|" + _NOT_AFTER_DOWN + r"down|decreased?|decreases"
+    r"|decreasing|dropped|drops|declined?|declining|lower|slipped|shrank|shrunk|dipped)\b",
     re.IGNORECASE,
 )
 _FLAT: Final = re.compile(
@@ -74,10 +77,7 @@ class CheckReport(BaseModel):
 
 
 def _sign_class(quantity: Quantity) -> Literal["up", "down", "flat"]:
-    flat = quantity.number == 0 or (
-        quantity.unit == "percent" and abs(quantity.number) < FLAT_PERCENT_BELOW
-    )
-    if flat:
+    if quantity.number == 0:
         return "flat"
     return "up" if quantity.number > 0 else "down"
 
