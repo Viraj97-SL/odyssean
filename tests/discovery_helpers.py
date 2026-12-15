@@ -44,6 +44,19 @@ def greenhouse_payload(locations: list[str], *, title: str = "Research Engineer"
     return json.dumps({"jobs": jobs, "meta": {"total": len(jobs)}})
 
 
+class _VirtualClock:
+    """Time that moves only when the pacer sleeps, so rate limits cost no wall time."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
 class FakeAts:
     """Greenhouse boards by slug; any other slug is a 404. Records every request."""
 
@@ -59,8 +72,13 @@ class FakeAts:
         return httpx.Response(404, text="not found")
 
     def http(self) -> HttpClient:
+        clock = _VirtualClock()
         return HttpClient(
-            transport=httpx.MockTransport(self), max_attempts=1, backoff_base_seconds=0
+            transport=httpx.MockTransport(self),
+            max_attempts=1,
+            backoff_base_seconds=0,
+            clock=clock,  # rate limits still apply, on virtual time
+            sleep=clock.sleep,
         )
 
 
