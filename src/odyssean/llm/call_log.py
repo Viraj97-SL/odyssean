@@ -22,6 +22,8 @@ from sqlalchemy import Engine, insert
 
 from odyssean.llm.call_context import current_prompt_hash
 from odyssean.llm.protocol import LLMClient, LLMResponse
+from odyssean.observability import genai
+from odyssean.observability.tracing import NoopTracer, Tracer
 from odyssean.storage.eval_tables import llm_call
 
 logger = logging.getLogger("odyssean.llm")
@@ -71,6 +73,7 @@ class CallLogClient:
     inner: LLMClient
     sink: CallSink
     model: str = "unknown"
+    tracer: Tracer = field(default_factory=NoopTracer)
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
     name: str = field(init=False)
     enabled: bool = field(init=False)
@@ -82,11 +85,19 @@ class CallLogClient:
     async def complete(self, prompt: str, *, max_output_tokens: int | None = None) -> LLMResponse:
         started = time.perf_counter()
         replays = bool(getattr(self.inner, "replays", False))
-        try:
-            response = await self.inner.complete(prompt, max_output_tokens=max_output_tokens)
-        except Exception as exc:
-            self._record(started, None, type(exc).__name__, replays)
-            raise
+        with genai.chat_span(
+            self.tracer,
+            provider=self.inner.name,
+            model=self.model,
+            prompt_hash=current_prompt_hash(),
+            max_output_tokens=max_output_tokens,
+        ) as chat:
+            try:
+                response = await self.inner.complete(prompt, max_output_tokens=max_output_tokens)
+            except Exception as exc:
+                self._record(started, None, type(exc).__name__, replays)
+                raise
+            chat.finish(response, cache_hit=replays)
         self._record(started, response, None, replays)
         return response
 
