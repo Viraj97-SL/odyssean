@@ -193,6 +193,25 @@ def test_cloud_provider_without_consent_is_refused_with_exit_3(
     assert "gemini" in str(caught.value)
 
 
+def test_consent_is_refused_before_a_missing_adapter_is_noticed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-16: with the provider SDK not installed the refusal is still exit 3, not "drafting off".
+
+    Regression: the adapter was built first, its `LLMUnavailableError` was swallowed as "drafting
+    is off", and a cloud provider configured without consent was silently skipped.
+    """
+
+    def _no_adapter(name: str) -> object:
+        raise ImportError(name)
+
+    monkeypatch.setattr("odyssean.llm.factory.importlib.import_module", _no_adapter)
+    ctx = _drafting_context(tmp_path, provider="gemini", api_key="k-not-real", model="m")
+    with pytest.raises(ConsentRefusedError) as caught:
+        service._drafting(ctx, _profile(), interactive=False, prompt=lambda _t: False)  # type: ignore[arg-type]
+    assert caught.value.exit_code == 3
+
+
 def test_blocked_redaction_gate_turns_drafting_off_with_the_reason(tmp_path: Path) -> None:
     """AC-16, SPEC-002 AC-9: a gate block releases nothing; the reason is kept."""
     inner = _RefusingClient(GateBlockedError("residual_identifier", ("name",)))
