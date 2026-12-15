@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import typer
 
-from odyssean.cli import eval_export, eval_freeze, eval_label, eval_run, eval_sample
+from odyssean.cli import eval_export, eval_freeze, eval_gate, eval_label, eval_run, eval_sample
 
 eval_app = typer.Typer(
     help="Human labelling sets and experiment runs for the AI evaluations.", no_args_is_help=True
@@ -15,3 +15,4 @@ eval_app.command("verify")(eval_freeze.verify_command)
 eval_app.command("sample")(eval_sample.sample_command)
 eval_app.command("run")(eval_run.eval_run)
 eval_app.command("export-metrics")(eval_export.export_metrics_command)
+eval_app.command("gate")(eval_gate.gate_command)
