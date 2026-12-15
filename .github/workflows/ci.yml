@@ -239,6 +239,28 @@ jobs:
       - name: Slow model tests (skip any model that is not pinned and installed)
         run: uv run pytest -q -m slow --no-cov
 
+  # FR-54 / NFR-9: the AI regression gate. Replay only: no provider key, no secret, no network
+  # (the command itself disables sockets). With no frozen baselines it passes and says so.
+  eval-gate:
+    name: eval-gate (replay, offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install (light extras, no torch)
+        run: uv sync --extra ui --extra llm-gemini
+      - name: Gate tests (replay, sockets disabled by pytest)
+        run: >-
+          uv run --no-sync pytest -q --no-cov
+          tests/eval/test_eval_gate.py
+          tests/unit/test_gate_tolerances_locked.py
+      - name: Eval gate over the frozen baselines (no keys, no network)
+        run: uv run --no-sync odyssean eval gate
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest
