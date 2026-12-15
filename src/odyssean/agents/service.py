@@ -25,11 +25,7 @@ async def run_recorded(
     try:
         result = await runtime.run(spec, task, run_id=rid)
     except Exception as exc:
-        store.finish_run(
-            AgentResult.model_validate(
-                {"run_id": rid, "outcome": "error", "detail": type(exc).__name__}
-            )
-        )
+        store.finish_run(AgentResult(run_id=rid, outcome="error", detail=type(exc).__name__))
         raise
     store.finish_run(result)
     return result
