@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import typer
 
+from odyssean.cli import agent as agent_cli
 from odyssean.cli import (
     apply,
     cv,
@@ -75,3 +76,4 @@ app.add_typer(apply.apply_app, name="apply")
 app.add_typer(llm.llm_app, name="llm")
 app.command("ui")(ui.ui)
 app.add_typer(eval_cli.eval_app, name="eval")
+app.add_typer(agent_cli.agent_app, name="agent")
