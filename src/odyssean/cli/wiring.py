@@ -11,7 +11,7 @@ import uuid
 from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from pydantic import SecretStr
 
@@ -21,10 +21,11 @@ from odyssean.connectors.http.cache import ResponseCache
 from odyssean.connectors.http.client import HttpClient
 from odyssean.connectors.registry import SourceRegistry
 from odyssean.connectors.shipped import build_registry
-from odyssean.llm.accounting import BudgetedLLM, LLMBudget, UsageReport
-from odyssean.llm.factory import build_llm_client
 from odyssean.observability.observer import Observability
 from odyssean.pipeline.runner import RunConfig
+
+if TYPE_CHECKING:
+    from odyssean.llm.accounting import UsageReport
 
 REFERENCE_DIRNAME: Final = "reference"
 HTTP_CACHE_DIRNAME: Final = "http_cache"
@@ -74,6 +75,9 @@ def reference_dir(data_dir: Path) -> Path:
 
 def llm_usage(settings: Settings) -> Callable[[], UsageReport]:
     """Usage of the configured LLM client; the default no-op client reports zero calls."""
+    from odyssean.llm.accounting import BudgetedLLM, LLMBudget
+    from odyssean.llm.factory import build_llm_client
+
     budget = LLMBudget(settings.llm.max_calls_per_run, settings.llm.max_cost_usd_per_run)
     return BudgetedLLM(build_llm_client(settings.llm), budget).report
 

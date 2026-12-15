@@ -12,6 +12,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
+
 import odyssean
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +42,29 @@ PROBE = (
     f"bad = sorted(m for m in sys.modules if m.split('.')[0] in {{'mcp', 'pydantic_ai'}}\n"
     "             or m.startswith(('odyssean.agents', 'odyssean.mcp', 'odyssean.prompts')))\n"
     "print(','.join(bad))\n"
+)
+
+
+CLI_FORBIDDEN = (
+    *FORBIDDEN,
+    "odyssean.evals",
+    "odyssean.cv",
+    "odyssean.apply",
+    "odyssean.ui",
+    "odyssean.llm.factory",
+    "odyssean.llm.providers",
+)
+CLI_PROBE = (
+    "import sys\n"
+    "from odyssean.cli import app\n"
+    "try:\n"
+    "    app(sys.argv[1:], standalone_mode=False)\n"
+    "except SystemExit:\n"
+    "    pass\n"
+    f"forbidden = {CLI_FORBIDDEN!r}\n"
+    "bad = sorted(m for m in sys.modules\n"
+    "             if any(m == p or m.startswith(p + '.') for p in forbidden))\n"
+    "print('LOADED:' + ','.join(bad))\n"
 )
 
 
@@ -94,3 +119,22 @@ def test_image_and_imports_clean() -> None:
         assert any(line.replace("exec ", "").strip().startswith(c) for c in WEEKLY_COMMANDS), line
     assert "agent" not in weekly
     assert 'ENTRYPOINT ["odyssean-weekly"]' in dockerfile
+
+
+@pytest.mark.parametrize("command", WEEKLY_COMMANDS)
+def test_weekly_cli_commands_load_no_agent_code(command: str) -> None:
+    """FR-51 at the CLI: resolving a weekly command (the `odyssean` entry point) stays clean.
+
+    The package-level probe above walks the snapshot-path packages; this one goes through the
+    real Typer app, which used to import every command group eagerly.
+    """
+    args = [*command.split()[1:], "--help"]
+    probe = subprocess.run(  # noqa: S603 (fixed argv, no shell)
+        [sys.executable, "-I", "-c", CLI_PROBE, *args],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=180,
+    )
+    loaded = probe.stdout.splitlines()[-1]
+    assert loaded == "LOADED:", f"`{command}` {loaded}"
