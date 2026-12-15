@@ -20,6 +20,7 @@ from odyssean.apply.answers.context import AnswerContext, sanitise_job_excerpt
 from odyssean.apply.answers.draft import AnswerLLM
 from odyssean.apply.answers.verify import resolve_cited_text
 from odyssean.apply.models import FieldPlan, ProposedAnswer
+from odyssean.llm.call_context import prompt_scope
 from odyssean.llm.protocol import LLMError
 from odyssean.prompts.loader import load_prompt
 
@@ -63,7 +64,8 @@ class LLMClaimJudge:
             fence_close=ANSWER_FENCE_CLOSE,
         )
         try:
-            response = await self._client.complete(prompt, max_output_tokens=MAX_JUDGE_TOKENS)
+            with prompt_scope(_PROMPT.sha256):
+                response = await self._client.complete(prompt, max_output_tokens=MAX_JUDGE_TOKENS)
         except LLMError as error:
             raise ClaimJudgeError(type(error).__name__) from error
         try:

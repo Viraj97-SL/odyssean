@@ -119,7 +119,9 @@ async def rephrase(
     if not original:
         return _fallback(explanation, gaps, "skipped", "nothing to rephrase")
     prompt = _PROMPT.text.format(notice=SECURITY_NOTICE, data=data_block({"items": original}))
-    call = await guarded_complete(client, prompt, max_output_tokens=MAX_OUTPUT_TOKENS)
+    call = await guarded_complete(
+        client, prompt, max_output_tokens=MAX_OUTPUT_TOKENS, prompt_hash=_PROMPT.sha256
+    )
     if call.text is None:
         return _fallback(explanation, gaps, call.status, call.reason)
     try:

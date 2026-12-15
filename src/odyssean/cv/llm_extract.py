@@ -207,7 +207,12 @@ async def propose_fields(
 ) -> ExtractionOutcome:
     """`profile` plus the fields the model proposed and the verifier confirmed in `text`."""
     source, shown = _source(drop_protected(text).text)
-    call = await guarded_complete(client, build_prompt(shown), max_output_tokens=MAX_OUTPUT_TOKENS)
+    call = await guarded_complete(
+        client,
+        build_prompt(shown),
+        max_output_tokens=MAX_OUTPUT_TOKENS,
+        prompt_hash=_PROMPT.sha256,
+    )
     if call.text is None:
         return ExtractionOutcome(profile, call.status, call.reason)
     try:

@@ -82,7 +82,10 @@ class LLMJudge:
                 scores[posting.job_id] = self._cache[key]
                 continue
             result = await guarded_complete(
-                self._client, _prompt(view_text, text.text), max_output_tokens=MAX_OUTPUT_TOKENS
+                self._client,
+                _prompt(view_text, text.text),
+                max_output_tokens=MAX_OUTPUT_TOKENS,
+                prompt_hash=JUDGE_PROMPT_HASH,
             )
             if result.text is None:
                 return _stopped(result, scores, calls, cost)

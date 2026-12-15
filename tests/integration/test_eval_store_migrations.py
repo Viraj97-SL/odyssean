@@ -24,7 +24,7 @@ from odyssean.storage.migrate import (
     head_revision,
 )
 
-EVAL_TABLES = {"eval_run", "eval_result"}
+EVAL_TABLES = {"eval_run", "eval_result", "llm_call"}
 
 
 def _settings(tmp_path: Path) -> Settings:

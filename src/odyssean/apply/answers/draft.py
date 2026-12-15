@@ -24,6 +24,7 @@ from odyssean.apply.answers.context import (
 )
 from odyssean.apply.answers.verify import DEFAULT_MAX_CHARS, verify_answer
 from odyssean.apply.models import FieldPlan, FormField, ProposedAnswer
+from odyssean.llm.call_context import prompt_scope
 from odyssean.llm.protocol import LLMDisabledError, LLMError, LLMResponse
 from odyssean.privacy.llm import LLMCapReachedError
 from odyssean.prompts.loader import load_prompt
@@ -89,9 +90,10 @@ async def draft_answer(
     if not client.enabled:
         return DraftFailure("llm_disabled")
     try:
-        response = await client.complete(
-            build_prompt(field, context), max_output_tokens=MAX_OUTPUT_TOKENS
-        )
+        with prompt_scope(_PROMPT.sha256):
+            response = await client.complete(
+                build_prompt(field, context), max_output_tokens=MAX_OUTPUT_TOKENS
+            )
     except LLMCapReachedError:
         return DraftFailure("cost_cap")
     except LLMDisabledError:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -11,10 +12,16 @@ import pytest
 from sqlalchemy import Engine, insert, select
 
 from llm_stubs import cv_store
+from odyssean.config.settings import Settings
+from odyssean.llm.call_context import prompt_scope
+from odyssean.llm.call_log import CallLogClient, EvalStoreCallSink
+from odyssean.llm.protocol import LLMProviderError, LLMResponse
 from odyssean.match.judge import JUDGE_PROMPT_HASH
 from odyssean.match.judge_cache import PersistentJudgeCache
 from odyssean.prompts.loader import load_prompt
 from odyssean.storage.cv_tables import cv_file, judge_cache
+from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
+from odyssean.storage.eval_tables import llm_call
 
 NOW = datetime(2026, 12, 15, tzinfo=UTC)
 CV = "cv_hash"
@@ -94,3 +101,68 @@ def test_judge_cache_default_hash_is_the_current_judge_prompt(engine: Engine) ->
     with engine.connect() as conn:
         stored = conn.execute(select(judge_cache.c.prompt_hash)).scalar_one()
     assert stored == JUDGE_PROMPT_HASH
+
+
+# ---- FR-29, NFR-3: the llm_call recorder stores no content -------------------------------------
+
+CANARY = "CANARY-CV-TEXT-7731"
+
+
+class _Inner:
+    name = "gemini"
+    enabled = True
+
+    def __init__(self, *, fail: bool = False, replays: bool = False) -> None:
+        self._fail = fail
+        self.replays = replays
+
+    async def complete(self, prompt: str, *, max_output_tokens: int | None = None) -> LLMResponse:
+        if self._fail:
+            raise LLMProviderError(f"boom {CANARY}", status_code=500)
+        return LLMResponse(
+            text=f"answer {CANARY}", input_tokens=11, output_tokens=7, cost_usd=0.0042
+        )
+
+
+@pytest.fixture
+def eval_engine(tmp_path: Path) -> Iterator[Engine]:
+    settings = Settings(_env_file=None, data_dir=tmp_path / "data")
+    engine = ensure_eval_store(settings)
+    migrate_eval_store(engine, settings)
+    yield engine
+    engine.dispose()
+
+
+def _rows(engine: Engine) -> list[dict[str, object]]:
+    with engine.connect() as conn:
+        return [dict(r._mapping) for r in conn.execute(select(llm_call))]
+
+
+def test_call_row_has_hash_tokens_cost_no_content(eval_engine: Engine) -> None:
+    """FR-29, NFR-3: one row per call with hash, tokens, cost, latency, cache hit and outcome;
+    no prompt or response text anywhere in it, on success or on a provider error."""
+    client = CallLogClient(
+        inner=_Inner(), sink=EvalStoreCallSink(eval_engine), model="m-1", clock=lambda: NOW
+    )
+    failing = CallLogClient(
+        inner=_Inner(fail=True), sink=EvalStoreCallSink(eval_engine), model="m-1"
+    )
+    cached = CallLogClient(
+        inner=_Inner(replays=True), sink=EvalStoreCallSink(eval_engine), model="m-1"
+    )
+    with prompt_scope("a" * 64):
+        asyncio.run(client.complete(f"prompt {CANARY}", max_output_tokens=50))
+        asyncio.run(cached.complete("again"))
+        with pytest.raises(LLMProviderError):
+            asyncio.run(failing.complete(f"prompt {CANARY}"))
+    rows = _rows(eval_engine)
+    ok = next(r for r in rows if r["outcome"] == "ok" and not r["cache_hit"])
+    hit = next(r for r in rows if r["cache_hit"])
+    bad = next(r for r in rows if r["outcome"] == "error")
+    assert (ok["provider"], ok["model"], ok["prompt_hash"]) == ("gemini", "m-1", "a" * 64)
+    assert (ok["input_tokens"], ok["output_tokens"], ok["cost_usd"]) == (11, 7, 0.0042)
+    assert (ok["outcome"], ok["cache_hit"], ok["error_type"]) == ("ok", False, None)
+    assert isinstance(ok["latency_ms"], int | float)
+    assert hit["cache_hit"] is True
+    assert (bad["outcome"], bad["error_type"]) == ("error", "LLMProviderError")
+    assert CANARY not in repr(_rows(eval_engine))
