@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from odyssean.cli import app
+from odyssean.cli.app import OdysseanGroup
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = [
@@ -35,6 +36,7 @@ def test_readme_commands_exist() -> None:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     names = {c.name or c.callback.__name__ for c in app.registered_commands if c.callback}
     names |= {g.name for g in app.registered_groups if g.name}
+    names |= {entry.name for entry in OdysseanGroup.entries}  # lazy commands and groups
     used = set(re.findall(r"odyssean (?:run --weekly|([a-z]+))", text))
     used.discard("")
     assert used
