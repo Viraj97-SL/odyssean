@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from odyssean.cli import app
 from odyssean.evals import gate
 from odyssean.evals.gate import ReplayResult
+from odyssean.evals.gate_lock import gates_hash
 from odyssean.llm.recording import RecordingMissError
 
 PROMPTS = {"judge": "a" * 64}
@@ -120,9 +121,13 @@ def test_no_frozen_baselines_passes_explicitly(tmp_path: Path) -> None:
 
 def test_cli_exit_codes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """FR-54: exit 0 on an unchanged tree, 1 with the findings named when a metric regressed."""
+    lock = tmp_path / "gates.lock"
+    lock.write_text(f'sha256 = "{gates_hash(_gates(tmp_path))}"\n', encoding="utf-8")
     args = [
         "eval",
         "gate",
+        "--lock",
+        str(lock),
         "--baselines",
         str(_baselines(tmp_path)),
         "--gates",

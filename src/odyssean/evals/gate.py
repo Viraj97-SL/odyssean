@@ -28,12 +28,14 @@ from unittest.mock import patch
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from odyssean.domain.errors import OdysseanError
+from odyssean.evals.gate_lock import gates_hash, read_lock
 from odyssean.llm.recording import RecordingMissError
 
-FindingKind = Literal["metric", "prompt", "model", "recording", "runner", "tolerance"]
+FindingKind = Literal["metric", "prompt", "model", "recording", "runner", "tolerance", "lock"]
 EPSILON: Final = 1e-9
 DEFAULT_BASELINES: Final = Path("docs/evals/frozen/baselines.json")
 DEFAULT_GATES: Final = Path("docs/evals/gates.toml")
+DEFAULT_LOCK: Final = Path("docs/evals/gates.lock")
 
 
 class GateConfigError(OdysseanError):
@@ -189,17 +191,31 @@ def _check_entry(
     )
 
 
+def _check_lock(gates_path: Path, lock_path: Path | None) -> list[Finding]:
+    if lock_path is None:
+        return []
+    try:
+        locked = read_lock(lock_path)
+    except OSError as exc:
+        raise GateConfigError(f"cannot read the gate lock {lock_path.name}: {exc}") from exc
+    if gates_hash(gates_path) == locked:
+        return []
+    return [Finding("lock", gates_path.name, "tolerances differ from gates.lock; review needed")]
+
+
 def run_gate(
     baselines_path: Path,
     gates_path: Path,
     runners: Mapping[str, ReplayRunner] | None = None,
+    *,
+    lock_path: Path | None = None,
 ) -> GateReport:
     baselines = load_baselines(baselines_path)
     if baselines is None or not baselines.entries:
         return GateReport(frozen=False)
     tolerances = load_tolerances(gates_path)
+    findings: list[Finding] = _check_lock(gates_path, lock_path)
     available = REPLAY_RUNNERS if runners is None else runners
-    findings: list[Finding] = []
     with sockets_disabled():
         for entry in baselines.entries:
             findings += _check_entry(entry, available, tolerances)
