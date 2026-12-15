@@ -1,0 +1,67 @@
+# Where agents and LLM stages beat rules, and where they do not
+
+Status: Draft, no results yet.
+
+Written for [SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md) FR-60 (plan task L95 in [PLAN-005](../plans/PLAN-005.md)). Every figure that will appear here has to come from a committed result file and be linked next to it. At the moment no such file exists, so this draft contains no result and no claim about which approach is better. The maintainer reviews and signs it off (task L96); the demo is recorded by the maintainer.
+
+## Question
+
+For a job-search toolkit whose production core is deterministic, does each added AI stage (dense or hybrid matching, a reranker, an LLM judge, LLM enrichment, an employer-discovery agent, a market-analyst agent) beat the rule it would replace, by more than the noise of a small sample, and at what cost in money, latency and risk? Rules stay the default wherever the answer is no ([SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md), problem statement).
+
+## Method
+
+- The maintainer labels the evaluation sets by hand, in a blind tool that cannot suggest a value ([rubric](../evals/human/rubric.md)). One labeller; the labeller's agreement with themselves on repeated items is recorded as a ceiling.
+- Each experiment is written down before it runs, including the decision rule, and a check fails if the rule changes after results exist ([EXP-019](../experiments/EXP-019.md), [EXP-020](../experiments/EXP-020.md), [EXP-021](../experiments/EXP-021.md), [EXP-022](../experiments/EXP-022.md)).
+- Differences are reported with paired bootstrap intervals, and an arm only counts as better when the interval excludes zero ([EXP-019](../experiments/EXP-019.md)).
+- LLM answers are recorded once under an approved cost estimate and replayed offline afterwards, so CI and reruns spend nothing.
+- Negative results are recorded as results, not dropped.
+
+## Baselines
+
+| Stage | Deterministic baseline | Source |
+|---|---|---|
+| Matching | BM25 over the job text | [EXP-019](../experiments/EXP-019.md) |
+| Enrichment (role family, seniority, salary) | The shipped rules | [EXP-020](../experiments/EXP-020.md) |
+| Judge | Chance, with the labeller's own repeat agreement as the ceiling | [EXP-021](../experiments/EXP-021.md) |
+| Agent runtime | The hand-written loop | [EXP-022](../experiments/EXP-022.md) |
+| Employer discovery (Agent A) | Seed lists and slug probing, no LLM; in progress | [PLAN-005](../plans/PLAN-005.md) |
+| Weekly analyst (Agent B) | A template commentary built from the same metrics; in progress | [PLAN-005](../plans/PLAN-005.md) |
+
+## What was built
+
+- An evaluation harness: a human labelling tool, a run manifest, record and replay of LLM calls, a live-run guard that needs an approved estimate, and pass@k and pass^k estimators for agents ([PLAN-005](../plans/PLAN-005.md)).
+- An LLM enrichment classifier with schema validation and rule fallback, and a hybrid router that sends only uncertain fields to the LLM ([EXP-020](../experiments/EXP-020.md)).
+- An agent runtime with step, call, cost and wall-time caps, an executor-enforced tool allowlist, fenced untrusted tool results and a proposal store that needs human approval ([EXP-022](../experiments/EXP-022.md)).
+- A Pydantic AI adapter behind the same runtime protocol. Its dependency footprint was measured while building it: five packages added to the lock and about 17.6 MiB installed ([L63 note](../plans/notes/L63.md), a single laptop run described there as indicative).
+- A read-only MCP server ([note](../plans/notes/mcp-owasp-checklist.md)) and a Grafana monitoring pack ([runbook](../runbooks/grafana-monitoring.md)).
+- Agent A (employer discovery) and Agent B (market analyst): in progress on other branches, not described here until merged.
+
+## Results
+
+The table is driven by the generated [results page](../evals/RESULTS.md). A cell is filled only from a frozen results file linked there.
+
+| Experiment | Question | Result |
+|---|---|---|
+| [EXP-019](../experiments/EXP-019.md) | Does any step beyond BM25 rank jobs better? | not run yet (needs human labels / live recordings) |
+| [EXP-020](../experiments/EXP-020.md) | Does an LLM or hybrid beat the rules on enrichment? | not run yet (needs human labels / live recordings) |
+| [EXP-021](../experiments/EXP-021.md) | Does the LLM judge agree with the human grades? | not run yet (needs human labels / live recordings) |
+| [EXP-022](../experiments/EXP-022.md) | Does a framework beat the hand-written loop? | not run yet (needs live recordings) |
+| EXP-023 | Do the agents beat their deterministic baselines? | not pre-registered yet; Agent A and Agent B in progress |
+
+## Limits
+
+- One labeller. The labels are one person's judgement, so agreement with other people is unknown.
+- Small sets. Intervals will be wide and a real difference smaller than the minimum detectable difference stated in [EXP-019](../experiments/EXP-019.md) cannot be seen.
+- One provider and one model family for the LLM arms, unless the optional cross-check in [EXP-021](../experiments/EXP-021.md) is approved and run.
+- The match set uses persona CVs, not real applicants.
+- Replay proves that a recorded run is reproducible, not that a live provider has not changed since.
+
+## Cost
+
+Not run yet (needs live recordings). This section stays empty until a recorded run produces a cost record linked from the [results page](../evals/RESULTS.md); no estimate is given here.
+
+## What would change the conclusion
+
+- A frozen results file in which an LLM arm's interval over its baseline excludes zero, under the decision rule fixed in advance, would move that stage from "keep the rule" to "candidate default" (the rule lives in each EXP document above).
+- A larger or second-labeller set that reverses a result would supersede the experiment, not edit it.
+- A provider or model change that moves a frozen metric beyond its tolerance fails the CI gate ([gate tolerances](../evals/gates.toml)).
