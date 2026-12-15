@@ -64,6 +64,9 @@ ui = [
 agents-pydanticai = [
     "pydantic-ai-slim>=2.81,<3",
 ]
+mcp = [
+    "mcp>=2.3,<3",
+]
 
 [project.scripts]
 odyssean = "odyssean.cli:app"
