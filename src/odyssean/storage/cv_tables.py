@@ -114,6 +114,7 @@ judge_cache = Table(  # LLM judge scores by content hash (NFR-5); hashes and num
     Column("cv_id", String(64), ForeignKey(_CV_ID, ondelete="CASCADE"), primary_key=True),
     Column("cache_key", String(128), primary_key=True),
     Column("score", Float, nullable=False),
+    Column("prompt_hash", String(64), nullable=False, server_default=""),  # SHA-256 of the prompt
     Column("created_at", UtcDateTime, nullable=False),
 )
 
