@@ -17,7 +17,7 @@ There is no hosted service and no Odyssean account. The one thing the maintainer
 
 ## Contents
 
-[Why Odyssean](#why-odyssean) · [Features](#features) · [Architecture](#architecture) · [Install](#install) · [Quickstart](#quickstart) · [Configuration](#configuration) · [Privacy and safety](#privacy-and-safety-model) · [Status](#project-status) · [Docs](#documentation) · [Contributing](#contributing)
+[Why Odyssean](#why-odyssean) · [Features](#features) · [Architecture](#architecture) · [Evaluated AI layer](#evaluated-ai-layer) · [Install](#install) · [Quickstart](#quickstart) · [Configuration](#configuration) · [Privacy and safety](#privacy-and-safety-model) · [Status](#project-status) · [Docs](#documentation) · [Contributing](#contributing)
 
 ## Why Odyssean
 
@@ -45,26 +45,107 @@ There is no hosted service and no Odyssean account. The one thing the maintainer
 
 ## Architecture
 
-The pipeline runs as twelve stages, each with an owner metric ([ROADMAP](docs/ROADMAP.md)).
+The deterministic pipeline is the production baseline and the only part the weekly snapshot depends on. The AI layer, the agents, the MCP server and the tracing are optional, opt-in and removable: with no LLM provider configured they make zero calls, and the weekly snapshot image installs none of their extras.
 
 ```mermaid
 flowchart LR
-    subgraph Engine[Core engine]
-        D[Discover] --> A[Acquire] --> N[Normalise] --> DD[Dedup] --> E[Enrich] --> ST[(Store)]
+    subgraph Base ["Deterministic pipeline: default, production baseline"]
+        ING["Ingest"] --> NRM["Normalise"] --> DDP["Dedup"] --> LCY["Lifecycle"] --> ENR["Enrich: rules"] --> SNP[("Store and Westwatch snapshot")]
     end
+    subgraph AI ["AI layer: optional, off by default"]
+        ARMS["Matching arms: BM25 default, dense, hybrid, reranker"]
+        JDG["LLM judge"]
+        EXPL["Explanations"]
+        HYB["LLM enrichment hybrid: rules first, LLM only on uncertain fields"]
+    end
+    subgraph AG ["Agent runtime: opt-in, effects are read or propose only"]
+        AGA["Agent A: employer discovery, in progress"]
+        AGB["Agent B: weekly analyst draft, in progress"]
+        TOOLS["Pipeline tools: allowlisted, results fenced as untrusted"]
+        PROP[("Proposal store")]
+        APPR{{"Human approval"}}
+    end
+    subgraph OBS ["Observability: spans and Grafana off by default"]
+        LLC["llm_call row per LLM call"]
+        SPN["GenAI spans, no content"]
+        GRF["Grafana pack on loopback"]
+    end
+    subgraph EVAL ["Eval harness"]
+        LAB["Human labels, one labeller"] --> PRE["Pre-registered EXPs"] --> REP["Record and replay"] --> GATE["CI gate, offline"]
+        REP --> RES["RESULTS.md"]
+    end
+    ENR --> HYB -.-> SNP
+    SNP --> ARMS --> JDG --> EXPL
+    SNP --> TOOLS
+    AGA --> TOOLS
+    AGB --> TOOLS
+    AGA --> PROP
+    AGB --> PROP
+    PROP --> APPR
+    APPR -->|approved employers, CSV| ING
+    SNP --> MCP["MCP server: read-only, three tools, extra mcp"]
+    JDG -.-> LLC
+    HYB -.-> LLC
+    AG -.-> SPN
+    LLC --> GRF
+    ARMS --> REP
+    JDG --> REP
+    HYB --> REP
+    AG --> REP
+```
+
+What runs by default and what does not:
+
+| Part | Default | How to turn it on |
+|---|---|---|
+| Ingest, normalise, dedup, lifecycle, rule-based enrichment, snapshot | On | `odyssean run` |
+| BM25 matching and explanations built from your CV | Off until `ODYSSEAN_FEATURES_CV_MATCHING=true`; no LLM needed | see Match jobs to your CV |
+| Dense retrieval, reranker | Off; extras `ml` and `cv` pull torch | `uv sync --extra ml` |
+| LLM judge, LLM enrichment (hybrid), explanation rewording | Off; needs a provider, a key, consent and a per-run cost cap | `ODYSSEAN_LLM_PROVIDER`, `odyssean llm check` |
+| Agent runtime (Agent A, Agent B) | Off; proposals only, nothing is written without your approval | `odyssean agent list`, `agent approve`, `agent reject`; Agent A and Agent B themselves are in progress |
+| MCP server | Off; optional extra `mcp`, read-only | `uv run --extra mcp odyssean mcp serve` |
+| `llm_call` rows, GenAI spans, Grafana | `llm_call` is always recorded when an LLM is used and holds no content; spans need extra `otel` and an endpoint; content capture is off | [Grafana runbook](docs/runbooks/grafana-monitoring.md) |
+| Labelling page, eval runs | Off; `ODYSSEAN_FEATURES_LABELLING=true`; live LLM runs need `--live` and an approved estimate | `odyssean eval --help` |
+| Eval gate in CI | On for pull requests, replay only, no network and no secrets | `odyssean eval gate` |
+
+Which AI arm, if any, becomes a default is decided by a pre-registered experiment, not by this page. None has been run yet, so none is claimed better than the deterministic baseline.
+
+The matching and assisted-apply flow, unchanged by the AI layer:
+
+```mermaid
+flowchart LR
     subgraph Match[CV and matching]
         CV[CV parse and redact] --> M[Match and rank]
-        ST --> M --> X[Explain and gaps]
+        ST[(Store)] --> M --> X[Explain and gaps]
     end
     subgraph Apply[Assisted apply]
         X --> P[Review pack] --> AP{{Your approval}} --> F[Pre-fill in visible browser]
         F --> H{{You click Submit}} --> T[Track]
     end
-    ST --> MI[Market intelligence] --> W[(Westwatch snapshot)]
     LLM[/Optional LLM: consent + redaction gate/] -.-> CV
     LLM -.-> M
     LLM -.-> P
 ```
+
+## Evaluated AI layer
+
+Every AI stage here has to earn its place against a deterministic baseline, and the method is fixed before any result exists.
+
+- **Human labels.** The maintainer labels three small sets (postings, CV-job pairs, relevance grades) in a blind labelling tool that cannot pre-fill a value. Labels live as ids, hashes and grades only, never posting text. There is one labeller, so every set also records the labeller's agreement with themselves on repeated items.
+- **Pre-registration.** Each experiment document states the question, arms, metrics and decision rule before any run. A check fails if the rule changes after results exist.
+- **Deterministic baselines.** Rules, BM25 and a rule-based discovery baseline are scored on the same labels as the LLM arms, so an LLM stage is compared with what it would replace.
+- **Replay and a cost gate.** LLM answers are recorded once under an approved cost estimate and replayed offline afterwards; CI never calls a provider.
+- **Negative results are recorded.** A decision rule that says "keep the default" is a valid outcome and is written up.
+
+Status: no label set is frozen and no experiment has run, so there are no result figures anywhere in this repository yet. The generated page says "not run yet" for each experiment and why.
+
+| Where | What |
+|---|---|
+| [SPEC-005](docs/specs/SPEC-005-measured-ai-layer-and-agents.md) | Requirements, decisions and acceptance criteria |
+| [PLAN-005](docs/plans/PLAN-005.md) | Task list and phase gates |
+| [EXP-019](docs/experiments/EXP-019.md) to [EXP-022](docs/experiments/EXP-022.md) | Pre-registered experiments: retrieval, enrichment, judge calibration, agent runtime |
+| [docs/evals/RESULTS.md](docs/evals/RESULTS.md) | Generated results page (`odyssean eval report`) |
+| [Write-up draft](docs/writeup/where-agents-beat-rules.md) | Where agents and LLM stages beat rules, where they did not; draft, no results yet |
 
 ## Install
 
