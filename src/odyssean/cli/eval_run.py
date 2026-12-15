@@ -9,11 +9,15 @@ from __future__ import annotations
 
 import math
 import shlex
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Final
 
 import typer
 
+from odyssean.cli.eval_run_enrich import run_enrichment
+from odyssean.cli.eval_run_judge import run_judge_calibration
+from odyssean.cli.eval_run_options import RunOptions
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
 from odyssean.cli.live_options import ApprovalOption, LiveOption, exit_on_live_refusal
 from odyssean.config.settings import Settings, load_settings
@@ -42,8 +46,17 @@ from odyssean.match.text import job_text
 from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 
 ALL_ARMS: Final = "all"
+_EXPERIMENT_RUNNERS: Final[dict[str, Callable[[RunOptions], None]]] = {
+    "EXP-020": run_enrichment,
+    "EXP-021": run_judge_calibration,
+}
+_RECORDINGS_DIRS: Final = {"EXP-020": "postings"}
 CHARS_PER_TOKEN: Final = 4
 EXP_DIR: Final = Path("docs") / "experiments"
+
+
+def _default_recordings(experiment: str) -> Path:
+    return Path("docs/evals/human") / _RECORDINGS_DIRS.get(experiment, "pairs") / "recordings"
 
 
 def _build_from_labels(set_name: str, evals_root: Path, target: Path) -> None:
@@ -128,7 +141,9 @@ def eval_run(
     pairs: Annotated[
         Path,
         typer.Option(
-            "--pairs", help="Local pair-set JSON (never committed; output with --from-labels)."
+            "--pairs",
+            help="Local input JSON: the pair set, or the posting set for EXP-020 "
+            "(never committed; output with --from-labels).",
         ),
     ],
     from_labels: Annotated[
@@ -144,9 +159,10 @@ def eval_run(
     arm: Annotated[str, typer.Option("--arm", help=f"One of {', '.join(ARM_NAMES)}, or all.")] = (
         ALL_ARMS
     ),
-    recordings: Annotated[Path, typer.Option("--recordings", help="Judge recordings dir.")] = Path(
-        "docs/evals/human/pairs/recordings"
-    ),
+    recordings: Annotated[
+        Path | None,
+        typer.Option("--recordings", help="LLM recordings dir (default: the set's recordings)."),
+    ] = None,
     repo: Annotated[Path, typer.Option("--repo", help="Repository root.")] = Path(),
     seed: Annotated[int, typer.Option("--seed")] = DEFAULT_SEED,
     resamples: Annotated[int, typer.Option("--resamples", min=100)] = DEFAULT_RESAMPLES,
@@ -154,6 +170,17 @@ def eval_run(
     approve_usd: ApprovalOption = None,
 ) -> None:
     """Run arms over the pair set, store each record, print the table and the rule verdicts."""
+    other = _EXPERIMENT_RUNNERS.get(experiment)
+    if other is not None:
+        other(
+            RunOptions(
+                experiment, pairs, from_labels, evals_root, build_only, arm,
+                recordings or _default_recordings(experiment), repo, seed, resamples, live,
+                approve_usd,
+            )
+        )  # fmt: skip
+        return
+    recordings = recordings or _default_recordings(experiment)
     if from_labels is not None:
         _build_from_labels(from_labels, evals_root, pairs)
         if build_only:

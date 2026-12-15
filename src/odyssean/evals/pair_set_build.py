@@ -28,13 +28,13 @@ class BuiltPairSet:
     unsure_skipped: int  # items the maintainer graded "unsure": they carry no grade
 
 
-def _title(text: str) -> str:
+def posting_title(text: str) -> str:
     """The cache keeps no title, so the posting's first line stands in for it."""
     first = next((line.strip() for line in text.splitlines() if line.strip()), "posting")
     return first[:MAX_TITLE_CHARS]
 
 
-def _read_items(root: Path) -> list[GoldenItem]:
+def read_frozen_items(root: Path) -> list[GoldenItem]:
     if not (root / "manifest.json").is_file():
         raise PairSetError(f"no frozen set at {root}; run `odyssean eval freeze` first")
     problems = check_human_set(root)
@@ -47,7 +47,7 @@ def _read_items(root: Path) -> list[GoldenItem]:
 
 def build_pair_set(data_dir: Path, evals_root: Path, set_name: str = "relevance") -> BuiltPairSet:
     """One query per persona, one graded candidate per frozen, graded item."""
-    items = _read_items(evals_root / HUMAN_DIR / set_name)
+    items = read_frozen_items(evals_root / HUMAN_DIR / set_name)
     cache = TextCache(data_dir, set_name)
     personas = {p.persona_id: p for p in PERSONAS}
     by_persona: dict[str, list[PairCandidate]] = defaultdict(list)
@@ -68,7 +68,7 @@ def build_pair_set(data_dir: Path, evals_root: Path, set_name: str = "relevance"
             continue
         by_persona[persona_id].append(
             PairCandidate(
-                job_id=job_id, title=_title(looked_up.text), text=looked_up.text, grade=grade
+                job_id=job_id, title=posting_title(looked_up.text), text=looked_up.text, grade=grade
             )
         )
     if unavailable:
