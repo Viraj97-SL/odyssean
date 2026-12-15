@@ -119,7 +119,7 @@ def run_enrichment(opts: RunOptions) -> None:
         migrate_eval_store(engine, settings)
         for name in arms:
             make = manifest_factory(
-                opts, arm=name, data_hash=data_hash, data_key="postings", command=command
+                opts, arm=name, data_hashes={"postings": data_hash}, command=command
             )
             record = run_enrich_arm(
                 name, data, client, make, seed=opts.seed, resamples=opts.resamples

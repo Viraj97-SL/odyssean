@@ -31,7 +31,7 @@ class RunOptions:
 
 
 def manifest_factory(
-    opts: RunOptions, *, arm: str, data_hash: str, data_key: str, command: str
+    opts: RunOptions, *, arm: str, data_hashes: dict[str, str], command: str
 ) -> ManifestFactory:
     """A factory of manifests for `arm`; the EXP document must be committed."""
 
@@ -42,7 +42,7 @@ def manifest_factory(
             experiment=opts.experiment,
             arm=arm,
             seeds={"bootstrap": opts.seed},
-            data_hashes={data_key: data_hash},
+            data_hashes=dict(data_hashes),
             models=models,
             prompt_hashes=prompt_hashes,
             command=command,

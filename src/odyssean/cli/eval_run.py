@@ -16,6 +16,7 @@ from typing import Annotated, Final
 import typer
 
 from odyssean.cli.eval_run_enrich import run_enrichment
+from odyssean.cli.eval_run_judge import run_judge_calibration
 from odyssean.cli.eval_run_options import RunOptions
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
 from odyssean.cli.live_options import ApprovalOption, LiveOption, exit_on_live_refusal
@@ -47,6 +48,7 @@ from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 ALL_ARMS: Final = "all"
 _EXPERIMENT_RUNNERS: Final[dict[str, Callable[[RunOptions], None]]] = {
     "EXP-020": run_enrichment,
+    "EXP-021": run_judge_calibration,
 }
 _RECORDINGS_DIRS: Final = {"EXP-020": "postings"}
 CHARS_PER_TOKEN: Final = 4
