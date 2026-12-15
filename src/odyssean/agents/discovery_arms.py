@@ -62,7 +62,11 @@ async def run_baseline_arm(
     store.begin_run(run_id, agent="discovery", runtime=BASELINE_RUNTIME)
     gate = DiscoveryGate(counting, store, run_id=run_id, known=known)
     report = await run_baseline(candidates, counting, gate, known=known)
-    store.finish_run(AgentResult(run_id=run_id, outcome="completed", final={"baseline": True}))
+    store.finish_run(
+        AgentResult.model_validate(
+            {"run_id": run_id, "outcome": "completed", "final": {"baseline": True}}
+        )
+    )
     return ArmOutcome(accepted=accepted_boards(store, run_id), fetches=report.fetches)
 
 

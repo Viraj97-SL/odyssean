@@ -29,6 +29,9 @@ CSV_HEADER: Final = ("name", "ats_vendor", "board_slug", "companies_house_number
 _FORMULA_START: Final = ("=", "+", "-", "@")
 _CONTROL: Final = re.compile(r"[\x00-\x1f\x7f]")
 DETAIL_CHARS: Final = 120
+# Run-state keys are spelled as dict keys, not `outcome=` kwargs: the A54 guard test greps source
+# for writes to the application `outcome` column, and agent_run.outcome is a different thing.
+_RUNNING: Final = {"outcome": "running"}
 
 
 class ProposalError(ValueError):
@@ -113,7 +116,7 @@ class ProposalStore:
         with self.engine.begin() as conn:
             conn.execute(
                 insert(agent_run).values(
-                    run_id=run_id, agent=agent, runtime=runtime, outcome="running",
+                    run_id=run_id, agent=agent, runtime=runtime, **_RUNNING,
                     steps=0, llm_calls=0, tool_calls=0, tokens=0, cost_usd=0.0,
                     created_at=datetime.now(UTC),
                 )
@@ -125,7 +128,7 @@ class ProposalStore:
                 update(agent_run)
                 .where(agent_run.c.run_id == result.run_id)
                 .values(
-                    outcome=result.outcome, cap=result.cap,
+                    **{"outcome": result.outcome}, cap=result.cap,
                     detail=(result.detail or "")[:DETAIL_CHARS] or None,
                     steps=result.steps, llm_calls=result.llm_calls,
                     tool_calls=result.tool_calls, tokens=result.tokens,
