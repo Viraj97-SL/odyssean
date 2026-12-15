@@ -33,7 +33,7 @@ TEXT_SUFFIXES: Final = frozenset(
 )
 # Folders with their own layout (no golden.jsonl, rubric or kappa): not golden sets, but still
 # scanned. They may plant fiction-range PII canaries; `cv_parse` also holds PDF and DOCX files.
-OWN_LAYOUT_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam", "human"})
+OWN_LAYOUT_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam", "human", "analyst"})
 CANARY_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam"})
 BINARY_DIRS: Final = frozenset({"cv_parse"})
 BINARY_SUFFIXES: Final = frozenset({".pdf", ".docx"})
