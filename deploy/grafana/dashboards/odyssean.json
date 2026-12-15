@@ -1,0 +1,367 @@
+{
+  "uid": "odyssean-monitoring",
+  "title": "Odyssean monitoring",
+  "tags": [
+    "odyssean"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "5m",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Runs by status",
+      "type": "piechart",
+      "description": "Count of pipeline runs by final status.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT status, COUNT(*) AS runs FROM run GROUP BY status ORDER BY status"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Recent runs",
+      "type": "table",
+      "description": "The 100 most recent runs.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT started_at AS time, run_id, status, finished_at FROM run ORDER BY started_at DESC LIMIT 100"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Source status",
+      "type": "table",
+      "description": "Latest result per source, with consecutive failures.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT source_id, status, consecutive_failures, last_success_at, last_attempt_at FROM source_status ORDER BY source_id"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Source outcomes by run",
+      "type": "table",
+      "description": "Per-run, per-source status and posting counts.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT r.started_at AS time, rs.source, rs.status, rs.pages, rs.postings, rs.complete FROM run_source rs JOIN run r ON r.run_id = rs.run_id ORDER BY r.started_at DESC, rs.source LIMIT 200"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Role family other rate per week",
+      "type": "barchart",
+      "description": "Share of jobs seen in the week's run that the rules left in the 'other' family. A rise means the classifier is missing new titles.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT s.week AS week, CAST(1.0 * SUM(CASE WHEN e.role_family = 'other' THEN 1 ELSE 0 END) / COUNT(*) AS DOUBLE PRECISION) AS rate, COUNT(*) AS jobs FROM snapshot s JOIN job_observation o ON o.run_id = s.run_id JOIN job_enrichment e ON e.job_id = o.job_id WHERE s.snapshot_id IN (SELECT MAX(snapshot_id) FROM snapshot GROUP BY week) GROUP BY s.week ORDER BY s.week"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Seniority unknown rate per week",
+      "type": "barchart",
+      "description": "Share of jobs seen in the week's run with unknown seniority.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT s.week AS week, CAST(1.0 * SUM(CASE WHEN e.seniority = 'unknown' THEN 1 ELSE 0 END) / COUNT(*) AS DOUBLE PRECISION) AS rate, COUNT(*) AS jobs FROM snapshot s JOIN job_observation o ON o.run_id = s.run_id JOIN job_enrichment e ON e.job_id = o.job_id WHERE s.snapshot_id IN (SELECT MAX(snapshot_id) FROM snapshot GROUP BY week) GROUP BY s.week ORDER BY s.week"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Salary parse rate per week",
+      "type": "barchart",
+      "description": "Share of jobs seen in the week's run with a salary, structured or parsed from text.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT s.week AS week, CAST(1.0 * SUM(CASE WHEN e.salary_source <> 'none' THEN 1 ELSE 0 END) / COUNT(*) AS DOUBLE PRECISION) AS rate, COUNT(*) AS jobs FROM snapshot s JOIN job_observation o ON o.run_id = s.run_id JOIN job_enrichment e ON e.job_id = o.job_id WHERE s.snapshot_id IN (SELECT MAX(snapshot_id) FROM snapshot GROUP BY week) GROUP BY s.week ORDER BY s.week"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Dedup merge rate per week",
+      "type": "barchart",
+      "description": "Share of jobs seen in the week's run that were merged into another posting.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT s.week AS week, CAST(1.0 * COUNT(m.job_id) / COUNT(*) AS DOUBLE PRECISION) AS rate, COUNT(*) AS jobs FROM snapshot s JOIN job_observation o ON o.run_id = s.run_id LEFT JOIN dedup_merge m ON m.job_id = o.job_id WHERE s.snapshot_id IN (SELECT MAX(snapshot_id) FROM snapshot GROUP BY week) GROUP BY s.week ORDER BY s.week"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "LLM cost per day and model",
+      "type": "timeseries",
+      "description": "From the local eval store via `odyssean eval export-metrics`; aggregates only.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT day AS time, dimension AS model, value AS cost_usd, n AS calls FROM ai_metric WHERE metric = 'llm_cost_usd' ORDER BY day, dimension"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Judge agreement (EXP-021)",
+      "type": "timeseries",
+      "description": "Cohen's kappa of the LLM judge against human grades, from stored EXP-021 results via `odyssean eval export-metrics`.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "odyssean-pg"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "odyssean-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT day AS time, dimension AS arm, value AS kappa, n FROM ai_metric WHERE metric = 'judge_kappa' ORDER BY day, dimension"
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 - support:       `run`, `run_lock`, `run_source`, `run_event`, `source_status`, `employer`,
                  `sponsor`
 - analytics:     `skill`, `job_skill`, `job_observation`, `snapshot`, `snapshot_metric`, `company`
+- monitoring:    `ai_metric` (aggregate AI figures exported from the eval store, never content)
 
 Each layer is rebuildable from the one below, so lower layers never reference upper ones.
 `dedup_merge` is the clean layer's merge audit trail (FR-19). The `snapshot_manifest` table of
@@ -19,6 +20,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    Date,
     Float,
     ForeignKey,
     Index,
@@ -309,4 +311,15 @@ sponsor = Table(
     Column("type_rating", Text),
     Column("route", Text),
     Column("register_date", UtcDateTime, nullable=False),
+)
+
+ai_metric = Table(  # aggregates exported from the local eval store for dashboards (SPEC-005 FR-53)
+    "ai_metric",
+    metadata,
+    Column("metric", String(48), primary_key=True),  # llm_cost_usd, llm_calls, judge_kappa
+    Column("day", Date, primary_key=True),
+    Column("dimension", String(128), primary_key=True),  # a model id or an experiment arm
+    Column("value", Float, nullable=False),
+    Column("n", Integer, nullable=False),
+    Column("exported_at", UtcDateTime, nullable=False),
 )

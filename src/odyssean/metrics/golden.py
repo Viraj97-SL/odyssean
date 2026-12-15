@@ -28,7 +28,9 @@ KAPPA_FLOOR: Final = 0.6  # TEST_STRATEGY 5.2 step 4: fixed, not provisional
 MAX_FILE_BYTES: Final = 20 * 1024 * 1024
 MANIFEST_NAME: Final = "manifest.json"
 SANITY_DIR: Final = "sanity"
-TEXT_SUFFIXES: Final = frozenset({".md", ".json", ".jsonl", ".txt", ".yaml", ".yml", ".csv"})
+TEXT_SUFFIXES: Final = frozenset(
+    {".md", ".json", ".jsonl", ".txt", ".yaml", ".yml", ".csv", ".toml", ".lock"}
+)
 # Folders with their own layout (no golden.jsonl, rubric or kappa): not golden sets, but still
 # scanned. They may plant fiction-range PII canaries; `cv_parse` also holds PDF and DOCX files.
 OWN_LAYOUT_DIRS: Final = frozenset({"cv_parse", "pii", "fairness", "redteam", "human"})
