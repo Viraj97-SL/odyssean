@@ -35,6 +35,7 @@ from odyssean.profile.models import (
     Role,
     SourceSpan,
 )
+from odyssean.prompts.loader import load_prompt
 
 MAX_ITEMS: Final = 40
 MAX_QUOTE_CHARS: Final = 500
@@ -42,15 +43,7 @@ MAX_OUTPUT_TOKENS: Final = 3000
 MASKED_LINE: Final = "[line removed: it read as an instruction to a model]"
 SCHEMA_REASON: Final = "LLM output did not match the schema"
 _DROPPED: Final = "{count} LLM-proposed field(s) were not found in the CV text and were dropped"
-_PROMPT: Final = (
-    "You extract fields from a CV. List the roles, education entries and skills that the CV text "
-    "states explicitly. Every item needs a quote: an exact, contiguous excerpt copied from the "
-    "CV text that states it. Do not infer, complete or invent anything. Dates are YYYY-MM and "
-    "their years must appear in the quote.\n{notice}\n"
-    'Answer with one JSON object and nothing else: {{"roles": [{{"employer", "title", "start", '
-    '"end" (or null), "quote"}}], "education": [{{"institution", "degree" (or null), "quote"}}], '
-    '"skills": [{{"label", "quote"}}]}}.\n\n{data}\n'
-)
+_PROMPT: Final = load_prompt("cv_field_proposer", 1)
 
 
 class _Quoted(BaseModel):
@@ -206,7 +199,7 @@ def _merge(profile: CandidateProfile, proposal: Proposal, source: _Source) -> Ca
 
 def build_prompt(basis_text: str) -> str:
     """The proposer prompt: instructions outside, the CV text inside one fenced block."""
-    return _PROMPT.format(notice=SECURITY_NOTICE, data=data_block({"cv_text": basis_text}))
+    return _PROMPT.text.format(notice=SECURITY_NOTICE, data=data_block({"cv_text": basis_text}))
 
 
 async def propose_fields(
