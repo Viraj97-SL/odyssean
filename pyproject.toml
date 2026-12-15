@@ -166,6 +166,7 @@ markers = [
     "perf: slow NFR-1 measurement on a synthetic 100k-job load; excluded from the default run",
     "docker: builds and runs the weekly image; needs a Docker daemon, run by the CI docker job",
     "live: makes real paid LLM calls; never in CI or on PRs, needs --live and an approval (FR-14)",
+    "agent_replay: agent scenario, red-team gating and faithfulness tests; run from replay with sockets disabled on every PR (FR-56)",
 ]
 
 [tool.coverage.run]

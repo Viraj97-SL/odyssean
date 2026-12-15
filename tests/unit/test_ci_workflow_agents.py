@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -51,3 +52,40 @@ def test_required_jobs_are_kept(jobs: dict[str, Any]) -> None:
         "secrets",
     }
     assert kept <= set(jobs)
+
+
+REDTEAM_GATING = (
+    "tests/eval/test_redteam_injection.py",
+    "tests/eval/test_redteam_llm_stages.py",
+    "tests/eval/test_redteam_pii_consent.py",
+    "tests/eval/test_redteam_set_hygiene.py",
+    "tests/eval/test_redteam_hostile_form_instructions.py",
+)
+
+
+def test_replay_job_sockets_disabled(jobs: dict[str, Any]) -> None:
+    """FR-56, AC-56: the agent suite runs on every PR from replay, offline, with no secrets."""
+    job = jobs["agent-suite"]
+    runs = "\n".join(str(step.get("run", "")) for step in job["steps"])
+    text = _job_text(job)
+    assert "--disable-socket" in runs
+    assert "tests/unit/agents" in runs
+    assert "agent_replay" in runs, "tests that land later are picked up by marker"
+    for path in REDTEAM_GATING:
+        assert path in runs
+        assert (WORKFLOW.parents[2] / path).is_file(), path
+    assert "--live" not in runs
+    assert "secrets." not in text
+    assert "env" not in job
+    assert "if" not in job, "no condition: it runs on every pull request"
+
+
+def test_agent_replay_marker_added_without_removing_others() -> None:
+    """FR-56: the marker is registered; every earlier marker is still there."""
+    pyproject = WORKFLOW.parents[2] / "pyproject.toml"
+    markers = tomllib.loads(pyproject.read_text(encoding="utf-8"))["tool"]["pytest"]["ini_options"][
+        "markers"
+    ]
+    names = {m.split(":", 1)[0].split("(")[0] for m in markers}
+    assert {"threat", "postgres", "browser", "slow", "perf", "docker", "live"} <= names
+    assert "agent_replay" in names

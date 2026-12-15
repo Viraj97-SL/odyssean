@@ -261,6 +261,40 @@ jobs:
       - name: Eval gate over the frozen baselines (no keys, no network)
         run: uv run --no-sync odyssean eval gate
 
+  # FR-56: the agent regression suite on every pull request, from replay with sockets disabled
+  # (loopback only, for the localhost mock ATS). No provider key, no secret, no spend. Tests that
+  # land later join through the `agent_replay` marker; exit code 5 (none collected yet) passes.
+  agent-suite:
+    name: agent suite (replay, sockets disabled)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install (light extras, no torch)
+        run: uv sync --extra ui --extra llm-gemini
+      - name: Scenarios, transcripts, scoring and the red-team gating subset
+        run: >-
+          uv run --no-sync pytest -q --no-cov --disable-socket --allow-hosts=127.0.0.1,localhost
+          tests/unit/agents
+          tests/eval/test_redteam_injection.py
+          tests/eval/test_redteam_llm_stages.py
+          tests/eval/test_redteam_pii_consent.py
+          tests/eval/test_redteam_set_hygiene.py
+          tests/eval/test_redteam_hostile_form_instructions.py
+      - name: Agent runtime and faithfulness tests marked agent_replay (as they land)
+        shell: bash
+        run: |
+          set +e
+          uv run --no-sync pytest -q --no-cov --disable-socket --allow-hosts=127.0.0.1,localhost \
+            -m "agent_replay and not live and not slow" tests
+          code=$?
+          if [ "$code" -eq 5 ]; then echo "no agent_replay tests collected yet"; exit 0; fi
+          exit "$code"
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest
