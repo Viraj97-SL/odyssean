@@ -13,13 +13,13 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Final, Literal
+from typing import Final, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from odyssean.domain.job import RoleFamily, SalaryPeriod, SalarySource, Seniority
 from odyssean.enrich.salary import NO_SALARY, ExtractedSalary
-from odyssean.llm.protocol import LLMClient, LLMError
+from odyssean.llm.protocol import LLMError, LLMResponse
 from odyssean.llm.recording import RecordingMissError
 from odyssean.llm.structured import StructuredOutputError, parse_structured
 from odyssean.pii.strip import strip_pii
@@ -32,6 +32,17 @@ MAX_OUTPUT_TOKENS: Final = 150
 FALLBACK_INVALID: Final = "invalid_answer"
 FALLBACK_EMPTY: Final = "empty_answer"
 FALLBACK_CALL_FAILED: Final = "call_failed"
+
+
+class Completer(Protocol):
+    """The part of `LLMClient` the classifier uses (read-only `name`, so recorders fit)."""
+
+    @property
+    def name(self) -> str: ...
+
+    async def complete(
+        self, prompt: str, *, max_output_tokens: int | None = None
+    ) -> LLMResponse: ...
 
 
 class SalaryAnswer(BaseModel):
@@ -113,7 +124,7 @@ def enrich_prompt_hash() -> str:
 class LLMEnricher:
     """Classify postings through any `LLMClient` (a recording client in tests and evals)."""
 
-    def __init__(self, client: LLMClient) -> None:
+    def __init__(self, client: Completer) -> None:
         self._client = client
         self.fallbacks: Counter[str] = Counter()
         self.calls = 0
