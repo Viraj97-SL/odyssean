@@ -14,13 +14,13 @@ from sqlalchemy.exc import OperationalError, ProgrammingError
 from odyssean.cli import weekly, wiring
 from odyssean.cli.errors import exit_on_domain_errors
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_USAGE
-from odyssean.cli.sources import checkable_sources
 from odyssean.config.settings import Settings, load_settings
 from odyssean.connectors.registry import SourceRegistry
 from odyssean.domain.employer import Employer
 from odyssean.pipeline.reference import REFERENCE_IDS
 from odyssean.pipeline.report import ExitPolicy, exit_code, load_last_report, render_summary
 from odyssean.pipeline.runner import run_pipeline
+from odyssean.pipeline.source_check import checkable_sources
 from odyssean.pipeline.stage import NormaliseStage, SourceStatus, Stage, fetch_source
 from odyssean.pipeline.stages import ProcessFrom, build_stages, process_offline
 from odyssean.storage.employers import list_employers

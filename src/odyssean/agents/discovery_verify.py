@@ -26,6 +26,7 @@ from odyssean.connectors.registry import SourceRegistry
 from odyssean.domain.employer import ATS_VENDORS, Employer, make_employer_id
 from odyssean.domain.errors import PolicyViolation
 from odyssean.normalise.location import parse_location
+from odyssean.pipeline.source_check import CHECK_SAMPLE_POSTINGS, checkable_sources
 from odyssean.pipeline.stage import SourceResult, SourceStatus, fetch_source
 
 BoardStatus = Literal["ok", "degraded", "failed", "skipped", "refused"]
@@ -87,10 +88,6 @@ class SourcesCheckVerifier:
         self._now = now
 
     async def verify(self, ats_vendor: str, board_slug: str) -> BoardCheck:
-        # The `sources check` helpers live in the CLI package, whose import loads this one, so
-        # they are imported here, at call time, to keep the two from importing each other.
-        from odyssean.cli.sources import CHECK_SAMPLE_POSTINGS, checkable_sources
-
         vendor = ats_vendor.strip().lower()
         if vendor not in ATS_VENDORS:
             return _refused(vendor, board_slug, "not a declared ATS vendor")

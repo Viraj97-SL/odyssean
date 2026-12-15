@@ -18,8 +18,8 @@ from odyssean.agents.discovery_tools import (
 from odyssean.agents.discovery_verify import SourcesCheckVerifier
 from odyssean.agents.tools import Tool, ToolExecutor, ToolRegistry
 from odyssean.agents.untrusted import NOTICE
-from odyssean.cli.sources import CHECK_SAMPLE_POSTINGS, checkable_sources
 from odyssean.domain.employer import Employer, make_employer_id
+from odyssean.pipeline.source_check import CHECK_SAMPLE_POSTINGS, checkable_sources
 from odyssean.pipeline.stage import fetch_source
 
 
