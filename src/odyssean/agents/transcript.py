@@ -40,6 +40,7 @@ class TranscriptRecord(BaseModel):
     result_hash: str | None = None
     model_id: str | None = None
     prompt_hash: str | None = None
+    protocol_hash: str | None = None
     input_tokens: int = Field(default=0, ge=0)
     output_tokens: int = Field(default=0, ge=0)
     cost_usd: float = Field(default=0.0, ge=0)

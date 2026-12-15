@@ -30,6 +30,7 @@ from odyssean.agents.loop import (
     StepAction,
     build_prompt,
     label,
+    protocol_prompt,
     safe_name,
 )
 from odyssean.agents.runtime import (
@@ -154,6 +155,7 @@ class _Run:
             raise _Stop(self.end("cap_reached", cap=cap) if cap else self.end("agent_disabled"))
         self._record(
             "llm_call", model_id=self.runtime.llm.name, prompt_hash=hash_json(prompt),
+            protocol_hash=protocol_prompt().sha256,
             input_tokens=response.input_tokens, output_tokens=response.output_tokens,
             cost_usd=response.cost_usd, latency_ms=int((time.monotonic() - started) * 1000),
         )  # fmt: skip
