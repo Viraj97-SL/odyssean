@@ -129,6 +129,12 @@ def _direction_problems(claim: Claim, figures: list[Quantity]) -> list[tuple[str
     return [("direction_mismatch", word)]
 
 
+def _label_pattern(label: str) -> re.Pattern[str]:
+    """The label as prose: `_`, `-` and spaces interchangeable, an optional plural `s`."""
+    words = [re.escape(word) for word in re.split(r"[\s_\-]+", label) if word]
+    return re.compile(rf"(?<!\w){r'[\s_-]+'.join(words)}(?:e?s)?(?!\w)")
+
+
 def _label_problems(claim: Claim, ledger: Ledger) -> list[tuple[str, str]]:
     """A number in a sentence that names a suppressed cell is a figure for that cell (FR-44)."""
     problems: list[tuple[str, str]] = []
@@ -137,7 +143,7 @@ def _label_problems(claim: Claim, ledger: Ledger) -> list[tuple[str, str]]:
             continue
         folded = sentence.casefold()
         for label in sorted(ledger.suppressed_labels):
-            if re.search(rf"(?<!\w){re.escape(label)}(?!\w)", folded):
+            if _label_pattern(label).search(folded):
                 problems.append(("suppressed_label", label))
     return problems
 

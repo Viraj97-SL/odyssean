@@ -206,3 +206,46 @@ def test_property_rounded_percent_passes_and_neighbour_fails(share: int, decimal
     neighbour = f"{exact + step:.{decimals}f}"
     assert check_draft(draft((f"A {shown}% share.", ["r_prop"])), ledger).passed
     assert not check_draft(draft((f"A {neighbour}% share.", ["r_prop"])), ledger).passed
+
+
+def test_suppressed_cell_rejected() -> None:
+    """FR-44 / AC-45: citing a suppressed cell, or stating a figure beside its label, fails."""
+    r = Refs()
+    hidden = r.tools.get_metric(
+        GetMetricArgs(
+            week=WEEK, metric="breakdown_cell", dimension="role_family", key="quant_researcher"
+        )
+    )
+    assert hidden.cell is not None
+    assert hidden.cell.suppressed
+    assert codes(r, ("Quant researchers were common.", [hidden.cell.ref])) == ["suppressed_ref"]
+    # Even a true figure beside the label fails: the checker never learns the hidden value.
+    assert codes(r, ("Quant researcher roles were 5% of postings.", [r.share])) == [
+        "not_tool_sourced",
+        "suppressed_label",
+    ]
+    # The label with no number is not a figure; a visible cell's figure is unaffected.
+    assert codes(r, ("Quant researcher figures are withheld this week.", [])) == []
+    assert codes(r, ("ML engineers were 12% of postings.", [r.share])) == []
+
+
+def test_comparison_with_a_suppressed_side_gives_nothing_to_cite() -> None:
+    """FR-44: a delta touching a suppressed week cannot be cited; it has no figures."""
+    r = Refs()
+    pair = r.tools.compare_weeks(
+        CompareArgs(
+            from_week=PREV,
+            to_week=WEEK,
+            metric="breakdown_cell",
+            dimension="role_family",
+            key="quant_researcher",
+        )
+    )
+    assert pair.suppressed
+    assert pair.ref is not None
+    assert codes(r, ("Quant researchers fell 4 points.", [pair.ref])) == [
+        "suppressed_ref",
+        "not_tool_sourced",
+        "direction_unsupported",
+        "suppressed_label",
+    ]
