@@ -20,7 +20,15 @@ from typing import Final, Self
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
-from odyssean.agents.runtime import AgentResult, AgentSpec, CapName, OutcomeKind
+from odyssean.agents.runtime import (
+    AgentObserver,
+    AgentResult,
+    AgentSpec,
+    CapName,
+    NoOpObserver,
+    OutcomeKind,
+    StepKindName,
+)
 from odyssean.agents.tools import ToolExecutor, ToolOutcome, ToolRegistry
 from odyssean.agents.transcript import (
     TOOL_NAME_PATTERN,
@@ -73,6 +81,7 @@ class HandWrittenRuntime:
     registry: ToolRegistry
     transcript_dir: Path | None = None
     sensitive_values: tuple[str, ...] = ()
+    observer: AgentObserver = field(default_factory=NoOpObserver)
     name: str = "hand-written"
 
     async def run(
@@ -94,6 +103,7 @@ class _Run:
     steps: int = 0
     tool_calls: int = 0
     refusals: int = 0
+    records: int = 0
     started: float = field(default_factory=time.monotonic)
 
     def __post_init__(self) -> None:
@@ -116,10 +126,14 @@ class _Run:
             )
 
     async def execute(self) -> AgentResult:
+        observer = self.runtime.observer
+        observer.on_run_start(self.run_id, self.spec)
         try:
-            return await self._loop()
+            result = await self._loop()
         except TranscriptLeakError:
-            return self._result("error", detail="transcript_leak")
+            result = self._result("error", detail="transcript_leak")
+        observer.on_run_end(self.run_id, result)
+        return result
 
     async def _loop(self) -> AgentResult:
         if not self.runtime.llm.enabled:
@@ -177,6 +191,9 @@ class _Run:
             return self._end("cap_reached", cap="wall_time")
         if outcome.status == "failed":
             return self._end("error", detail=outcome.reason)
+        self.runtime.observer.on_tool_call(
+            self.run_id, _label(name), "ok" if outcome.status == "ok" else "refused"
+        )
         if outcome.status == "refused":
             return self._on_refusal(name, outcome)
         self._record("tool_result", tool_name=_safe_name(name), result=outcome.result)
@@ -207,9 +224,11 @@ class _Run:
     def _remaining(self) -> float:
         return max(self.spec.caps.max_wall_seconds - (time.monotonic() - self.started), 0.001)
 
-    def _record(self, kind: str, **fields: object) -> None:
+    def _record(self, kind: StepKindName, **fields: object) -> None:
         if self.writer is not None:
             self.writer.record(kind, **fields)  # type: ignore[arg-type]
+        self.records += 1
+        self.runtime.observer.on_step(self.run_id, self.records, kind)
 
     def _record_llm(self, response: LLMResponse, prompt: str, started: float) -> None:
         self._record(
