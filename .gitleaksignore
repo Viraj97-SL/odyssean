@@ -1,0 +1,6 @@
+# Test canaries, not secrets: the literal placeholder "token=abc123def456" is fed to the
+# redactor to prove it strips credential-shaped text (SPEC-004 run events and logging).
+# Each entry is one exact finding (commit:file:rule:line); any new finding still fails CI.
+58f39bb282f87bb4f1ccfa604f91c81fe7191955:tests/unit/test_observability_logging.py:generic-api-key:76
+7a309ea6bf6df67299e6e5926144d72af24d7f17:tests/integration/test_run_events.py:generic-api-key:116
+7a309ea6bf6df67299e6e5926144d72af24d7f17:tests/integration/test_run_events.py:generic-api-key:187
