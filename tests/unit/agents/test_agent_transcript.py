@@ -1,12 +1,16 @@
 """FR-11, FR-24, FR-25 (observer hooks only; spans are wired by the observability lane)."""
 
+import json
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from agent_stubs import ScriptedLLM, demo_registry, final_reply, tool_reply
 from odyssean.agents.loop import HandWrittenRuntime
 from odyssean.agents.proposals import ProposalStore
 from odyssean.agents.runtime import AgentObserver, AgentResult, AgentSpec, NoOpObserver
 from odyssean.agents.service import run_recorded
+from odyssean.agents.span_observer import SpanObserver
 from odyssean.agents.transcript import read_transcript
 from odyssean.config.settings import Settings
 from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
@@ -24,7 +28,7 @@ class Recorder:
     def on_step(self, run_id: str, step: int, kind: str) -> None:
         self.events.append(("step", run_id, str(step), kind))
 
-    def on_tool_call(self, run_id: str, tool: str, status: str) -> None:
+    def on_tool_call(self, run_id: str, tool: str, status: str, **hashes: str | None) -> None:
         self.events.append(("tool", run_id, tool, status))
 
     def on_run_end(self, run_id: str, result: AgentResult) -> None:
@@ -82,3 +86,47 @@ async def test_run_recorded_persists_the_run(tmp_path: Path) -> None:
     stored = store.get_run("run-s")
     assert (stored.outcome, stored.llm_calls, stored.runtime) == ("completed", 1, "hand-written")
     assert result.run_id == "run-s"
+
+
+class _FakeTracer:
+    def __init__(self) -> None:
+        self.spans: list[tuple[str, dict[str, object], list[str]]] = []
+        self._open: list[str] = []
+
+    def span(self, name: str, attributes: Mapping[str, object] | None = None) -> Any:
+        tracer = self
+        record: tuple[str, dict[str, object], list[str]] = (name, dict(attributes or {}), [])
+
+        class _Span:
+            def set_attribute(self, key: str, value: object) -> None:
+                record[1][key] = value
+
+            def __enter__(self) -> "_Span":
+                record[2].extend(tracer._open)
+                tracer.spans.append(record)
+                tracer._open.append(name)
+                return self
+
+            def __exit__(self, *exc: object) -> None:
+                tracer._open.pop()
+
+        return _Span()
+
+    def shutdown(self) -> None:
+        return None
+
+
+async def test_span_observer_emits_agent_and_tool_spans_without_content(tmp_path: Path) -> None:
+    """FR-25: invoke_agent parents execute_tool spans; allow/deny and hashes only, no values."""
+    tracer = _FakeTracer()
+    llm = ScriptedLLM([tool_reply("lookup", query=CANARY), tool_reply("propose_thing", name="x")])
+    result = await HandWrittenRuntime(llm, demo_registry(), observer=SpanObserver(tracer)).run(
+        _spec(), {"goal": "x"}, run_id="run-o"
+    )
+    assert result.outcome == "refused_tool"
+    names = [s[0] for s in tracer.spans]
+    assert names == ["invoke_agent demo", "execute_tool lookup", "execute_tool propose_thing"]
+    assert tracer.spans[1][2] == ["invoke_agent demo"]
+    assert tracer.spans[1][1]["odyssean.tool.decision"] == "allow"
+    assert tracer.spans[2][1]["odyssean.tool.decision"] == "deny"
+    assert CANARY not in json.dumps([s[1] for s in tracer.spans], default=str)

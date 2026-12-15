@@ -192,7 +192,11 @@ class _Run:
         if outcome.status == "failed":
             return self._end("error", detail=outcome.reason)
         self.runtime.observer.on_tool_call(
-            self.run_id, label(name), "ok" if outcome.status == "ok" else "refused"
+            self.run_id,
+            label(name),
+            "ok" if outcome.status == "ok" else "refused",
+            arguments_hash=hash_json(dict(action.arguments)),
+            result_hash=None if outcome.status != "ok" else hash_json(outcome.result),
         )
         if outcome.status == "refused":
             return self._on_refusal(name, outcome)

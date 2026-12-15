@@ -84,7 +84,15 @@ class AgentObserver(Protocol):
 
     def on_step(self, run_id: str, step: int, kind: StepKindName) -> None: ...
 
-    def on_tool_call(self, run_id: str, tool: str, status: Literal["ok", "refused"]) -> None: ...
+    def on_tool_call(
+        self,
+        run_id: str,
+        tool: str,
+        status: Literal["ok", "refused"],
+        *,
+        arguments_hash: str | None = None,
+        result_hash: str | None = None,
+    ) -> None: ...
 
     def on_run_end(self, run_id: str, result: AgentResult) -> None: ...
 
@@ -98,7 +106,15 @@ class NoOpObserver:
     def on_step(self, run_id: str, step: int, kind: StepKindName) -> None:
         return None
 
-    def on_tool_call(self, run_id: str, tool: str, status: Literal["ok", "refused"]) -> None:
+    def on_tool_call(
+        self,
+        run_id: str,
+        tool: str,
+        status: Literal["ok", "refused"],
+        *,
+        arguments_hash: str | None = None,
+        result_hash: str | None = None,
+    ) -> None:
         return None
 
     def on_run_end(self, run_id: str, result: AgentResult) -> None:
