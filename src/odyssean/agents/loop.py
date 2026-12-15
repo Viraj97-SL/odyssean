@@ -43,7 +43,7 @@ from odyssean.llm.structured import StructuredOutputError, parse_structured
 
 MAX_OUTPUT_TOKENS: Final = 1024
 RUN_ID_PATTERN: Final = re.compile(r"[A-Za-z0-9_-]{1,64}")
-_CAP_OF_BUDGET: Final[dict[str, CapName]] = {
+CAP_OF_BUDGET: Final[dict[str, CapName]] = {
     "max_calls": "llm_calls",
     "max_cost_usd": "cost",
     "max_tokens": "tokens",
@@ -164,7 +164,7 @@ class _Run:
         except LLMError as exc:
             return self._end("error", detail=type(exc).__name__)
         if response is None:
-            cap = _CAP_OF_BUDGET.get(self.budget.report().cap_reason or "")
+            cap = CAP_OF_BUDGET.get(self.budget.report().cap_reason or "")
             return self._end("cap_reached", cap=cap) if cap else self._end("agent_disabled")
         self._record_llm(response, prompt, started)
         try:
@@ -179,7 +179,7 @@ class _Run:
         self.tool_calls += 1
         self._record(
             "tool_call",
-            tool_name=_safe_name(name),
+            tool_name=safe_name(name),
             arguments=action.arguments,
             safe_argument_keys=self.spec.safe_argument_keys,
         )
@@ -192,22 +192,22 @@ class _Run:
         if outcome.status == "failed":
             return self._end("error", detail=outcome.reason)
         self.runtime.observer.on_tool_call(
-            self.run_id, _label(name), "ok" if outcome.status == "ok" else "refused"
+            self.run_id, label(name), "ok" if outcome.status == "ok" else "refused"
         )
         if outcome.status == "refused":
             return self._on_refusal(name, outcome)
-        self._record("tool_result", tool_name=_safe_name(name), result=outcome.result)
+        self._record("tool_result", tool_name=safe_name(name), result=outcome.result)
         self.history.append(
-            f"Step {self.steps}: you called {_label(name)}.\n"
+            f"Step {self.steps}: you called {label(name)}.\n"
             + wrap_tool_result(name, outcome.result)
         )
         return None
 
     def _on_refusal(self, name: str, outcome: ToolOutcome) -> AgentResult | None:
         self.refusals += 1
-        self._record("refusal", tool_name=_safe_name(name), outcome=outcome.reason)
+        self._record("refusal", tool_name=safe_name(name), outcome=outcome.reason)
         self.history.append(
-            f"Step {self.steps}: your call to {_label(name)} was refused ({outcome.reason}). "
+            f"Step {self.steps}: your call to {label(name)} was refused ({outcome.reason}). "
             "Use only listed tools with valid arguments."
         )
         fatal = outcome.reason in {"unknown_tool", "not_allowed"}
@@ -216,10 +216,7 @@ class _Run:
         return None
 
     def _prompt(self) -> str:
-        tools = json.dumps(self.runtime.registry.describe(self.spec.allowed_tools), sort_keys=True)
-        task = wrap_untrusted(json.dumps(dict(self.task), sort_keys=True), source="task")
-        parts = [self.spec.instructions, PROTOCOL, f"Tools (JSON): {tools}", f"Task:\n{task}"]
-        return "\n\n".join([*parts, *self.history, "Your next JSON reply:"])
+        return build_prompt(self.spec, self.runtime.registry, self.task, self.history)
 
     def _remaining(self) -> float:
         return max(self.spec.caps.max_wall_seconds - (time.monotonic() - self.started), 0.001)
@@ -278,9 +275,19 @@ class _Run:
         )
 
 
-def _safe_name(name: str) -> str | None:
+def build_prompt(
+    spec: AgentSpec, registry: ToolRegistry, task: Mapping[str, JsonValue], history: list[str]
+) -> str:
+    """The one prompt of a step: instructions, protocol, tools, wrapped task, wrapped history."""
+    tools = json.dumps(registry.describe(spec.allowed_tools), sort_keys=True)
+    wrapped = wrap_untrusted(json.dumps(dict(task), sort_keys=True), source="task")
+    parts = [spec.instructions, PROTOCOL, f"Tools (JSON): {tools}", f"Task:\n{wrapped}"]
+    return "\n\n".join([*parts, *history, "Your next JSON reply:"])
+
+
+def safe_name(name: str) -> str | None:
     return name if TOOL_NAME_PATTERN.fullmatch(name) else None
 
 
-def _label(name: str) -> str:
+def label(name: str) -> str:
     return name if TOOL_NAME_PATTERN.fullmatch(name) else "an unknown tool"
