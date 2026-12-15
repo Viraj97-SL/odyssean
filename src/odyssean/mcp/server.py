@@ -16,12 +16,14 @@ from typing import Any, Final
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp_types import Tool, ToolAnnotations
 from sqlalchemy import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.applications import Starlette
 
 from odyssean.domain.errors import ConfigurationError
-from odyssean.mcp import schemas, tools
+from odyssean.mcp import guards, schemas, tools
 
 logger = logging.getLogger("odyssean.mcp")
 
@@ -104,3 +106,35 @@ async def serve_stdio(engine: Engine) -> None:
     await verify_tool_list(server)
     logger.info("odyssean mcp serving on stdio (read-only)")
     await server.run_stdio_async()
+
+
+def build_http_app(engine: Engine, *, port: int) -> Starlette:
+    """The Streamable HTTP app: Host and Origin allow-lists, a body cap, no wildcard ports."""
+    security = TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=guards.allowed_hosts(port),
+        allowed_origins=guards.allowed_origins(port),
+    )
+    return build_server(engine).streamable_http_app(
+        streamable_http_path=guards.HTTP_PATH,
+        host=guards.DEFAULT_HTTP_HOST,
+        transport_security=security,
+        max_request_body_size=schemas.MAX_REQUEST_BYTES,
+    )
+
+
+async def serve_http(engine: Engine, *, host: str, port: int) -> None:
+    """Serve over HTTP on a loopback address (the caller has validated `host`)."""
+    import uvicorn
+
+    await verify_tool_list(build_server(engine))
+    config = uvicorn.Config(
+        build_http_app(engine, port=port),
+        host=host,
+        port=port,
+        log_config=None,
+        access_log=False,
+        log_level="warning",
+    )
+    logger.info("odyssean mcp serving on http://%s:%d%s (read-only)", host, port, guards.HTTP_PATH)
+    await uvicorn.Server(config).serve()
