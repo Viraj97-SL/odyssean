@@ -51,6 +51,39 @@ eval_result = Table(
     Column("n", Integer, nullable=False),
 )
 
+# Agent runs and the proposals they leave for a human (FR-37). The text of a run lives in its
+# transcript file as hashes only; a proposal holds just the validated fields of the proposed
+# record (for an employer: name, vendor, slug).
+agent_run = Table(
+    "agent_run",
+    eval_metadata,
+    Column("run_id", String(64), primary_key=True),
+    Column("agent", String(41), nullable=False),
+    Column("runtime", String(32), nullable=False),
+    Column("outcome", String(24), nullable=False),  # running until the run ends
+    Column("cap", String(16)),
+    Column("detail", String(120)),
+    Column("steps", Integer, nullable=False),
+    Column("llm_calls", Integer, nullable=False),
+    Column("tool_calls", Integer, nullable=False),
+    Column("tokens", Integer, nullable=False),
+    Column("cost_usd", Float, nullable=False),
+    Column("created_at", UtcDateTime, nullable=False),
+    Column("finished_at", UtcDateTime),
+)
+
+proposal = Table(
+    "proposal",
+    eval_metadata,
+    Column("proposal_id", String(64), primary_key=True),
+    Column("run_id", String(64), ForeignKey("agent_run.run_id"), nullable=False),
+    Column("kind", String(32), nullable=False),
+    Column("payload", JSON, nullable=False),
+    Column("status", String(16), nullable=False),  # pending | approved | rejected
+    Column("created_at", UtcDateTime, nullable=False),
+    Column("decided_at", UtcDateTime),
+)
+
 llm_call = Table(  # one row per LLM call: ids, hashes, counts and statuses, never content (FR-29)
     "llm_call",
     eval_metadata,
