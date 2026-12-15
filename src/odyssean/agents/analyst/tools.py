@@ -158,7 +158,7 @@ class AnalystTools:
     ledger: Ledger
     min_cell: int = DEFAULT_MIN_CELL
 
-    def _is_hidden(self, cell: MetricCell) -> bool:
+    def is_hidden(self, cell: MetricCell) -> bool:
         return cell.suppressed or (cell.n is not None and cell.n < self.min_cell)
 
     def _find(self, week: str, sel: CellSelector) -> MetricCell | None:
@@ -174,7 +174,7 @@ class AnalystTools:
             "dimension2": cell.dimension2,
             "key2": _clip(cell.key2),
         }
-        if self._is_hidden(cell):
+        if self.is_hidden(cell):
             self.ledger.withhold(ref, (cell.key, cell.key2))
             return FigureOut(**base, suppressed=True)
         atoms: dict[str, Quantity] = {}
@@ -203,7 +203,7 @@ class AnalystTools:
             and (args.dimension is None or c.dimension == args.dimension)
         ]
         if args.order == "value_desc":
-            chosen.sort(key=lambda c: (self._is_hidden(c), -(c.value or 0.0), *_sort_key(c)))
+            chosen.sort(key=lambda c: (self.is_hidden(c), -(c.value or 0.0), *_sort_key(c)))
         else:
             chosen.sort(key=_sort_key)
         page = chosen[args.offset : args.offset + args.limit]
