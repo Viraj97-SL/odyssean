@@ -21,6 +21,7 @@ pytest.importorskip("mcp")
 PORT = 8765
 REPO = Path(__file__).resolve().parents[3]
 CHECKLIST = REPO / "docs" / "plans" / "notes" / "mcp-owasp-checklist.md"
+ANSI = re.compile(r"\x1b\[[0-9;]*m")  # CI renders help with colour codes that split option names
 BODY = '{"jsonrpc":"2.0","id":1,"method":"ping"}'
 
 
@@ -87,7 +88,7 @@ def test_http_flag_is_off_by_default_and_refuses_foreign_bind() -> None:
     from odyssean.cli import app
 
     runner = CliRunner()
-    helptext = runner.invoke(app, ["mcp", "serve", "--help"]).output
+    helptext = ANSI.sub("", runner.invoke(app, ["mcp", "serve", "--help"]).output)
     assert "--http" in helptext
     assert (guards.DEFAULT_HTTP_HOST, guards.DEFAULT_HTTP_PORT) == ("127.0.0.1", 8765)
     result = runner.invoke(app, ["mcp", "serve", "--http", "--host", "0.0.0.0"])  # noqa: S104
