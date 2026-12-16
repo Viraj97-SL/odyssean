@@ -1,6 +1,7 @@
 """FR-34, T-65: every cap ends a run with a typed outcome and a partial transcript."""
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -28,7 +29,7 @@ def _spec(**caps: float) -> AgentSpec:
         name="demo",
         instructions="Look things up.",
         allowed_tools=frozenset({"lookup"}),
-        caps=RunCaps(**caps),  # type: ignore[arg-type]
+        caps=RunCaps(**caps),
     )
 
 
@@ -44,7 +45,7 @@ def _spec(**caps: float) -> AgentSpec:
     ],
 )
 async def test_every_cap_ends_run_typed(
-    tmp_path: Path, caps: dict[str, float], llm_kwargs: dict[str, float], cap: str
+    tmp_path: Path, caps: dict[str, float], llm_kwargs: dict[str, Any], cap: str
 ) -> None:
     """FR-34: a looping scenario ends at each cap with `cap_reached`, its name and a transcript."""
     runtime = HandWrittenRuntime(

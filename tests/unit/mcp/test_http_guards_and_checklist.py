@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from sqlalchemy import create_engine
@@ -11,6 +12,9 @@ from typer.testing import CliRunner
 
 from odyssean.domain.errors import ConfigurationError
 from odyssean.mcp import guards, schemas
+
+if TYPE_CHECKING:
+    from starlette.testclient import TestClient
 
 pytest.importorskip("mcp")
 
@@ -20,13 +24,13 @@ CHECKLIST = REPO / "docs" / "plans" / "notes" / "mcp-owasp-checklist.md"
 BODY = '{"jsonrpc":"2.0","id":1,"method":"ping"}'
 
 
-def _client(**kwargs: object):
+def _client(**kwargs: Any) -> TestClient:
     from starlette.testclient import TestClient
 
     from odyssean.mcp.server import build_http_app
 
     app = build_http_app(create_engine("sqlite://"), port=PORT)
-    return TestClient(app, base_url=f"http://127.0.0.1:{PORT}", **kwargs)  # type: ignore[arg-type]
+    return TestClient(app, base_url=f"http://127.0.0.1:{PORT}", **kwargs)
 
 
 def test_bind_host_must_be_loopback() -> None:

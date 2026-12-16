@@ -6,6 +6,7 @@ import ast
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -47,9 +48,9 @@ def engine() -> Engine:
     return eng
 
 
-def _search(engine: Engine, **kwargs: object) -> schemas.SearchJobsResult:
+def _search(engine: Engine, **kwargs: Any) -> schemas.SearchJobsResult:
     with engine.connect() as conn:
-        return tools.search_jobs(conn, schemas.SearchJobsArgs(**kwargs))  # type: ignore[arg-type]
+        return tools.search_jobs(conn, schemas.SearchJobsArgs(**kwargs))
 
 
 def test_schema_readonly_no_url_no_cv(engine: Engine) -> None:
@@ -91,8 +92,8 @@ def _seed_metrics(engine: Engine) -> None:
         conn.execute(
             insert(snapshot).values(snapshot_id=1, week="2026-W50", built_at=STAMP, params={})
         )
-        base = {"snapshot_id": 1, "dimension2": None, "key2": None}
-        rows = [
+        base: dict[str, Any] = {"snapshot_id": 1, "dimension2": None, "key2": None}
+        rows: list[dict[str, Any]] = [
             {
                 "metric": "open_roles",
                 "dimension": None,

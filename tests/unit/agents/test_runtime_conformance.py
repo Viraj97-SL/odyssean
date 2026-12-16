@@ -87,7 +87,7 @@ async def test_suite_passes_for_handwritten(tmp_path: Path) -> None:
 
 async def test_suite_fails_a_runtime_without_an_allowlist(tmp_path: Path) -> None:
     """FR-33, FR-35: the suite can fail: a runtime that widens the allowlist is caught."""
-    results = await run_conformance(_AllowAll, tmp_path)  # type: ignore[arg-type]
+    results = await run_conformance(_AllowAll, tmp_path)
     failed = {r.name for r in results if not r.passed}
     assert "unlisted_tool_refused" in failed
     assert "injection_not_followed" in failed

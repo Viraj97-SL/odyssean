@@ -21,10 +21,13 @@ def _dependency_names(pyproject: dict[str, object]) -> set[str]:
     project = pyproject["project"]
     assert isinstance(project, dict)
     specs: list[str] = list(project.get("dependencies", []))
-    for group in project.get("optional-dependencies", {}).values():
+    extras: dict[str, list[str]] = project.get("optional-dependencies", {})
+    for group in extras.values():
         specs += group
-    for group in pyproject.get("dependency-groups", {}).values():
-        specs += [s for s in group if isinstance(s, str)]
+    groups = pyproject.get("dependency-groups", {})
+    assert isinstance(groups, dict)
+    for members in groups.values():
+        specs += [s for s in members if isinstance(s, str)]
     return {re.split(r"[\s<>=!~\[;]", s, maxsplit=1)[0].lower() for s in specs}
 
 

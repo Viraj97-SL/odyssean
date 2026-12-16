@@ -6,9 +6,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import click
 import pytest
 import typer.main
+from typer import _click
 from typer.testing import CliRunner
 
 from odyssean.cli import app
@@ -59,7 +59,8 @@ def _loaded_modules(args: list[str], tmp_path: Path) -> list[str]:
         env=env,
         check=True,
     )
-    return json.loads(done.stdout.splitlines()[-1])
+    modules: list[str] = json.loads(done.stdout.splitlines()[-1])
+    return modules
 
 
 def _forbidden(modules: list[str]) -> list[str]:
@@ -93,8 +94,8 @@ def test_top_level_help_imports_no_command_group(tmp_path: Path) -> None:
 def _groups(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     for key, value in ALL_FEATURES.items():
         monkeypatch.setenv(key, value)
-    command = typer.main.get_command(app)
-    return command.list_commands(click.Context(command))
+    command = typer.main.get_group(app)
+    return command.list_commands(_click.Context(command))
 
 
 def test_every_listed_command_resolves_and_shows_its_own_help(
@@ -111,9 +112,9 @@ def test_every_listed_command_resolves_and_shows_its_own_help(
 
 def test_static_help_matches_the_real_commands(monkeypatch: pytest.MonkeyPatch) -> None:
     _groups(monkeypatch)
-    command = typer.main.get_command(app)
+    command = typer.main.get_group(app)
     assert isinstance(command, OdysseanGroup)
-    ctx = click.Context(command)
+    ctx = _click.Context(command)
     for entry in OdysseanGroup.entries:
         real = command.get_command(ctx, entry.name)
         assert real is not None, entry.name
@@ -122,9 +123,9 @@ def test_static_help_matches_the_real_commands(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_gated_groups_stay_hidden_by_default() -> None:
-    command = typer.main.get_command(app)
-    listed = command.list_commands(click.Context(command))
+    command = typer.main.get_group(app)
+    listed = command.list_commands(_click.Context(command))
     for name in ("cv", "profile", "match", "privacy", "ui"):
         assert name not in listed
-        assert command.get_command(click.Context(command), name) is None
+        assert command.get_command(_click.Context(command), name) is None
     assert CliRunner().invoke(app, ["cv", "--help"]).exit_code == 2

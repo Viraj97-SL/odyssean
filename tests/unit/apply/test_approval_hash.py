@@ -43,10 +43,10 @@ def _plan() -> ApplicationPlan:
         application_id=APP,
         job_id="job-1",
         ats="greenhouse",
-        apply_url="https://job-boards.greenhouse.io/acme/jobs/1",  # type: ignore[arg-type]
+        apply_url="https://job-boards.greenhouse.io/acme/jobs/1",
         fields=[
-            FieldPlan(field_id="first_name", value="Alex", **ready),  # type: ignore[arg-type]
-            FieldPlan(field_id="email", value="alex@example.test", **ready),  # type: ignore[arg-type]
+            FieldPlan(field_id="first_name", value="Alex", **ready),
+            FieldPlan(field_id="email", value="alex@example.test", **ready),
             FieldPlan(field_id="notice", status="needs_user", origin="user_input", reason="blank"),
         ],
         state="awaiting_approval",

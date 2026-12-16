@@ -98,7 +98,7 @@ def test_split_is_stratified_and_reproducible(make_env: MakeEnv, tmp_path: Path)
     lines = (
         (first / "human" / "postings" / one.labels_file).read_text(encoding="utf-8").splitlines()
     )
-    split_by_family = Counter()
+    split_by_family: Counter[tuple[bool, str]] = Counter()
     for line in lines:
         split_by_family[
             ("held_out" in line, FAMILIES[int(line.split("item-")[1].split('"')[0]) % 4])

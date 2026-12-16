@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from types import SimpleNamespace
 from typing import Any
 
@@ -22,16 +22,20 @@ MODEL = "gemini-test-model"
 runner = CliRunner()
 
 
-def _settings(provider: str = "gemini", *, key: str | None = KEY, model: str | None = MODEL):
+def _settings(
+    provider: str = "gemini", *, key: str | None = KEY, model: str | None = MODEL
+) -> LLMSettings:
     return LLMSettings(
-        provider=provider,  # type: ignore[arg-type]
+        provider=provider,
         api_key=SecretStr(key) if key else None,
         model=model,
         base_url="https://llm.example.com/v1",
     )
 
 
-def _lister(names: list[str] | None = None, *, raises: Exception | None = None, delay: float = 0):
+def _lister(
+    names: list[str] | None = None, *, raises: Exception | None = None, delay: float = 0
+) -> Callable[[LLMSettings, float], Awaitable[list[str]]]:
     async def lister(settings: LLMSettings, timeout_seconds: float) -> list[str]:
         if delay:
             await asyncio.sleep(delay)
@@ -118,7 +122,9 @@ async def test_gemini_other_errors_mean_unreachable() -> None:
     assert KEY not in str(info.value)
 
 
-def _openai_transport(status: int = 200, ids: list[str] | None = None, boom: bool = False):
+def _openai_transport(
+    status: int = 200, ids: list[str] | None = None, boom: bool = False
+) -> tuple[httpx.MockTransport, list[httpx.Request]]:
     seen: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:

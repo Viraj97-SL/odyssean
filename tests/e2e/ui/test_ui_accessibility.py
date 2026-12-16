@@ -353,7 +353,7 @@ def test_skip_link_moves_focus_to_main(page: Any, site: Site) -> None:
         page.keyboard.press("Tab")
         link = page.get_by_role("link", name="Skip to content")
         assert link.evaluate("e => e === document.activeElement"), path
-        assert link.bounding_box()["y"] >= 0, path  # type: ignore[index]
+        assert link.bounding_box()["y"] >= 0, path
         page.keyboard.press("Enter")
         assert page.evaluate("document.activeElement.id") == "main", path
         page.keyboard.press("Tab")
