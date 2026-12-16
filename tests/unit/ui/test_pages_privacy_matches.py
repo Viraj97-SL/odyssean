@@ -5,6 +5,7 @@ import re
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -33,7 +34,7 @@ def consent_client(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[
         yield c
 
 
-def _post(client: TestClient, path: str, token_page: str, **data: str) -> object:
+def _post(client: TestClient, path: str, token_page: str, **data: str) -> Any:
     return client.post(
         path, data={"csrf_token": csrf_token(client, token_page), **data}, follow_redirects=False
     )
@@ -77,23 +78,23 @@ def test_consent_page_warns_when_config_does_not_allow(client: TestClient) -> No
 def test_consent_refused_without_the_box_or_the_flag(client: TestClient) -> None:
     """FR-10: no tick, or config flag off, records nothing and answers 403."""
     unticked = _post(client, "/privacy/consent/gemini", "/privacy/consent/gemini")
-    assert unticked.status_code == 403  # type: ignore[attr-defined]
+    assert unticked.status_code == 403
     flag_off = _post(client, "/privacy/consent/gemini", "/privacy/consent/gemini", confirm="yes")
-    assert flag_off.status_code == 403  # type: ignore[attr-defined]
+    assert flag_off.status_code == 403
 
 
 def test_consent_grant_and_revoke(consent_client: TestClient) -> None:
     """FR-10: with the flag on, a ticked box records consent; revoke removes it."""
     token_page = "/privacy/consent/gemini"
     declined = _post(consent_client, token_page, token_page)
-    assert declined.status_code == 403  # type: ignore[attr-defined]
+    assert declined.status_code == 403
     granted = _post(consent_client, token_page, token_page, confirm="yes")
-    assert granted.status_code == 303  # type: ignore[attr-defined]
+    assert granted.status_code == 303
     assert "Consent given" in consent_client.get("/privacy").text
     again = _post(consent_client, token_page, token_page, confirm="yes")
-    assert again.headers["location"].endswith("consent_exists")  # type: ignore[attr-defined]
+    assert again.headers["location"].endswith("consent_exists")
     revoked = _post(consent_client, "/privacy/revoke/gemini", "/privacy")
-    assert revoked.status_code == 303  # type: ignore[attr-defined]
+    assert revoked.status_code == 303
     assert "No consent given" in consent_client.get("/privacy").text
 
 
@@ -119,7 +120,7 @@ def test_matches_before_a_run_and_run_from_the_page(ui_settings: Settings, cv_pd
     client = TestClient(create_app(UISettings(), app_settings=ui_settings), base_url=BASE)
     assert "No match run yet" in client.get("/matches").text
     ran = _post(client, "/matches/run", "/matches")
-    assert ran.status_code == 303  # type: ignore[attr-defined]
+    assert ran.status_code == 303
     page = client.get("/matches").text
     assert page.index("Engineer j-match") < page.index("Engineer j-other")
 
@@ -129,8 +130,8 @@ def test_run_without_jobs_table_is_a_clear_error(client: TestClient, cv_pdf: Pat
 
     upload(client, cv_pdf)
     response = _post(client, "/matches/run", "/cv")
-    assert response.status_code == 400  # type: ignore[attr-defined]
-    assert "db init" in response.text  # type: ignore[attr-defined]
+    assert response.status_code == 400
+    assert "db init" in response.text
 
 
 def test_ranked_list_filters_by_text(matched_client: Pair) -> None:
@@ -148,7 +149,7 @@ def test_dismiss_removes_from_default_list_and_shows_when_asked(matched_client: 
     """AC-30: dismiss removes the job from the default list; it is listed under Dismissed."""
     client, _ = matched_client
     done = _post(client, "/matches/mark", "/matches", job_id="j-match", mark="dismissed")
-    assert done.status_code == 303  # type: ignore[attr-defined]
+    assert done.status_code == 303
     assert "Engineer j-match" not in client.get("/matches").text
     assert "Engineer j-match" in client.get("/matches?view=dismissed").text
     assert "Engineer j-match" not in client.get("/matches?view=saved").text
@@ -168,7 +169,7 @@ def test_mark_unknown_job_is_404_and_needs_csrf(matched_client: Pair) -> None:
     client, _ = matched_client
     assert (
         _post(client, "/matches/mark", "/matches", job_id="nope", mark="saved").status_code == 404
-    )  # type: ignore[attr-defined]
+    )
     bare = client.post("/matches/mark", data={"job_id": "j-match", "mark": "saved"})
     assert bare.status_code == 403
     assert client.post("/matches/run").status_code == 403
@@ -180,7 +181,7 @@ def test_mark_redirect_stays_on_this_site(matched_client: Pair) -> None:
     sent = _post(
         client, "/matches/mark", "/matches", job_id="j-match", mark="saved", back="//evil.example/x"
     )
-    assert sent.headers["location"].startswith("/matches")  # type: ignore[attr-defined]
+    assert sent.headers["location"].startswith("/matches")
 
 
 def test_stale_corpus_notice(ui_settings: Settings, cv_pdf: Path) -> None:

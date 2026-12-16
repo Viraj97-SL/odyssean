@@ -79,7 +79,7 @@ def _seed(settings: Settings) -> None:
             application_id=APP_ID,
             job_id="job-1",
             ats="greenhouse",
-            apply_url="https://job-boards.greenhouse.io/acme/jobs/1",  # type: ignore[arg-type]
+            apply_url="https://job-boards.greenhouse.io/acme/jobs/1",
             fields=[
                 FieldPlan(field_id="first_name", status="ready", value="Alex", origin="profile"),
                 FieldPlan(

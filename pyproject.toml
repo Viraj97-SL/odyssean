@@ -140,6 +140,10 @@ module = ["reportlab", "reportlab.*"]
 ignore_missing_imports = true  # reportlab ships no type stubs; dev-only synthetic CV tooling
 
 [[tool.mypy.overrides]]
+module = ["cvgen.heldout", "cvgen.heldout2", "cvgen.heldout3"]
+disallow_subclassing_any = false  # these subclass reportlab's Flowable, which has no stubs
+
+[[tool.mypy.overrides]]
 module = ["pypdfium2", "pypdfium2.*"]
 ignore_missing_imports = true  # no py.typed marker; used only for the PDF page count (C15)
 

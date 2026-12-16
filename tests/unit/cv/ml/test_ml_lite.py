@@ -97,7 +97,7 @@ def test_hooks_abstain_without_matching_probabilities() -> None:
 def test_add_only_hooks_never_remove_a_heading() -> None:
     hooks = hooks_from_probs("Skills\n", [{"H_skills": 0.1, "OTHER": 0.9}])
     assert hooks.heading(0, "Skills") == ABSTAIN
-    assert NOT_A_HEADING != ABSTAIN
+    assert str(NOT_A_HEADING) != str(ABSTAIN)
 
 
 def test_alignment_matches_by_text() -> None:

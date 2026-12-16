@@ -80,14 +80,14 @@ class Rig:
     def plan(self, app: str) -> None:
         ready = {"status": "ready", "origin": "profile"}
         fields = [
-            FieldPlan(field_id=FIRST, value="Ada", **ready),  # type: ignore[arg-type]
-            FieldPlan(field_id=LAST, value="Example", **ready),  # type: ignore[arg-type]
-            FieldPlan(field_id=EMAIL, value="ada@example.test", **ready),  # type: ignore[arg-type]
+            FieldPlan(field_id=FIRST, value="Ada", **ready),
+            FieldPlan(field_id=LAST, value="Example", **ready),
+            FieldPlan(field_id=EMAIL, value="ada@example.test", **ready),
             FieldPlan(
                 field_id=RESUME,
                 value="CV.pdf",
                 rule_id=FILE_CV,
-                **ready,  # type: ignore[arg-type]
+                **ready,
             ),
             FieldPlan(field_id=PHONE, status="needs_user", origin="user_input", reason="blank"),
         ]
@@ -99,7 +99,7 @@ class Rig:
                 application_id=app,
                 job_id="job-1",
                 ats="greenhouse",
-                apply_url=self.server.url_for("greenhouse", "gh01"),  # type: ignore[arg-type]
+                apply_url=self.server.url_for("greenhouse", "gh01"),
                 fields=fields,
                 state="awaiting_approval",
             ),
