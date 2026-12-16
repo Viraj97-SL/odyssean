@@ -41,8 +41,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
+      # mcp and agents-pydanticai are small; mypy needs their types and their tests must run, not skip.
       - name: Install (light extras, no torch; apply is Playwright only)
-        run: uv sync --extra ui --extra llm-gemini --extra postgres --extra apply
+        run: uv sync --extra ui --extra llm-gemini --extra postgres --extra apply --extra mcp --extra agents-pydanticai
       - name: Install Chromium for the localhost browser tests (A07, A27)
         if: matrix.os != 'ubuntu-latest'
         run: uv run playwright install chromium
