@@ -14,6 +14,7 @@ The last test submits the approval, so it must stay last in the file.
 
 import os
 import re
+import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -374,6 +375,9 @@ def test_actions_work_by_keyboard_alone(page: Any, site: Site) -> None:
     page.wait_for_selector("ol.ranked")
     _tab_to(page, "match-view")
     page.keyboard.press("ArrowDown")
+    if sys.platform == "darwin":  # macOS Chromium opens the list first; arrow again, Enter commits
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("Enter")
     assert page.locator("#match-view").input_value() == "saved"
     page.keyboard.press("Tab")
     page.keyboard.press("Enter")
