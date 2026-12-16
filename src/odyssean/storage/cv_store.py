@@ -32,7 +32,11 @@ CV_STORE_FILENAME: Final = "cv_store.db"
 CV_BACKUP_DIRNAME: Final = "backups"
 _DIR_MODE: Final = 0o700
 _FILE_MODE: Final = 0o600
-_WINDOWS_ALWAYS_ALLOWED: Final = frozenset({"NT AUTHORITY\\SYSTEM", "BUILTIN\\ADMINISTRATORS"})
+# "OWNER RIGHTS" is the owner's own implicit-rights entry; a directory created by a member of
+# Administrators (the Windows CI runner) carries it. It names the owner, not another user.
+_WINDOWS_ALWAYS_ALLOWED: Final = frozenset(
+    {"NT AUTHORITY\\SYSTEM", "BUILTIN\\ADMINISTRATORS", "OWNER RIGHTS"}
+)
 # An elevated process (a CI runner, an administrator shell) gets an integrity-label entry such as
 # "Mandatory Label\High Mandatory Level:(NW)" on files it creates. It is not a user's access.
 _WINDOWS_LABEL_PREFIX: Final = "MANDATORY LABEL\\"
