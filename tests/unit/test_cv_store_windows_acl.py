@@ -40,6 +40,7 @@ def test_owner_system_and_administrators_are_owner_only(
         f"WIN-HOST\\{USER}:(F)",
         "NT AUTHORITY\\SYSTEM:(F)",
         "BUILTIN\\Administrators:(F)",
+        "OWNER RIGHTS:(OI)(CI)(F)",
     )
 
 
