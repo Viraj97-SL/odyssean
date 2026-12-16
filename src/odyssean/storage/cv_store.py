@@ -89,6 +89,13 @@ def is_owner_only(path: Path) -> bool:
     )
 
 
+def access_summary(path: Path) -> str:
+    """Who can reach `path`, for an error message: octal mode on POSIX, principals on Windows."""
+    if sys.platform != "win32":
+        return f"{path.name}: mode {stat.S_IMODE(path.stat().st_mode):o}"
+    return f"{path.name}: {', '.join(sorted(_windows_principals(path)))} (user {getpass.getuser()})"
+
+
 def _refuse_shared_database(settings: Settings, store: Path) -> None:
     url = make_url(resolve_database_url(settings))
     same_file = url.database is not None and Path(url.database).resolve() == store
@@ -111,7 +118,8 @@ def ensure_cv_store(settings: Settings) -> Engine:
     restrict_to_owner(store)
     if not (is_owner_only(store.parent) and is_owner_only(store)):
         engine.dispose()
-        raise ConfigurationError("could not make the CV store owner-only")
+        found = f"{access_summary(store.parent)}; {access_summary(store)}"
+        raise ConfigurationError(f"could not make the CV store owner-only ({found})")
     return engine
 
 
