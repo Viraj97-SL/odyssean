@@ -4,3 +4,4 @@
 58f39bb282f87bb4f1ccfa604f91c81fe7191955:tests/unit/test_observability_logging.py:generic-api-key:76
 7a309ea6bf6df67299e6e5926144d72af24d7f17:tests/integration/test_run_events.py:generic-api-key:116
 7a309ea6bf6df67299e6e5926144d72af24d7f17:tests/integration/test_run_events.py:generic-api-key:187
+0aee9146ac8255650b059d66acf739a59af60774:.gitleaksignore:generic-api-key:1
