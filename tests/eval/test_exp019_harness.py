@@ -141,6 +141,7 @@ def _run_all(backends: Backends) -> list:  # type: ignore[type-arg]
 
 def test_six_arms_intervals_paired(tmp_path: Path) -> None:
     """FR-16: six arms, nDCG@10 with intervals, paired differences to BM25 and the best arm."""
+    pytest.importorskip("bm25s", reason="the BM25 arm needs the ml extra")
     records = _run_all(_backends(_client(tmp_path / "rec", "record")))
     assert [r.manifest.arm for r in records] == list(ARM_NAMES)
     assert all(r.outcome.status == "ok" for r in records)
@@ -165,6 +166,7 @@ def test_six_arms_intervals_paired(tmp_path: Path) -> None:
 
 def test_rerun_from_recordings_gives_identical_numbers(tmp_path: Path) -> None:
     """FR-15: replaying the recorded judge answers reproduces every per-query number."""
+    pytest.importorskip("bm25s", reason="the BM25 arm needs the ml extra")
     store = tmp_path / "rec"
     first = _run_all(_backends(_client(store, "record")))
     second = _run_all(_backends(_client(store, "replay")))
@@ -178,6 +180,7 @@ def test_rerun_from_recordings_gives_identical_numbers(tmp_path: Path) -> None:
 
 def test_missing_recording_refuses_the_judge_arm(tmp_path: Path) -> None:
     """FR-13, FR-15: replay without a recording aborts; it is never turned into a skip."""
+    pytest.importorskip("bm25s", reason="the BM25 arm needs the ml extra")
     backends = _backends(_client(tmp_path / "empty", "replay"))
     with pytest.raises(RunRefusedError, match="recording"):
         run_retrieval_arm(
@@ -188,6 +191,7 @@ def test_missing_recording_refuses_the_judge_arm(tmp_path: Path) -> None:
 
 def test_models_not_pinned_are_skipped_with_a_typed_reason(tmp_path: Path) -> None:
     """FR-16: with nothing installed the torch arms are skipped, never downloaded; BM25 runs."""
+    pytest.importorskip("bm25s", reason="the BM25 arm needs the ml extra")
     settings = Settings(_env_file=None, data_dir=tmp_path / "data")
     backends = default_backends(settings, judge_client=None)
     pairs = _pair_set()
@@ -241,6 +245,7 @@ def test_statistics_known_values() -> None:
 
 def test_latency_and_cost_fields(tmp_path: Path) -> None:
     """FR-16, NFR-8: p50/p95 latency, cost and compute proxy per 1,000 queries, with intervals."""
+    pytest.importorskip("bm25s", reason="the BM25 arm needs the ml extra")
     ticks = iter(
         t for i in range(12) for t in (float(i), float(i) + (i + 1) / 1000)
     )  # query i takes (i + 1) ms
