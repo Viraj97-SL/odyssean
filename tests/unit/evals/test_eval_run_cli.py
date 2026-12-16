@@ -63,6 +63,7 @@ def _invoke(workspace: Path, *extra: str) -> tuple[int, str]:
 
 def test_all_arms_run_skip_and_persist(workspace: Path) -> None:
     """FR-15, FR-16: BM25 runs; the model arms are stored as skipped; the table lists all six."""
+    pytest.importorskip("bm25s", reason="the BM25 arm needs the ml extra")
     code, out = _invoke(workspace)
     assert code == 0, out
     for arm in ARM_NAMES:
