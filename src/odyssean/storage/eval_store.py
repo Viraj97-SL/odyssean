@@ -16,7 +16,7 @@ from sqlalchemy.engine.url import make_url
 
 from odyssean.config.settings import Settings
 from odyssean.domain.errors import ConfigurationError
-from odyssean.storage.cv_store import is_owner_only, restrict_to_owner
+from odyssean.storage.cv_store import access_summary, is_owner_only, restrict_to_owner
 from odyssean.storage.engine import create_db_engine, resolve_database_url
 from odyssean.storage.migrate import EVAL_MIGRATIONS_DIR, MigrationResult, upgrade_to_head
 
@@ -51,7 +51,8 @@ def ensure_eval_store(settings: Settings) -> Engine:
     restrict_to_owner(store)
     if not (is_owner_only(store.parent) and is_owner_only(store)):
         engine.dispose()
-        raise ConfigurationError("could not make the eval store owner-only")
+        found = f"{access_summary(store.parent)}; {access_summary(store)}"
+        raise ConfigurationError(f"could not make the eval store owner-only ({found})")
     return engine
 
 
