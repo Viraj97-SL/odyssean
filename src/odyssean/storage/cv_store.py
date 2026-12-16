@@ -33,6 +33,9 @@ CV_BACKUP_DIRNAME: Final = "backups"
 _DIR_MODE: Final = 0o700
 _FILE_MODE: Final = 0o600
 _WINDOWS_ALWAYS_ALLOWED: Final = frozenset({"NT AUTHORITY\\SYSTEM", "BUILTIN\\ADMINISTRATORS"})
+# An elevated process (a CI runner, an administrator shell) gets an integrity-label entry such as
+# "Mandatory Label\High Mandatory Level:(NW)" on files it creates. It is not a user's access.
+_WINDOWS_LABEL_PREFIX: Final = "MANDATORY LABEL\\"
 
 
 def cv_store_path(settings: Settings) -> Path:
@@ -80,7 +83,10 @@ def is_owner_only(path: Path) -> bool:
         return stat.S_IMODE(path.stat().st_mode) & 0o077 == 0
     user = getpass.getuser().upper()
     allowed = _WINDOWS_ALWAYS_ALLOWED
-    return all(p.rsplit("\\", 1)[-1] == user or p in allowed for p in _windows_principals(path))
+    return all(
+        p.rsplit("\\", 1)[-1] == user or p in allowed or p.startswith(_WINDOWS_LABEL_PREFIX)
+        for p in _windows_principals(path)
+    )
 
 
 def _refuse_shared_database(settings: Settings, store: Path) -> None:
