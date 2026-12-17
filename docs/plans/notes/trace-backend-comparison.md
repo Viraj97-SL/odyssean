@@ -85,3 +85,10 @@ source-available and the maintainer wants OSI-approved services only, the order 
 
 Not made. The maintainer decides in ADR-0013 at the Phase 3 gate (L54), after L52 verification and
 the L53 trial.
+
+## Image tags in deploy/grafana (verified 2026-12-17)
+
+The compose example names no host besides loopback, which `tests/unit/deploy/test_grafana_pack.py` enforces, so its tag sources are recorded here:
+
+- `postgres:18.1` exists. 18.7 is the newest 18.x patch. https://hub.docker.com/v2/repositories/library/postgres/tags/18.1
+- `grafana/grafana-oss:12.4.3` exists. The previous pin, 12.3.0, does not (HTTP 404). https://hub.docker.com/v2/repositories/grafana/grafana-oss/tags/12.4.3
