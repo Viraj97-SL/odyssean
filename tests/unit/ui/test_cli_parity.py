@@ -152,6 +152,13 @@ CASES = [
         ("apply", "abandon", "app-1", "--yes"),
         "odyssean.services.apply:abandon_application",
     ),
+    Case(
+        "/label/{set_name}",
+        "/label/postings",
+        {"item_id": "item-0", "action": "skip"},
+        ("eval", "label", "set", "postings", "item-0", "--skip"),
+        "odyssean.evals.service:save_label",
+    ),
 ]
 
 # The validate-only upload check (C74) stores nothing; the CLI `cv add` runs the same validation.
@@ -172,6 +179,8 @@ READ_ROUTES: dict[str, tuple[str, ...]] = {
     "/apply/approvals": ("apply", "list"),
     "/apply/approvals/{application_id}": ("apply", "status"),
     "/apply/approvals/{application_id}/audit": ("apply", "audit"),
+    "/label": ("eval", "label", "status"),
+    "/label/{set_name}": ("eval", "label", "show"),
 }
 
 runner = CliRunner()
@@ -224,7 +233,9 @@ def _env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
     settings = Settings(
-        _env_file=None, data_dir=tmp_path / "data", features={"assisted_apply": True}
+        _env_file=None,
+        data_dir=tmp_path / "data",
+        features={"assisted_apply": True, "labelling": True},
     )
     engine = open_apply_store(settings)  # the responsible-use notice, acknowledged for both paths
     try:

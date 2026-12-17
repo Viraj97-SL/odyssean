@@ -43,6 +43,7 @@ EXPECTED_TABLES = {
     "employer",
     "sponsor",
     "dedup_merge",
+    "ai_metric",
 }
 
 

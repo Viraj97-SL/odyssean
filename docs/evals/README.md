@@ -7,6 +7,11 @@ All sets here are **silver (AI-labelled)**: two different LLMs label independent
 adjudicates (decision D4). Nothing is human-labelled, and reports say "vs silver labels". The
 `sanity/` subset is the exception: it is synthetic, with ground truth known by construction.
 
+**Human sets (SPEC-005).** Decision D4 (silver labels) is superseded for the SPEC-005 sets by human
+labels: the maintainer's labels under `docs/evals/human/` are ground truth. Silver labels may still
+exist but are never ground truth. See [SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md)
+and the draft [rubric](human/rubric.md).
+
 ## Layout of one stage folder (`docs/evals/<stage>/`)
 
 | File | Content |

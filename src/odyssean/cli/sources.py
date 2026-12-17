@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Annotated, Final
+from typing import Annotated
 
 import typer
 from sqlalchemy.exc import OperationalError, ProgrammingError
@@ -17,14 +17,12 @@ from odyssean.cli.source_state import load_choices, save_choices
 from odyssean.config.settings import Settings, load_settings
 from odyssean.connectors.registry import RegistryEntry, SourceRegistry, SourceState
 from odyssean.domain.employer import Employer
-from odyssean.domain.errors import PolicyViolation
 from odyssean.domain.policy import tos_review_age_days, tos_review_is_stale
 from odyssean.pipeline.reference import REFERENCE_IDS
+from odyssean.pipeline.source_check import CHECK_SAMPLE_POSTINGS, checkable_sources
 from odyssean.pipeline.stage import SourceResult, SourceStatus, fetch_source
 from odyssean.storage.employers import list_employers
 from odyssean.storage.engine import create_db_engine, resolve_database_url, sqlalchemy_url
-
-CHECK_SAMPLE_POSTINGS: Final = 5  # `sources check` fetches at most this many postings
 
 SourceId = Annotated[str, typer.Argument(help="Source id, for example `adzuna`.")]
 sources_app = typer.Typer(help="List, enable, disable and check sources.", no_args_is_help=True)
@@ -97,19 +95,6 @@ def _employers(settings: Settings) -> tuple[Employer, ...]:
         return ()
     finally:
         engine.dispose()
-
-
-def checkable_sources(registry: SourceRegistry, source_id: str | None) -> list[str]:
-    """Sources to sample: the enabled ones, or the one asked for (which must be able to run)."""
-    if source_id is None:
-        return registry.enabled_ids()
-    state = registry.state(source_id)
-    if state is not SourceState.ENABLED:
-        detail = state.value
-        if state is SourceState.NEEDS_CREDENTIALS:
-            detail += f": {', '.join(registry.missing_credentials(source_id))}"
-        raise PolicyViolation(f"{source_id} is {detail} and cannot be checked", source=source_id)
-    return [source_id]
 
 
 async def _sample(

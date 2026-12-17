@@ -1,0 +1,14 @@
+# CI gate tolerances for the frozen AI metrics (SPEC-005 FR-55, Decision 4, NFR-4).
+#
+# A metric may fall below its frozen baseline by at most its tolerance (absolute). The values are
+# provisional. ADR-0012 may only tighten them, using bootstrap widths; loosening one is a gate
+# change that needs a new ADR revision. The hash of this file is in gates.lock, and
+# tests/unit/test_gate_tolerances_locked.py fails when the two disagree.
+version = 1
+
+[tolerance]
+ndcg_at_10 = 0.02
+accuracy = 0.02
+kappa = 0.02
+numeric_faithfulness = 0.0
+name_swap = 0.0

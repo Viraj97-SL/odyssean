@@ -32,6 +32,7 @@ class FeatureSettings(BaseModel):
     assisted_apply: bool = False  # SPEC-003 FR-26: off until the M6 gate
     cv_matching: bool = False  # SPEC-002: CV parsing, matching and UI; off until the M5 gate
     cv_ml_hooks: bool = False  # EXP-018: opt-in line classifier for headings; needs `cv-ml-lite`
+    labelling: bool = False  # SPEC-005 FR-4: the human labelling page on the local UI
 
 
 class SnapshotSettings(BaseModel):

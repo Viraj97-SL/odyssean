@@ -21,7 +21,10 @@ class FeatureGatedGroup(TyperGroup):
     """A Typer group that hides `GATED_GROUPS` unless `features.cv_matching` is on."""
 
     def _visible(self, name: str) -> bool:
-        return name not in GATED_GROUPS or load_settings().features.cv_matching
+        if name not in GATED_GROUPS:
+            return True
+        features = load_settings().features
+        return features.cv_matching or (name == "ui" and features.labelling)
 
     def list_commands(self, ctx: _click.Context) -> list[str]:
         return [name for name in super().list_commands(ctx) if self._visible(name)]

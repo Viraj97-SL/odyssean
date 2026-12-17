@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Label {{ set_name }}{% endblock %}
+{% block content %}
+<h1>Label: {{ set_name }}</h1>
+{% if error %}<p class="problem" role="alert">{{ error }}</p>{% endif %}
+{% if view is none %}
+<p>Nothing left to label in this set.</p>
+<p><a class="button" href="/label">Back to the sets</a></p>
+{% else %}
+<p class="muted" role="status">Item {{ view.position }} of {{ view.total }}</p>
+{% if view.persona_text %}
+<section class="panel" aria-labelledby="cv-heading">
+  <h2 id="cv-heading">CV summary (synthetic person)</h2>
+  <div class="posting-text">{{ view.persona_text }}</div>
+</section>
+{% endif %}
+{% for part in view.parts %}
+<section class="panel" aria-labelledby="part-{{ loop.index }}">
+  <h2 id="part-{{ loop.index }}">{{ part.heading }}</h2>
+  {% if part.text is none %}
+  <p class="banner">The text of this posting is unavailable on this machine. Skip the item.</p>
+  {% else %}
+  <div class="posting-text">{{ part.text }}</div>
+  {% endif %}
+</section>
+{% endfor %}
+<form method="post" action="/label/{{ set_name }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="item_id" value="{{ view.item_id }}">
+  {% if view.available %}
+  {% for field, values in view.choices.items() %}
+  <fieldset>
+    <legend>{{ field | replace("_", " ") | capitalize }}</legend>
+    {% for value in values %}
+    <p class="choice">
+      <input type="radio" name="{{ field }}" id="{{ field }}-{{ value }}" value="{{ value }}"{% if loop.first %} required{% endif %}>
+      <label for="{{ field }}-{{ value }}">{{ value }}</label>
+    </p>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  {% if set_name == "postings" %}
+  <fieldset>
+    <legend>Pay (optional)</legend>
+    <p class="choice"><input type="radio" name="salary_mode" id="salary_mode-none" value="none"><label for="salary_mode-none">Do not label pay</label></p>
+    <p class="choice"><input type="radio" name="salary_mode" id="salary_mode-not_stated" value="not_stated"><label for="salary_mode-not_stated">Pay is not stated</label></p>
+    <p class="choice"><input type="radio" name="salary_mode" id="salary_mode-stated" value="stated"><label for="salary_mode-stated">Pay is stated</label></p>
+    <p><label for="salary_min">Minimum</label> <input type="text" inputmode="decimal" name="salary_min" id="salary_min" autocomplete="off">
+       <label for="salary_max">Maximum</label> <input type="text" inputmode="decimal" name="salary_max" id="salary_max" autocomplete="off"></p>
+    <p><label for="salary_currency">Currency code (for example GBP)</label> <input type="text" name="salary_currency" id="salary_currency" maxlength="3" autocomplete="off">
+       <label for="salary_period">Period (year, month, week, day or hour)</label> <input type="text" name="salary_period" id="salary_period" autocomplete="off"></p>
+  </fieldset>
+  {% endif %}
+  <div class="actions">
+    <button type="submit" name="action" value="save">Save label</button>
+    <button type="submit" name="action" value="skip" class="quiet" formnovalidate>Skip this item</button>
+  </div>
+  {% else %}
+  <div class="actions">
+    <button type="submit" name="action" value="skip" class="quiet" formnovalidate>Skip this item</button>
+  </div>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

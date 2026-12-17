@@ -4,21 +4,8 @@ from __future__ import annotations
 
 import typer
 
-from odyssean.cli import (
-    apply,
-    cv,
-    groups,
-    match,
-    pipeline,
-    privacy,
-    profile,
-    runs,
-    snapshot,
-    sources,
-    ui,
-)
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE
-from odyssean.cli.gating import FeatureGatedGroup
+from odyssean.cli.lazy import LazyEntry, LazyFeatureGatedGroup
 from odyssean.config.logging import configure_logging
 from odyssean.config.settings import load_settings
 
@@ -28,9 +15,61 @@ DISCLAIMER = (
     "to you. Assisted apply never submits an application: you click Submit yourself."
 )
 
+
+def _entry(name: str, target: str, help_text: str) -> LazyEntry:
+    return LazyEntry(name, f"odyssean.cli.{target}", help_text)
+
+
+# Order is the order `odyssean --help` lists them. Help text is checked against the real commands
+# by tests/unit/test_cli_lazy.py.
+_ENTRIES = (
+    _entry(
+        "ingest",
+        "pipeline:ingest",
+        "Fetch postings into the raw layer (PII stripped) and normalise them.",
+    ),
+    _entry(
+        "process", "pipeline:process", "Normalise, dedup and enrich from stored data (no network)."
+    ),
+    _entry("run", "pipeline:run", "Ingest and process (and, with --weekly, build the snapshot)."),
+    _entry(
+        "ui", "ui:ui", "Serve the local UI (CV, profile, matches, privacy). Stop it with Ctrl+C."
+    ),
+    _entry("db", "groups:db_app", "Create or upgrade the database schema."),
+    _entry("sources", "sources:sources_app", "List, enable, disable and check sources."),
+    _entry("employers", "groups:employers_app", "Manage the employer registry."),
+    _entry("dedup", "groups:dedup_app", "Inspect duplicate merges."),
+    _entry("snapshot", "snapshot:snapshot_app", "Build and send the weekly snapshot."),
+    _entry("metrics", "metrics_group:metrics_app", "Evaluation harnesses and baseline metrics."),
+    _entry("runs", "runs:runs_app", "Show past and running runs."),
+    _entry("report", "report:report_app", "Run reports."),
+    _entry("reference", "groups:reference_app", "Reference data status."),
+    _entry("config", "snapshot:config_app", "Inspect configuration."),
+    _entry("cv", "cv:cv_app", "Add, inspect, edit and delete your CV (stored locally)."),
+    _entry("profile", "profile:profile_app", "Edit the skills and preferences on your profile."),
+    _entry("match", "match:match_app", "Rank stored jobs against your CV and explain each match."),
+    _entry(
+        "privacy", "privacy:privacy_app", "Consent, redaction and what would be sent to a model."
+    ),
+    _entry("apply", "apply:apply_app", "Assisted apply (opt-in, M6)."),
+    _entry("llm", "llm:llm_app", "Check the configured LLM provider."),
+    _entry("mcp", "mcp:mcp_app", "Read-only MCP server over the job database."),
+    _entry(
+        "eval", "eval:eval_app", "Human labelling sets and experiment runs for the AI evaluations."
+    ),
+    _entry("agent", "agent:agent_app", "Review proposals made by agents."),
+)
+
+
+class OdysseanGroup(LazyFeatureGatedGroup):
+    """The top-level group: every command and group below, imported on first use."""
+
+    entries = _ENTRIES
+
+
 app = typer.Typer(
     name="odyssean",
-    cls=FeatureGatedGroup,
+    cls=OdysseanGroup,
     help="Self-hosted UK/London AI/ML job toolkit and weekly market snapshot.",
     epilog=DISCLAIMER,
     no_args_is_help=True,
@@ -49,25 +88,3 @@ def main() -> None:
             err=True,
         )
         raise typer.Exit(EXIT_HARD_FAILURE)
-
-
-app.add_typer(groups.db_app, name="db")
-app.add_typer(sources.sources_app, name="sources")
-app.add_typer(groups.employers_app, name="employers")
-app.command("ingest")(pipeline.ingest)
-app.command("process")(pipeline.process)
-app.command("run")(pipeline.run)
-app.add_typer(groups.dedup_app, name="dedup")
-app.add_typer(snapshot.snapshot_app, name="snapshot")
-app.add_typer(groups.metrics_app, name="metrics")
-app.add_typer(runs.runs_app, name="runs")
-groups.report_app.command("last")(pipeline.report_last)
-app.add_typer(groups.report_app, name="report")
-app.add_typer(groups.reference_app, name="reference")
-app.add_typer(snapshot.config_app, name="config")
-app.add_typer(cv.cv_app, name="cv")
-app.add_typer(profile.profile_app, name="profile")
-app.add_typer(match.match_app, name="match")
-app.add_typer(privacy.privacy_app, name="privacy")
-app.add_typer(apply.apply_app, name="apply")
-app.command("ui")(ui.ui)

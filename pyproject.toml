@@ -61,6 +61,12 @@ ui = [
     "jinja2>=3.1.6,<4",
     "python-multipart>=0.0.34,<1",
 ]
+agents-pydanticai = [
+    "pydantic-ai-slim>=2.81,<3",
+]
+mcp = [
+    "mcp>=2.3,<3",
+]
 
 [project.scripts]
 odyssean = "odyssean.cli:app"
@@ -159,7 +165,7 @@ ignore_missing_imports = true  # optional `cv-ml-lite` extra (EXP-018), imported
 minversion = "9.0"
 testpaths = ["tests"]
 pythonpath = ["scripts", "tests/e2e/apply"]
-addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=odyssean --cov-report=term-missing --cov-fail-under=80 -m \"not slow and not perf and not docker\""
+addopts = "-ra --strict-markers --disable-socket --allow-hosts=127.0.0.1,localhost --cov=odyssean --cov-report=term-missing --cov-fail-under=80 -m \"not slow and not perf and not docker and not live\""
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
@@ -169,6 +175,8 @@ markers = [
     "slow: needs a real model download or heavy extras; excluded from the default run",
     "perf: slow NFR-1 measurement on a synthetic 100k-job load; excluded from the default run",
     "docker: builds and runs the weekly image; needs a Docker daemon, run by the CI docker job",
+    "live: makes real paid LLM calls; never in CI or on PRs, needs --live and an approval (FR-14)",
+    "agent_replay: agent scenario, red-team gating and faithfulness tests; run from replay with sockets disabled on every PR (FR-56)",
 ]
 
 [tool.coverage.run]

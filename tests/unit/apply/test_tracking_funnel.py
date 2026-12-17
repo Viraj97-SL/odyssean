@@ -81,6 +81,17 @@ def test_outcome_only_by_user_command(rig: Rig) -> None:
     assert set(OUTCOMES) == {"no_response", "rejected", "interview", "offer", "withdrawn"}
 
 
+# SPEC-005 added `agent_run.outcome` in the separate eval store (a run status, not an application
+# outcome). Modules in these packages may write that column, and the second assertion below proves
+# they cannot reach the CV store's `applications` table, so the AC-24 guarantee is unchanged.
+EVAL_STORE_ONLY_PACKAGES = ("agents",)
+CV_STORE_REFERENCE = re.compile(r"cv_tables|\bapplications\b|odyssean\.apply")
+
+
+def _is_eval_store_only(relative: Path) -> bool:
+    return relative.parts[0] in EVAL_STORE_ONLY_PACKAGES
+
+
 def test_no_other_code_path_writes_an_outcome() -> None:
     """AC-24: outcomes are never auto-updated; only tracking.py touches the column."""
     root = Path(odyssean.__file__).parent
@@ -88,9 +99,18 @@ def test_no_other_code_path_writes_an_outcome() -> None:
     offenders = [
         str(path.relative_to(root))
         for path in root.rglob("*.py")
-        if path.name != "tracking.py" and pattern.search(path.read_text(encoding="utf-8"))
+        if path.name != "tracking.py"
+        and not _is_eval_store_only(path.relative_to(root))
+        and pattern.search(path.read_text(encoding="utf-8"))
     ]
     assert offenders == [], offenders
+    reaching_cv_store = [
+        str(path.relative_to(root))
+        for path in root.rglob("*.py")
+        if _is_eval_store_only(path.relative_to(root))
+        and CV_STORE_REFERENCE.search(path.read_text(encoding="utf-8"))
+    ]
+    assert reaching_cv_store == [], reaching_cv_store
 
 
 def test_state_changes_never_set_an_outcome(rig: Rig) -> None:

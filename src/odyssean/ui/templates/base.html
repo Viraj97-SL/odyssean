@@ -15,7 +15,7 @@
     <p class="wordmark">Odyssean</p>
     <nav aria-label="Main navigation">
       <ul>
-        {% for key, label, href in [("cv", "CV", "/cv"), ("profile", "Profile", "/profile"), ("matches", "Matches", "/matches"), ("privacy", "Privacy", "/privacy"), ("approvals", "Approval queue", "/apply/approvals")] %}
+        {% for key, label, href in [("cv", "CV", "/cv"), ("profile", "Profile", "/profile"), ("matches", "Matches", "/matches"), ("privacy", "Privacy", "/privacy"), ("approvals", "Approval queue", "/apply/approvals")] + ([("label", "Label", "/label")] if labelling else []) %}
         <li><a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a></li>
         {% endfor %}
       </ul>

@@ -46,8 +46,11 @@ class LLMResponse(BaseModel):
 class LLMClient(Protocol):
     """Minimal completion interface; adapters implement it, stages depend only on it."""
 
-    name: str
-    enabled: bool
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def enabled(self) -> bool: ...
 
     async def complete(
         self, prompt: str, *, max_output_tokens: int | None = None

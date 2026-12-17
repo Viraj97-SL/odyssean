@@ -1,0 +1,21 @@
+# Read-only PostgreSQL datasource (FR-52). Every value comes from the environment Grafana runs in;
+# nothing here is a credential or a production address (SPEC-005 Decision 11).
+apiVersion: 1
+
+datasources:
+  - name: Odyssean (read-only)
+    uid: odyssean-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: ${ODYSSEAN_PG_HOST}:${ODYSSEAN_PG_PORT}
+    user: ${GRAFANA_RO_USER}
+    isDefault: true
+    editable: false
+    jsonData:
+      database: ${ODYSSEAN_PG_DB}
+      sslmode: disable # the bundled example talks over the private compose network
+      postgresVersion: 1800
+      maxOpenConns: 5
+      timeInterval: 1h
+    secureJsonData:
+      password: ${GRAFANA_RO_PASSWORD}

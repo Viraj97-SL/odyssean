@@ -68,9 +68,12 @@ def render(
 ) -> HTMLResponse:
     templates: Jinja2Templates = request.app.state.templates
     notice = NOTICES.get(request.query_params.get("notice", ""))
-    return templates.TemplateResponse(
-        request, name, {"active": active, "notice": notice, **context}, status_code=status
-    )
+    base = {
+        "active": active,
+        "notice": notice,
+        "labelling": app_settings(request).features.labelling,
+    }
+    return templates.TemplateResponse(request, name, {**base, **context}, status_code=status)
 
 
 def redirect(path: str, notice: str | None = None) -> RedirectResponse:

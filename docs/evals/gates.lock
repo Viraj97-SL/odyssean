@@ -1,0 +1,5 @@
+# SHA-256 of docs/evals/gates.toml (line endings normalised to LF).
+# Provisional home of the hash recorded in ADR-0012 (SPEC-005 FR-55); it moves into that ADR at
+# PLAN-005 L43. Loosening a tolerance means changing gates.toml AND this value in the same change,
+# so a reviewer sees both. tests/unit/test_gate_tolerances_locked.py enforces the match.
+sha256 = "5f74a8a26bd8606f456651fcd929d8de4a88644cdc8188df136e698b9eeeba22"

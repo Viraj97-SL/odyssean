@@ -86,3 +86,11 @@ def fake_time() -> FakeTime:
 
 # Mock ATS server fixture for the assisted-apply tests (SPEC-003 A17).
 pytest_plugins = ["mock_ats.fixtures"]
+
+
+@pytest.fixture
+def make_env(tmp_path: Path) -> Any:
+    """A labelling environment factory (SPEC-005): data dir, sample, cached texts, rubric."""
+    from label_env import env_factory
+
+    return env_factory(tmp_path)

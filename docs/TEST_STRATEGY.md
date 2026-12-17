@@ -105,6 +105,8 @@ Stage numbers follow docs/ROADMAP.md; "13 Label quality" is the cross-cutting la
 
 ### 5.1 Golden-set layout
 
+> Human sets: for SPEC-005 sets under `docs/evals/human/` the items carry `label_quality: human`, hold ids, hashes and labels only (no posting text), and are ground truth. Decision D4 does not apply to them. See [SPEC-005](specs/SPEC-005-measured-ai-layer-and-agents.md).
+
 ```
 docs/evals/<stage>/
   README.md          purpose, task definition, rubric version, how to run
@@ -119,6 +121,8 @@ docs/evals/<stage>/
 Rules: label_quality is `silver_ai` for AI-labelled items and `synthetic_known` for sanity items, and docs and reports never call a silver set "gold" or "human-labelled"; public postings only, with recruiter contact data stripped; no real CVs; held-out split is never used to tune prompts or thresholds; changing a frozen set creates a new versioned file (`golden.v2.jsonl`) and a new manifest, never an in-place edit.
 
 ### 5.2 Labelling protocol (AI-labelled, no human adjudication)
+
+> Superseded for SPEC-005 sets: decision D4 (silver labels) is replaced by human labels from the maintainer, with a written rubric, repeat items for intra-rater agreement and no model-suggested labels. Human labels are ground truth; silver labels may exist but are never ground truth. The protocol below still applies to the existing silver sets. See [SPEC-005](specs/SPEC-005-measured-ai-layer-and-agents.md).
 
 Decision D4 (2026-12-12): no human labels or adjudication. The resulting sets are called **silver (AI-labelled)**.
 
