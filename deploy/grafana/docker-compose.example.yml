@@ -5,6 +5,8 @@
 #   docker compose -f deploy/grafana/docker-compose.example.yml --env-file deploy/grafana/.env.grafana up -d
 services:
   postgres:
+    # Tag verified 2026-12-17 on Docker Hub (library/postgres 18.1 exists; 18.7 is the newest 18.x patch):
+    # https://hub.docker.com/v2/repositories/library/postgres/tags/18.1
     image: postgres:18.1
     env_file: [.env.grafana]
     ports:
@@ -16,7 +18,12 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana-oss:12.3.0
+    # Corrected 2026-12-17: the tag 12.3.0 does not exist on Docker Hub (HTTP 404; 12.3.x starts at 12.3.1).
+    # 12.4.3 verified to exist, digest sha256:2e986801428cd689c2358605289c90ab37d2b39e24808874971f54c99bcdc412
+    # (12.x line kept to match the provisioned dashboards; 13.0.2 is the newest stable). The Dockerfile pins
+    # tags without digests, so this file does too.
+    # https://hub.docker.com/v2/repositories/grafana/grafana-oss/tags/12.4.3
+    image: grafana/grafana-oss:12.4.3
     env_file: [.env.grafana]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "false"
