@@ -1,6 +1,14 @@
 # Learnings Log
 Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 
+## 2026-12-14: `socket_disabled` blocks loopback too, so lazy connections must open before it
+- Context: the offline dedup test (AC-19) on the Postgres leg, SPEC-004 merge
+- What happened: `test_rerun_from_clean_matches_without_network[postgres]` errored at setup with `SocketBlockedError`; the SQLite leg passed
+- Root cause: pytest-socket's `socket_disabled` blocks `getaddrinfo` even for the IP literal 127.0.0.1, and pg8000 connects lazily, so the connection was first opened after sockets were off; listing the fixture last in the signature did not guarantee otherwise
+- Lesson: a test that must run offline should connect first (leave a pooled connection open), then call `pytest_socket.disable_socket()` inside the test and `enable_socket()` in a `finally`; do not rely on fixture order
+- Action taken: the test seeds and opens a connection, then disables sockets around the dedup runs
+- Tags: #testing #postgres #pytest-socket
+
 ## 2026-12-13: two branches each add CV-store migration 0003, so there are two Alembic heads
 - Context: wiring the LLM stages and the judge cache on feat/SPEC-002-cv-matching while feat/SPEC-003-assisted-apply added the apply tables to the same CV store (C86 follow-up, LLM wiring)
 - What happened: both branches continue from revision `0002` and the SPEC-003 one is named `0003`; merged as is, Alembic reports multiple heads and `migrate_cv_store` cannot pick one. A test that lists the store's tables (`CV_TABLES`) also changes on both sides
@@ -265,6 +273,28 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Lesson: assert on the constraint name and accept both classes in cross-backend tests; do not catch these classes in application code to mean "constraint violated".
 - Action taken: the test accepts both and matches on `pii_stripped`.
 - Tags: #postgres #testing
+
+## 2026-12-13: logging was never configured
+- Context: a weekly run on Railway printed nothing for 30+ minutes except WARNING lines from a library.
+- What happened: `configure_logging` existed and was tested, but no production code called it. Python's last-resort handler prints WARNING and above only, so every INFO line was dropped.
+- Root cause: a helper with unit tests but no test that the CLI wires it.
+- Lesson: test the wiring, not only the helper: one CLI-level test that an INFO line reaches stderr.
+- Action taken: root CLI callback configures logging; `test_run_logs_progress_at_info_through_the_cli`.
+- Tags: #logging #cli
+
+## 2026-12-13: a 12 hour lease and a heartbeat after fetch
+- Context: a redeploy killed the container mid-run; the next run was refused for 12 hours.
+- Root cause: `finally` never ran on SIGKILL, the lease was 12h and only extended after the fetch phase.
+- Lesson: a lock's lifetime must be short and renewed by something independent of the work (a heartbeat thread), and takeover must mark the dead run so it can be resumed.
+- Action taken: 30 minute lease, `_KeepAlive` thread, takeover marks `abandoned`, `runs unlock --force`.
+- Tags: #locking #railway
+
+## 2026-12-13: a circular import and a test-environment quirk
+- Context: `tests/unit/test_runner.py` failed at collection; later `test_single_import_root` failed under `python -m pytest`.
+- Root cause: `pipeline.report` imported exit codes from `cli`, whose package imports `wiring`, which imports the runner. Separately, `python -m pytest` puts the repo root on `sys.path`, so `src.odyssean` imports as a second package.
+- Lesson: shared constants belong in a leaf module; run `pytest` (not `python -m pytest`) for the layout test.
+- Action taken: `odyssean/exit_codes.py`. The layout failure is environmental and unchanged.
+- Tags: #imports #testing
 
 ## Template
 ## YYYY-MM-DD: <short title>

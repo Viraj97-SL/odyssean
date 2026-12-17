@@ -23,6 +23,8 @@ from odyssean.connectors.registry import SourceRegistry
 from odyssean.connectors.sponsor_register import SponsorRegisterConnector
 from odyssean.reference.ons import OnsVacanciesConnector
 
+BYTES_PER_MIB = 1024 * 1024
+
 
 def build_registry(
     settings: Settings,
@@ -33,12 +35,13 @@ def build_registry(
 ) -> SourceRegistry:
     """Every shipped connector plus the policy catalogue, with the given enabled state."""
     registry = default_registry(environ=environ, enabled=enabled, disabled=disabled)
+    ats_cap = settings.ats_max_response_mb * BYTES_PER_MIB
     for connector in (
-        GreenhouseConnector(),
-        LeverConnector(),
-        AshbyConnector(),
+        GreenhouseConnector(max_response_bytes=ats_cap),
+        LeverConnector(max_response_bytes=ats_cap),
+        AshbyConnector(max_response_bytes=ats_cap),
         SmartRecruitersConnector(),
-        WorkableConnector(),
+        WorkableConnector(max_response_bytes=ats_cap),
         PersonioConnector(),
         SponsorRegisterConnector(),
         OnsVacanciesConnector(),

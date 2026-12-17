@@ -17,7 +17,7 @@ from conftest import FakeTime
 from odyssean.cli import app, wiring
 from odyssean.config.settings import Settings
 from odyssean.storage.engine import create_db_engine
-from odyssean.storage.tables import run
+from odyssean.storage.tables import run, snapshot, snapshot_metric
 from snapshot_helpers import TODAY, WEEK, seed_jobs
 from web_fixtures import RecordedWeb
 
@@ -80,6 +80,35 @@ def test_build_writes_email_charts_linkedin_and_manifest(home: Path) -> None:
     assert json.loads((out / "manifest.json").read_text(encoding="utf-8"))["use"] == "noncommercial"
     assert len((out / "linkedin.txt").read_text(encoding="utf-8")) <= 3000
     assert "Westwatch" in (out / "email.txt").read_text(encoding="utf-8")
+
+
+def test_build_stores_the_aggregates_for_later_analysis(home: Path) -> None:
+    """SPEC-004 AC-10: a successful build also writes `snapshot` and `snapshot_metric` rows."""
+    _healthy(home)
+    assert runner.invoke(app, ["snapshot", "build", "--week", WEEK]).exit_code == 0
+    engine = _engine(home)
+    try:
+        with engine.connect() as conn:
+            weeks = conn.execute(select(snapshot.c.week)).scalars().all()
+            metrics = set(conn.execute(select(snapshot_metric.c.metric)).scalars())
+    finally:
+        engine.dispose()
+    assert weeks == [WEEK]
+    assert {"open_roles", "breakdown_cell", "salary_median"} <= metrics
+
+
+def test_refused_build_stores_nothing(home: Path) -> None:
+    _healthy(home)
+    assert (
+        runner.invoke(app, ["snapshot", "build", "--week", WEEK, "--sources", "linkedin"]).exit_code
+        == 3
+    )
+    engine = _engine(home)
+    try:
+        with engine.connect() as conn:
+            assert conn.execute(select(snapshot.c.week)).first() is None
+    finally:
+        engine.dispose()
 
 
 def test_unset_use_excludes_noncommercial_sources(

@@ -158,7 +158,7 @@ def stack(
             FormField(
                 field_id=f.name,
                 label=f.label,
-                kind=f.control,  # type: ignore[arg-type]
+                kind=f.control,
                 required=f.required,
             )
             for f in truth.fields

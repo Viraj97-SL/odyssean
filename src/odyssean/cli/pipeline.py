@@ -32,6 +32,13 @@ NOT_READY: Final = "the database is not ready; run `odyssean db migrate` first."
 SourceOption = Annotated[
     list[str] | None, typer.Option("--source", help="Limit to a source (repeatable).")
 ]
+ResumeOption = Annotated[
+    str | None,
+    typer.Option(
+        "--resume",
+        help="Continue a failed or abandoned run by id: finished sources are not fetched again.",
+    ),
+]
 FailOnDegraded = Annotated[
     bool, typer.Option("--fail-on-degraded", help="Exit 1 when the run is degraded.")
 ]
@@ -60,20 +67,27 @@ async def _execute(
     sources: Sequence[str] | None,
     stages: Sequence[Stage],
     policy: ExitPolicy,
+    resume: str | None = None,
 ) -> tuple[int, str]:
     employers = _employers(engine)
-    async with wiring.make_http_client(settings) as http:
-        result = await run_pipeline(
-            engine,
-            registry,
-            http,
-            run_id=wiring.new_run_id(),
-            config=wiring.run_config(settings),
-            sources=sources or None,
-            employers=employers,
-            stages=stages,
-            llm_usage=wiring.llm_usage(settings),
-        )
+    observability = wiring.make_observability(settings)
+    try:
+        async with wiring.make_http_client(settings) as http:
+            result = await run_pipeline(
+                engine,
+                registry,
+                http,
+                run_id=resume or wiring.new_run_id(),
+                config=wiring.run_config(settings),
+                sources=sources or None,
+                employers=employers,
+                stages=stages,
+                llm_usage=wiring.llm_usage(settings),
+                resume=resume is not None,
+                observability=observability,
+            )
+    finally:
+        observability.close()
     typer.echo(render_summary(result.report))
     return exit_code(result.report, policy), result.run_id
 
@@ -84,7 +98,7 @@ def _weekly_snapshot(settings: Settings, engine: Engine, run_id: str, *, confirm
 
     minimum = snapshot_cli.resolve_cli_min_cell(None, override=False)
     out = snapshot_cli.build_and_report(
-        settings, week=None, out=None, min_cell=minimum, sources=None, confirm=False
+        settings, week=None, out=None, min_cell=minimum, sources=None, confirm=False, run_id=run_id
     )
     if out is None:
         return
@@ -93,12 +107,30 @@ def _weekly_snapshot(settings: Settings, engine: Engine, run_id: str, *, confirm
     snapshot_cli.report_send(result, engine, run_id)
 
 
+def _guarded_weekly_snapshot(
+    settings: Settings, engine: Engine, run_id: str, *, confirm: bool
+) -> None:
+    """The weekly snapshot step; a failure pings the healthcheck as failed and alerts (FR-16/17)."""
+    try:
+        _weekly_snapshot(settings, engine, run_id, confirm=confirm)
+    except typer.Exit as exc:
+        if exc.exit_code != 0:
+            wiring.make_observability(settings).notify_step_failed(run_id, "snapshot", "Exit")
+        raise
+    except Exception as exc:
+        wiring.make_observability(settings).notify_step_failed(
+            run_id, "snapshot", type(exc).__name__
+        )
+        raise
+
+
 def _run_live(
     sources: Sequence[str] | None,
     policy: ExitPolicy,
     *,
     full: bool,
     weekly_confirm: bool | None = None,
+    resume: str | None = None,
 ) -> None:
     """Run the pipeline; `weekly_confirm` not None also builds the snapshot (and sends if True)."""
     settings = load_settings()
@@ -112,10 +144,10 @@ def _run_live(
         engine = create_db_engine(settings)
         try:
             code, run_id = asyncio.run(
-                _execute(engine, settings, registry, sources, stages, policy)
+                _execute(engine, settings, registry, sources, stages, policy, resume)
             )
             if code == 0 and weekly_confirm is not None:
-                _weekly_snapshot(settings, engine, run_id, confirm=weekly_confirm)
+                _guarded_weekly_snapshot(settings, engine, run_id, confirm=weekly_confirm)
         finally:
             engine.dispose()
     raise typer.Exit(code)
@@ -167,12 +199,14 @@ def ingest(
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Fetch but store nothing.")] = False,
     fail_on_degraded: FailOnDegraded = False,
     fail_on_source_failure: FailOnSource = False,
+    resume: ResumeOption = None,
 ) -> None:
     """Fetch postings into the raw layer (PII stripped) and normalise them."""
     if dry_run:
         _run_dry(source)
     else:
-        _run_live(source, ExitPolicy(fail_on_degraded, fail_on_source_failure), full=False)
+        policy = ExitPolicy(fail_on_degraded, fail_on_source_failure)
+        _run_live(source, policy, full=False, resume=resume)
 
 
 def process(
@@ -210,6 +244,7 @@ def run(
     source: SourceOption = None,
     fail_on_degraded: FailOnDegraded = False,
     fail_on_source_failure: FailOnSource = False,
+    resume: ResumeOption = None,
 ) -> None:
     """Ingest and process (and, with --weekly, build the snapshot)."""
     if dry_run:
@@ -220,6 +255,7 @@ def run(
             ExitPolicy(fail_on_degraded, fail_on_source_failure),
             full=True,
             weekly_confirm=confirm if weekly_snapshot else None,
+            resume=resume,
         )
 
 

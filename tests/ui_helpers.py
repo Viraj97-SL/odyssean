@@ -2,8 +2,8 @@
 
 import re
 from pathlib import Path
+from typing import Any
 
-import httpx
 from fastapi.testclient import TestClient
 
 TOKEN_RE = re.compile(r'name="csrf_token" value="([^"]+)"')
@@ -16,7 +16,8 @@ def csrf_token(client: TestClient, path: str = "/cv") -> str:
     return match.group(1)
 
 
-def upload(client: TestClient, pdf: Path, **fields: str) -> httpx.Response:
+def upload(client: TestClient, pdf: Path, **fields: str) -> Any:
+    # Any: TestClient answers with httpx2.Response or httpx.Response depending on what is installed.
     token = csrf_token(client)
     return client.post(
         "/cv",

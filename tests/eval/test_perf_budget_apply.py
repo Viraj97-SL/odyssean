@@ -108,7 +108,7 @@ def _schema_of(form_id: str, pack: str = "greenhouse") -> FormSchema:
         FormField(
             field_id=f.name,
             label=f.label,
-            kind=kinds.get(f.control, f.control),  # type: ignore[arg-type]
+            kind=kinds.get(f.control, f.control),
             required=f.required,
             options=f.options,
         )

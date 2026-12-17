@@ -43,6 +43,7 @@ POLICY: Final = SourcePolicy(
 
 class LeverConnector(AtsConnector):
     vendor = "lever"
+    single_document_board = True
     scraper_class: ClassVar[type[BaseScraper]] = LeverScraper
     allowed_hosts = frozenset({"api.lever.co"})
     policy = POLICY

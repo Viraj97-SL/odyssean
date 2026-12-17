@@ -17,6 +17,7 @@ from odyssean.config.settings import Settings
 from odyssean.domain.errors import ConfigurationError
 
 DATABASE_FILENAME = "odyssean.db"
+POOL_RECYCLE_SECONDS: Final = 300  # server-side idle limits on hosted Postgres are often shorter
 POSTGRES_DRIVER: Final = "postgresql+pg8000"
 _PLAIN_POSTGRES: Final = frozenset({"postgres", "postgresql"})
 
@@ -48,8 +49,13 @@ def create_db_engine(settings: Settings) -> Engine:
     is_sqlite = url.get_backend_name() == "sqlite"
     if is_sqlite and url.database:
         Path(url.database).parent.mkdir(parents=True, exist_ok=True)
+    # A pooled connection can sit idle for a whole source deadline while a slow source fetches;
+    # a hosted database may drop it meanwhile. Pre-ping replaces a dead one before it is used.
+    pool_options: dict[str, Any] = (
+        {} if is_sqlite else {"pool_pre_ping": True, "pool_recycle": POOL_RECYCLE_SECONDS}
+    )
     try:
-        engine = create_engine(url)
+        engine = create_engine(url, **pool_options)
     except ImportError as exc:  # the URL is deliberately not echoed: it may hold a password
         raise ConfigurationError(
             f"the {url.drivername} database driver is not installed; "

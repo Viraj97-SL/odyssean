@@ -14,11 +14,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Final
 
-from sqlalchemy import Connection, select, update
+from sqlalchemy import Connection, insert, select, update
 
 from odyssean.pipeline.stage import StageContext
 from odyssean.storage.tables import job as job_table
-from odyssean.storage.tables import raw_posting
+from odyssean.storage.tables import job_observation, raw_posting
 
 MAX_UNCONFIRMED_DROP: Final = 0.5  # a larger drop needs a second sighting
 
@@ -48,6 +48,16 @@ def previous_run_ids(conn: Connection, source: str, current_run_id: str) -> set[
     return {r[0] for r in rows}
 
 
+def seen_source_job_ids(conn: Connection, run_id: str, source: str) -> set[str]:
+    """Source job ids stored for `source` in this run (read from the database, not from memory)."""
+    rows = conn.execute(
+        select(raw_posting.c.source_job_id).where(
+            raw_posting.c.run_id == run_id, raw_posting.c.source == source
+        )
+    )
+    return {r[0] for r in rows}
+
+
 def _reopen(conn: Connection, source: str, seen_ids: Collection[str]) -> int:
     if not seen_ids:
         return 0
@@ -63,6 +73,52 @@ def _reopen(conn: Connection, source: str, seen_ids: Collection[str]) -> int:
     return result.rowcount
 
 
+def _record_closures(
+    conn: Connection, run_id: str, source: str, source_job_ids: Collection[str], at: datetime
+) -> None:
+    """One `is_open = false` observation per job this run closes (SPEC-004 FR-8)."""
+    rows = conn.execute(
+        select(
+            job_table.c.job_id,
+            job_table.c.salary_min,
+            job_table.c.salary_max,
+            job_table.c.salary_currency,
+            job_table.c.salary_period,
+        ).where(job_table.c.source == source, job_table.c.source_job_id.in_(list(source_job_ids)))
+    ).all()
+    stored = set(
+        conn.execute(
+            select(job_observation.c.job_id).where(
+                job_observation.c.run_id == run_id,
+                job_observation.c.job_id.in_([r.job_id for r in rows]),
+            )
+        ).scalars()
+    )
+    if stored:  # a resumed run: the earlier attempt saw these jobs open; they close now
+        conn.execute(
+            update(job_observation)
+            .where(job_observation.c.run_id == run_id, job_observation.c.job_id.in_(stored))
+            .values(is_open=False, seen_at=at)
+        )
+    fresh = [
+        {
+            "run_id": run_id,
+            "job_id": r.job_id,
+            "source": source,
+            "seen_at": at,
+            "is_open": False,
+            "salary_min": r.salary_min,
+            "salary_max": r.salary_max,
+            "salary_currency": r.salary_currency,
+            "salary_period": r.salary_period,
+        }
+        for r in rows
+        if r.job_id not in stored
+    ]
+    if fresh:
+        conn.execute(insert(job_observation), fresh)
+
+
 def close_missing(
     conn: Connection,
     source: str,
@@ -71,6 +127,7 @@ def close_missing(
     previous_ids: Collection[str] | None,
     closed_at: datetime,
     complete: bool,
+    run_id: str | None = None,
 ) -> LifecycleCounts:
     """Close `source`'s open jobs missing from a complete fetch; do nothing otherwise."""
     if not complete:
@@ -93,6 +150,8 @@ def close_missing(
     else:
         to_close = missing
     if to_close:
+        if run_id is not None:
+            _record_closures(conn, run_id, source, to_close, closed_at)
         conn.execute(
             update(job_table)
             .where(job_table.c.source == source, job_table.c.source_job_id.in_(list(to_close)))
@@ -108,14 +167,17 @@ class LifecycleStage:
 
     def run(self, conn: Connection, ctx: StageContext) -> dict[str, int]:
         closed = held = reopened = 0
-        for source, postings in ctx.postings.items():
+        for source, complete in sorted(ctx.complete.items()):
+            if not complete:  # a partial or failed fetch closes nothing (FR-31)
+                continue
             counts = close_missing(
                 conn,
                 source,
-                seen_ids={p.source_job_id for p in postings},
+                seen_ids=seen_source_job_ids(conn, ctx.run_id, source),
                 previous_ids=previous_run_ids(conn, source, ctx.run_id),
                 closed_at=ctx.now(),
-                complete=ctx.complete.get(source, False),
+                complete=True,
+                run_id=ctx.run_id,
             )
             closed, held, reopened = (
                 closed + counts.closed,

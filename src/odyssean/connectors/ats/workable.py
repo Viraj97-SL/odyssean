@@ -41,6 +41,7 @@ _POLICY = SourcePolicy(
 
 class WorkableConnector(AtsConnector):
     vendor = "workable"
+    single_document_board = True
     scraper_class: ClassVar[type[BaseScraper]] = WorkableScraper
     allowed_hosts = frozenset({"apply.workable.com"})
     policy = _POLICY

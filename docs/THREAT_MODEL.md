@@ -260,9 +260,16 @@ Update triggers (CLAUDE.md): new trust boundary, new data store, new external in
 3. Whether a vulnerability-reporting bounty is in scope (currently no).
 4. Whether the apply allowlist should be user-extensible, and if so what acknowledgement it needs. Outcome for M6 (SPEC-003 open question 4, PLAN-003 A68): no allowlist extension is offered or documented. The built-in floor is the Greenhouse, Lever and Ashby hosts, no command-line flag or environment variable changes it, and LinkedIn and Indeed are hard-blocked and refused at config load. The `[apply] allowlist` table in the config file still accepts extra hostnames, but no adapter, fixture or confirmation rule exists for them, so such hosts are unsupported; an acknowledgement for user extension is not designed. Revisit after the legal review.
 
+### 10.1 SPEC-004 additions (storage and observability) (IDs T-53 to T-56 continue after the SPEC-002/003 threats)
+
+- **T-53 Raw postings written while fetching.** PII is stripped in the sink before the first write, so the database never holds unstripped text even after a crash; the `pii_removed` provenance count is not kept for these rows. Mitigation: the existing `pii_stripped` CHECK.
+- **T-54 Analytics store.** `job_skill`, `job_observation`, `snapshot_metric` and `company` hold derived, non-personal data. Suppressed snapshot cells store no value or count, so the store cannot be used to undo small-cell suppression.
+- **T-55 Observability egress.** The healthcheck URL (a secret, never logged; failures log the error type only) and the optional OTLP endpoint are the only new outbound paths, both off by default. Spans, events and alerts carry ids, statuses, counts and error types, never posting text, URLs or error messages; messages pass the redactor.
+- **T-56 Forced unlock.** `runs unlock --force` can release a live run's lock; the holder's next heartbeat raises `RunLockLostError`, so it stops rather than races. It is a local, operator-only command.
+
 ## 11. Merged additions (SPEC-002 and SPEC-003)
 
-Status: both sets of additions are merged. SPEC-002 content (T-33 to T-40, A12, A13, TB9) is in sections 2 to 5 (11.1 below is a pointer); SPEC-003 content (T-41 to T-51) is in section 5.6 (11.2 below is a pointer). IDs continue from T-32. Status values as in the header.
+Status: both sets of additions are merged. SPEC-002 content (T-33 to T-40, A12, A13, TB9) is in sections 2 to 5 (11.1 below is a pointer); SPEC-003 content (T-41 to T-51) is in section 5.6 (11.2 below is a pointer). IDs continue from T-32; SPEC-004's storage and observability threats are T-53 to T-56 (section 10.1). Status values as in the header.
 
 New trust boundary and stores: TB9, A12 and A13 are in sections 4 and 2; SPEC-003 adds the apply audit log and application records to A12 and the pinned Playwright build to A13.
 

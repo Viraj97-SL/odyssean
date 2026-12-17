@@ -79,6 +79,7 @@ def build_and_report(
     min_cell: MinCell,
     sources: list[str] | None,
     confirm: bool,
+    run_id: str | None = None,
 ) -> Path | None:
     """The body of `snapshot build`; also used by `run --weekly`. Returns the output directory."""
     try:
@@ -95,7 +96,13 @@ def build_and_report(
     try:
         with exit_on_domain_errors(), refusals_exit_with_their_code():
             published = weekly.build_snapshot(
-                settings, engine, week=chosen, min_cell=min_cell, out_dir=target, sources=sources
+                settings,
+                engine,
+                week=chosen,
+                min_cell=min_cell,
+                out_dir=target,
+                sources=sources,
+                run_id=run_id,
             )
     finally:
         engine.dispose()

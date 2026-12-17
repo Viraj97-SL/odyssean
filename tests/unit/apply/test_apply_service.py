@@ -158,7 +158,7 @@ def test_no_provider_means_drafting_is_off() -> None:
 def _drafting_context(tmp_path: Path, **llm: object) -> service.ApplyContext:
     from odyssean.config.settings import LLMSettings
 
-    settings = Settings(_env_file=None, data_dir=tmp_path / "data", llm=LLMSettings(**llm))  # type: ignore[arg-type]
+    settings = Settings(_env_file=None, data_dir=tmp_path / "data", llm=LLMSettings(**llm))
     return service.ApplyContext(
         settings, ApplySettings(), open_apply_store(settings), lambda s, a: _environment()
     )
@@ -188,9 +188,28 @@ def test_cloud_provider_without_consent_is_refused_with_exit_3(
     """AC-16, SPEC-002 AC-10: configured cloud adapter, no consent (or a "no") means exit 3."""
     ctx = _drafting_context(tmp_path, provider="gemini", api_key="k-not-real", model="m")
     with pytest.raises(ConsentRefusedError) as caught:
-        service._drafting(ctx, _profile(), interactive=interactive, prompt=lambda _t: False)  # type: ignore[arg-type]
+        service._drafting(ctx, _profile(), interactive=interactive, prompt=lambda _t: False)
     assert caught.value.exit_code == 3
     assert "gemini" in str(caught.value)
+
+
+def test_consent_is_refused_before_a_missing_adapter_is_noticed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-16: with the provider SDK not installed the refusal is still exit 3, not "drafting off".
+
+    Regression: the adapter was built first, its `LLMUnavailableError` was swallowed as "drafting
+    is off", and a cloud provider configured without consent was silently skipped.
+    """
+
+    def _no_adapter(name: str) -> object:
+        raise ImportError(name)
+
+    monkeypatch.setattr("odyssean.llm.factory.importlib.import_module", _no_adapter)
+    ctx = _drafting_context(tmp_path, provider="gemini", api_key="k-not-real", model="m")
+    with pytest.raises(ConsentRefusedError) as caught:
+        service._drafting(ctx, _profile(), interactive=False, prompt=lambda _t: False)
+    assert caught.value.exit_code == 3
 
 
 def test_blocked_redaction_gate_turns_drafting_off_with_the_reason(tmp_path: Path) -> None:

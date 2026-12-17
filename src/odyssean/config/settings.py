@@ -232,11 +232,27 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data/local")
     database_url: SecretStr | None = None  # may embed a password; SQLite under data_dir if unset
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_format: Literal["json", "text"] = "json"  # `text` reads better in a terminal
+    # Email the configured recipients when a run fails or degrades (SPEC-004 FR-16). Off by default.
+    alert_on_failure: bool = False
+    # healthchecks.io-style URL pinged at start, success and failure (FR-17); it is a secret.
+    healthcheck_url: SecretStr | None = None
     raw_retention_days: int = Field(default=90, ge=1)  # NFR-2
     description_max_chars: int = Field(default=15_000, ge=1_000)  # FR-16
     # Most seconds one source may spend fetching in a run (including rate-limiter waits) before it
     # is cut off and reported degraded; 0 disables the limit.
     source_deadline_seconds: float = Field(default=1800.0, ge=0)
+    # Postings per database write while a source is fetched (SPEC-004 FR-1): a crash loses at most
+    # one batch, and a run holds at most this many postings per source in memory.
+    fetch_batch_size: int = Field(default=100, ge=1, le=10_000)
+    # How long a crashed run can block the next one (SPEC-004 FR-5); a live run extends it itself.
+    run_lease_minutes: int = Field(default=30, ge=1, le=1_440)
+    # Worker threads for blocking work started from the event loop (DNS lookups and the few
+    # connectors that call `asyncio.to_thread`). Bounds the process's thread count.
+    io_threads: int = Field(default=16, ge=2, le=256)
+    # Body cap in MiB for ATS vendors whose board is one JSON document (Greenhouse, Ashby, Lever,
+    # Workable). Big employers exceed the shared 10 MiB default; a board over this is skipped.
+    ats_max_response_mb: int = Field(default=64, ge=10, le=1_024)
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     salary: SalarySettings = SalarySettings()

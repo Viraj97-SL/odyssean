@@ -49,7 +49,7 @@ def _run(
         store.normalise_postings(
             conn, run_id, postings, description_max_chars=5_000, raw_retention_days=90
         )
-        ctx = StageContext(run_id, {"greenhouse": postings}, lambda: at, {"greenhouse": complete})
+        ctx = StageContext(run_id, lambda: at, {"greenhouse": complete})
         return LifecycleStage().run(conn, ctx)
 
 
@@ -79,7 +79,7 @@ def test_source_absent_from_run_is_untouched(engine: Engine) -> None:
     """AC-31: a source that failed outright (no postings entry) closes nothing."""
     _run(engine, "r1", T1, ["1", "2"])
     with engine.begin() as conn:
-        ctx = StageContext("r2", {}, lambda: T2, {"greenhouse": False})
+        ctx = StageContext("r2", lambda: T2, {"greenhouse": False})
         assert LifecycleStage().run(conn, ctx)["closed"] == 0
     assert set(_closed(engine).values()) == {None}
 

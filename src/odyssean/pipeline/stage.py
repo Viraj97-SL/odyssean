@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -24,7 +24,13 @@ from odyssean.connectors.http.client import HttpClient, SourceClient
 from odyssean.domain.employer import Employer
 from odyssean.domain.errors import ConnectorError, PolicyViolation, SourceDeadlineExceeded
 from odyssean.domain.raw import RawPosting
-from odyssean.normalise.store import normalise_postings
+from odyssean.normalise.store import normalise_run
+from odyssean.pipeline.sink import (
+    DEFAULT_BATCH_SIZE,
+    PersistenceError,
+    PostingBuffer,
+    PostingSink,
+)
 
 logger = logging.getLogger("odyssean.pipeline")
 
@@ -65,10 +71,13 @@ class StageResult:
 
 @dataclass(frozen=True)
 class StageContext:
-    """What a stage receives: the run id and the postings fetched, per source."""
+    """What a stage receives: the run id, the clock and which sources fetched completely.
+
+    The postings themselves are in `raw_posting` (tagged with `run_id`); a stage reads them from
+    the database in bounded chunks rather than receiving them in memory (SPEC-004 FR-3).
+    """
 
     run_id: str
-    postings: Mapping[str, Sequence[RawPosting]]
     now: Callable[[], datetime]
     complete: Mapping[str, bool] = field(default_factory=dict)  # per source; absent means partial
 
@@ -90,7 +99,11 @@ class NormaliseSettings(Protocol):
 
 
 class NormaliseStage:
-    """Strip PII, normalise and store every fetched posting (FR-1, FR-2, FR-15)."""
+    """Normalise the run's stored (already PII-stripped) postings into the clean layer.
+
+    Idempotent: a posting whose job exists only moves `last_seen_at`, so a resumed run can run
+    this stage again (SPEC-004 FR-4).
+    """
 
     name = "normalise"
 
@@ -98,13 +111,8 @@ class NormaliseStage:
         self._settings = settings
 
     def run(self, conn: Connection, ctx: StageContext) -> dict[str, int]:
-        postings = (p for source in sorted(ctx.postings) for p in ctx.postings[source])
-        counts = normalise_postings(
-            conn,
-            ctx.run_id,
-            postings,
-            description_max_chars=self._settings.description_max_chars,
-            raw_retention_days=self._settings.raw_retention_days,
+        counts = normalise_run(
+            conn, ctx.run_id, description_max_chars=self._settings.description_max_chars
         )
         return {
             "received": counts.received,
@@ -152,9 +160,9 @@ def _error_result(
     )
 
 
-async def _collect(connector: Connector, ctx: FetchContext, into: list[RawPosting]) -> None:
+async def _collect(connector: Connector, ctx: FetchContext, into: PostingBuffer) -> None:
     async for posting in connector.fetch(ctx):
-        into.append(posting)
+        into.add(posting, ctx.stats.pages_fetched)
 
 
 def _client_for(
@@ -189,12 +197,18 @@ async def fetch_source(
     max_postings: int | None,
     now: Callable[[], datetime],
     deadline_seconds: float | None = None,
+    sink: PostingSink | None = None,
+    batch_size: int = DEFAULT_BATCH_SIZE,
 ) -> tuple[SourceResult, list[RawPosting]]:
     """Fetch one source with a client bound to its declared hosts; never raises on a bad source.
 
     `deadline_seconds` caps the whole fetch, rate-limiter waits included. A source that runs out
     of time keeps the postings it already produced and is reported degraded (failed if none), so
     one slow source cannot stall the run. `None` means no limit.
+
+    With a `sink` the postings are written to the database in batches of at most `batch_size` as
+    they arrive and the returned list is empty (memory stays flat); without one they are returned
+    (dry runs). A database failure raises `PersistenceError`: it is not the source's fault.
     """
     policy = connector.policy
     source_id = policy.source_id
@@ -208,38 +222,43 @@ async def fetch_source(
     ctx = FetchContext(
         http=client, run_id=run_id, employers=employers, max_postings=max_postings, now=now
     )
-    collected: list[RawPosting] = []
+    buffer = PostingBuffer(source_id, sink, batch_size)
     logger.info("source started", extra={"source": source_id})
     scope = asyncio.timeout(deadline_seconds)
+    failure: Exception | None = None
     try:
         async with scope:
-            await _collect(connector, ctx, collected)
+            await _collect(connector, ctx, buffer)
+    except PersistenceError:
+        raise
     except Exception as exc:  # noqa: BLE001 - isolation boundary: one source must not stop the run
-        failure: Exception = exc
+        failure = exc
         if scope.expired():
             failure = SourceDeadlineExceeded(
-                f"deadline of {deadline_seconds:g}s exceeded after {len(collected)} postings "
+                f"deadline of {deadline_seconds:g}s exceeded after {buffer.total} postings "
                 f"and {ctx.stats.pages_fetched} pages",
                 source=source_id,
             )
         logger.warning(
             "source failed", extra={"source": source_id, "error_type": type(failure).__name__}
         )
-        return _error_result(source_id, failure, ctx.stats, len(collected), started), collected
+    buffer.flush(ctx.stats.pages_fetched)  # keep what a failed or cut-off fetch already yielded
+    if failure is not None:
+        return _error_result(source_id, failure, ctx.stats, buffer.total, started), buffer.kept
     complete = ctx.stats.complete
     logger.info(
         "source finished",
-        extra={"source": source_id, "postings": len(collected), "pages": ctx.stats.pages_fetched},
+        extra={"source": source_id, "postings": buffer.total, "pages": ctx.stats.pages_fetched},
     )
     return (
         SourceResult(
             source_id=source_id,
             status=SourceStatus.OK if complete else SourceStatus.DEGRADED,
             reason=None if complete else "; ".join(ctx.stats.incomplete_reasons),
-            postings=len(collected),
+            postings=buffer.total,
             pages=ctx.stats.pages_fetched,
             complete=complete,
             duration_seconds=time.monotonic() - started,
         ),
-        collected,
+        buffer.kept,
     )

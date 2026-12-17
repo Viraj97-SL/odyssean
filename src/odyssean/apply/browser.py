@@ -16,8 +16,6 @@ import contextlib
 from collections.abc import Callable
 from typing import Any
 
-from playwright.sync_api import Error as PlaywrightError
-
 from odyssean.apply.allowlist import host_of
 from odyssean.apply.launch import LaunchRefused, LaunchSpec
 from odyssean.apply.open import BrowserSession
@@ -64,6 +62,15 @@ class PlaywrightOpener:
         return BrowserSession(page, _closer(context, playwright, profile), context)
 
 
+def _playwright_errors() -> tuple[type[Exception], ...]:
+    """Playwright's error type; empty when the `apply` extra is absent (only a test spy then)."""
+    try:
+        from playwright.sync_api import Error as PlaywrightError
+    except ImportError:
+        return ()
+    return (PlaywrightError,)
+
+
 def _closer(context: Any, playwright: Any, profile: ThrowawayProfile) -> Callable[[], None]:
     closed = False
 
@@ -73,7 +80,7 @@ def _closer(context: Any, playwright: Any, profile: ThrowawayProfile) -> Callabl
             return
         closed = True
         try:
-            with contextlib.suppress(PlaywrightError):  # the user may have closed the window
+            with contextlib.suppress(*_playwright_errors()):  # the user may have closed the window
                 context.close()
         finally:
             try:

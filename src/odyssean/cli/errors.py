@@ -9,7 +9,7 @@ import typer
 
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, EXIT_USAGE
 from odyssean.domain.errors import ConfigurationError, PolicyViolation, UnknownSource
-from odyssean.storage.runs import RunAlreadyActiveError
+from odyssean.storage.runs import RunAlreadyActiveError, RunNotResumableError
 
 
 def _fail(message: str, code: int) -> typer.Exit:
@@ -26,5 +26,5 @@ def exit_on_domain_errors() -> Iterator[None]:
         raise _fail(str(exc), EXIT_POLICY_REFUSAL) from exc
     except UnknownSource as exc:
         raise _fail(str(exc), EXIT_USAGE) from exc
-    except (ConfigurationError, RunAlreadyActiveError) as exc:
+    except (ConfigurationError, RunAlreadyActiveError, RunNotResumableError) as exc:
         raise _fail(str(exc), EXIT_HARD_FAILURE) from exc

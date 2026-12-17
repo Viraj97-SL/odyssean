@@ -29,6 +29,10 @@ llm-gemini = [
     "google-genai>=3.9,<4",
 ]
 llm-openai = []
+otel = [
+    "opentelemetry-sdk>=1.30,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.30,<2",
+]
 apply = [
     "playwright>=1.66,<2",
 ]
@@ -128,8 +132,16 @@ module = ["datasketch", "datasketch.*"]
 ignore_missing_imports = true  # datasketch ships no type stubs or py.typed marker
 
 [[tool.mypy.overrides]]
+module = ["opentelemetry", "opentelemetry.*"]
+ignore_missing_imports = true  # the `otel` extra is optional; its modules are absent without it
+
+[[tool.mypy.overrides]]
 module = ["reportlab", "reportlab.*"]
 ignore_missing_imports = true  # reportlab ships no type stubs; dev-only synthetic CV tooling
+
+[[tool.mypy.overrides]]
+module = ["cvgen.heldout", "cvgen.heldout2", "cvgen.heldout3"]
+disallow_subclassing_any = false  # these subclass reportlab's Flowable, which has no stubs
 
 [[tool.mypy.overrides]]
 module = ["pypdfium2", "pypdfium2.*"]
@@ -157,7 +169,6 @@ markers = [
     "slow: needs a real model download or heavy extras; excluded from the default run",
     "perf: slow NFR-1 measurement on a synthetic 100k-job load; excluded from the default run",
     "docker: builds and runs the weekly image; needs a Docker daemon, run by the CI docker job",
-    "browser: drives Chromium against localhost pages only (needs `playwright install chromium`)",
 ]
 
 [tool.coverage.run]

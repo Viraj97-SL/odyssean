@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import pytest_socket
 from sqlalchemy import Engine, insert, select, update
 from typer.testing import CliRunner
 
@@ -124,10 +125,22 @@ def test_explain_prints_rule_similarity_and_members(engine: Engine) -> None:
     assert "no merges" in loner
 
 
-@pytest.mark.usefixtures("socket_disabled")
 def test_rerun_from_clean_matches_without_network(engine: Engine) -> None:
     """AC-19: wiping the dedup state and re-running offline reproduces the same result."""
+    # `socket_disabled` blocks getaddrinfo even for 127.0.0.1, and pg8000 connects lazily, so a
+    # fixture-order guarantee is not enough. Seed first, which leaves an open connection in the
+    # engine's pool (QueuePool, pool_pre_ping reuses it with no new lookup), then block sockets.
     _seed(engine)
+    with engine.connect():
+        pass
+    pytest_socket.disable_socket()
+    try:
+        _assert_rerun_reproduces(engine)
+    finally:
+        pytest_socket.enable_socket()
+
+
+def _assert_rerun_reproduces(engine: Engine) -> None:
     with engine.begin() as conn:
         run_dedup(conn, PARAMS)
     first = _state(engine)

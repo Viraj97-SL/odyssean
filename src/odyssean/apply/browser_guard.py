@@ -24,8 +24,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Final
 
-from playwright.sync_api import Error as PlaywrightError
-
 from odyssean.apply.navigation import NavigationGuard, NavigationVerdict
 
 _ANY_URL: Final = "**/*"
@@ -46,6 +44,9 @@ class _Event:
 
 def _event_for(request: Any) -> _Event:
     """Adapt a navigation request. A popup's first request is issued before its frame exists."""
+    # The `apply` extra: imported here so the module loads without it; only a live page gets here.
+    from playwright.sync_api import Error as PlaywrightError
+
     try:
         frame = request.frame
     except PlaywrightError:

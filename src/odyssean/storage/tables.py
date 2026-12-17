@@ -3,7 +3,9 @@
 - raw layer:     `raw_posting` (PII-stripped payload per fetch), `reject`
 - clean layer:   `job` (normalised, deduplicated; as-posted structured salary lives here)
 - curated layer: `job_enrichment` (derived and versioned, with provenance)
-- support:       `run`, `run_lock`, `source_status`, `employer`, `sponsor`
+- support:       `run`, `run_lock`, `run_source`, `run_event`, `source_status`, `employer`,
+                 `sponsor`
+- analytics:     `skill`, `job_skill`, `job_observation`, `snapshot`, `snapshot_metric`, `company`
 
 Each layer is rebuildable from the one below, so lower layers never reference upper ones.
 `dedup_merge` is the clean layer's merge audit trail (FR-19). The `snapshot_manifest` table of
@@ -62,6 +64,35 @@ run_lock = Table(  # at most one row: the primary key is pinned to 1, so a secon
     Column("acquired_at", UtcDateTime, nullable=False),
     Column("expires_at", UtcDateTime, nullable=False),  # a crashed run's lock lapses here
     CheckConstraint("id = 1", name="single_row"),
+)
+
+run_source = Table(  # one row per (run, source): live progress while fetching, then the outcome
+    "run_source",
+    metadata,
+    Column("run_id", String(64), ForeignKey("run.run_id"), primary_key=True),
+    Column("source", String(64), primary_key=True),
+    Column("status", String(16), nullable=False),  # pending running ok degraded failed skipped
+    Column("pages", Integer, nullable=False, server_default="0"),
+    Column("postings", Integer, nullable=False, server_default="0"),
+    Column("complete", Boolean, nullable=False, server_default=true()),
+    Column("started_at", UtcDateTime),
+    Column("finished_at", UtcDateTime),
+    Column("error_type", String(64)),
+    Column("error_message", Text),
+)
+
+run_event = Table(  # the run timeline: run, source and stage lifecycle, in order
+    "run_event",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(64), ForeignKey("run.run_id"), nullable=False, index=True),
+    Column("at", UtcDateTime, nullable=False),
+    Column("kind", String(32), nullable=False),
+    Column("source", String(64)),
+    Column("stage", String(32)),
+    Column("status", String(16)),
+    Column("message", Text),  # redacted, short; never posting text
+    Column("data", JSON),  # small counters
 )
 
 source_status = Table(  # latest result per source; history lives in the run reports
@@ -186,6 +217,85 @@ employer = Table(
     Column("companies_house_number", String(16)),
     Column("active", Boolean, nullable=False, server_default=true()),
     UniqueConstraint("ats_vendor", "board_slug"),
+)
+
+skill = Table(  # canonical skills; one row per distinct skill, shared by every job (SPEC-004 FR-7)
+    "skill",
+    metadata,
+    Column("skill_id", String(96), primary_key=True),  # casefolded slug of the canonical label
+    Column("name", Text, nullable=False),
+    Column("category", String(64)),  # empty until the lexicon carries categories
+    Column("esco_uri", Text),
+)
+
+job_skill = Table(  # curated layer: rebuilt with job_enrichment
+    "job_skill",
+    metadata,
+    Column("job_id", String(64), ForeignKey("job.job_id", ondelete="CASCADE"), primary_key=True),
+    Column("skill_id", String(96), ForeignKey("skill.skill_id"), primary_key=True, index=True),
+    Column("evidence", Text),  # the alias that matched (a skill word, never description text)
+    Column("source", String(16), nullable=False),  # lexicon, esco or backfill
+    Column("confidence", Float),  # 1.0 curated alias, 0.8 ESCO label; NULL when not recorded
+)
+
+job_observation = Table(  # append-only: one row per (run, job) seen, kept across clean rebuilds
+    "job_observation",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(64), ForeignKey("run.run_id"), nullable=False),
+    Column("job_id", String(64), nullable=False, index=True),  # no FK: ids are deterministic
+    Column("source", String(64), nullable=False),
+    Column("seen_at", UtcDateTime, nullable=False),
+    Column("is_open", Boolean, nullable=False),
+    Column("salary_min", MONEY),  # as posted at seen_at
+    Column("salary_max", MONEY),
+    Column("salary_currency", String(3)),
+    Column("salary_period", String(16)),
+    UniqueConstraint("run_id", "job_id"),
+)
+
+snapshot = Table(  # one row per snapshot build
+    "snapshot",
+    metadata,
+    Column("snapshot_id", Integer, primary_key=True, autoincrement=True),
+    Column("week", String(10), nullable=False, index=True),
+    Column("run_id", String(64), ForeignKey("run.run_id")),
+    Column("built_at", UtcDateTime, nullable=False),
+    Column("params", JSON, nullable=False),
+)
+
+snapshot_metric = (
+    Table(  # the weekly aggregates, queryable over time; suppressed cells hold no value
+        "snapshot_metric",
+        metadata,
+        Column("id", Integer, primary_key=True, autoincrement=True),
+        Column(
+            "snapshot_id",
+            Integer,
+            ForeignKey("snapshot.snapshot_id", ondelete="CASCADE"),
+            nullable=False,
+            index=True,
+        ),
+        Column("metric", String(64), nullable=False),
+        Column("dimension", String(64)),
+        Column("key", Text),
+        Column("dimension2", String(64)),
+        Column("key2", Text),
+        Column("value", Float),
+        Column("n", Integer),
+        Column("suppressed", Boolean, nullable=False),
+        Index("ix_snapshot_metric_metric", "metric"),
+    )
+)
+
+company = Table(  # one row per normalised company name, linked to a registered employer if any
+    "company",
+    metadata,
+    Column("company_norm", Text, primary_key=True),
+    Column("display_name", Text, nullable=False),
+    Column("employer_id", String(64), index=True),
+    Column("first_seen_at", UtcDateTime, nullable=False),
+    Column("last_seen_at", UtcDateTime, nullable=False),
 )
 
 sponsor = Table(
