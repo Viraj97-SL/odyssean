@@ -2,6 +2,9 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Security
+- The log redactor (logs, run events, exception text) now also masks Google's newer `AQ.` API key format. `.gitleaks.toml` adds a matching `google-api-key-aq` rule on top of the default rules.
+
 ### Added (SPEC-005: measured AI layer and agents)
 - Upgrade note: main-chain migration 0007 (`ai_metric`) applies to any jobs database on `odyssean db migrate`, including the maintainer's production database. It adds one table of aggregate AI figures (cost, judge kappa; no content). Migrations: main 0007; CV store 0004 (judge cache keyed by prompt hash); eval store e0001 (`eval_run`, `eval_result`), e0002 (`llm_call`), e0003 (`agent_run`, `proposal`). The eval store is a separate local file with its own Alembic chain and is never in the snapshot image.
 - Human labelling tool: blind labelling page behind `features.labelling` and `odyssean eval label show|set|status`, seeded stratified `eval sample`, `eval freeze` and `eval verify`, a local git-ignored posting-text cache, and static guards that fail on generated or pre-filled labels. The rubric is a draft.
