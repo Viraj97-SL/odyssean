@@ -1,10 +1,10 @@
 # Trace backend comparison (SPEC-005 FR-30, task L52)
 
-Status: DRAFT, written without network access. Every licence, capability, footprint and retention
-claim below is marked "to verify (not checked)": it comes from the author's general knowledge, not
-from a licence file, a vendor page or a trial. FR-30 asks for licences "verified from the licence
-file, not memory", so this document does not yet satisfy it. L53 (compose trial of the two leading
-candidates) is pending and nothing here has been run.
+Status: DRAFT. Licences were verified on 2026-12-17 from each project's `LICENSE` file through the
+GitHub API (see "Licence verification" below). Every other claim (self-host steps, footprint, retention,
+OTLP ingest, GenAI support) is still marked "to verify (not checked)": it comes from the author's
+general knowledge, not from a vendor page or a trial. L53 (compose trial of the two leading candidates)
+is pending and nothing here has been run.
 
 No dependency was added. All three candidates are services (separate processes that Odyssean sends
 OTLP spans to), not Python packages; `pyproject.toml` must not gain a trace-backend package before
@@ -29,14 +29,32 @@ credentials from the environment in the compose example (T-67).
 | Retention | Whatever the SQLite or PostgreSQL volume holds; policy controls to verify (not checked) | Database-backed; retention settings to verify (not checked) | Block retention set in Tempo config (compactor); simple and documented. To verify (not checked) |
 | OTLP ingest | OTLP supported. To verify (not checked) | OTLP endpoint supported. To verify (not checked) | OTLP native (gRPC and HTTP). To verify (not checked) |
 | GenAI convention support | Built around OpenInference attributes; mapping of `gen_ai.*` to its UI to verify (not checked) | Maps `gen_ai.*` attributes in its OTLP ingest; which version and names to verify (not checked) | Stores any attribute; no GenAI-specific views, you build queries and panels. To verify (not checked) |
-| Licence | Believed source-available (Elastic License 2.0), not OSI-approved. To verify (not checked) | Believed MIT for the core with enterprise features under a separate licence. To verify (not checked) | Believed AGPLv3 (Tempo and Grafana). To verify (not checked) |
-| Fit with the licence gate | A source-available licence may fail an OSI-only gate; as a separate process it is not a dependency, but the maintainer decides | Likely passes for the core | AGPL is denied as a dependency; a separate process in a compose example is not a dependency, but the maintainer decides |
+| Licence | Elastic License 2.0 (ELv2), source-available, not OSI-approved; forbids offering it as a hosted service and bypassing licence-key features (verified 2026-12-17) | MIT Expat outside `ee/`, `web/src/ee/`, `worker/src/ee/`, `packages/shared/src/server/ee/`; those directories are under a commercial enterprise licence, so open core (verified 2026-12-17) | AGPL-3.0 for Tempo and Grafana; Grafana has Apache-2.0 subdirectories (its client packages), the server stays AGPL (verified 2026-12-17) |
+| Fit with the licence gate | ELv2 fails an OSI-only gate; as a separate process it is not a dependency, but the maintainer decides | The MIT core passes; features under `ee/` do not and must not be relied on | AGPL-3.0 is denied as a dependency; a separate process in a compose example is not a dependency, but the maintainer decides |
+
+## Licence verification (verified 2026-12-17)
+
+Read from each repository's root `LICENSE` file (and `ee/LICENSE` or `LICENSING.md` where named) via the
+GitHub contents API. GitHub's own licence detector returns NOASSERTION for the three open-core projects
+because the files combine licences, which is why the files were read instead.
+
+| Project | Licence of the main code | Open-core or restricted parts | Source |
+|---|---|---|---|
+| Arize Phoenix | Elastic License 2.0 (not OSI-approved) | Whole repository is ELv2; no MIT core | https://github.com/Arize-ai/phoenix/blob/main/LICENSE |
+| Langfuse | MIT Expat | `ee/` and `*/src/ee/` directories under a commercial enterprise licence ("open core") | https://github.com/langfuse/langfuse/blob/main/LICENSE, https://github.com/langfuse/langfuse/blob/main/ee/LICENSE |
+| Grafana Tempo | AGPL-3.0 | None found in the root licence | https://github.com/grafana/tempo/blob/main/LICENSE |
+| Grafana | AGPL-3.0-only by default | Some client packages and `packaging/` are Apache-2.0 | https://github.com/grafana/grafana/blob/main/LICENSING.md |
+| Jaeger | Apache-2.0 | None found | https://github.com/jaegertracing/jaeger/blob/main/LICENSE |
+| SigNoz | MIT Expat | `ee/` and `cmd/enterprise/` under a commercial enterprise licence ("open core") | https://github.com/SigNoz/signoz/blob/main/LICENSE |
+
+Consequences for the gate: only Jaeger is wholly permissive. Langfuse and SigNoz are MIT outside their
+`ee/` trees. Phoenix is source-available (ELv2), and Tempo and Grafana are AGPL-3.0. Jaeger and SigNoz were
+not in the original candidate table and have not been assessed for footprint or GenAI support.
 
 ## What must be checked (exact list, none done)
 
-1. Licence file of each project at the version pinned in the compose example: Phoenix (repository
-   root `LICENSE`), Langfuse (root `LICENSE` and any `ee/` directory licence), Tempo and Grafana
-   (`LICENSE`). Record SPDX id, and whether any feature we rely on is outside the open licence.
+1. Licence file of each project (DONE 2026-12-17, see "Licence verification"). Still open: re-check at the
+   version pinned in the compose example, and whether any feature we rely on sits under `ee/`.
 2. Whether each accepts OTLP/HTTP protobuf on a documented port and path, with auth by header.
 3. How each renders `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.usage.*` and the
    `odyssean.*` attributes, and which semantic-conventions version it expects.
@@ -45,8 +63,8 @@ credentials from the environment in the compose example (T-67).
    drop and the run continue, SPEC-005 failure table).
 6. Whether the UI or API needs an account or telemetry phone-home, and how to disable it.
 7. The official `semantic-conventions-genai` repository: confirm every name in
-   `src/odyssean/observability/genai.py` and pin the version in ADR-0013 (the names were checked
-   only against the installed `opentelemetry-semantic-conventions` 0.67b1 package).
+   `src/odyssean/observability/genai.py` and pin the version in ADR-0013 (DONE 2026-12-17: all names
+   confirmed against `semantic-conventions-genai` v0.1.0; see `genai.py`).
 
 ## Provisional recommendation (PROVISIONAL, not evidence-based)
 
