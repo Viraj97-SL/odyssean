@@ -19,6 +19,9 @@ Format: Keep a Changelog. Versioning: SemVer.
 - `odyssean eval report` generates `docs/evals/RESULTS.md` from the pre-registered experiments and any frozen results; with none it lists each experiment as "not run yet" and why. The README gains an architecture diagram and an "Evaluated AI layer" section, and `docs/writeup/where-agents-beat-rules.md` is a draft with no results.
 - THREAT_MODEL: T-57 to T-67, A14, A15 and TB10 to TB12 merged, with statuses tied to named tests.
 
+### Fixed (SPEC-005)
+- `odyssean agent discover run` could build a paid LLM client from the configured provider with no approval. The agent arm now follows the same guard as `agent analyst run` and `eval run`: without `--live` or `--recordings` it refuses (exit 3); `--recordings DIR` alone replays offline; `--live --recordings DIR --approve-usd N` prints the estimate first, refuses unless the approval covers it, records the answers, and stops at the approved amount and `llm.max_calls_per_run`. `--baseline` is unchanged. The printed estimate now also shows the total tokens.
+
 ### Added (SPEC-004: data persistence, analytics store and run observability)
 - Incremental persistence: each source writes its postings in batches (`ODYSSEAN_FETCH_BATCH_SIZE`, default 100) while it fetches, tracked in a new `run_source` ledger, so a crash or a killed container loses at most one batch. `odyssean run --resume RUN_ID` and `ingest --resume` continue a failed or abandoned run without refetching finished sources. Normalise and lifecycle read from the database, so memory no longer grows with the run.
 - Run lock: the lease is now 30 minutes (`ODYSSEAN_RUN_LEASE_MINUTES`) and a heartbeat thread extends it every lease/3 while the run is alive. A lapsed lock is taken over and its run marked `abandoned`; `odyssean runs unlock --force` releases one at once.
