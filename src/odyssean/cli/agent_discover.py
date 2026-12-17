@@ -36,6 +36,7 @@ from odyssean.llm.factory import build_llm_client
 from odyssean.llm.live_guard import LiveNotRequestedError
 from odyssean.llm.protocol import LLMClient, LLMUnavailableError
 from odyssean.llm.recording import Mode, RecordingStore
+from odyssean.llm.status_hint import hint_for_detail
 from odyssean.prompts.loader import load_prompt
 from odyssean.seed import seed_path
 from odyssean.storage.employers import list_employers
@@ -208,4 +209,10 @@ def discover_run(
         f"run {run_id}: {end}; {len(outcome.accepted)} proposal(s), "
         f"{outcome.fetches} board fetch(es)."
     )
+    detail = outcome.result.detail if outcome.result else None
+    if end == "error" and detail:
+        typer.echo(f"detail: {detail}")
+        hint = hint_for_detail(detail)
+        if hint:
+            typer.echo(f"hint: {hint}")
     typer.echo("review them with: odyssean agent list --status pending")

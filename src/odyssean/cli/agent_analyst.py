@@ -29,6 +29,7 @@ from odyssean.llm.factory import build_llm_client as build_provider_client
 from odyssean.llm.null import NullLLM
 from odyssean.llm.protocol import LLMClient
 from odyssean.llm.recording import Mode, RecordingStore
+from odyssean.llm.status_hint import hint_for_detail
 from odyssean.snapshot.rows import parse_week
 from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 
@@ -83,6 +84,11 @@ def _report(outcome: AnalystOutcome) -> None:
             f"run {run.run_id}: {run.outcome}, {run.llm_calls} llm call(s), "
             f"{run.tool_calls} tool call(s), ${run.cost_usd:.4f}"
         )
+        if run.outcome == "error" and run.detail:
+            typer.echo(f"run detail: {run.detail}")
+        hint = hint_for_detail(run.detail)
+        if hint:
+            typer.echo(f"hint: {hint}")
     if outcome.report is not None and not outcome.report.passed:
         for violation in outcome.report.violations:
             typer.echo(

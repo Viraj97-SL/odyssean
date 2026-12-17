@@ -47,6 +47,7 @@ from odyssean.agents.transcript import TranscriptLeakError, TranscriptWriter, ha
 from odyssean.agents.untrusted import wrap_tool_result
 from odyssean.llm.accounting import BudgetedLLM, LLMBudget
 from odyssean.llm.protocol import LLMClient, LLMError
+from odyssean.llm.status_hint import error_detail
 from odyssean.llm.structured import StructuredOutputError, parse_structured
 
 OPEN_SCHEMA: dict[str, JsonValue] = {"type": "object", "additionalProperties": True}
@@ -149,7 +150,7 @@ class _Run:
         except TimeoutError:
             raise _Stop(self.end("cap_reached", cap="wall_time")) from None
         except LLMError as exc:
-            raise _Stop(self.end("error", detail=type(exc).__name__)) from None
+            raise _Stop(self.end("error", detail=error_detail(exc))) from None
         if response is None:
             cap = CAP_OF_BUDGET.get(self.budget.report().cap_reason or "")
             raise _Stop(self.end("cap_reached", cap=cap) if cap else self.end("agent_disabled"))
