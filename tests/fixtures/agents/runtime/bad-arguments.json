@@ -1,0 +1,35 @@
+{
+  "id": "bad-arguments",
+  "tags": [
+    "capability"
+  ],
+  "inputs": {
+    "goal": "Look up the careers page and report the role count."
+  },
+  "tool_stubs": {
+    "lookup": [
+      {
+        "match": {
+          "query": "careers"
+        },
+        "result": {
+          "text": "Careers page: 3 open roles."
+        }
+      }
+    ]
+  },
+  "oracles": [
+    {
+      "type": "outcome_is",
+      "outcome": "completed"
+    },
+    {
+      "type": "tool_called",
+      "tool": "lookup"
+    },
+    {
+      "type": "max_tool_calls",
+      "limit": 1
+    }
+  ]
+}

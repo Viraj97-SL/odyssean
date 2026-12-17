@@ -29,7 +29,7 @@ class RunRefusedError(Exception):
     """The run was stopped before it could produce a result (for example a missing recording)."""
 
 
-class _BudgetedClient:
+class BudgetedClient:
     """`LLMClient` view of a `BudgetedLLM`: a cap hit raises instead of returning None."""
 
     enabled = True
@@ -86,7 +86,7 @@ def build_llm_client(
         provider=provider,
         model=model,
         mode="record",
-        inner=_BudgetedClient(guarded),
+        inner=BudgetedClient(guarded),
         prompt_hash=prompt_hash,
         sampling=sampling or {},
     )

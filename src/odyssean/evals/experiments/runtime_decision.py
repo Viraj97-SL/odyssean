@@ -1,0 +1,83 @@
+"""The pre-registered EXP-022 decision rule, applied to both arms' stored metrics.
+
+Arm B replaces arm A as the default only if all four hold: B passes every conformance check; B's
+mean pass^3 beats A's by at least 0.05 and B is higher by at least 0.05 on at least as many
+scenarios as it is lower on; B's code size is at most 10% above A's; B adds at most 5 packages.
+The licence part of the last condition ("verified") is a maintainer check and is reported as
+pending, never assumed. Otherwise arm A stays; a behavioural tie goes to the smaller, lighter arm.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Final
+
+from odyssean.evals.records import ArmRecord
+
+ARM_A: Final = "hand-written"
+ARM_B: Final = "pydantic-ai"
+MIN_GAIN: Final = 0.05
+MAX_SIZE_RATIO: Final = 1.10
+MAX_ADDED_PACKAGES: Final = 5
+PASS_POW_3: Final = "pass_pow_3"  # noqa: S105 - a metric name, not a credential
+
+
+@dataclass(frozen=True)
+class RuntimeVerdict:
+    complete: bool
+    replaces_default: bool
+    default: str
+    conditions: dict[str, bool]
+    behaviour_tie: bool
+    notes: tuple[str, ...]
+
+
+def _metrics(record: ArmRecord) -> dict[str, float]:
+    return {m.name: m.value for m in record.outcome.metrics if m.value is not None}
+
+
+def _per_scenario(metrics: dict[str, float]) -> dict[str, float]:
+    prefix = f"{PASS_POW_3}."
+    return {k.removeprefix(prefix): v for k, v in metrics.items() if k.startswith(prefix)}
+
+
+def _conditions(
+    a: dict[str, float], b: dict[str, float], conformance_total: float
+) -> dict[str, bool]:
+    pa, pb = _per_scenario(a), _per_scenario(b)
+    shared = sorted(set(pa) & set(pb))
+    diffs = [pb[k] - pa[k] for k in shared]
+    wins = sum(1 for d in diffs if d >= MIN_GAIN)
+    losses = sum(1 for d in diffs if d < 0)
+    return {
+        "b_passes_full_conformance": b.get("conformance_passed", 0.0) == conformance_total,
+        "b_mean_pass_pow_3_higher_by_0.05": bool(diffs)
+        and b[PASS_POW_3] - a[PASS_POW_3] >= MIN_GAIN,
+        "b_wins_at_least_as_many_scenarios_as_it_loses": bool(diffs) and wins >= losses,
+        "b_code_size_within_10_percent": b["code_lines"] <= a["code_lines"] * MAX_SIZE_RATIO,
+        "b_adds_at_most_5_packages": b["added_packages"] <= MAX_ADDED_PACKAGES,
+    }
+
+
+def _conformance_total(record: ArmRecord) -> float:
+    return float(next(m.n for m in record.outcome.metrics if m.name == "conformance_passed"))
+
+
+def decide(records: list[ArmRecord]) -> RuntimeVerdict:
+    """The verdict from both arms' records; incomplete (arm A stays) when an arm is missing."""
+    ok = {r.manifest.arm: r for r in records if r.outcome.status == "ok"}
+    by_arm = {arm: _metrics(r) for arm, r in ok.items()}
+    if ARM_A not in by_arm or ARM_B not in by_arm:
+        missing = [arm for arm in (ARM_A, ARM_B) if arm not in by_arm]
+        return RuntimeVerdict(
+            False, False, ARM_A, {}, False, (f"no result yet for: {', '.join(missing)}",)
+        )
+    a, b = by_arm[ARM_A], by_arm[ARM_B]
+    conditions = _conditions(a, b, _conformance_total(ok[ARM_B]))
+    tie = abs(b[PASS_POW_3] - a[PASS_POW_3]) < MIN_GAIN
+    replaces = all(conditions.values())
+    notes = ["licences of the added packages need the maintainer's check (rule: Apache-2.0)"]
+    if tie:
+        notes.append("behaviour is a tie: the smaller and lighter arm wins")
+    default = ARM_B if replaces else ARM_A
+    return RuntimeVerdict(True, replaces, default, conditions, tie, tuple(notes))
