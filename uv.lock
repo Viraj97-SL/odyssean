@@ -2893,6 +2893,9 @@ otel = [
 postgres = [
     { name = "pg8000" },
 ]
+retrieval-lite = [
+    { name = "bm25s" },
+]
 ui = [
     { name = "fastapi" },
     { name = "jinja2" },
@@ -2926,6 +2929,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.20,<2" },
     { name = "ats-scrapers", specifier = "==0.4.0" },
     { name = "bm25s", marker = "extra == 'ml'", specifier = ">=0.3.17,<0.4" },
+    { name = "bm25s", marker = "extra == 'retrieval-lite'", specifier = ">=0.3.17,<0.4" },
     { name = "datasketch", specifier = ">=2.0,<3" },
     { name = "fastapi", marker = "extra == 'ui'", specifier = ">=0.168,<1" },
     { name = "gliner", marker = "extra == 'cv'", specifier = ">=0.2.30,<0.3" },
@@ -2958,7 +2962,7 @@ requires-dist = [
     { name = "typer", specifier = ">=0.29,<1" },
     { name = "uvicorn", marker = "extra == 'ui'", specifier = ">=0.56,<1" },
 ]
-provides-extras = ["postgres", "llm-gemini", "llm-openai", "otel", "apply", "apply-langgraph", "cv", "ml", "cv-ml-lite", "ui", "agents-pydanticai", "mcp"]
+provides-extras = ["postgres", "llm-gemini", "llm-openai", "otel", "apply", "apply-langgraph", "cv", "ml", "retrieval-lite", "cv-ml-lite", "ui", "agents-pydanticai", "mcp"]
 
 [package.metadata.requires-dev]
 dev = [
