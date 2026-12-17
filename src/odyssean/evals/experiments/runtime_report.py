@@ -11,7 +11,13 @@ import json
 from pathlib import Path
 from typing import Any, Final
 
-from odyssean.evals.experiments.runtime_decision import ARM_A, ARM_B, RuntimeVerdict
+from odyssean.evals.experiments.runtime_decision import (
+    ARM_A,
+    ARM_B,
+    SEPARATE_RECORDINGS_NOTE,
+    RuntimeVerdict,
+)
+from odyssean.evals.experiments.runtime_trials import Usage, UsageTally
 from odyssean.evals.records import ArmRecord
 
 RESULTS_DIR: Final = Path("agents") / "results"
@@ -33,9 +39,42 @@ TABLE_METRICS: Final = (
 )
 
 
-def results_payload(record: ArmRecord) -> dict[str, Any]:
+LIVE_BASIS: Final = "spent in this run: summed from the live provider responses"
+REPLAY_BASIS: Final = "recorded cost of the recordings used; nothing was spent in this run"
+
+
+def _usage_dict(usage: Usage) -> dict[str, Any]:
+    return {
+        "llm_calls": usage.llm_calls,
+        "input_tokens": usage.input_tokens,
+        "output_tokens": usage.output_tokens,
+        "cost_usd": round(usage.cost_usd, 6),
+    }
+
+
+def spend_payload(mode: str, tally: UsageTally) -> dict[str, Any]:
+    """Actual spend in record mode; the recordings' stored cost, labelled as such, in replay."""
+    if mode == "record":
+        return {
+            **_usage_dict(tally.live),
+            "basis": LIVE_BASIS,
+            "replayed_from_recordings": _usage_dict(tally.recorded),
+        }
+    return {**_usage_dict(tally.recorded), "basis": REPLAY_BASIS}
+
+
+def spend_line(arm: str, spend: dict[str, Any]) -> str:
+    return (
+        f"{arm}: {spend['llm_calls']} llm call(s), {spend['input_tokens']} input / "
+        f"{spend['output_tokens']} output tokens, ${spend['cost_usd']:.4f} ({spend['basis']})"
+    )
+
+
+def results_payload(record: ArmRecord, spend: dict[str, Any] | None = None) -> dict[str, Any]:
     """What is frozen for one arm: manifest, numeric metrics, per-scenario pass^3, trigger."""
     return {
+        "spend": spend,
+        "recordings_note": SEPARATE_RECORDINGS_NOTE,
         "experiment": record.manifest.experiment,
         "arm": record.manifest.arm,
         "run_id": record.run_id,
@@ -46,10 +85,10 @@ def results_payload(record: ArmRecord) -> dict[str, Any]:
     }
 
 
-def write_results(evals_root: Path, record: ArmRecord) -> Path:
+def write_results(evals_root: Path, record: ArmRecord, spend: dict[str, Any] | None = None) -> Path:
     path = evals_root / RESULTS_DIR / f"{record.manifest.experiment}-{record.manifest.arm}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(results_payload(record), indent=2, sort_keys=True) + "\n"
+    text = json.dumps(results_payload(record, spend), indent=2, sort_keys=True) + "\n"
     path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
@@ -64,7 +103,11 @@ def _cell(record: ArmRecord | None, name: str) -> str:
     return "n/a"
 
 
-def render_table(records: list[ArmRecord], verdict: RuntimeVerdict) -> str:
+def render_table(
+    records: list[ArmRecord],
+    verdict: RuntimeVerdict,
+    spends: dict[str, dict[str, Any]] | None = None,
+) -> str:
     by_arm = {r.manifest.arm: r for r in records}
     lines = [
         "| Metric | hand-written | pydantic-ai |",
@@ -80,4 +123,7 @@ def render_table(records: list[ArmRecord], verdict: RuntimeVerdict) -> str:
     ]
     lines += [f"- {k}: {'pass' if ok else 'fail'}" for k, ok in verdict.conditions.items()]
     lines += [f"- note: {n}" for n in verdict.notes]
+    lines += ["", f"Recordings: {SEPARATE_RECORDINGS_NOTE}."]
+    if spends:
+        lines += ["Spend:", *(f"- {spend_line(arm, s)}" for arm, s in spends.items())]
     return "\n".join(lines)

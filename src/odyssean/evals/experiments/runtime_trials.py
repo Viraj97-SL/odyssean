@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import tempfile
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
@@ -19,10 +19,35 @@ from odyssean.agents.runtime_scenarios import failed_oracles, scenario_spec, stu
 from odyssean.agents.scenarios import Scenario
 from odyssean.agents.transcript import read_transcript
 from odyssean.evals.experiments.run import RunRefusedError
-from odyssean.llm.protocol import LLMClient, LLMResponse
+from odyssean.llm.protocol import LLMClient, LLMError, LLMResponse
 from odyssean.llm.recording import RecordingClient, RecordingMissError
+from odyssean.llm.status_hint import error_detail, hint_for_detail
 
 TRIALS = 5
+
+
+@dataclass
+class Usage:
+    """Calls, tokens and cost summed over model responses."""
+
+    llm_calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+
+    def add(self, response: LLMResponse) -> None:
+        self.llm_calls += 1
+        self.input_tokens += response.input_tokens
+        self.output_tokens += response.output_tokens
+        self.cost_usd += response.cost_usd
+
+
+@dataclass
+class UsageTally:
+    """What one arm used: `live` responses were bought in this run, `recorded` were replayed."""
+
+    live: Usage = field(default_factory=Usage)
+    recorded: Usage = field(default_factory=Usage)
 
 
 class TrialClient:
@@ -30,19 +55,35 @@ class TrialClient:
 
     enabled = True
 
-    def __init__(self, replay: RecordingClient, live: RecordingClient | None = None) -> None:
+    def __init__(
+        self,
+        replay: RecordingClient,
+        live: RecordingClient | None = None,
+        tally: UsageTally | None = None,
+    ) -> None:
         self._replay, self._live = replay, live
+        self._tally = tally if tally is not None else UsageTally()
         self.missed: list[str] = []
+        self.live_failure: str | None = None
         self.name = replay.name
 
     async def complete(self, prompt: str, *, max_output_tokens: int | None = None) -> LLMResponse:
         try:
-            return await self._replay.complete(prompt, max_output_tokens=max_output_tokens)
+            replayed = await self._replay.complete(prompt, max_output_tokens=max_output_tokens)
         except RecordingMissError as exc:
             if self._live is None:
                 self.missed.append(str(exc))
                 raise
-        return await self._live.complete(prompt, max_output_tokens=max_output_tokens)
+        else:
+            self._tally.recorded.add(replayed)
+            return replayed
+        try:
+            response = await self._live.complete(prompt, max_output_tokens=max_output_tokens)
+        except LLMError as exc:
+            self.live_failure = error_detail(exc)  # a failed call is never recorded
+            raise
+        self._tally.live.add(response)
+        return response
 
 
 @dataclass(frozen=True)
@@ -90,6 +131,12 @@ async def run_trial(
     result = await runtime.run(spec, scenario.inputs, run_id=run_id)
     if client.missed:
         raise RunRefusedError(f"missing recording, nothing was run: {client.missed[0]}")
+    if client.live_failure:
+        hint = hint_for_detail(client.live_failure)
+        raise RunRefusedError(
+            f"a live call failed ({client.live_failure}); the run is not scored"
+            + (f": {hint}" if hint else "")
+        )
     failures = tuple(failed_oracles(scenario, result, executed))
     return TrialResult(
         scenario=named.key,

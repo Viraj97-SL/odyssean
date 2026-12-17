@@ -11,13 +11,14 @@ and cost caps must too). Each arm is stored in the eval store and as a frozen re
 from __future__ import annotations
 
 import shlex
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 import typer
 
-from odyssean.agents.loop import protocol_prompt
+from odyssean.agents.loop import MAX_OUTPUT_TOKENS, protocol_prompt
 from odyssean.agents.scenarios import ScenarioError
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
 from odyssean.cli.live_options import exit_on_live_refusal
@@ -26,7 +27,11 @@ from odyssean.domain.errors import OdysseanError
 from odyssean.evals.experiments.run import BudgetedClient, RunRefusedError
 from odyssean.evals.experiments.runtime_decision import decide
 from odyssean.evals.experiments.runtime_footprint import FootprintError
-from odyssean.evals.experiments.runtime_report import render_table, write_results
+from odyssean.evals.experiments.runtime_report import (
+    render_table,
+    spend_payload,
+    write_results,
+)
 from odyssean.evals.experiments.runtime_run import (
     ARMS,
     ArmUnavailableError,
@@ -36,7 +41,12 @@ from odyssean.evals.experiments.runtime_run import (
     runtime_factory,
     trial_seeds,
 )
-from odyssean.evals.experiments.runtime_trials import ClientForSeed, NamedScenario, TrialClient
+from odyssean.evals.experiments.runtime_trials import (
+    ClientForSeed,
+    NamedScenario,
+    TrialClient,
+    UsageTally,
+)
 from odyssean.evals.manifest import ManifestError, RunManifest, collect_manifest
 from odyssean.evals.records import ArmRecord, load_records, make_run_id, save_record
 from odyssean.llm.factory import build_llm_client as build_provider_client
@@ -89,14 +99,21 @@ def _replay(store: RecordingStore, settings: LLMSettings, seed: int) -> Recordin
     )
 
 
+SourceForTally = Callable[[UsageTally], ClientForSeed]
+
+
 def build_client_source(
     settings: Settings, opts: RuntimeRunOptions, scenario_count: int
-) -> ClientForSeed:
-    """Replay clients per seed; with `--live`, misses go to one guarded, recording client."""
+) -> SourceForTally:
+    """Replay clients per seed; with `--live`, misses go to one guarded, recording client.
+
+    The returned factory takes the arm's `UsageTally`, so each arm's spend is counted apart
+    while the live guard and its budget are shared by every arm of the run.
+    """
     store = RecordingStore(opts.recordings)
     llm = settings.llm
     if not opts.live:
-        return lambda seed: TrialClient(_replay(store, llm, seed))
+        return lambda tally: lambda seed: TrialClient(_replay(store, llm, seed), tally=tally)
     estimate = estimate_runtime_run(llm, scenario_count)
     guarded = start_live_run(
         build_provider_client(llm),
@@ -111,20 +128,23 @@ def build_client_source(
     check_run_caps(llm, estimate)
     inner = BudgetedClient(guarded)
 
-    def source(seed: int) -> TrialClient:
-        recorder = _replay(store, llm, seed)
-        live = RecordingClient(
-            store=store,
-            provider=recorder.provider,
-            model=recorder.model,
-            mode="record",
-            inner=inner,
-            prompt_hash=recorder.prompt_hash,
-            sampling=recorder.sampling,
-        )
-        return TrialClient(recorder, live)
+    def for_tally(tally: UsageTally) -> ClientForSeed:
+        def source(seed: int) -> TrialClient:
+            recorder = _replay(store, llm, seed)
+            live = RecordingClient(
+                store=store,
+                provider=recorder.provider,
+                model=recorder.model,
+                mode="record",
+                inner=inner,
+                prompt_hash=recorder.prompt_hash,
+                sampling=recorder.sampling,
+            )
+            return TrialClient(recorder, live, tally)
 
-    return source
+        return source
+
+    return for_tally
 
 
 def _manifest(
@@ -148,6 +168,11 @@ def _manifest(
         },
         prompt_hashes={"agent_protocol": protocol_prompt().sha256},
         command=command,
+        run_settings={
+            "mode": "record" if opts.live else "replay",
+            "thinking_level": settings.llm.thinking_level,
+            "max_output_tokens": MAX_OUTPUT_TOKENS,
+        },
     )
 
 
@@ -164,7 +189,9 @@ def _fail(message: str, code: int) -> typer.Exit:
     return typer.Exit(code)
 
 
-def _run_arms(opts: RuntimeRunOptions, settings: Settings, arms: list[str]) -> list[ArmRecord]:
+def _run_arms(
+    opts: RuntimeRunOptions, settings: Settings, arms: list[str]
+) -> tuple[list[ArmRecord], dict[str, dict[str, Any]]]:
     command = _command(opts)
     factories = {arm: runtime_factory(arm) for arm in arms}
     scenarios = load_runtime_scenarios(opts.repo, opts.evals_root)
@@ -174,16 +201,19 @@ def _run_arms(opts: RuntimeRunOptions, settings: Settings, arms: list[str]) -> l
     engine = ensure_eval_store(settings)
     migrate_eval_store(engine, settings)
     lock = opts.repo / "uv.lock"
+    spends: dict[str, dict[str, Any]] = {}
     for arm in arms:
         manifest = _manifest(opts, settings, arm, scenarios, seeds, command)
-        outcome = measure_arm(arm, factories[arm], scenarios, seeds, source, lock)
+        tally = UsageTally()
+        outcome = measure_arm(arm, factories[arm], scenarios, seeds, source(tally), lock)
         record = ArmRecord(run_id=make_run_id(manifest), manifest=manifest, outcome=outcome)
+        spends[arm] = spend_payload("record" if opts.live else "replay", tally)
         save_record(engine, record)
-        path = write_results(opts.evals_root, record)
+        path = write_results(opts.evals_root, record, spends[arm])
         typer.echo(f"{arm}: {outcome.status} ({record.run_id}) -> {path}")
     stored = load_records(engine, EXPERIMENT)
     engine.dispose()
-    return stored
+    return stored, spends
 
 
 def run_runtime_experiment(opts: RuntimeRunOptions) -> None:
@@ -192,11 +222,11 @@ def run_runtime_experiment(opts: RuntimeRunOptions) -> None:
     if any(a not in ARMS for a in arms):
         raise _fail(f"error: unknown arm {opts.arm!r}; known: {', '.join(ARMS)}, all", 1)
     try:
-        stored = _run_arms(opts, load_settings(), arms)
+        stored, spends = _run_arms(opts, load_settings(), arms)
     except (ArmUnavailableError, RunRefusedError) as exc:
         raise _fail(f"refused: {exc}", EXIT_POLICY_REFUSAL) from exc
     except (ScenarioError, ManifestError, FootprintError, LLMError, LLMUnavailableError) as exc:
         raise _fail(f"error: {exc}", EXIT_HARD_FAILURE) from exc
     except OdysseanError as exc:
         raise _fail(f"error: {exc}", EXIT_HARD_FAILURE) from exc
-    typer.echo(render_table(stored, decide(stored)))
+    typer.echo(render_table(stored, decide(stored), spends))

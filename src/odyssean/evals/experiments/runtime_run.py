@@ -1,7 +1,8 @@
 """EXP-022 assembly: scenario sets, arm factories, the estimate and one arm's measurement.
 
-Replay is the default. Both arms read the same recordings (keyed by prompt and seed), so they see
-identical model output. A recording missing for an arm refuses the run (`RunRefusedError`).
+Replay is the default. Recordings are keyed by prompt and seed, and the arms send different
+prompts, so each arm has its own recordings and the arms do not see identical model output. A
+recording missing for an arm refuses the run (`RunRefusedError`).
 """
 
 from __future__ import annotations

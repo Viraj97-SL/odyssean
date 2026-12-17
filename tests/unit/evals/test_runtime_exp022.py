@@ -188,3 +188,15 @@ def test_footprint_helpers(tmp_path: Path) -> None:
     assert added_by_extra(lock, "fw") == ["extra-dep", "fw-lib"]
     with pytest.raises(FootprintError):
         added_by_extra(lock, "missing")
+
+
+def test_verdict_states_the_scenario_clause_it_computed_and_the_separate_recordings() -> None:
+    """The ambiguous clause is printed as computed: up by 0.05 or more vs down at all."""
+    verdict = decide(_pair(**{"pass_pow_3.s1": 1.0, "pass_pow_3.s2": 0.79}))
+    clause = next(n for n in verdict.notes if n.startswith("scenario clause"))
+    assert "up by 0.05 or more on 1 scenario(s)" in clause
+    assert "down at all on 1" in clause
+    assert any("own recordings" in n for n in verdict.notes)
+    assert verdict.conditions["b_wins_at_least_as_many_scenarios_as_it_loses"]
+    tiny_drop = decide(_pair(**{"pass_pow_3.s1": 0.84, "pass_pow_3.s2": 0.79}))
+    assert not tiny_drop.conditions["b_wins_at_least_as_many_scenarios_as_it_loses"]

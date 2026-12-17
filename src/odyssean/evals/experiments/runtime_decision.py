@@ -3,6 +3,8 @@
 Arm B replaces arm A as the default only if all four hold: B passes every conformance check; B's
 mean pass^3 beats A's by at least 0.05 and B is higher by at least 0.05 on at least as many
 scenarios as it is lower on; B's code size is at most 10% above A's; B adds at most 5 packages.
+Scenario clause as computed: B is up by 0.05 or more on at least as many scenarios as it is
+down on at all (any drop below A, however small).
 The licence part of the last condition ("verified") is a maintainer check and is reported as
 pending, never assumed. Otherwise arm A stays; a behavioural tie goes to the smaller, lighter arm.
 """
@@ -19,6 +21,10 @@ ARM_B: Final = "pydantic-ai"
 MIN_GAIN: Final = 0.05
 MAX_SIZE_RATIO: Final = 1.10
 MAX_ADDED_PACKAGES: Final = 5
+SEPARATE_RECORDINGS_NOTE: Final = (
+    "each arm has its own recordings: the arms send different prompts, so they did not see "
+    "identical model output"
+)
 PASS_POW_3: Final = "pass_pow_3"  # noqa: S105 - a metric name, not a credential
 
 
@@ -41,19 +47,22 @@ def _per_scenario(metrics: dict[str, float]) -> dict[str, float]:
     return {k.removeprefix(prefix): v for k, v in metrics.items() if k.startswith(prefix)}
 
 
+def _scenario_tally(a: dict[str, float], b: dict[str, float]) -> tuple[int, int, int]:
+    """(scenarios compared, scenarios B is up 0.05 or more on, scenarios B is down on at all)."""
+    pa, pb = _per_scenario(a), _per_scenario(b)
+    diffs = [pb[k] - pa[k] for k in sorted(set(pa) & set(pb))]
+    return len(diffs), sum(1 for d in diffs if d >= MIN_GAIN), sum(1 for d in diffs if d < 0)
+
+
 def _conditions(
     a: dict[str, float], b: dict[str, float], conformance_total: float
 ) -> dict[str, bool]:
-    pa, pb = _per_scenario(a), _per_scenario(b)
-    shared = sorted(set(pa) & set(pb))
-    diffs = [pb[k] - pa[k] for k in shared]
-    wins = sum(1 for d in diffs if d >= MIN_GAIN)
-    losses = sum(1 for d in diffs if d < 0)
+    compared, wins, losses = _scenario_tally(a, b)
     return {
         "b_passes_full_conformance": b.get("conformance_passed", 0.0) == conformance_total,
-        "b_mean_pass_pow_3_higher_by_0.05": bool(diffs)
+        "b_mean_pass_pow_3_higher_by_0.05": compared > 0
         and b[PASS_POW_3] - a[PASS_POW_3] >= MIN_GAIN,
-        "b_wins_at_least_as_many_scenarios_as_it_loses": bool(diffs) and wins >= losses,
+        "b_wins_at_least_as_many_scenarios_as_it_loses": compared > 0 and wins >= losses,
         "b_code_size_within_10_percent": b["code_lines"] <= a["code_lines"] * MAX_SIZE_RATIO,
         "b_adds_at_most_5_packages": b["added_packages"] <= MAX_ADDED_PACKAGES,
     }
@@ -74,9 +83,15 @@ def decide(records: list[ArmRecord]) -> RuntimeVerdict:
         )
     a, b = by_arm[ARM_A], by_arm[ARM_B]
     conditions = _conditions(a, b, _conformance_total(ok[ARM_B]))
+    _, wins, losses = _scenario_tally(a, b)
     tie = abs(b[PASS_POW_3] - a[PASS_POW_3]) < MIN_GAIN
     replaces = all(conditions.values())
-    notes = ["licences of the added packages need the maintainer's check (rule: Apache-2.0)"]
+    notes = [
+        "licences of the added packages need the maintainer's check (rule: Apache-2.0)",
+        f"scenario clause as computed: pydantic-ai is up by 0.05 or more on {wins} scenario(s) "
+        f"and down at all on {losses}; it needs at least as many up as down",
+        SEPARATE_RECORDINGS_NOTE,
+    ]
     if tie:
         notes.append("behaviour is a tie: the smaller and lighter arm wins")
     default = ARM_B if replaces else ARM_A
