@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "odyssean": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "odyssean[mcp] @ git+https://github.com/Viraj97-SL/odyssean",
+        "odyssean",
+        "mcp",
+        "serve"
+      ],
+      "env": {
+        "ODYSSEAN_DATA_DIR": "${user_config.data_dir}"
+      }
+    }
+  }
+}

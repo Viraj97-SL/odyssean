@@ -1,0 +1,15 @@
+{
+  "name": "odyssean-plugins",
+  "description": "Claude Code plugins for Odyssean, the self-hosted UK/London AI/ML job toolkit.",
+  "owner": {
+    "name": "Viraj97-SL",
+    "url": "https://github.com/Viraj97-SL"
+  },
+  "plugins": [
+    {
+      "name": "odyssean",
+      "source": "./plugins/odyssean",
+      "description": "Read-only MCP connector and skills for the Odyssean job database: UK AI/ML/DS job search, market statistics, the local pipeline and the evaluation workflow."
+    }
+  ]
+}

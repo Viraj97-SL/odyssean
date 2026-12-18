@@ -1,0 +1,21 @@
+{
+  "name": "odyssean",
+  "version": "0.0.1",
+  "description": "Read-only MCP connector and skills for the Odyssean job database: UK AI/ML/DS job search, market statistics, the local pipeline and the evaluation workflow.",
+  "author": {
+    "name": "Viraj97-SL",
+    "url": "https://github.com/Viraj97-SL"
+  },
+  "homepage": "https://github.com/Viraj97-SL/odyssean",
+  "repository": "https://github.com/Viraj97-SL/odyssean",
+  "license": "Apache-2.0",
+  "keywords": ["jobs", "uk", "ai", "machine-learning", "mcp", "evals"],
+  "userConfig": {
+    "data_dir": {
+      "type": "directory",
+      "title": "Odyssean data directory",
+      "description": "Absolute path of the folder that holds your odyssean.db (ODYSSEAN_DATA_DIR). Create it with `odyssean db init` and fill it with `odyssean run`.",
+      "required": true
+    }
+  }
+}
