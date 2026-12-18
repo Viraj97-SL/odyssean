@@ -18,6 +18,7 @@ from odyssean.config.logging import (
     TextFormatter,
     bind_context,
     configure_logging,
+    redact_text,
 )
 
 runner = CliRunner()
@@ -119,3 +120,45 @@ def test_third_party_info_is_quiet_but_warnings_reach_the_stream() -> None:
     logging.getLogger("ats_scrapers.scrapers.ashby").warning("HEAD is not supported")
     lines = [json.loads(line) for line in buffer.getvalue().splitlines()]
     assert [entry["message"] for entry in lines] == ["HEAD is not supported"]
+
+
+def _fake_aq_key() -> str:
+    """Google's newer key format, built at runtime so no key-shaped literal lands in git."""
+    return "AQ." + "x" * 20 + "-_" + "Y" * 28
+
+
+def test_aq_key_is_redacted_in_a_log_record() -> None:
+    key = _fake_aq_key()
+    buffer = io.StringIO()
+    configure_logging("INFO", stream=buffer, fmt="json")
+    logging.getLogger("odyssean.test").info("request failed with key %s", key)
+    assert key not in buffer.getvalue()
+    assert "AQ." not in buffer.getvalue()
+
+
+def test_aq_key_is_redacted_in_an_exception_message() -> None:
+    key = _fake_aq_key()
+    buffer = io.StringIO()
+    configure_logging("INFO", stream=buffer, fmt="text")
+    try:
+        raise ValueError(f"API key not valid: {key}")
+    except ValueError:
+        logging.getLogger("odyssean.test").exception("boom")
+    assert "ValueError" in buffer.getvalue()
+    assert key not in buffer.getvalue()
+    assert "x" * 20 not in buffer.getvalue()
+
+
+def test_aq_key_is_redacted_inside_a_url_and_after_punctuation() -> None:
+    key = _fake_aq_key()
+    out = redact_text(f"GET https://host/v1?x={key}&y=1 and ({key}).")
+    assert key not in out
+    assert "x" * 20 not in out
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["See AQ.1 and AQ.short for details", "Q&A: AQ. is a prefix", "FAQ.abcdefghijklmnopqrstuvwxyz"],
+)
+def test_ordinary_text_with_aq_prefix_is_not_redacted(text: str) -> None:
+    assert redact_text(text) == text

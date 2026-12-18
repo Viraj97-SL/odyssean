@@ -49,6 +49,9 @@ ml = [
     "sentence-transformers>=6.3,<7",
     "bm25s>=0.3.17,<0.4",
 ]
+retrieval-lite = [  # EXP-019: the BM25 baseline every retrieval arm must beat; no torch
+    "bm25s>=0.3.17,<0.4",
+]
 cv-ml-lite = [  # EXP-018: traditional ML for CV parsing; no torch, no transformers
     "pdfplumber>=0.11.11,<0.12",
     "scikit-learn>=1.10,<2",

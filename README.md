@@ -165,6 +165,7 @@ Add only the extras you need:
 | `ui` | FastAPI, uvicorn, jinja2, python-multipart | light |
 | `apply` | Playwright (then `uv run playwright install chromium`) | light, plus a browser download |
 | `llm-gemini` | `google-genai` client | light |
+| `retrieval-lite` | `bm25s`: the BM25 retrieval baseline (EXP-019); also part of `ml` | no torch |
 | `cv-ml-lite` | scikit-learn, CRFsuite, spaCy: opt-in CV parsing hooks (EXP-018) | no torch |
 | `cv` | pdfplumber, python-docx, Presidio, GLiNER | **pulls torch** |
 | `ml` | sentence-transformers, bm25s | **pulls torch** |

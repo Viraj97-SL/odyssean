@@ -41,7 +41,10 @@ _KEYED_SECRET = re.compile(
     r"(\"?\s*[:=]\s*\"?)(?:Bearer\s+)?[^\s\"',;}]+"
 )
 _BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
-_TOKEN_PREFIXES = re.compile(r"\b(?:sk-|AIza|ghp_|xox[bap]-)[A-Za-z0-9_-]{12,}")
+# `AQ.` is Google's newer API key format; its dot is literal, so it needs its own tail length.
+_TOKEN_PREFIXES = re.compile(
+    r"\b(?:(?:sk-|AIza|ghp_|xox[bap]-)[A-Za-z0-9_-]{12,}|AQ\.[A-Za-z0-9_-]{20,})"
+)
 _SECRET_KEY_NAMES = ("password", "passwd", "secret", "token", "api_key", "apikey", "authorization")
 MIN_SENSITIVE_CHARS = 4  # shorter values would mangle ordinary words
 _STANDARD_ATTRS = frozenset(logging.makeLogRecord({}).__dict__) | {"message", "asctime"}

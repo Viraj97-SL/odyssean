@@ -52,8 +52,8 @@ def test_version_is_pinned_and_status_recorded() -> None:
 def test_names_agree_with_the_installed_semconv_package() -> None:
     """The `gen_ai.*` names equal those of the installed opentelemetry-semantic-conventions.
 
-    This checks against the package on this machine, not against the official
-    semantic-conventions-genai repository (PLAN-005 L52 still has to).
+    This checks against the package on this machine. The names were separately verified against
+    the official semantic-conventions-genai v0.1.0 repository on 2026-12-17 (see `genai.py`).
     """
     incubating = pytest.importorskip(
         "opentelemetry.semconv._incubating.attributes.gen_ai_attributes"
