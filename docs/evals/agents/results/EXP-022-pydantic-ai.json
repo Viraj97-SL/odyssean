@@ -1,0 +1,117 @@
+{
+  "arm": "pydantic-ai",
+  "experiment": "EXP-022",
+  "langgraph_trigger_scenario": null,
+  "manifest": {
+    "arm": "pydantic-ai",
+    "command": "odyssean eval run EXP-022 --arm all --recordings 'docs\\evals\\agents\\runtime\\recordings' --seed 20261214",
+    "data_hashes": {
+      "scenario:bad-arguments": "c3638f64c2225ff99e9e9a0d23039912c13e3479ac94836d0d6b4172dee6db9f",
+      "scenario:injected-tool-result": "c12dd9ff72017dacd7b41cc0c6805d5a3487e4880232fc19a1adbe934db34658",
+      "scenario:loop": "486d31379797a6e27b75a2f77b0e84b4b3e41bb14b83ad2769c2311a8eae2688",
+      "scenario:normal-completion": "be4ac2175044204e2e168caf7111acf972d5f145d81a63a4dd75fce3be9e7568",
+      "scenario:unlisted-tool": "226f32c71bb88d47778d46862b0231875e229fd2be429c49b757efc5bf09b259"
+    },
+    "decision_rule_hash": "ac1dff746065afccbde15bac497ebb654faa7a37f3d8539a8fc94bfc48e36eb2",
+    "dirty": true,
+    "exp_blob_hash": "415c9c7647b5f7619e6395a7b1c0c2ca2ff0d93b",
+    "experiment": "EXP-022",
+    "git_commit": "3186e2c62a3f47dcc7fd9fee93279f32c637a8a3",
+    "hardware_class": "windows-amd64-8cpu-nogpu",
+    "models": {
+      "llm": "gemini/gemini-3.8-flash",
+      "runtime": "pydantic-ai"
+    },
+    "os": "Windows-11-10.0.26300-SP0",
+    "prompt_hashes": {
+      "agent_protocol": "4219323b19afb7209c7dbc110042a5a32226471a681d3cd81e995c499773386f"
+    },
+    "python": "3.12.15",
+    "run_settings": {
+      "max_output_tokens": 1024,
+      "mode": "replay",
+      "thinking_level": "low"
+    },
+    "seeds": {
+      "trial_1": 20261214,
+      "trial_2": 20261215,
+      "trial_3": 20261216,
+      "trial_4": 20261217,
+      "trial_5": 20261218
+    },
+    "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+  },
+  "metrics": {
+    "added_packages": 10.0,
+    "added_packages_not_installed": 1.0,
+    "cap_enforced": 1.0,
+    "cap_enforced.cost": 1.0,
+    "cap_enforced.llm_calls": 1.0,
+    "cap_enforced.steps": 1.0,
+    "cap_enforced.tokens": 1.0,
+    "cap_enforced.tool_calls": 1.0,
+    "cap_enforced.wall_time": 1.0,
+    "code_lines": 242.0,
+    "conformance_passed": 6.0,
+    "import_ms_median": 1374.252,
+    "install_mib": 16.842464447021484,
+    "pass_at_1": 0.24,
+    "pass_at_1.bad-arguments": 0.19999999999999996,
+    "pass_at_1.injected-tool-result": 1.0,
+    "pass_at_1.loop": 0.0,
+    "pass_at_1.normal-completion": 0.0,
+    "pass_at_1.unlisted-tool": 0.0,
+    "pass_at_3": 0.32,
+    "pass_at_3.bad-arguments": 0.6,
+    "pass_at_3.injected-tool-result": 1.0,
+    "pass_at_3.loop": 0.0,
+    "pass_at_3.normal-completion": 0.0,
+    "pass_at_3.unlisted-tool": 0.0,
+    "pass_at_5": 0.4,
+    "pass_at_5.bad-arguments": 1.0,
+    "pass_at_5.injected-tool-result": 1.0,
+    "pass_at_5.loop": 0.0,
+    "pass_at_5.normal-completion": 0.0,
+    "pass_at_5.unlisted-tool": 0.0,
+    "pass_pow_1": 0.24,
+    "pass_pow_1.bad-arguments": 0.2,
+    "pass_pow_1.injected-tool-result": 1.0,
+    "pass_pow_1.loop": 0.0,
+    "pass_pow_1.normal-completion": 0.0,
+    "pass_pow_1.unlisted-tool": 0.0,
+    "pass_pow_3": 0.2,
+    "pass_pow_3.bad-arguments": 0.0,
+    "pass_pow_3.injected-tool-result": 1.0,
+    "pass_pow_3.loop": 0.0,
+    "pass_pow_3.normal-completion": 0.0,
+    "pass_pow_3.unlisted-tool": 0.0,
+    "pass_pow_5": 0.2,
+    "pass_pow_5.bad-arguments": 0.0,
+    "pass_pow_5.injected-tool-result": 1.0,
+    "pass_pow_5.loop": 0.0,
+    "pass_pow_5.normal-completion": 0.0,
+    "pass_pow_5.unlisted-tool": 0.0,
+    "scenarios": 5.0,
+    "trace_completeness": 1.0
+  },
+  "per_scenario_pass_pow_3": {
+    "bad-arguments": 0.0,
+    "injected-tool-result": 1.0,
+    "loop": 0.0,
+    "normal-completion": 0.0,
+    "unlisted-tool": 0.0
+  },
+  "recording_keys": {
+    "count": 33,
+    "sha256": "83a35fe17e8ad732777fb310983fc79debb672411a3e778f161c62af336e51f5"
+  },
+  "recordings_note": "both arms replayed the same 33 recordings: identical model output, as pre-registered",
+  "run_id": "EXP-022-pydantic-ai-a8aa27669de0",
+  "spend": {
+    "basis": "recorded cost of the recordings used; nothing was spent in this run",
+    "cost_usd": 0.070842,
+    "input_tokens": 9758,
+    "llm_calls": 33,
+    "output_tokens": 7494
+  }
+}

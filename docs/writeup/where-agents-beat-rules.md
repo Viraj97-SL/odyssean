@@ -1,6 +1,6 @@
 # Where agents and LLM stages beat rules, and where they do not
 
-Status: Draft, no results yet.
+Status: Draft, partial results (EXP-022 only).
 
 Written for [SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md) FR-60 (plan task L95 in [PLAN-005](../plans/PLAN-005.md)). Every figure that will appear here has to come from a committed result file and be linked next to it. At the moment no such file exists, so this draft contains no result and no claim about which approach is better. The maintainer reviews and signs it off (task L96); the demo is recorded by the maintainer.
 
@@ -45,7 +45,7 @@ The table is driven by the generated [results page](../evals/RESULTS.md). A cell
 | [EXP-019](../experiments/EXP-019.md) | Does any step beyond BM25 rank jobs better? | not run yet (needs human labels / live recordings) |
 | [EXP-020](../experiments/EXP-020.md) | Does an LLM or hybrid beat the rules on enrichment? | not run yet (needs human labels / live recordings) |
 | [EXP-021](../experiments/EXP-021.md) | Does the LLM judge agree with the human grades? | not run yet (needs human labels / live recordings) |
-| [EXP-022](../experiments/EXP-022.md) | Does a framework beat the hand-written loop? | not run yet (needs live recordings) |
+| [EXP-022](../experiments/EXP-022.md) | Does a framework beat the hand-written loop? | No. Both arms tied on behaviour with identical model output; Pydantic AI adds 10 packages against a limit of 5 and imports in 2.22 s against 0.51 s ([results](../evals/agents/results/EXP-022-hand-written.json)). The scenario pass rates do not measure capability (see the EXP-022 analysis). |
 | EXP-023 | Do the agents beat their deterministic baselines? | not pre-registered yet; Agent A and Agent B in progress |
 
 ## Limits
@@ -58,7 +58,7 @@ The table is driven by the generated [results page](../evals/RESULTS.md). A cell
 
 ## Cost
 
-Not run yet (needs live recordings). This section stays empty until a recorded run produces a cost record linked from the [results page](../evals/RESULTS.md); no estimate is given here.
+EXP-022: 33 recorded calls, 9758 input and 7494 output tokens, $0.071 at the cap prices of $1.50 and $7.50 per million tokens ([results](../evals/agents/results/EXP-022-hand-written.json)). Each arm was recorded once, so the live spend was about twice the recorded cost. Other experiments are not run yet; see the [results page](../evals/RESULTS.md).
 
 ## What would change the conclusion
 
