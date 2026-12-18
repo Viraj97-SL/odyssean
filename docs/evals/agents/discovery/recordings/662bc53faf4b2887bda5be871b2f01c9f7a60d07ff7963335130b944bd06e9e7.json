@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "4265d09fefe49a30d247e65cd27521effef022fcc53c2cd6c734f72c1b9238e5",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"ashby\", \"board_slug\": \"synthesia\", \"name\": \"Synthesia\"}, \"tool\": \"propose_employer\"}",
+    "input_tokens": 2813,
+    "output_tokens": 37,
+    "cost_usd": 0.004497
+  }
+}
