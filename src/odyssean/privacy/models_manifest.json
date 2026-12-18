@@ -1,3 +1,122 @@
 {
-  "models": []
+  "models": [
+    {
+      "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "licence": "apache-2.0",
+      "weights_format": "safetensors",
+      "base_url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "files": [
+        {
+          "name": "1_Pooling/config.json",
+          "sha256": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23"
+        },
+        {
+          "name": "config.json",
+          "sha256": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41"
+        },
+        {
+          "name": "config_sentence_transformers.json",
+          "sha256": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3"
+        },
+        {
+          "name": "model.safetensors",
+          "sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+        },
+        {
+          "name": "modules.json",
+          "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf"
+        },
+        {
+          "name": "sentence_bert_config.json",
+          "sha256": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7"
+        },
+        {
+          "name": "special_tokens_map.json",
+          "sha256": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3"
+        },
+        {
+          "name": "tokenizer.json",
+          "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "sha256": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b"
+        },
+        {
+          "name": "vocab.txt",
+          "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+        }
+      ]
+    },
+    {
+      "model_id": "TechWolf/JobBERT-v2",
+      "revision": "a480476925abdf9d97621e56aa38abbb572fe343",
+      "licence": "mit",
+      "weights_format": "safetensors",
+      "base_url": "https://huggingface.co/TechWolf/JobBERT-v2/resolve/a480476925abdf9d97621e56aa38abbb572fe343",
+      "files": [
+        {
+          "name": "1_Pooling/config.json",
+          "sha256": "1c8bc7bd750c5c20d8707f1c5c578f5d69bb3d1d5ebcf4b2fde5128de154ec1c"
+        },
+        {
+          "name": "2_Asym/140216480444672_Dense/config.json",
+          "sha256": "6e2126236b6f14bdbae3e9eba453f2236d176ec271eb73c4ad70e05c137edc97"
+        },
+        {
+          "name": "2_Asym/140216480444672_Dense/model.safetensors",
+          "sha256": "32b0721292561cc684d5e71dc13b2d5fc9e86405cb085194500fbb0232530e45"
+        },
+        {
+          "name": "2_Asym/140216480445248_Dense/config.json",
+          "sha256": "6e2126236b6f14bdbae3e9eba453f2236d176ec271eb73c4ad70e05c137edc97"
+        },
+        {
+          "name": "2_Asym/140216480445248_Dense/model.safetensors",
+          "sha256": "647eaba5e180e77e55e20b2b1f22cb83a2686bbb0881f6c326627d8d9b5f603d"
+        },
+        {
+          "name": "2_Asym/config.json",
+          "sha256": "06fc6ac45b5a479b1748316ad02695791d1e25375656726ea4326280fb737016"
+        },
+        {
+          "name": "config.json",
+          "sha256": "f91faf053265150d953c08ac6d73ff8cc53a52102089d81dd8c1ed970e5377d5"
+        },
+        {
+          "name": "config_sentence_transformers.json",
+          "sha256": "7383c95845ddc25cdf9680c536e898babdea5cc55bff754e265f0cbe58aad5da"
+        },
+        {
+          "name": "model.safetensors",
+          "sha256": "955fda98dcb7765d37617ace3e0a13c8695ac6d4c2e27d4b85c0e9454222117a"
+        },
+        {
+          "name": "modules.json",
+          "sha256": "3f48f79fd370649e44cfa1079f65bbc76b2c3f72cc026cfe622376c34c5fe8d1"
+        },
+        {
+          "name": "sentence_bert_config.json",
+          "sha256": "ec8e29d6dcb61b611b7d3fdd2982c4524e6ad985959fa7194eacfb655a8d0d51"
+        },
+        {
+          "name": "special_tokens_map.json",
+          "sha256": "ee4a0725232fc563c865a9a1014f7eae985a6efbe44c58a35f46cd5e878aeed4"
+        },
+        {
+          "name": "tokenizer.json",
+          "sha256": "33ee50a2ffe60572e72dcd3ae1a4ec2f9fd8239a11eaf4ed81d9ed5c26a3636c"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "sha256": "bdecc751150b428de16732b332686566e4ffcd7b64b57e1d0e56797ac1a0e20e"
+        },
+        {
+          "name": "vocab.txt",
+          "sha256": "dbd90cb94e2247bd4d4ccaecbf616d2290e66691d7d5e5bb81f063c2d0649ada"
+        }
+      ]
+    }
+  ]
 }

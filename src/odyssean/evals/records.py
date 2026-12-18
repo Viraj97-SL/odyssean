@@ -81,12 +81,15 @@ def save_record(engine: Engine, record: ArmRecord) -> None:
 
 
 def load_records(engine: Engine, experiment: str) -> list[ArmRecord]:
-    """Every stored record of `experiment`, ordered by arm then run id."""
+    """Every stored record of `experiment`, by arm, oldest first: the last per arm is the latest.
+
+    Run ids are content hashes, so they say nothing about order; `created_at` does.
+    """
     with engine.connect() as conn:
         runs = conn.execute(
             select(eval_run)
             .where(eval_run.c.experiment == experiment)
-            .order_by(eval_run.c.arm, eval_run.c.run_id)
+            .order_by(eval_run.c.arm, eval_run.c.created_at, eval_run.c.run_id)
         ).all()
         records: list[ArmRecord] = []
         for run in runs:
