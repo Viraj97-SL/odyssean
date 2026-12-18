@@ -14,8 +14,8 @@ from typing import Any, Final
 from odyssean.evals.experiments.runtime_decision import (
     ARM_A,
     ARM_B,
-    SEPARATE_RECORDINGS_NOTE,
     RuntimeVerdict,
+    keys_digest,
 )
 from odyssean.evals.experiments.runtime_trials import Usage, UsageTally
 from odyssean.evals.records import ArmRecord
@@ -70,11 +70,21 @@ def spend_line(arm: str, spend: dict[str, Any]) -> str:
     )
 
 
-def results_payload(record: ArmRecord, spend: dict[str, Any] | None = None) -> dict[str, Any]:
+def recordings_payload(keys: frozenset[str]) -> dict[str, Any]:
+    return {"count": len(keys), "sha256": keys_digest(keys)}
+
+
+def results_payload(
+    record: ArmRecord,
+    spend: dict[str, Any] | None = None,
+    keys: frozenset[str] | None = None,
+    note: str | None = None,
+) -> dict[str, Any]:
     """What is frozen for one arm: manifest, numeric metrics, per-scenario pass^3, trigger."""
     return {
         "spend": spend,
-        "recordings_note": SEPARATE_RECORDINGS_NOTE,
+        "recordings_note": note,
+        "recording_keys": None if keys is None else recordings_payload(keys),
         "experiment": record.manifest.experiment,
         "arm": record.manifest.arm,
         "run_id": record.run_id,
@@ -85,10 +95,16 @@ def results_payload(record: ArmRecord, spend: dict[str, Any] | None = None) -> d
     }
 
 
-def write_results(evals_root: Path, record: ArmRecord, spend: dict[str, Any] | None = None) -> Path:
+def write_results(
+    evals_root: Path,
+    record: ArmRecord,
+    spend: dict[str, Any] | None = None,
+    keys: frozenset[str] | None = None,
+    note: str | None = None,
+) -> Path:
     path = evals_root / RESULTS_DIR / f"{record.manifest.experiment}-{record.manifest.arm}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(results_payload(record, spend), indent=2, sort_keys=True) + "\n"
+    text = json.dumps(results_payload(record, spend, keys, note), indent=2, sort_keys=True) + "\n"
     path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
@@ -107,6 +123,7 @@ def render_table(
     records: list[ArmRecord],
     verdict: RuntimeVerdict,
     spends: dict[str, dict[str, Any]] | None = None,
+    note: str | None = None,
 ) -> str:
     by_arm = {r.manifest.arm: r for r in records}
     lines = [
@@ -123,7 +140,8 @@ def render_table(
     ]
     lines += [f"- {k}: {'pass' if ok else 'fail'}" for k, ok in verdict.conditions.items()]
     lines += [f"- note: {n}" for n in verdict.notes]
-    lines += ["", f"Recordings: {SEPARATE_RECORDINGS_NOTE}."]
+    if note:
+        lines += ["", f"Recordings: {note}."]
     if spends:
         lines += ["Spend:", *(f"- {spend_line(arm, s)}" for arm, s in spends.items())]
     return "\n".join(lines)

@@ -8,7 +8,7 @@ from odyssean.agents.loop import protocol_prompt
 from odyssean.config.settings import LLMSettings
 from odyssean.evals.experiments import runtime_run
 from odyssean.evals.experiments.run import RunRefusedError
-from odyssean.evals.experiments.runtime_decision import decide
+from odyssean.evals.experiments.runtime_decision import decide, recordings_note
 from odyssean.evals.experiments.runtime_footprint import (
     FootprintError,
     added_by_extra,
@@ -21,11 +21,12 @@ from odyssean.evals.experiments.runtime_run import (
     runtime_factory,
     trial_seeds,
 )
-from odyssean.evals.experiments.runtime_trials import TrialClient
+from odyssean.evals.experiments.runtime_trials import KeyCollectingStore, TrialClient
 from odyssean.evals.manifest import RunManifest
 from odyssean.evals.records import ArmOutcome, ArmRecord, MetricValue
 from odyssean.llm.live_guard import PriceUnsetError
-from odyssean.llm.recording import RecordingClient, RecordingStore
+from odyssean.llm.protocol import LLMResponse
+from odyssean.llm.recording import Recording, RecordingClient, RecordingStore
 from runtime_exp_helpers import FAKE_FOOTPRINT, SCRIPTS, record_all, runtime_scenarios
 
 SEEDS = trial_seeds(100)
@@ -192,11 +193,60 @@ def test_footprint_helpers(tmp_path: Path) -> None:
 
 def test_verdict_states_the_scenario_clause_it_computed_and_the_separate_recordings() -> None:
     """The ambiguous clause is printed as computed: up by 0.05 or more vs down at all."""
-    verdict = decide(_pair(**{"pass_pow_3.s1": 1.0, "pass_pow_3.s2": 0.79}))
+    verdict = decide(
+        _pair(**{"pass_pow_3.s1": 1.0, "pass_pow_3.s2": 0.79}),
+        {"hand-written": frozenset({"k1", "k2"}), "pydantic-ai": frozenset({"k1", "k2"})},
+    )
     clause = next(n for n in verdict.notes if n.startswith("scenario clause"))
     assert "up by 0.05 or more on 1 scenario(s)" in clause
     assert "down at all on 1" in clause
-    assert any("own recordings" in n for n in verdict.notes)
+    assert any("both arms replayed the same 2 recordings" in n for n in verdict.notes)
     assert verdict.conditions["b_wins_at_least_as_many_scenarios_as_it_loses"]
     tiny_drop = decide(_pair(**{"pass_pow_3.s1": 0.84, "pass_pow_3.s2": 0.79}))
     assert not tiny_drop.conditions["b_wins_at_least_as_many_scenarios_as_it_loses"]
+
+
+def test_recordings_note_identical_sets() -> None:
+    keys = frozenset({"a", "b", "c"})
+    note = recordings_note({"hand-written": keys, "pydantic-ai": keys})
+    assert (
+        note
+        == "both arms replayed the same 3 recordings: identical model output, as pre-registered"
+    )
+
+
+def test_recordings_note_disjoint_sets() -> None:
+    note = recordings_note({"hand-written": frozenset({"a", "b"}), "pydantic-ai": frozenset({"c"})})
+    assert note == (
+        "each arm used its own recordings (2 and 1); the arms did not see identical model output"
+    )
+
+
+def test_recordings_note_partial_overlap() -> None:
+    note = recordings_note(
+        {"hand-written": frozenset({"a", "b"}), "pydantic-ai": frozenset({"b", "c", "d"})}
+    )
+    assert note == (
+        "the arms shared 1 of their recordings (2 and 3); model output was only partly identical"
+    )
+
+
+def test_recordings_note_single_arm_states_only_its_count() -> None:
+    assert (
+        recordings_note({"pydantic-ai": frozenset({"a", "b"})}) == "pydantic-ai used 2 recordings"
+    )
+
+
+def test_key_collecting_store_notes_hits_and_writes_but_not_misses(tmp_path: Path) -> None:
+    sink: set[str] = set()
+    store = KeyCollectingStore(RecordingStore(tmp_path), sink)
+    assert store.get("missing") is None
+    assert sink == set()
+    response = LLMResponse(text="x", input_tokens=1, output_tokens=1, cost_usd=0.0)
+    recording = Recording(
+        provider="p", model="m", prompt_hash="", sampling={}, max_output_tokens=None,
+        input_hash="h", response=response,
+    )  # fmt: skip
+    store.put("k1", recording, ())
+    assert store.get("k1") is not None
+    assert sink == {"k1"}

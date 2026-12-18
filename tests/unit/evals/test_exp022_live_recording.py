@@ -93,12 +93,16 @@ def test_spend_settings_and_notes_are_reported(
     assert spend["cost_usd"] == pytest.approx(len(fake.prompts) * COST)
     assert spend["input_tokens"] == 10 * len(fake.prompts)
     assert "spent in this run" in spend["basis"]
-    assert "own recordings" in str(frozen["recordings_note"])
+    assert "used" in str(frozen["recordings_note"])
+    keys = frozen["recording_keys"]
+    assert isinstance(keys, dict)
+    assert keys["count"] == len(list((workspace / "rec").glob("*.json")))
+    assert len(str(keys["sha256"])) == 64
     assert frozen["manifest"]["run_settings"] == {  # type: ignore[index]
         "mode": "record", "thinking_level": "low", "max_output_tokens": 1024,
     }  # fmt: skip
     assert "Spend:" in out
-    assert "each arm has its own recordings" in out
+    assert "Recordings: hand-written used" in out
 
     code, out = _invoke(workspace, "hand-written")
     assert code == 0, out

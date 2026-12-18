@@ -25,7 +25,7 @@ from odyssean.cli.live_options import exit_on_live_refusal
 from odyssean.config.settings import LLMSettings, Settings, load_settings
 from odyssean.domain.errors import OdysseanError
 from odyssean.evals.experiments.run import BudgetedClient, RunRefusedError
-from odyssean.evals.experiments.runtime_decision import decide
+from odyssean.evals.experiments.runtime_decision import decide, recordings_note
 from odyssean.evals.experiments.runtime_footprint import FootprintError
 from odyssean.evals.experiments.runtime_report import (
     render_table,
@@ -43,6 +43,7 @@ from odyssean.evals.experiments.runtime_run import (
 )
 from odyssean.evals.experiments.runtime_trials import (
     ClientForSeed,
+    KeyCollectingStore,
     NamedScenario,
     TrialClient,
     UsageTally,
@@ -113,7 +114,11 @@ def build_client_source(
     store = RecordingStore(opts.recordings)
     llm = settings.llm
     if not opts.live:
-        return lambda tally: lambda seed: TrialClient(_replay(store, llm, seed), tally=tally)
+        return lambda tally: (
+            lambda seed: TrialClient(
+                _replay(KeyCollectingStore(store, tally.keys), llm, seed), tally=tally
+            )
+        )
     estimate = estimate_runtime_run(llm, scenario_count)
     guarded = start_live_run(
         build_provider_client(llm),
@@ -130,9 +135,10 @@ def build_client_source(
 
     def for_tally(tally: UsageTally) -> ClientForSeed:
         def source(seed: int) -> TrialClient:
-            recorder = _replay(store, llm, seed)
+            arm_store = KeyCollectingStore(store, tally.keys)
+            recorder = _replay(arm_store, llm, seed)
             live = RecordingClient(
-                store=store,
+                store=arm_store,
                 provider=recorder.provider,
                 model=recorder.model,
                 mode="record",
@@ -191,7 +197,7 @@ def _fail(message: str, code: int) -> typer.Exit:
 
 def _run_arms(
     opts: RuntimeRunOptions, settings: Settings, arms: list[str]
-) -> tuple[list[ArmRecord], dict[str, dict[str, Any]]]:
+) -> tuple[list[ArmRecord], dict[str, dict[str, Any]], dict[str, frozenset[str]]]:
     command = _command(opts)
     factories = {arm: runtime_factory(arm) for arm in arms}
     scenarios = load_runtime_scenarios(opts.repo, opts.evals_root)
@@ -202,18 +208,26 @@ def _run_arms(
     migrate_eval_store(engine, settings)
     lock = opts.repo / "uv.lock"
     spends: dict[str, dict[str, Any]] = {}
+    used: dict[str, frozenset[str]] = {}
+    done: list[ArmRecord] = []
     for arm in arms:
         manifest = _manifest(opts, settings, arm, scenarios, seeds, command)
         tally = UsageTally()
         outcome = measure_arm(arm, factories[arm], scenarios, seeds, source(tally), lock)
         record = ArmRecord(run_id=make_run_id(manifest), manifest=manifest, outcome=outcome)
         spends[arm] = spend_payload("record" if opts.live else "replay", tally)
+        used[arm] = frozenset(tally.keys)
         save_record(engine, record)
-        path = write_results(opts.evals_root, record, spends[arm])
+        path = write_results(opts.evals_root, record, spends[arm], used[arm], recordings_note(used))
+        done.append(record)
         typer.echo(f"{arm}: {outcome.status} ({record.run_id}) -> {path}")
+    if len(done) > 1:  # the earlier arm's file gets the note that compares both arms
+        for record in done:
+            arm = record.manifest.arm
+            write_results(opts.evals_root, record, spends[arm], used[arm], recordings_note(used))
     stored = load_records(engine, EXPERIMENT)
     engine.dispose()
-    return stored, spends
+    return stored, spends, used
 
 
 def run_runtime_experiment(opts: RuntimeRunOptions) -> None:
@@ -222,11 +236,11 @@ def run_runtime_experiment(opts: RuntimeRunOptions) -> None:
     if any(a not in ARMS for a in arms):
         raise _fail(f"error: unknown arm {opts.arm!r}; known: {', '.join(ARMS)}, all", 1)
     try:
-        stored, spends = _run_arms(opts, load_settings(), arms)
+        stored, spends, used = _run_arms(opts, load_settings(), arms)
     except (ArmUnavailableError, RunRefusedError) as exc:
         raise _fail(f"refused: {exc}", EXIT_POLICY_REFUSAL) from exc
     except (ScenarioError, ManifestError, FootprintError, LLMError, LLMUnavailableError) as exc:
         raise _fail(f"error: {exc}", EXIT_HARD_FAILURE) from exc
     except OdysseanError as exc:
         raise _fail(f"error: {exc}", EXIT_HARD_FAILURE) from exc
-    typer.echo(render_table(stored, decide(stored), spends))
+    typer.echo(render_table(stored, decide(stored, used), spends, recordings_note(used)))

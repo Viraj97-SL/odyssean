@@ -11,6 +11,8 @@ pending, never assumed. Otherwise arm A stays; a behavioural tie goes to the sma
 
 from __future__ import annotations
 
+import hashlib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
@@ -21,11 +23,37 @@ ARM_B: Final = "pydantic-ai"
 MIN_GAIN: Final = 0.05
 MAX_SIZE_RATIO: Final = 1.10
 MAX_ADDED_PACKAGES: Final = 5
-SEPARATE_RECORDINGS_NOTE: Final = (
-    "each arm has its own recordings: the arms send different prompts, so they did not see "
-    "identical model output"
-)
 PASS_POW_3: Final = "pass_pow_3"  # noqa: S105 - a metric name, not a credential
+
+
+def keys_digest(keys: frozenset[str]) -> str:
+    """sha256 over the sorted recording keys an arm used."""
+    return hashlib.sha256("\n".join(sorted(keys)).encode("utf-8")).hexdigest()
+
+
+def recordings_note(by_arm: Mapping[str, frozenset[str]]) -> str:
+    """What the arms shared, computed from the recording keys each one actually used."""
+    if not by_arm:
+        return "no recordings were used"
+    if len(by_arm) == 1:
+        ((arm, keys),) = by_arm.items()
+        return f"{arm} used {len(keys)} recordings"
+    a, b = by_arm.get(ARM_A, frozenset()), by_arm.get(ARM_B, frozenset())
+    if a == b:
+        return (
+            f"both arms replayed the same {len(a)} recordings: identical model output, "
+            "as pre-registered"
+        )
+    shared = len(a & b)
+    if shared == 0:
+        return (
+            f"each arm used its own recordings ({len(a)} and {len(b)}); "
+            "the arms did not see identical model output"
+        )
+    return (
+        f"the arms shared {shared} of their recordings ({len(a)} and {len(b)}); "
+        "model output was only partly identical"
+    )
 
 
 @dataclass(frozen=True)
@@ -72,7 +100,9 @@ def _conformance_total(record: ArmRecord) -> float:
     return float(next(m.n for m in record.outcome.metrics if m.name == "conformance_passed"))
 
 
-def decide(records: list[ArmRecord]) -> RuntimeVerdict:
+def decide(
+    records: list[ArmRecord], recordings: Mapping[str, frozenset[str]] | None = None
+) -> RuntimeVerdict:
     """The verdict from both arms' records; incomplete (arm A stays) when an arm is missing."""
     ok = {r.manifest.arm: r for r in records if r.outcome.status == "ok"}
     by_arm = {arm: _metrics(r) for arm, r in ok.items()}
@@ -90,8 +120,9 @@ def decide(records: list[ArmRecord]) -> RuntimeVerdict:
         "licences of the added packages need the maintainer's check (rule: Apache-2.0)",
         f"scenario clause as computed: pydantic-ai is up by 0.05 or more on {wins} scenario(s) "
         f"and down at all on {losses}; it needs at least as many up as down",
-        SEPARATE_RECORDINGS_NOTE,
     ]
+    if recordings:
+        notes.append(recordings_note(recordings))
     if tie:
         notes.append("behaviour is a tie: the smaller and lighter arm wins")
     default = ARM_B if replaces else ARM_A

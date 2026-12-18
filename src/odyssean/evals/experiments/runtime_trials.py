@@ -9,7 +9,7 @@ that missed a recording makes the whole run refuse: a miss that the runtime turn
 from __future__ import annotations
 
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
@@ -20,7 +20,12 @@ from odyssean.agents.scenarios import Scenario
 from odyssean.agents.transcript import read_transcript
 from odyssean.evals.experiments.run import RunRefusedError
 from odyssean.llm.protocol import LLMClient, LLMError, LLMResponse
-from odyssean.llm.recording import RecordingClient, RecordingMissError
+from odyssean.llm.recording import (
+    Recording,
+    RecordingClient,
+    RecordingMissError,
+    RecordingStore,
+)
 from odyssean.llm.status_hint import error_detail, hint_for_detail
 
 TRIALS = 5
@@ -48,6 +53,24 @@ class UsageTally:
 
     live: Usage = field(default_factory=Usage)
     recorded: Usage = field(default_factory=Usage)
+    keys: set[str] = field(default_factory=set)  # recording keys the arm read or wrote
+
+
+class KeyCollectingStore(RecordingStore):
+    """A store that notes every key it served or wrote, into a sink owned by one arm."""
+
+    def __init__(self, inner: RecordingStore, sink: set[str]) -> None:
+        self._inner, self._sink = inner, sink
+
+    def get(self, key: str) -> Recording | None:
+        recording = self._inner.get(key)
+        if recording is not None:
+            self._sink.add(key)
+        return recording
+
+    def put(self, key: str, recording: Recording, sensitive_values: Iterable[str]) -> None:
+        self._inner.put(key, recording, sensitive_values)
+        self._sink.add(key)
 
 
 class TrialClient:
