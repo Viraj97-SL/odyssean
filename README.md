@@ -17,7 +17,7 @@ There is no hosted service and no Odyssean account. The one thing the maintainer
 
 ## Contents
 
-[Why Odyssean](#why-odyssean) · [Features](#features) · [Architecture](#architecture) · [Evaluated AI layer](#evaluated-ai-layer) · [Install](#install) · [Quickstart](#quickstart) · [Configuration](#configuration) · [Privacy and safety](#privacy-and-safety-model) · [Status](#project-status) · [Docs](#documentation) · [Contributing](#contributing)
+[Why Odyssean](#why-odyssean) · [Features](#features) · [Architecture](#architecture) · [Evaluated AI layer](#evaluated-ai-layer) · [Install](#install) · [Quickstart](#quickstart) · [Configuration](#configuration) · [Developer tools (MCP, plugin)](#use-from-developer-tools-mcp-and-claude-code-plugin) · [Privacy and safety](#privacy-and-safety-model) · [Status](#project-status) · [Docs](#documentation) · [Contributing](#contributing)
 
 ## Why Odyssean
 
@@ -264,6 +264,31 @@ uv run odyssean apply abandon <application_id>
 - An application is `confirmed` only when a recognised confirmation page is seen after you submit; otherwise it stays `submit_unconfirmed` until you run `apply mark-submitted`, recorded as `user_attested`.
 - Tracking: `apply list --funnel`, `apply status`, `apply outcome`.
 
+### Use from developer tools (MCP and Claude Code plugin)
+
+`odyssean mcp serve` exposes your local job database to any MCP client through three read-only tools: `search_jobs`, `market_stats` and `source_status`. It runs over stdio by default, or Streamable HTTP on loopback with `--http`. It opens the database read-only, takes no URLs, writes nothing and reads no CV data.
+
+```bash
+# Claude Code, from a checkout
+claude mcp add --scope user --env ODYSSEAN_DATA_DIR=/absolute/path/to/data --transport stdio odyssean \
+  -- uv run --directory /absolute/path/to/odyssean --extra mcp odyssean mcp serve
+
+# Claude Code, without a checkout
+claude mcp add --scope user --env ODYSSEAN_DATA_DIR=/absolute/path/to/data --transport stdio odyssean \
+  -- uvx --from "odyssean[mcp] @ git+https://github.com/Viraj97-SL/odyssean" odyssean mcp serve
+```
+
+`ODYSSEAN_DATA_DIR` is the folder that holds `odyssean.db`. Configs for Claude Desktop, Cursor and VS Code are in [docs/integrations/mcp.md](docs/integrations/mcp.md).
+
+**Claude Code plugin.** The repo is also a plugin marketplace. The plugin registers the MCP server and adds three skills: `uk-ai-job-market` (answer hiring questions from your data), `odyssean-pipeline` (set up and run the pipeline) and `odyssean-evals` (the pre-registered evaluation workflow; it never fabricates labels).
+
+```text
+/plugin marketplace add Viraj97-SL/odyssean
+/plugin install odyssean@odyssean-plugins
+```
+
+The plugin asks for your data directory when it is enabled. See [docs/integrations/claude-plugin.md](docs/integrations/claude-plugin.md).
+
 ## Configuration
 
 Settings come from environment variables with the `ODYSSEAN_` prefix (pydantic-settings), read from `.env`. [`.env.example`](.env.example) lists every setting and is checked by a test.
@@ -323,13 +348,13 @@ You are responsible for each site's terms, robots.txt and rate limits, and for t
 
 ## Project status
 
-**Pre-release (version 0.0.1).** There is no packaged release, and the feature branches carrying SPEC-002 and SPEC-003 are not yet merged to `main`.
+**Pre-release (version 0.0.1).** There is no packaged release. SPEC-001 to SPEC-005 are all on `main`.
 
 - **Core engine and Westwatch (SPEC-001):** approved and working end to end.
 - **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. all-MiniLM-L6-v2 and JobBERT-v2 are now pinned by checksum, and EXP-019 has measured the retrieval arms on human labels. Pending: the reranker model pin and run, the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
 - **Assisted apply (SPEC-003, M6):** implemented and tested against local mock forms only. It has not been run against a real ATS page; that check is a maintainer step ([runbook](docs/runbooks/apply-real-site.md)), as are the other items in [M6_GATE](docs/M6_GATE.md).
 
-**Known limitation: the rule-based CV parser does not generalise well to unseen layouts.** On held-out data field accuracy ranges from 0.39 to 0.82 depending on the split, and pattern-only name recall can be low, so a name may survive redaction on a real CV (see [EXP-009](docs/experiments/EXP-009.md) and [EXP-018](docs/experiments/EXP-018.md)). Review the parsed profile with `odyssean cv show` and correct it. Eval sets are silver (labelled by two LLMs, adjudicated by a third) plus small synthetic subsets; no human labels are claimed, and the numbers show regressions, not how well it will work on your CV.
+**Known limitation: the rule-based CV parser does not generalise well to unseen layouts.** On held-out data field accuracy ranges from 0.39 to 0.82 depending on the split, and pattern-only name recall can be low, so a name may survive redaction on a real CV (see [EXP-009](docs/experiments/EXP-009.md) and [EXP-018](docs/experiments/EXP-018.md)). Review the parsed profile with `odyssean cv show` and correct it. The CV-parsing eval sets are silver (labelled by two LLMs, adjudicated by a third) plus small synthetic subsets, so those numbers show regressions, not how well it will work on your CV. The retrieval, enrichment and judge results above use the maintainer's human labels.
 
 **Roadmap** ([ROADMAP](docs/ROADMAP.md)): M5 gate close-out, M6 real-site check, then M7 (v1.0: docs site, demo, contributor guide, release), preceded by a deferred legal review.
 
@@ -338,13 +363,14 @@ You are responsible for each site's terms, robots.txt and rate limits, and for t
 | Where | What |
 |---|---|
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Stage map, milestones, source policy |
-| [docs/specs/](docs/specs) | SPEC-001 (core engine and snapshot), SPEC-002 (CV and matching), SPEC-003 (assisted apply) |
-| [docs/plans/](docs/plans) | PLAN-001 to PLAN-003 |
+| [docs/specs/](docs/specs) | SPEC-001 (core engine and snapshot), SPEC-002 (CV and matching), SPEC-003 (assisted apply), SPEC-004 (data and observability), SPEC-005 (measured AI layer and agents) |
+| [docs/plans/](docs/plans) | PLAN-001, PLAN-002, PLAN-003 and PLAN-005 |
 | [docs/adr/](docs/adr) | Decisions, including ADR-0005 (apply orchestration) and ADR-0007 (Docling isolation) |
 | [docs/experiments/](docs/experiments) | EXP-xxx write-ups, including negative results |
 | [docs/evals/](docs/evals/README.md) | Golden sets and thresholds |
 | [docs/M5_GATE.md](docs/M5_GATE.md), [docs/M6_GATE.md](docs/M6_GATE.md) | Release gate checklists |
 | [docs/runbooks/](docs/runbooks) | Weekly run, terms review, real-site apply check |
+| [docs/integrations/](docs/integrations/mcp.md) | MCP client setup and the Claude Code plugin |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/TEST_STRATEGY.md](docs/TEST_STRATEGY.md) | Security and test approach |
 | [CHANGELOG.md](CHANGELOG.md), [docs/LEARNINGS.md](docs/LEARNINGS.md) | History and lessons |
 
