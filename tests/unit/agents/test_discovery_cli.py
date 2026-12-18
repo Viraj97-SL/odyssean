@@ -15,7 +15,7 @@ from odyssean.config.settings import Settings
 from odyssean.llm.null import NullLLM
 from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 
-BOARDS = {"larkspur": greenhouse_payload([LONDON, LONDON])}
+BOARDS = {"larkspur": greenhouse_payload([LONDON, LONDON], company_name="Larkspur AI")}
 
 
 @pytest.fixture

@@ -15,9 +15,9 @@ from odyssean.config.settings import Settings
 from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 
 BOARDS = {
-    "larkspur": greenhouse_payload([LONDON, LONDON]),
-    "otherco": greenhouse_payload([LONDON]),
-    "nycorp": greenhouse_payload([NEW_YORK, NEW_YORK]),
+    "larkspur": greenhouse_payload([LONDON, LONDON], company_name="Larkspur AI"),
+    "otherco": greenhouse_payload([LONDON], company_name="Other Co"),
+    "nycorp": greenhouse_payload([NEW_YORK, NEW_YORK], company_name="Nycorp"),
 }
 
 

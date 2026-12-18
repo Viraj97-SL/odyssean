@@ -6,6 +6,9 @@ library) brings the pay tiers. The structured `compensation` salary range, `isRe
 When the API answers 404 the library asks Ashby's own hosted board page (`jobs.ashbyhq.com`) to
 tell a closed API from a board that no longer exists; that vendor host is declared so a wrong
 slug is skipped as a missing board (fetch marked incomplete) instead of failing the source (T-25).
+
+Board check: the public posting API response (`apiVersion`, `jobs`) states no company name, so
+none is reported (the default `stated_company_name`).
 """
 
 from __future__ import annotations

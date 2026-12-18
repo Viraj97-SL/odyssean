@@ -5,6 +5,9 @@ One GET per employer board returns every posting. Lever's structured `salaryRang
 (FR-24, FR-25). Only the US region (`api.lever.co`) is supported: the employer registry holds a
 bare slug, which the library reads as the US region (a board on `jobs.eu.lever.co` answers 404
 there and is skipped as a missing board).
+
+Board check: the Postings API response carries no company name, so none is reported (the default
+`stated_company_name`).
 """
 
 from __future__ import annotations

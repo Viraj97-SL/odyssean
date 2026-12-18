@@ -4,12 +4,15 @@ Uses the public careers-widget endpoint on `apply.workable.com` (`details=true` 
 description). The library falls back to per-posting JSON and Markdown on the same host when the
 widget omits a body, so one declared host covers every request. The widget publishes no pay, so
 salary fields stay `None`.
+
+Board check: the widget response states the account's company as its top-level `name`; that is
+the vendor-stated name. The stored posting keeps the registry name.
 """
 
 from __future__ import annotations
 
 from datetime import date
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from ats_scrapers.models import Job
 from ats_scrapers.scrapers.base import BaseScraper
@@ -45,6 +48,10 @@ class WorkableConnector(AtsConnector):
     scraper_class: ClassVar[type[BaseScraper]] = WorkableScraper
     allowed_hosts = frozenset({"apply.workable.com"})
     policy = _POLICY
+
+    def stated_company_name(self, listing: Any) -> str | None:
+        name = listing.get("name") if isinstance(listing, dict) else None
+        return name.strip() if isinstance(name, str) and name.strip() else None
 
     def to_posting(self, ctx: FetchContext, employer: Employer, job: Job) -> RawPosting:
         return posting_from_job(ctx, employer, job)

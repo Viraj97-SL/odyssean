@@ -3,12 +3,15 @@
 The library's SmartRecruiters scraper passed the recorded fixtures (listing plus per-posting
 detail, both on `api.smartrecruiters.com`), so no first-party parser is needed. The public
 postings API publishes no pay, so salary fields stay `None`.
+
+Board check: each posting in the listing carries `company.name`; the first non-blank one is the
+vendor-stated name. The stored posting keeps the registry name.
 """
 
 from __future__ import annotations
 
 from datetime import date
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from ats_scrapers.models import Job
 from ats_scrapers.scrapers.base import BaseScraper
@@ -43,6 +46,15 @@ class SmartRecruitersConnector(AtsConnector):
     scraper_class: ClassVar[type[BaseScraper]] = SmartRecruitersScraper
     allowed_hosts = frozenset({"api.smartrecruiters.com"})
     policy = _POLICY
+
+    def stated_company_name(self, listing: Any) -> str | None:
+        content = listing.get("content") if isinstance(listing, dict) else None
+        for item in content if isinstance(content, list) else []:
+            company = item.get("company") if isinstance(item, dict) else None
+            name = company.get("name") if isinstance(company, dict) else None
+            if isinstance(name, str) and name.strip():
+                return name.strip()
+        return None
 
     def to_posting(self, ctx: FetchContext, employer: Employer, job: Job) -> RawPosting:
         return posting_from_job(ctx, employer, job)

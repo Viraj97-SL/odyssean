@@ -71,7 +71,7 @@ def test_discover_cli_prints_the_detail_and_hint_but_not_the_body(
     monkeypatch.setenv("ODYSSEAN_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("ODYSSEAN_LLM_INPUT_USD_PER_MTOK", "1.5")
     monkeypatch.setenv("ODYSSEAN_LLM_OUTPUT_USD_PER_MTOK", "7.5")
-    fake = FakeAts({"larkspur": greenhouse_payload([LONDON])})
+    fake = FakeAts({"larkspur": greenhouse_payload([LONDON], company_name="Larkspur AI")})
     monkeypatch.setattr(
         agent_discover,
         "_build_verifier",

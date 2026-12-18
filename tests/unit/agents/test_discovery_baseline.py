@@ -22,9 +22,9 @@ DECLARED_SUFFIXES = (
 )  # fmt: skip
 
 BOARDS = {
-    "larkspur": greenhouse_payload([LONDON, LONDON]),
-    "nycorp": greenhouse_payload([NEW_YORK]),
-    "seedco": greenhouse_payload([LONDON]),
+    "larkspur": greenhouse_payload([LONDON, LONDON], company_name="Larkspur AI"),
+    "nycorp": greenhouse_payload([NEW_YORK], company_name="Nycorp"),
+    "seedco": greenhouse_payload([LONDON], company_name="SeedCo"),
 }
 
 

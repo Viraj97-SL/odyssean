@@ -199,6 +199,7 @@ async def fetch_source(
     deadline_seconds: float | None = None,
     sink: PostingSink | None = None,
     batch_size: int = DEFAULT_BATCH_SIZE,
+    board_names: dict[str, str] | None = None,
 ) -> tuple[SourceResult, list[RawPosting]]:
     """Fetch one source with a client bound to its declared hosts; never raises on a bad source.
 
@@ -209,6 +210,9 @@ async def fetch_source(
     With a `sink` the postings are written to the database in batches of at most `batch_size` as
     they arrive and the returned list is empty (memory stays flat); without one they are returned
     (dry runs). A database failure raises `PersistenceError`: it is not the source's fault.
+
+    `board_names`, when given, is filled by ATS connectors with the company name each board's own
+    response states, keyed by board slug (the board check; nothing is stored from it).
     """
     policy = connector.policy
     source_id = policy.source_id
@@ -220,7 +224,12 @@ async def fetch_source(
         return _error_result(source_id, error, FetchStats(), 0, started), []
     client = _client_for(connector, http, hosts, employers)
     ctx = FetchContext(
-        http=client, run_id=run_id, employers=employers, max_postings=max_postings, now=now
+        http=client,
+        run_id=run_id,
+        employers=employers,
+        max_postings=max_postings,
+        now=now,
+        board_names=board_names,
     )
     buffer = PostingBuffer(source_id, sink, batch_size)
     logger.info("source started", extra={"source": source_id})

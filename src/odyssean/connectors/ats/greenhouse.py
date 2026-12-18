@@ -4,6 +4,10 @@ One GET per employer board returns every posting with the full description (`con
 there is no pagination to follow. Pay data is only on the per-job endpoint, which this connector
 does not call, so salary stays empty and text enrichment may fill it (FR-25). The employer's
 "Location Type" metadata, when set, is the structured workplace value.
+
+Board check: the `content=true` response states the company on each job as `company_name`
+(also `name` on `GET /v1/boards/{token}`, which is not requested: no extra request). The first
+non-blank `company_name` is the vendor-stated name; the stored posting keeps the registry name.
 """
 
 from __future__ import annotations
@@ -61,6 +65,14 @@ class GreenhouseConnector(AtsConnector):
     def scraper_kwargs(self, employer: Employer) -> dict[str, Any]:
         # Passing the name avoids the library's extra board-name request.
         return {"company_name": employer.name}
+
+    def stated_company_name(self, listing: Any) -> str | None:
+        jobs = listing.get("jobs") if isinstance(listing, dict) else None
+        for job in jobs if isinstance(jobs, list) else []:
+            name = job.get("company_name") if isinstance(job, dict) else None
+            if isinstance(name, str) and name.strip():
+                return name.strip()
+        return None
 
     def to_posting(self, ctx: FetchContext, employer: Employer, job: Job) -> RawPosting:
         fields = job_fields(job)

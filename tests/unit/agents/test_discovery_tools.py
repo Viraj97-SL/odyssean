@@ -27,7 +27,7 @@ async def _call(tool: Tool, args: BaseModel) -> Any:
     return await tool.call(args)
 
 
-BOARDS = {"larkspur": greenhouse_payload([LONDON, LONDON, NEW_YORK])}
+BOARDS = {"larkspur": greenhouse_payload([LONDON, LONDON, NEW_YORK], company_name="Larkspur AI")}
 
 
 def _tools(fake: FakeAts, known: tuple[KnownEmployer, ...] = ()) -> dict[str, Tool]:

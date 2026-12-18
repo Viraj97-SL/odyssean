@@ -21,6 +21,7 @@ No `ats_scrapers` type crosses the connector boundary except inside `to_posting`
 
 from __future__ import annotations
 
+import json
 from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import AsyncIterator
@@ -29,7 +30,12 @@ from typing import Any, ClassVar
 from ats_scrapers.models import Job
 from ats_scrapers.scrapers.base import BaseScraper
 
-from odyssean.connectors.ats.bridge import fetch_board_jobs, make_scraper, swallowed_failures
+from odyssean.connectors.ats.bridge import (
+    fetch_board_jobs,
+    first_response_body,
+    make_scraper,
+    swallowed_failures,
+)
 from odyssean.connectors.base import FetchContext
 from odyssean.connectors.http.client import (
     ATS_BOARD_MAX_RESPONSE_BYTES,
@@ -76,6 +82,15 @@ class AtsConnector(ABC):
         """Extra constructor arguments for this vendor's scraper (for example a region)."""
         return {}
 
+    def stated_company_name(self, listing: Any) -> str | None:
+        """The company name this vendor's board response states, or None.
+
+        `listing` is the first response of the board fetch, parsed from JSON. The default is None:
+        a vendor overrides this only when its public API itself names the company, and says in
+        its docstring which field is read. The registry or slug name is never a stand-in.
+        """
+        return None
+
     @abstractmethod
     def to_posting(self, ctx: FetchContext, employer: Employer, job: Job) -> RawPosting:
         """Map one library job to a `RawPosting`, keeping the vendor's structured fields."""
@@ -101,7 +116,13 @@ class AtsConnector(ABC):
 
     async def _board_jobs(self, ctx: FetchContext, employer: Employer) -> list[Job]:
         slug = str(employer.board_slug)
-        scraper = make_scraper(self.scraper_class, slug, ctx.http, **self.scraper_kwargs(employer))
+        scraper = make_scraper(
+            self.scraper_class,
+            slug,
+            ctx.http,
+            keep_first_body=ctx.board_names is not None,
+            **self.scraper_kwargs(employer),
+        )
         try:
             jobs = await fetch_board_jobs(scraper, source=self.policy.source_id)
         except BoardNotFound:
@@ -111,10 +132,24 @@ class AtsConnector(ABC):
             ctx.stats.mark_incomplete(f"response too large, board skipped: {self.vendor}/{slug}")
             return []
         ctx.stats.pages_fetched += 1
+        self._record_stated_name(ctx, scraper, slug)
         self._flag_hidden_failures(ctx, scraper, slug)
         if not jobs:
             ctx.stats.mark_incomplete(f"empty board: {self.vendor}/{slug}")
         return jobs
+
+    def _record_stated_name(self, ctx: FetchContext, scraper: BaseScraper, slug: str) -> None:
+        if ctx.board_names is None:
+            return
+        body = first_response_body(scraper)
+        if body is None:
+            return
+        try:
+            name = self.stated_company_name(json.loads(body))
+        except ValueError:  # not JSON: the vendor stated nothing we can read
+            return
+        if name:
+            ctx.board_names[slug] = name
 
     def _flag_hidden_failures(self, ctx: FetchContext, scraper: BaseScraper, slug: str) -> None:
         failures = swallowed_failures(scraper)
