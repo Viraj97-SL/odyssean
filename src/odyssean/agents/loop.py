@@ -39,6 +39,7 @@ from odyssean.agents.transcript import (
 from odyssean.agents.untrusted import wrap_tool_result, wrap_untrusted
 from odyssean.llm.accounting import BudgetedLLM, LLMBudget
 from odyssean.llm.protocol import LLMClient, LLMError, LLMResponse
+from odyssean.llm.status_hint import error_detail
 from odyssean.llm.structured import StructuredOutputError, parse_structured
 from odyssean.prompts.loader import Prompt, load_prompt
 
@@ -165,7 +166,7 @@ class _Run:
         except TimeoutError:
             return self._end("cap_reached", cap="wall_time")
         except LLMError as exc:
-            return self._end("error", detail=type(exc).__name__)
+            return self._end("error", detail=error_detail(exc))
         if response is None:
             cap = CAP_OF_BUDGET.get(self.budget.report().cap_reason or "")
             return self._end("cap_reached", cap=cap) if cap else self._end("agent_disabled")

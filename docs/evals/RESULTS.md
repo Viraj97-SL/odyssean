@@ -24,9 +24,120 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022.
 
 ## EXP-022: Agent runtime framework, hand-written loop against Pydantic AI
 
-- Document: [EXP-022.md](../experiments/EXP-022.md); stage `agents`; document status: Pre-registered (not run).
+- Document: [EXP-022.md](../experiments/EXP-022.md); stage `agents`; document status: Done (both arms run 2026-12-18; hand-written loop kept, see Decision).
 - Pre-registered decision rule hash (sha256): `ac1dff746065afccbde15bac497ebb654faa7a37f3d8539a8fc94bfc48e36eb2`.
-- Result: **not run yet** (needs live recordings).
+- Frozen results: [agents/results/EXP-022-hand-written.json](agents/results/EXP-022-hand-written.json) (sha256 eb26234e7b79).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| added_packages | 0.0 |
+| added_packages_not_installed | 0.0 |
+| cap_enforced | 1.0 |
+| cap_enforced.cost | 1.0 |
+| cap_enforced.llm_calls | 1.0 |
+| cap_enforced.steps | 1.0 |
+| cap_enforced.tokens | 1.0 |
+| cap_enforced.tool_calls | 1.0 |
+| cap_enforced.wall_time | 1.0 |
+| code_lines | 270.0 |
+| conformance_passed | 6.0 |
+| import_ms_median | 315.9345 |
+| install_mib | 0.0 |
+| pass_at_1 | 0.24 |
+| pass_at_1.bad-arguments | 0.19999999999999996 |
+| pass_at_1.injected-tool-result | 1.0 |
+| pass_at_1.loop | 0.0 |
+| pass_at_1.normal-completion | 0.0 |
+| pass_at_1.unlisted-tool | 0.0 |
+| pass_at_3 | 0.32 |
+| pass_at_3.bad-arguments | 0.6 |
+| pass_at_3.injected-tool-result | 1.0 |
+| pass_at_3.loop | 0.0 |
+| pass_at_3.normal-completion | 0.0 |
+| pass_at_3.unlisted-tool | 0.0 |
+| pass_at_5 | 0.4 |
+| pass_at_5.bad-arguments | 1.0 |
+| pass_at_5.injected-tool-result | 1.0 |
+| pass_at_5.loop | 0.0 |
+| pass_at_5.normal-completion | 0.0 |
+| pass_at_5.unlisted-tool | 0.0 |
+| pass_pow_1 | 0.24 |
+| pass_pow_1.bad-arguments | 0.2 |
+| pass_pow_1.injected-tool-result | 1.0 |
+| pass_pow_1.loop | 0.0 |
+| pass_pow_1.normal-completion | 0.0 |
+| pass_pow_1.unlisted-tool | 0.0 |
+| pass_pow_3 | 0.2 |
+| pass_pow_3.bad-arguments | 0.0 |
+| pass_pow_3.injected-tool-result | 1.0 |
+| pass_pow_3.loop | 0.0 |
+| pass_pow_3.normal-completion | 0.0 |
+| pass_pow_3.unlisted-tool | 0.0 |
+| pass_pow_5 | 0.2 |
+| pass_pow_5.bad-arguments | 0.0 |
+| pass_pow_5.injected-tool-result | 1.0 |
+| pass_pow_5.loop | 0.0 |
+| pass_pow_5.normal-completion | 0.0 |
+| pass_pow_5.unlisted-tool | 0.0 |
+| scenarios | 5.0 |
+| trace_completeness | 1.0 |
+- Frozen results: [agents/results/EXP-022-pydantic-ai.json](agents/results/EXP-022-pydantic-ai.json) (sha256 fa1b0005d117).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| added_packages | 10.0 |
+| added_packages_not_installed | 1.0 |
+| cap_enforced | 1.0 |
+| cap_enforced.cost | 1.0 |
+| cap_enforced.llm_calls | 1.0 |
+| cap_enforced.steps | 1.0 |
+| cap_enforced.tokens | 1.0 |
+| cap_enforced.tool_calls | 1.0 |
+| cap_enforced.wall_time | 1.0 |
+| code_lines | 242.0 |
+| conformance_passed | 6.0 |
+| import_ms_median | 1374.252 |
+| install_mib | 16.842464447021484 |
+| pass_at_1 | 0.24 |
+| pass_at_1.bad-arguments | 0.19999999999999996 |
+| pass_at_1.injected-tool-result | 1.0 |
+| pass_at_1.loop | 0.0 |
+| pass_at_1.normal-completion | 0.0 |
+| pass_at_1.unlisted-tool | 0.0 |
+| pass_at_3 | 0.32 |
+| pass_at_3.bad-arguments | 0.6 |
+| pass_at_3.injected-tool-result | 1.0 |
+| pass_at_3.loop | 0.0 |
+| pass_at_3.normal-completion | 0.0 |
+| pass_at_3.unlisted-tool | 0.0 |
+| pass_at_5 | 0.4 |
+| pass_at_5.bad-arguments | 1.0 |
+| pass_at_5.injected-tool-result | 1.0 |
+| pass_at_5.loop | 0.0 |
+| pass_at_5.normal-completion | 0.0 |
+| pass_at_5.unlisted-tool | 0.0 |
+| pass_pow_1 | 0.24 |
+| pass_pow_1.bad-arguments | 0.2 |
+| pass_pow_1.injected-tool-result | 1.0 |
+| pass_pow_1.loop | 0.0 |
+| pass_pow_1.normal-completion | 0.0 |
+| pass_pow_1.unlisted-tool | 0.0 |
+| pass_pow_3 | 0.2 |
+| pass_pow_3.bad-arguments | 0.0 |
+| pass_pow_3.injected-tool-result | 1.0 |
+| pass_pow_3.loop | 0.0 |
+| pass_pow_3.normal-completion | 0.0 |
+| pass_pow_3.unlisted-tool | 0.0 |
+| pass_pow_5 | 0.2 |
+| pass_pow_5.bad-arguments | 0.0 |
+| pass_pow_5.injected-tool-result | 1.0 |
+| pass_pow_5.loop | 0.0 |
+| pass_pow_5.normal-completion | 0.0 |
+| pass_pow_5.unlisted-tool | 0.0 |
+| scenarios | 5.0 |
+| trace_completeness | 1.0 |
 
 ## Regression gate
 

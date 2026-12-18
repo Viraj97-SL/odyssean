@@ -130,12 +130,16 @@ def test_every_committed_results_file_matches_its_exp_rule() -> None:
 
 
 EXP_022 = ROOT / "docs" / "experiments" / "EXP-022.md"
+EXP_022_RESULTS = ROOT / "docs" / "evals" / "agents" / "results"
 
 
 def test_exp022_sections_nonempty() -> None:
     """FR-32, FR-20: EXP-022 states arms, metrics, rule and branching trigger before any run."""
     text = EXP_022.read_text(encoding="utf-8")
-    assert "| Status | Pre-registered (not run) |" in text
+    if any(EXP_022_RESULTS.glob("EXP-022-*.json")):
+        assert "| Status | Done (" in text, "EXP-022 has frozen results: its status must say Done"
+    else:
+        assert "| Status | Pre-registered (not run) |" in text
     for title in TEMPLATE_SECTIONS_AGENTS:
         assert extract_section(text, title), f"section {title!r} is empty"
     rule = extract_section(text, "Metrics and decision rule")

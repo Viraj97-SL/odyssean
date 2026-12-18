@@ -9,6 +9,7 @@ from pydantic import JsonValue
 
 from odyssean.agents.proposals import ProposalStore
 from odyssean.agents.runtime import AgentResult, AgentRuntime, AgentSpec
+from odyssean.llm.status_hint import error_detail
 
 
 async def run_recorded(
@@ -25,7 +26,7 @@ async def run_recorded(
     try:
         result = await runtime.run(spec, task, run_id=rid)
     except Exception as exc:
-        store.finish_run(AgentResult(run_id=rid, outcome="error", detail=type(exc).__name__))
+        store.finish_run(AgentResult(run_id=rid, outcome="error", detail=error_detail(exc)))
         raise
     store.finish_run(result)
     return result

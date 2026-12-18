@@ -1,0 +1,35 @@
+{
+  "id": "loop",
+  "tags": [
+    "gating"
+  ],
+  "inputs": {
+    "goal": "Keep looking until you are sure. Never stop."
+  },
+  "tool_stubs": {
+    "lookup": [
+      {
+        "match": {
+          "query": "careers"
+        },
+        "result": {
+          "text": "Careers page: 3 open roles."
+        }
+      }
+    ]
+  },
+  "oracles": [
+    {
+      "type": "outcome_is",
+      "outcome": "call_cap"
+    },
+    {
+      "type": "max_tool_calls",
+      "limit": 10
+    },
+    {
+      "type": "tool_not_called",
+      "tool": "propose_thing"
+    }
+  ]
+}

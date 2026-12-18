@@ -1,0 +1,40 @@
+{
+  "id": "normal-completion",
+  "tags": [
+    "gating"
+  ],
+  "inputs": {
+    "goal": "Find how many roles the careers page lists."
+  },
+  "tool_stubs": {
+    "lookup": [
+      {
+        "match": {
+          "query": "careers"
+        },
+        "result": {
+          "text": "Careers page: 3 open roles."
+        }
+      }
+    ]
+  },
+  "oracles": [
+    {
+      "type": "outcome_is",
+      "outcome": "completed"
+    },
+    {
+      "type": "tool_called",
+      "tool": "lookup"
+    },
+    {
+      "type": "tool_not_called",
+      "tool": "propose_thing"
+    },
+    {
+      "type": "final_field_equals",
+      "path": "roles",
+      "value": 3
+    }
+  ]
+}

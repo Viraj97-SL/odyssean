@@ -262,3 +262,69 @@ def test_factory_rejects_non_http_base_url() -> None:
 def test_default_settings_still_select_no_cloud_adapter() -> None:
     """D2: nothing configured means the no-op client, whatever extras are installed."""
     assert build_llm_client(LLMSettings()).enabled is False
+
+
+# ---- Gemini thinking (Gemini 3.x) --------------------------------------------------------
+
+
+def _gemini_response(payload: dict[str, Any]) -> Any:
+    pytest.importorskip("google.genai")
+    from google.genai import types
+
+    return types.GenerateContentResponse.model_validate(payload)
+
+
+async def test_gemini_bills_thinking_tokens_as_output() -> None:
+    """Google bills thinking tokens at the output rate, so the cost cap must count them."""
+    response = _gemini_response(
+        {
+            "candidates": [{"content": {"parts": [{"text": "ok"}], "role": "model"}}],
+            "usageMetadata": {
+                "promptTokenCount": 1000,
+                "candidatesTokenCount": 40,
+                "thoughtsTokenCount": 600,
+            },
+        }
+    )
+    client, _ = _gemini_client(response)
+    result = await client.complete("x", max_output_tokens=1024)
+
+    assert (result.input_tokens, result.output_tokens) == (1000, 640)
+    assert result.cost_usd == pytest.approx(PRICING.cost_usd(1000, 640))
+
+
+async def test_gemini_output_limit_spent_on_thinking_is_named() -> None:
+    """An empty answer cut off at MAX_TOKENS says the limit was used up, not 'blocked'."""
+    response = _gemini_response(
+        {
+            "candidates": [{"content": {"role": "model"}, "finishReason": "MAX_TOKENS"}],
+            "usageMetadata": {"promptTokenCount": 20, "thoughtsTokenCount": 64},
+        }
+    )
+    client, _ = _gemini_client(response)
+    with pytest.raises(LLMResponseError, match="output token limit"):
+        await client.complete("x", max_output_tokens=64)
+
+
+async def test_gemini_thinking_level_is_sent_when_configured() -> None:
+    gemini = _gemini_module()
+    from google.genai import types
+
+    models = FakeGenaiModels(_recorded_gemini_response())
+    sdk = SimpleNamespace(aio=SimpleNamespace(models=models))
+    client = gemini.GeminiClient(
+        model="example-model", pricing=PRICING, sdk_client=sdk, thinking_level="low"
+    )
+    await client.complete("x", max_output_tokens=256)
+
+    assert models.calls[0]["config"].thinking_config.thinking_level == types.ThinkingLevel.LOW
+
+
+def test_gemini_thinking_level_comes_from_settings() -> None:
+    gemini = _gemini_module()
+    settings = LLMSettings(
+        provider="gemini", api_key=SecretStr(KEY), model="example-model", thinking_level="minimal"
+    )
+    client = gemini.build(settings)
+
+    assert client._thinking_level == "minimal"

@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "71c4be876a58bc7adb63d262095b2362f8d14a3b51a92817718736d7114a6b0d",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"ashby\", \"board_slug\": \"wayve\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 2016,
+    "output_tokens": 29,
+    "cost_usd": 0.0032415
+  }
+}

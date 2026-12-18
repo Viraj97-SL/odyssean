@@ -26,8 +26,11 @@ def test_generated_equals_committed() -> None:
     )
 
 
+FROZEN = "Frozen results:"
+
+
 def test_every_preregistered_exp_listed_not_run_without_results() -> None:
-    """With no frozen results every SPEC-005 EXP renders 'not run yet' with a reason."""
+    """Every SPEC-005 EXP is listed; one without frozen results says 'not run yet' and why."""
     page = render_results_page(EVALS, EXP_DIR)
     exps = sorted(
         p.stem
@@ -37,9 +40,12 @@ def test_every_preregistered_exp_listed_not_run_without_results() -> None:
     assert {"EXP-019", "EXP-020", "EXP-021", "EXP-022"} <= set(exps)
     for exp in exps:
         section = page.split(f"## {exp}", 1)[1].split("\n## ", 1)[0]
+        if FROZEN in section:
+            assert NOT_RUN not in section, f"{exp} has frozen results but says {NOT_RUN!r}"
+            continue
         assert NOT_RUN in section
         assert "needs" in section
-    assert not re.search(r"\d\.\d", page), "no decimal figure may appear without results"
+        assert not re.search(r"\d\.\d", section), f"{exp}: no decimal figure without results"
 
 
 def _write_exp(exp_dir: Path) -> str:

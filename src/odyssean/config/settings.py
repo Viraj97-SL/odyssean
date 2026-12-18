@@ -98,6 +98,9 @@ class LLMSettings(BaseModel):
     api_key: SecretStr | None = None
     model: str | None = None  # required once a provider is selected; no stale default
     base_url: str | None = None  # OpenAI-compatible endpoint; defaults to OpenAI, may be local
+    # Gemini 3.x thinking effort; None keeps the model default. Thinking is billed as output
+    # and counts against max_output_tokens, so short structured calls want 'minimal' or 'low'.
+    thinking_level: Literal["minimal", "low", "medium", "high"] | None = None
     input_usd_per_mtok: float = Field(default=0.0, ge=0)  # for the cost cap; 0 = unpriced
     output_usd_per_mtok: float = Field(default=0.0, ge=0)
     max_cost_usd_per_run: float = Field(default=1.0, ge=0)

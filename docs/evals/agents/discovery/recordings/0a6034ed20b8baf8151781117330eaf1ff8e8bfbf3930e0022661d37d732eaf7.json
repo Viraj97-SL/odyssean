@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "227195c8864f4bdaffe0289c1c9778a0c300a5bfde25605737d397127fed848a",
+  "response": {
+    "text": "{\"tool\": \"verify_board\", \"arguments\": {\"ats_vendor\": \"greenhouse\", \"board_slug\": \"monzo\"}}",
+    "input_tokens": 3297,
+    "output_tokens": 29,
+    "cost_usd": 0.005163
+  }
+}
