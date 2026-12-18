@@ -99,8 +99,7 @@ def test_spend_settings_and_notes_are_reported(
     assert keys["count"] == len(list((workspace / "rec").glob("*.json")))
     assert len(str(keys["sha256"])) == 64
     assert frozen["manifest"]["run_settings"] == {  # type: ignore[index]
-        "mode": "record", "thinking_level": "low", "thinking_budget": None,
-        "max_output_tokens": 1024,
+        "mode": "record", "thinking_level": "low", "max_output_tokens": 1024,
     }  # fmt: skip
     assert "Spend:" in out
     assert "Recordings: hand-written used" in out

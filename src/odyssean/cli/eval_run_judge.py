@@ -108,11 +108,9 @@ def _intra_rater(opts: RunOptions) -> IntraRater | None:
 
 def _run_settings(opts: RunOptions) -> dict[str, str | int | None]:
     """What changes the judge's answers besides the prompt: replay or record, and thinking."""
-    llm = load_settings().llm
     return {
         "mode": "record" if opts.live else "replay",
-        "thinking_level": llm.thinking_level,
-        "thinking_budget": llm.thinking_budget,
+        "thinking_level": load_settings().llm.thinking_level,
         "max_output_tokens": MAX_OUTPUT_TOKENS,
     }
 

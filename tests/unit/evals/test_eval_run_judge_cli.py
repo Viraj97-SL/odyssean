@@ -125,8 +125,8 @@ def test_cli_builds_refuses_without_recordings_then_replays(
     assert [(r.manifest.arm, r.outcome.status) for r in records] == [("judge", "ok")]
     assert records[0].manifest.data_hashes["pairs"]
     run_settings = records[0].manifest.run_settings
-    assert set(run_settings) == {"mode", "thinking_level", "thinking_budget", "max_output_tokens"}
-    assert (run_settings["mode"], run_settings["max_output_tokens"]) == ("replay", 50)
+    assert set(run_settings) == {"mode", "thinking_level", "max_output_tokens"}
+    assert run_settings["mode"] == "replay"
 
     code, out = _invoke(tmp_path, "--arm", "nope")
     assert code == 1

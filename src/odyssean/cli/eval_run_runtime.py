@@ -177,7 +177,6 @@ def _manifest(
         run_settings={
             "mode": "record" if opts.live else "replay",
             "thinking_level": settings.llm.thinking_level,
-            "thinking_budget": settings.llm.thinking_budget,
             "max_output_tokens": MAX_OUTPUT_TOKENS,
         },
     )

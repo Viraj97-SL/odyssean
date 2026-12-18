@@ -55,6 +55,11 @@ class GeminiClient:
         text = response.text
         if not text:
             raise LLMResponseError(_empty_reason(response))
+        if _hit_limit(response):
+            raise LLMResponseError(
+                "Gemini's answer was cut off at the output token limit (thinking counts against"
+                " it); raise max_output_tokens"
+            )
         input_tokens, output_tokens = _billed_tokens(response.usage_metadata)
         return LLMResponse(
             text=text,
@@ -82,13 +87,17 @@ def _billed_tokens(usage: Any) -> tuple[int, int]:
     return input_tokens, output_tokens
 
 
-def _empty_reason(response: Any) -> str:
+def _hit_limit(response: Any) -> bool:
     candidates = response.candidates or []
     finish = candidates[0].finish_reason if candidates else None
-    if finish is not None and getattr(finish, "name", str(finish)) == "MAX_TOKENS":
+    return finish is not None and getattr(finish, "name", str(finish)) == "MAX_TOKENS"
+
+
+def _empty_reason(response: Any) -> str:
+    if _hit_limit(response):
         return (
             "Gemini used up the output token limit before answering (thinking counts against it);"
-            " raise max_output_tokens, set llm thinking_level to low, or set thinking_budget to 0"
+            " raise max_output_tokens or set llm thinking_level to minimal or low"
         )
     return "Gemini response contained no text (empty or blocked)"
 
@@ -103,5 +112,4 @@ def build(settings: LLMSettings) -> LLMClient:
         sdk_client=sdk,
         pricing=Pricing.from_settings(settings),
         thinking_level=settings.thinking_level,
-        thinking_budget=settings.thinking_budget,
     )
