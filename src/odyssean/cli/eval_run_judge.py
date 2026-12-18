@@ -106,6 +106,17 @@ def _intra_rater(opts: RunOptions) -> IntraRater | None:
     return read_manifest(root).intra_rater
 
 
+def _run_settings(opts: RunOptions) -> dict[str, str | int | None]:
+    """What changes the judge's answers besides the prompt: replay or record, and thinking."""
+    llm = load_settings().llm
+    return {
+        "mode": "record" if opts.live else "replay",
+        "thinking_level": llm.thinking_level,
+        "thinking_budget": llm.thinking_budget,
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
+    }
+
+
 def run_judge_calibration(opts: RunOptions) -> None:
     """Run the judge arms, store each record, print the table and the rule verdict."""
     if opts.from_labels is not None:
@@ -136,7 +147,11 @@ def run_judge_calibration(opts: RunOptions) -> None:
         migrate_eval_store(engine, settings)
         for name in arms:
             make = manifest_factory(
-                opts, arm=name, data_hashes={"pairs": pairs_hash}, command=command
+                opts,
+                arm=name,
+                data_hashes={"pairs": pairs_hash},
+                command=command,
+                run_settings=_run_settings(opts),
             )
             record = run_judge_arm(
                 name, pairs, client, intra, make, seed=opts.seed, resamples=opts.resamples

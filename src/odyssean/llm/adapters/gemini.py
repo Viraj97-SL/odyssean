@@ -88,7 +88,7 @@ def _empty_reason(response: Any) -> str:
     if finish is not None and getattr(finish, "name", str(finish)) == "MAX_TOKENS":
         return (
             "Gemini used up the output token limit before answering (thinking counts against it);"
-            " raise max_output_tokens or set llm thinking_level to minimal or low"
+            " raise max_output_tokens, set llm thinking_level to low, or set thinking_budget to 0"
         )
     return "Gemini response contained no text (empty or blocked)"
 
@@ -103,4 +103,5 @@ def build(settings: LLMSettings) -> LLMClient:
         sdk_client=sdk,
         pricing=Pricing.from_settings(settings),
         thinking_level=settings.thinking_level,
+        thinking_budget=settings.thinking_budget,
     )

@@ -101,10 +101,19 @@ class LLMSettings(BaseModel):
     # Gemini 3.x thinking effort; None keeps the model default. Thinking is billed as output
     # and counts against max_output_tokens, so short structured calls want 'minimal' or 'low'.
     thinking_level: Literal["minimal", "low", "medium", "high"] | None = None
+    # Gemini thinking token budget, the alternative to a level; 0 turns thinking off (for short
+    # structured calls such as the 50-token judge). None keeps the model default.
+    thinking_budget: int | None = Field(default=None, ge=0)
     input_usd_per_mtok: float = Field(default=0.0, ge=0)  # for the cost cap; 0 = unpriced
     output_usd_per_mtok: float = Field(default=0.0, ge=0)
     max_cost_usd_per_run: float = Field(default=1.0, ge=0)
     max_calls_per_run: int = Field(default=100, ge=0)
+
+    @model_validator(mode="after")
+    def _one_thinking_control(self) -> LLMSettings:
+        if self.thinking_level is not None and self.thinking_budget is not None:
+            raise ValueError("set llm thinking_level or thinking_budget, not both")
+        return self
 
 
 class SourcesSettings(BaseModel):

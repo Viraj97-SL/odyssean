@@ -31,7 +31,12 @@ class RunOptions:
 
 
 def manifest_factory(
-    opts: RunOptions, *, arm: str, data_hashes: dict[str, str], command: str
+    opts: RunOptions,
+    *,
+    arm: str,
+    data_hashes: dict[str, str],
+    command: str,
+    run_settings: dict[str, str | int | None] | None = None,
 ) -> ManifestFactory:
     """A factory of manifests for `arm`; the EXP document must be committed."""
 
@@ -46,6 +51,7 @@ def manifest_factory(
             models=models,
             prompt_hashes=prompt_hashes,
             command=command,
+            run_settings=run_settings,
         )
 
     return make

@@ -328,3 +328,44 @@ def test_gemini_thinking_level_comes_from_settings() -> None:
     client = gemini.build(settings)
 
     assert client._thinking_level == "minimal"
+
+
+async def test_gemini_thinking_budget_zero_turns_thinking_off() -> None:
+    gemini = _gemini_module()
+
+    models = FakeGenaiModels(_recorded_gemini_response())
+    sdk = SimpleNamespace(aio=SimpleNamespace(models=models))
+    client = gemini.GeminiClient(
+        model="example-model", pricing=PRICING, sdk_client=sdk, thinking_budget=0
+    )
+    await client.complete("x", max_output_tokens=50)
+
+    config = models.calls[0]["config"].thinking_config
+    assert config.thinking_budget == 0
+    assert config.thinking_level is None
+
+
+def test_gemini_thinking_budget_comes_from_settings() -> None:
+    gemini = _gemini_module()
+    settings = LLMSettings(
+        provider="gemini", api_key=SecretStr(KEY), model="example-model", thinking_budget=0
+    )
+    client = gemini.build(settings)
+
+    assert client._thinking_budget == 0
+
+
+def test_thinking_level_and_budget_are_refused_together() -> None:
+    with pytest.raises(ValueError, match="thinking_level or thinking_budget"):
+        LLMSettings(
+            provider="gemini",
+            api_key=SecretStr(KEY),
+            model="example-model",
+            thinking_level="low",
+            thinking_budget=0,
+        )
+
+
+def test_negative_thinking_budget_is_refused() -> None:
+    with pytest.raises(ValueError, match="thinking_budget"):
+        LLMSettings(provider="gemini", api_key=SecretStr(KEY), model="m", thinking_budget=-1)
