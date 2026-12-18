@@ -131,13 +131,31 @@ flowchart LR
 
 Every AI stage here has to earn its place against a deterministic baseline, and the method is fixed before any result exists.
 
-- **Human labels.** The maintainer labels three small sets (postings, CV-job pairs, relevance grades) in a blind labelling tool that cannot pre-fill a value. Labels live as ids, hashes and grades only, never posting text. There is one labeller, so every set also records the labeller's agreement with themselves on repeated items.
+- **Human labels.** The maintainer labelled three sets under a written rubric ([rubric-v1](docs/evals/human/rubric.md)): 200 postings (role family, seniority, salary), 100 duplicate-pair judgements and 150 CV-job relevance grades. No value is pre-filled. Labels are committed as ids, hashes and grades only, never posting text. There is one labeller, so every set also records the labeller's agreement with themselves on repeated items.
 - **Pre-registration.** Each experiment document states the question, arms, metrics and decision rule before any run. A check fails if the rule changes after results exist.
 - **Deterministic baselines.** Rules, BM25 and a rule-based discovery baseline are scored on the same labels as the LLM arms, so an LLM stage is compared with what it would replace.
 - **Replay and a cost gate.** LLM answers are recorded once under an approved cost estimate and replayed offline afterwards; CI never calls a provider.
 - **Negative results are recorded.** A decision rule that says "keep the default" is a valid outcome and is written up.
 
-Status: no label set is frozen and no experiment has run, so there are no result figures anywhere in this repository yet. The generated page says "not run yet" for each experiment and why.
+### Results (2026-12-18)
+
+All four experiments have run. Each figure below comes from a frozen results file linked from [RESULTS.md](docs/evals/RESULTS.md). Intervals are 95% bootstrap.
+
+| Experiment | Question | Result | Decision |
+|---|---|---|---|
+| [EXP-019](docs/experiments/EXP-019.md) | Does dense, hybrid or JobBERT retrieval beat BM25? | nDCG@10: BM25 0.804 [0.597, 0.924]; hybrid 0.806 (+0.002, interval includes zero); SBERT 0.740; JobBERT-v2 0.299 (worse). Reranker arms not run (memory). | BM25 stays the default ([ADR-0012](docs/adr/0012-matching-default-bm25-judge-optional.md)) |
+| [EXP-020](docs/experiments/EXP-020.md) | Does an LLM beat the enrichment rules? | Accuracy: role family 0.925 vs 0.380, seniority 0.900 vs 0.685, salary 0.977 vs 0.948. Cost $3.07 per 1,000 postings, against a pre-registered limit of $1.00. | Rules stay the default: the LLM passes on accuracy and fails on cost |
+| [EXP-021](docs/experiments/EXP-021.md) | Is the LLM relevance judge calibrated to the human grades? | Cohen's kappa 0.395 [0.225, 0.557] against a rule of 0.6; the judge grades +0.43 higher than the human on average. | The judge stays optional and uncalibrated |
+| [EXP-022](docs/experiments/EXP-022.md) | Does Pydantic AI beat the hand-written agent loop? | Identical behaviour on the same recorded answers; Pydantic AI adds 10 packages (limit 5) and imports in 2.22 s vs 0.51 s. | Hand-written loop kept ([ADR-0014](docs/adr/0014-agent-runtime-hand-written-loop.md)) |
+
+The LLM arms used `gemini-3.8-flash`. The recorded live runs cost about $1.60 in all at the cap prices, and they replay offline at no cost.
+
+**What the results do and do not show.**
+- EXP-019 and EXP-021 rest on 3 queries (one per synthetic persona), so they can rule out only large effects.
+- There is one labeller. The repeat agreement of 100% is not blind, because the repeats were labelled in a spreadsheet that showed the same text.
+- The clearest finding is EXP-020: the deterministic role-family rules return `other` for most real postings, and an LLM fixes that, but at three times the cost limit set in advance.
+
+Each EXP document states its limits and follow-ups.
 
 | Where | What |
 |---|---|
@@ -145,7 +163,7 @@ Status: no label set is frozen and no experiment has run, so there are no result
 | [PLAN-005](docs/plans/PLAN-005.md) | Task list and phase gates |
 | [EXP-019](docs/experiments/EXP-019.md) to [EXP-022](docs/experiments/EXP-022.md) | Pre-registered experiments: retrieval, enrichment, judge calibration, agent runtime |
 | [docs/evals/RESULTS.md](docs/evals/RESULTS.md) | Generated results page (`odyssean eval report`) |
-| [Write-up draft](docs/writeup/where-agents-beat-rules.md) | Where agents and LLM stages beat rules, where they did not; draft, no results yet |
+| [Write-up draft](docs/writeup/where-agents-beat-rules.md) | Where agents and LLM stages beat rules, where they did not; draft with EXP-019 to EXP-022 results |
 
 ## Install
 
@@ -308,7 +326,7 @@ You are responsible for each site's terms, robots.txt and rate limits, and for t
 **Pre-release (version 0.0.1).** There is no packaged release, and the feature branches carrying SPEC-002 and SPEC-003 are not yet merged to `main`.
 
 - **Core engine and Westwatch (SPEC-001):** approved and working end to end.
-- **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. Pending: pinned checksums for the optional models (the manifest ships empty), the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
+- **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. all-MiniLM-L6-v2 and JobBERT-v2 are now pinned by checksum, and EXP-019 has measured the retrieval arms on human labels. Pending: the reranker model pin and run, the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
 - **Assisted apply (SPEC-003, M6):** implemented and tested against local mock forms only. It has not been run against a real ATS page; that check is a maintainer step ([runbook](docs/runbooks/apply-real-site.md)), as are the other items in [M6_GATE](docs/M6_GATE.md).
 
 **Known limitation: the rule-based CV parser does not generalise well to unseen layouts.** On held-out data field accuracy ranges from 0.39 to 0.82 depending on the split, and pattern-only name recall can be low, so a name may survive redaction on a real CV (see [EXP-009](docs/experiments/EXP-009.md) and [EXP-018](docs/experiments/EXP-018.md)). Review the parsed profile with `odyssean cv show` and correct it. Eval sets are silver (labelled by two LLMs, adjudicated by a third) plus small synthetic subsets; no human labels are claimed, and the numbers show regressions, not how well it will work on your CV.
