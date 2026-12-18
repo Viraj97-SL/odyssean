@@ -4,11 +4,17 @@ Every GenAI attribute name used anywhere in Odyssean is defined here and nowhere
 change in the conventions is absorbed in one file (FR-27). The conventions are in Development
 status and their names have already moved once (`gen_ai.system` became `gen_ai.provider.name`).
 
-Pinned reference: the names below were written from knowledge of the GenAI semantic conventions
-and cross-checked against the installed `opentelemetry-semantic-conventions` 0.67b1 package
-(`_incubating/attributes/gen_ai_attributes.py`). They have NOT been checked against the official
-semantic-conventions-genai repository; PLAN-005 task L52 and ADR-0013 must do that and record
-the convention version.
+Pinned reference (verified 2026-12-17): every name below was checked against the official
+semantic-conventions-genai repository at release v0.1.0 (registry `model/gen-ai/registry.yaml`,
+spans `model/gen-ai/spans.yaml`, docs `docs/gen-ai/`). The GenAI conventions moved there from
+semantic-conventions (the opentelemetry.io page now only points to the new repository), and every
+attribute and span used here is still `stability: development`. Operation values `chat`,
+`invoke_agent` and `execute_tool` exist; span names are
+`{gen_ai.operation.name} {gen_ai.request.model}`, `{gen_ai.operation.name} {gen_ai.agent.name}`
+and `{gen_ai.operation.name} {gen_ai.tool.name}`.
+Sources: https://github.com/open-telemetry/semantic-conventions-genai and
+https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/ (redirect notice). The names
+were also cross-checked against the installed `opentelemetry-semantic-conventions` 0.67b1 package.
 
 Spans carry ids, hashes, counts and statuses only. Prompt and response text never goes on a span
 from here (FR-26); see `odyssean.observability.content` for the opt-in, redacted path.
@@ -25,7 +31,7 @@ from odyssean.observability.tracing import Tracer
 
 SEMCONV_STATUS: Final = "Development"
 SEMCONV_REFERENCE: Final = (
-    "opentelemetry-semantic-conventions 0.67b1 gen_ai_attributes (GenAI conventions, Development)"
+    "semantic-conventions-genai v0.1.0 (GenAI conventions, Development; verified 2026-12-17)"
 )
 
 # Standard GenAI attributes.

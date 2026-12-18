@@ -1,9 +1,13 @@
 # MCP server security checklist [SPEC-005 FR-48, AC-50, T-64]
 
 Source: OWASP MCP Security Cheat Sheet, https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html.
-Fetched on 2026-12-15 with a web-fetch tool that summarises the page through a small model; the
-13 best-practice headings below are as that tool returned them. They were not read line by line
-by the author, so re-read the page at the Phase 4 gate (L84) and adjust the rows if it differs.
+Verified 2026-12-17: the URL returns HTTP 200, the page title is "MCP Security - OWASP Cheat Sheet
+Series" (H1 "MCP (Model Context Protocol) Security Cheat Sheet"), and the 13 numbered best-practice
+headings were read from the raw page HTML (not a model summary). They match the rows below; the
+OWASP wording is "Sandbox and Isolate MCP Servers" (3), "Multi-Server Isolation & Cross-Origin
+Protection" (8) and "Data Minimization & Host-Boundary Tokenization" (13). Other sections are
+Introduction, Architecture Overview, Key Risks, Do's and Don'ts and References. Row 13 covers the
+minimisation half only; the body text of the host-boundary tokenization half has not been assessed.
 
 Scope: the server is read-only, local, has three fixed tools, and exposes no CV, profile or consent data.
 Items about payment, multi-server gateways and message signing do not apply to a single local read-only server.
