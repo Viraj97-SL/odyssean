@@ -6,9 +6,41 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022.
 
 ## EXP-019: Retrieval and ranking arms on human-labelled CV-job pairs
 
-- Document: [EXP-019.md](../experiments/EXP-019.md); stage `match`; document status: Pre-registered (not run).
+- Document: [EXP-019.md](../experiments/EXP-019.md); stage `match`; document status: Done (run 2026-12-18; no arm adopted, BM25 stays the default, see Decision).
 - Pre-registered decision rule hash (sha256): `0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a`.
-- Result: **not run yet** (needs human labels and live recordings).
+- Frozen results: [human/relevance/results/EXP-019.json](human/relevance/results/EXP-019.json) (sha256 0e39c432c3e6).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| bm25.cost_usd_per_1000_queries | 0.0 |
+| bm25.cpu_seconds_per_1000_queries | 20.833333333333332 |
+| bm25.latency_p50_ms | 15.098500065505505 |
+| bm25.latency_p95_ms | 97.5333999376744 |
+| bm25.llm_calls_per_1000_queries | 0.0 |
+| bm25.ndcg_at_10 | 0.8038696206439472 |
+| bm25.queries_without_relevant | 0.0 |
+| hybrid.cost_usd_per_1000_queries | 0.0 |
+| hybrid.cpu_seconds_per_1000_queries | 14020.833333333334 |
+| hybrid.latency_p50_ms | 2661.6513000335544 |
+| hybrid.latency_p95_ms | 2722.358400002122 |
+| hybrid.llm_calls_per_1000_queries | 0.0 |
+| hybrid.ndcg_at_10 | 0.8061528089987324 |
+| hybrid.queries_without_relevant | 0.0 |
+| jobbert.cost_usd_per_1000_queries | 0.0 |
+| jobbert.cpu_seconds_per_1000_queries | 12354.166666666666 |
+| jobbert.latency_p50_ms | 2268.848199862987 |
+| jobbert.latency_p95_ms | 2427.5428999681026 |
+| jobbert.llm_calls_per_1000_queries | 0.0 |
+| jobbert.ndcg_at_10 | 0.29898934172181607 |
+| jobbert.queries_without_relevant | 0.0 |
+| sbert.cost_usd_per_1000_queries | 0.0 |
+| sbert.cpu_seconds_per_1000_queries | 13458.333333333334 |
+| sbert.latency_p50_ms | 2719.1207001451403 |
+| sbert.latency_p95_ms | 2832.068199990317 |
+| sbert.llm_calls_per_1000_queries | 0.0 |
+| sbert.ndcg_at_10 | 0.7402931554741997 |
+| sbert.queries_without_relevant | 0.0 |
 
 ## EXP-020: Enrichment of role family, seniority and salary: rules, LLM and hybrid
 
@@ -18,9 +50,40 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022.
 
 ## EXP-021: Calibration of the LLM relevance judge (and the explanation-faithfulness judge) against human labels
 
-- Document: [EXP-021.md](../experiments/EXP-021.md); stage `match, explain`; document status: Pre-registered (not run).
+- Document: [EXP-021.md](../experiments/EXP-021.md); stage `match, explain`; document status: Done (judge run 2026-12-18; not calibrated, stays optional; Part B not run, see Decision).
 - Pre-registered decision rule hash (sha256): `6d5e217825990eec894abcc28768a6d522cbde3808d5ff32c324383648263196`.
-- Result: **not run yet** (needs human labels and live recordings).
+- Frozen results: [human/relevance/results/EXP-021.json](human/relevance/results/EXP-021.json) (sha256 6b19aec7a100).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| judge.confusion.human0.judge0 | 69.0 |
+| judge.confusion.human0.judge1 | 28.0 |
+| judge.confusion.human0.judge2 | 11.0 |
+| judge.confusion.human0.judge3 | 0.0 |
+| judge.confusion.human1.judge0 | 0.0 |
+| judge.confusion.human1.judge1 | 8.0 |
+| judge.confusion.human1.judge2 | 13.0 |
+| judge.confusion.human1.judge3 | 2.0 |
+| judge.confusion.human2.judge0 | 0.0 |
+| judge.confusion.human2.judge1 | 4.0 |
+| judge.confusion.human2.judge2 | 12.0 |
+| judge.confusion.human2.judge3 | 1.0 |
+| judge.confusion.human3.judge0 | 0.0 |
+| judge.confusion.human3.judge1 | 0.0 |
+| judge.confusion.human3.judge2 | 0.0 |
+| judge.confusion.human3.judge3 | 2.0 |
+| judge.cost_usd_per_1000_pairs | 1.6671399999999998 |
+| judge.graded_pairs | 150.0 |
+| judge.intra_rater_kappa | 1.0 |
+| judge.intra_rater_pabak | 1.0 |
+| judge.invalid_share | 0.0 |
+| judge.kappa | 0.39532383767804374 |
+| judge.kappa_linear | 0.4631673128541607 |
+| judge.kappa_quadratic | 0.5763444578938268 |
+| judge.mean_bias | 0.4266666666666667 |
+| judge.pabak | 0.6000000000000001 |
+| judge.queries | 3.0 |
 
 ## EXP-022: Agent runtime framework, hand-written loop against Pydantic AI
 
