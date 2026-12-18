@@ -53,10 +53,16 @@ def test_checker_flags_an_uncited_number(tmp_path: Path) -> None:
 
 
 def test_status_links_and_every_exp_row() -> None:
-    """The draft says so, links RESULTS.md and lists every EXP the results page lists."""
+    """The status is honest, links RESULTS.md and lists every EXP the results page lists.
+
+    With frozen results it is a partial draft, or signed off by the maintainer (L96) with the
+    results still called partial while any EXP is not run.
+    """
     text = WRITEUP.read_text(encoding="utf-8")
     if "Frozen results:" in RESULTS.read_text(encoding="utf-8"):
-        assert "Draft, partial results" in text
+        assert "Draft, partial results" in text or (
+            "Signed off by the maintainer" in text and "partial results" in text
+        )
     else:
         assert "Draft, no results yet" in text
     targets = LINK.findall(text)
