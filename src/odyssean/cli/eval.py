@@ -7,6 +7,7 @@ import typer
 from odyssean.cli import (
     eval_export,
     eval_freeze,
+    eval_freeze_results,
     eval_gate,
     eval_label,
     eval_report,
@@ -20,6 +21,7 @@ eval_app = typer.Typer(
 eval_app.add_typer(eval_label.label_app, name="label")
 eval_app.command("freeze")(eval_freeze.freeze_command)
 eval_app.command("verify")(eval_freeze.verify_command)
+eval_app.command("freeze-results")(eval_freeze_results.freeze_results_command)
 eval_app.command("sample")(eval_sample.sample_command)
 eval_app.command("run")(eval_run.eval_run)
 eval_app.command("export-metrics")(eval_export.export_metrics_command)
