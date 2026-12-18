@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "54dd78530b565ce5c46e23279b1a0d64e18ca50cc54db5e95dc4825fe77c9aa3",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "535f8e634b94d606a5ba856666a572da6fca91330d997e7359bd2f860eccda40",
+  "response": {
+    "text": "```json\n{\n  \"role_family\": \"research\",\n  \"seniority\": \"intern\",\n  \"salary\": {\n    \"stated\": true,\n    \"currency\": \"USD\",\n    \"period\": \"hour\",\n    \"min\": 54,\n    \"max\": 60\n  }\n}\n```",
+    "input_tokens": 1364,
+    "output_tokens": 221,
+    "cost_usd": 0.0037035
+  }
+}

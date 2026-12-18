@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "54dd78530b565ce5c46e23279b1a0d64e18ca50cc54db5e95dc4825fe77c9aa3",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "45128edcab95a1d3539a61aa8a9dfdbc07e181ac2c476805c764172a443540a5",
+  "response": {
+    "text": "```json\n{\n  \"role_family\": \"mlops\",\n  \"seniority\": \"senior\",\n  \"salary\": {\n    \"stated\": false\n  }\n}\n```",
+    "input_tokens": 1537,
+    "output_tokens": 43,
+    "cost_usd": 0.002628
+  }
+}
