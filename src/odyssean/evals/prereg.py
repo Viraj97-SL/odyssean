@@ -51,8 +51,8 @@ def check_decision_rule_unchanged(recorded_hash: str, exp_text: str) -> None:
 
 
 def find_results_files(root: Path) -> list[Path]:
-    """Frozen results files `<root>/<set>/results/EXP-*.json`, sorted."""
-    return sorted(root.glob("*/results/EXP-*.json"))
+    """Frozen results files `<root>/<set>/results/EXP-*.json` and `<root>/human/<set>/results/`."""
+    return sorted([*root.glob("*/results/EXP-*.json"), *root.glob("human/*/results/EXP-*.json")])
 
 
 def _manifests(data: Any) -> list[dict[str, Any]]:

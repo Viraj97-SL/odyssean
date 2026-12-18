@@ -23,10 +23,9 @@ def freeze_results_command(
     """Freeze the latest stored run of each arm into committed results files."""
     try:
         out_dir = evals_root / results_area(experiment) / "results"
-        written = freeze_results(load_settings(), experiment, out_dir)
+        path = freeze_results(load_settings(), experiment, out_dir)
     except FreezeResultsError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(EXIT_USAGE) from exc
-    for path in written:
-        typer.echo(f"froze {path.as_posix()}")
+    typer.echo(f"froze {path.as_posix()}")
     typer.echo("next: `odyssean eval report` to refresh docs/evals/RESULTS.md")

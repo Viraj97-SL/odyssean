@@ -98,22 +98,24 @@ def test_writes_the_latest_record_per_arm_with_values_and_intervals(
     )
     bm25 = ArmRecord(run_id="EXP-099-bm25-1111", manifest=_manifest(repo, "bm25"), outcome=_ok(0.8))
     settings = _store(tmp_path, [stale, latest, bm25])
-    out = repo / "docs" / "evals" / "match" / "results"
+    out = repo / "docs" / "evals" / "human" / "relevance" / "results"
 
-    written = freeze_results(settings, "EXP-099", out)
+    path = freeze_results(settings, "EXP-099", out)
 
-    assert [p.name for p in written] == ["EXP-099-bm25.json", "EXP-099-sbert.json"]
-    data = json.loads((out / "EXP-099-sbert.json").read_text(encoding="utf-8"))
-    assert (data["run_id"], data["status"]) == ("EXP-099-sbert-0000", "ok")
-    assert data["metrics"] == {"ndcg_at_10": 0.7}
-    assert data["intervals"]["ndcg_at_10"] == {
+    assert path == out / "EXP-099.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert [r["arm"] for r in data["records"]] == ["bm25", "sbert"]
+    assert data["metrics"] == {"bm25.ndcg_at_10": 0.8, "sbert.ndcg_at_10": 0.7}
+    sbert = data["records"][1]
+    assert (sbert["run_id"], sbert["status"]) == ("EXP-099-sbert-0000", "ok")
+    assert sbert["intervals"]["ndcg_at_10"] == {
         "low": pytest.approx(0.6),
         "high": pytest.approx(0.8),
         "n": 3,
     }
-    assert data["per_query"] == {"q1": 0.7}
-    assert b"\r\n" not in (out / "EXP-099-sbert.json").read_bytes()
-    check_results_file(out / "EXP-099-sbert.json", repo / "docs" / "experiments" / "EXP-099.md")
+    assert sbert["per_query"] == {"q1": 0.7}
+    assert b"\r\n" not in path.read_bytes()
+    check_results_file(path, repo / "docs" / "experiments" / "EXP-099.md")
 
 
 def test_a_skipped_arm_is_frozen_with_its_reason(repo: Path, tmp_path: Path) -> None:
@@ -124,10 +126,10 @@ def test_a_skipped_arm_is_frozen_with_its_reason(repo: Path, tmp_path: Path) -> 
     )
     settings = _store(tmp_path, [skipped])
 
-    (path,) = freeze_results(settings, "EXP-099", tmp_path / "results")
+    path = freeze_results(settings, "EXP-099", tmp_path / "results")
 
-    data = json.loads(path.read_text(encoding="utf-8"))
-    assert (data["status"], data["reason"], data["metrics"]) == (
+    (record,) = json.loads(path.read_text(encoding="utf-8"))["records"]
+    assert (record["status"], record["reason"], record["metrics"]) == (
         "skipped", "model unavailable: reranker", {},
     )  # fmt: skip
 
@@ -139,9 +141,9 @@ def test_no_records_is_refused(tmp_path: Path) -> None:
 
 
 def test_results_area_per_experiment() -> None:
-    assert results_area("EXP-019") == "match"
-    assert results_area("EXP-021") == "match"
-    assert results_area("EXP-020") == "attributes"
+    assert results_area("EXP-019") == "human/relevance"
+    assert results_area("EXP-021") == "human/relevance"
+    assert results_area("EXP-020") == "human/postings"
     with pytest.raises(FreezeResultsError, match="EXP-022"):
         results_area("EXP-022")
 
@@ -174,4 +176,4 @@ def test_cli_writes_results_under_the_area(
     )
 
     assert result.exit_code == 0, result.output
-    assert (tmp_path / "evals" / "match" / "results" / "EXP-019-bm25.json").is_file()
+    assert (tmp_path / "evals" / "human" / "relevance" / "results" / "EXP-019.json").is_file()
