@@ -47,13 +47,11 @@ def _verdict(row: ArmRow) -> ArmVerdict:
     if diff.low > 0:
         reason = f"meets the rule: difference to BM25 {diff.value:+.4f}, interval {_interval(diff)}"
         return ArmVerdict(row.arm, True, reason, beats_best)
-    side = "below zero" if diff.high < 0 else "includes zero"
+    side = "lies below zero (worse than BM25)" if diff.high < 0 else "includes zero"
     reason = (
         f"does not meet the rule: difference to BM25 {diff.value:+.4f}, "
-        f"interval {_interval(diff)} is {side}"
+        f"interval {_interval(diff)} {side}"
     )
-    if diff.high < 0:
-        reason = reason.replace("is below zero", "lies below zero (worse than BM25)")
     return ArmVerdict(row.arm, False, reason, beats_best)
 
 
