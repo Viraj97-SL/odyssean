@@ -105,7 +105,7 @@ What runs by default and what does not:
 | Agent runtime (Agent A, Agent B) | Off; proposals only, nothing is written without your approval | `odyssean agent list`, `agent approve`, `agent reject`; Agent A and Agent B themselves are in progress |
 | MCP server | Off; optional extra `mcp`, read-only | `uv run --extra mcp odyssean mcp serve` |
 | `llm_call` rows, GenAI spans, Grafana | `llm_call` is always recorded when an LLM is used and holds no content; spans need extra `otel` and an endpoint; content capture is off | [Grafana runbook](docs/runbooks/grafana-monitoring.md) |
-| Labelling page, eval runs | Off; `ODYSSEAN_FEATURES_LABELLING=true`; live LLM runs need `--live` and an approved estimate | `odyssean eval --help` |
+| Labelling page, eval runs | Off; `ODYSSEAN_FEATURES_LABELLING=true`; live LLM runs (`eval run`, `agent analyst run`, `agent discover run`) need `--live` and `--approve-usd` covering the printed estimate; `agent discover run --baseline` needs no model | `odyssean eval --help` |
 | Eval gate in CI | On for pull requests, replay only, no network and no secrets | `odyssean eval gate` |
 
 Which AI arm, if any, becomes a default is decided by a pre-registered experiment, not by this page. None has been run yet, so none is claimed better than the deterministic baseline.

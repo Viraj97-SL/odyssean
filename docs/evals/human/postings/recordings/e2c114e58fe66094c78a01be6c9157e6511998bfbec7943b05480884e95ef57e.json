@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "54dd78530b565ce5c46e23279b1a0d64e18ca50cc54db5e95dc4825fe77c9aa3",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "dcb216cb8e33af38158aa6bdc8488913af717921f00ce412e81728cc33c47618",
+  "response": {
+    "text": "```json\n{\n \"role_family\": \"ml_engineer\",\n \"seniority\": \"lead_plus\",\n \"salary\": {\n  \"stated\": false\n }\n}\n```",
+    "input_tokens": 1802,
+    "output_tokens": 42,
+    "cost_usd": 0.003018
+  }
+}

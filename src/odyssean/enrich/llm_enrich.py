@@ -28,7 +28,9 @@ from odyssean.prompts.loader import load_prompt
 
 PROMPT_NAME: Final = "enrich_classify"
 PROMPT_VERSION: Final = 1
-MAX_OUTPUT_TOKENS: Final = 150
+# Thinking models (Gemini 3.x) spend output tokens on thinking before the JSON answer; at 150
+# most answers would be cut off and fall back to the rules, so the llm arm would measure nothing.
+MAX_OUTPUT_TOKENS: Final = 1024
 FALLBACK_INVALID: Final = "invalid_answer"
 FALLBACK_EMPTY: Final = "empty_answer"
 FALLBACK_CALL_FAILED: Final = "call_failed"

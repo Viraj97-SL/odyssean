@@ -66,6 +66,13 @@ def db_engine(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Engine
     yield from _postgres_engine(url)
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """`--live` allows the `live` smoke tests; they also need an approval and a priced provider."""
+    parser.addoption(
+        "--live", action="store_true", default=False, help="run live (paid) LLM smoke tests"
+    )
+
+
 class FakeTime:
     """A clock whose `sleep` advances it: declared request rates then cost no real time."""
 

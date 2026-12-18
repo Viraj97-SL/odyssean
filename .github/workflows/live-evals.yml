@@ -49,7 +49,7 @@ jobs:
           LIVE_EVAL_INPUT_TOKENS_PER_CALL: ${{ vars.LIVE_EVAL_INPUT_TOKENS_PER_CALL }}
           LIVE_EVAL_OUTPUT_TOKENS_PER_CALL: ${{ vars.LIVE_EVAL_OUTPUT_TOKENS_PER_CALL }}
         run: uv run --no-sync python scripts/live_eval_preflight.py
-      - name: Live capability evals (BudgetedLLM stops at the cap; none collected yet is fine)
+      - name: Live smoke tests (they need --live and the approval; BudgetedLLM stops at the cap)
         env:
           ODYSSEAN_LLM_PROVIDER: gemini
           ODYSSEAN_LLM_API_KEY: ${{ secrets.LIVE_EVAL_GEMINI_API_KEY }}
@@ -58,10 +58,11 @@ jobs:
           ODYSSEAN_LLM_OUTPUT_USD_PER_MTOK: ${{ vars.LIVE_EVAL_OUTPUT_USD_PER_MTOK }}
           ODYSSEAN_LLM_MAX_COST_USD_PER_RUN: ${{ vars.LIVE_EVAL_MONTHLY_CAP_USD }}
           ODYSSEAN_LLM_MAX_CALLS_PER_RUN: ${{ vars.LIVE_EVAL_MAX_CALLS }}
+          ODYSSEAN_LIVE_APPROVE_USD: ${{ vars.LIVE_EVAL_MONTHLY_CAP_USD }}
         shell: bash
         run: |
           set +e
-          uv run --no-sync pytest -q --no-cov --force-enable-socket -m live tests
+          uv run --no-sync pytest -q --no-cov --force-enable-socket --live -m live tests
           code=$?
           if [ "$code" -eq 5 ]; then echo "no live capability tests collected yet"; exit 0; fi
           exit "$code"

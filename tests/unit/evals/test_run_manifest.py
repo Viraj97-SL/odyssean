@@ -129,6 +129,40 @@ class _Inner:
 _PRICED = LLMSettings(provider="gemini", model="m", input_usd_per_mtok=1.0, output_usd_per_mtok=2.0)
 
 
+def test_records_of_one_arm_come_oldest_first_so_the_latest_run_wins(
+    repo: Path, tmp_path: Path
+) -> None:
+    """A rerun of an arm supersedes the old record even when its run id sorts lower.
+
+    Run ids are content hashes, so ordering by id would report an arbitrary run per arm
+    (for example a stale "model unavailable" skip after the model was installed).
+    """
+    settings = Settings(_env_file=None, data_dir=tmp_path / "data")
+    engine = ensure_eval_store(settings)
+    migrate_eval_store(engine, settings)
+    old = ArmRecord(
+        run_id="EXP-099-sbert-ffff",
+        manifest=_manifest(repo, arm="sbert"),
+        outcome=ArmOutcome(status="skipped", reason="model unavailable: sbert", metrics=[]),
+    )
+    new = ArmRecord(
+        run_id="EXP-099-sbert-0000",
+        manifest=_manifest(repo, arm="sbert"),
+        outcome=ArmOutcome(
+            status="ok",
+            metrics=[MetricValue(name="ndcg_at_10", value=0.7, ci_low=0.6, ci_high=0.8, n=3)],
+        ),
+    )
+    save_record(engine, old)
+    save_record(engine, new)
+
+    stored = load_records(engine, "EXP-099")
+
+    assert [r.run_id for r in stored] == ["EXP-099-sbert-ffff", "EXP-099-sbert-0000"]
+    assert {r.manifest.arm: r for r in stored}["sbert"].outcome.status == "ok"
+    engine.dispose()
+
+
 def _client(tmp_path: Path, **kw: object) -> RecordingClient:
     args: dict[str, object] = {
         "mode": "replay",

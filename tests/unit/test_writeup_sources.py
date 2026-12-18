@@ -55,7 +55,10 @@ def test_checker_flags_an_uncited_number(tmp_path: Path) -> None:
 def test_status_links_and_every_exp_row() -> None:
     """The draft says so, links RESULTS.md and lists every EXP the results page lists."""
     text = WRITEUP.read_text(encoding="utf-8")
-    assert "Draft, no results yet" in text
+    if "Frozen results:" in RESULTS.read_text(encoding="utf-8"):
+        assert "Draft, partial results" in text
+    else:
+        assert "Draft, no results yet" in text
     targets = LINK.findall(text)
     assert any(t.endswith("evals/RESULTS.md") for t in targets), "write-up must link RESULTS.md"
     missing = [

@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "54dd78530b565ce5c46e23279b1a0d64e18ca50cc54db5e95dc4825fe77c9aa3",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "cc65298581ef7550a11adaee1f2af5f126e91b3e4d81f9ec475696d584a46a50",
+  "response": {
+    "text": "```json\n{\n  \"role_family\": \"other\",\n  \"seniority\": \"mid\",\n  \"salary\": {\n    \"stated\": false\n  }\n}\n```",
+    "input_tokens": 1700,
+    "output_tokens": 142,
+    "cost_usd": 0.003615
+  }
+}

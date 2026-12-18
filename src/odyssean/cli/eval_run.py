@@ -1,4 +1,6 @@
-"""`odyssean eval run`: run one retrieval arm (or all) of an EXP and store the records (FR-15).
+"""`odyssean eval run`: run one arm (or all) of an EXP and store the records (FR-15).
+
+EXP-022 (agent runtime arms) has its own runner and needs no `--pairs`; see `eval_run_runtime`.
 
 Replay is the default and needs recordings for the judge arm; `--live` records them, only with
 `--approve-usd` covering the printed estimate. Arms whose models are not pinned are stored as
@@ -18,7 +20,8 @@ import typer
 from odyssean.cli.eval_run_enrich import run_enrichment
 from odyssean.cli.eval_run_judge import run_judge_calibration
 from odyssean.cli.eval_run_options import RunOptions
-from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
+from odyssean.cli.eval_run_runtime import RuntimeRunOptions, run_runtime_experiment
+from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL, EXIT_USAGE
 from odyssean.cli.live_options import ApprovalOption, LiveOption, exit_on_live_refusal
 from odyssean.config.settings import Settings, load_settings
 from odyssean.domain.errors import OdysseanError
@@ -46,6 +49,7 @@ from odyssean.match.text import job_text
 from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 
 ALL_ARMS: Final = "all"
+RUNTIME_EXPERIMENT: Final = "EXP-022"
 _EXPERIMENT_RUNNERS: Final[dict[str, Callable[[RunOptions], None]]] = {
     "EXP-020": run_enrichment,
     "EXP-021": run_judge_calibration,
@@ -139,13 +143,13 @@ def _manifest_factory(
 def eval_run(
     experiment: Annotated[str, typer.Argument(help="EXP id, for example EXP-019.")],
     pairs: Annotated[
-        Path,
+        Path | None,
         typer.Option(
             "--pairs",
             help="Local input JSON: the pair set, or the posting set for EXP-020 "
-            "(never committed; output with --from-labels).",
+            "(never committed; output with --from-labels). Required, except for EXP-022.",
         ),
-    ],
+    ] = None,
     from_labels: Annotated[
         str | None,
         typer.Option("--from-labels", help="Build --pairs from this frozen human set first."),
@@ -170,6 +174,17 @@ def eval_run(
     approve_usd: ApprovalOption = None,
 ) -> None:
     """Run arms over the pair set, store each record, print the table and the rule verdicts."""
+    if experiment == RUNTIME_EXPERIMENT:
+        run_runtime_experiment(
+            RuntimeRunOptions(
+                arm, recordings or evals_root / "agents" / "recordings", repo, evals_root, seed,
+                live, approve_usd,
+            )
+        )  # fmt: skip
+        return
+    if pairs is None:
+        typer.echo(f"error: --pairs is required for {experiment}", err=True)
+        raise typer.Exit(EXIT_USAGE)
     other = _EXPERIMENT_RUNNERS.get(experiment)
     if other is not None:
         other(

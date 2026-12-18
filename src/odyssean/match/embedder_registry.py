@@ -40,7 +40,8 @@ _SPECS: Mapping[str, EmbedderSpec] = {
     "sbert": EmbedderSpec(
         "sbert", "sentence-transformers/all-MiniLM-L6-v2", 384, "Apache-2.0", SbertEmbedder
     ),
-    "jobbert": EmbedderSpec("jobbert", "TechWolf/JobBERT-v2", 768, "MIT", JobBertEmbedder),
+    # 1024, not BERT's 768: JobBERT-v2 ends in an Asym Dense layer (768 to 1024).
+    "jobbert": EmbedderSpec("jobbert", "TechWolf/JobBERT-v2", 1024, "MIT", JobBertEmbedder),
 }
 
 

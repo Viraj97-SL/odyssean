@@ -52,8 +52,9 @@ class LiveEstimate(BaseModel):
 
     def describe(self) -> str:
         return (
-            f"estimate: {self.calls} calls x ({self.input_tokens_per_call} in + "
-            f"{self.output_tokens_per_call} out tokens) = ${self.total_usd:.4f}"
+            f"estimate: {self.calls} calls, {self.total_tokens} tokens "
+            f"({self.input_tokens_per_call} in + {self.output_tokens_per_call} out per call), "
+            f"${self.total_usd:.4f}"
         )
 
 

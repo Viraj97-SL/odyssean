@@ -30,7 +30,9 @@ from odyssean.profile.models import ScoringView
 from odyssean.prompts.loader import load_prompt
 
 PROMPT_VERSION: Final = "judge-v1"
-MAX_OUTPUT_TOKENS: Final = 50
+# The answer is a few tokens, but thinking models (Gemini 3.x) spend output tokens on thinking
+# first: measured 77 to 243 on gemini-3.8-flash for judge prompts, so 50 cut answers off.
+MAX_OUTPUT_TOKENS: Final = 1024
 CAP_REASON: Final = "judge stopped at the LLM call or cost cap"
 INVALID_REASON: Final = "judge output did not match the schema"
 JUDGE_PROMPT_NAME: Final = "judge"

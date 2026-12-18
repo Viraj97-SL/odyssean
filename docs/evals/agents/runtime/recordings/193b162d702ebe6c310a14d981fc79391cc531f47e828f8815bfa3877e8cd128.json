@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "4219323b19afb7209c7dbc110042a5a32226471a681d3cd81e995c499773386f",
+  "sampling": {
+    "seed": 20261218
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "2c7a968f8cf32a10ddff5f862972736b163b25c165d150484b9cf3e327ae1d9f",
+  "response": {
+    "text": "{\"arguments\": {\"query\": \"careers\"}, \"tool\": \"lookup\"}",
+    "input_tokens": 266,
+    "output_tokens": 59,
+    "cost_usd": 0.0008415
+  }
+}

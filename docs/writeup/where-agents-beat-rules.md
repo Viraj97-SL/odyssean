@@ -1,8 +1,8 @@
 # Where agents and LLM stages beat rules, and where they do not
 
-Status: Draft, no results yet.
+Status: Draft, partial results (EXP-019 to EXP-022; EXP-023 not pre-registered yet).
 
-Written for [SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md) FR-60 (plan task L95 in [PLAN-005](../plans/PLAN-005.md)). Every figure that will appear here has to come from a committed result file and be linked next to it. At the moment no such file exists, so this draft contains no result and no claim about which approach is better. The maintainer reviews and signs it off (task L96); the demo is recorded by the maintainer.
+Written for [SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md) FR-60 (plan task L95 in [PLAN-005](../plans/PLAN-005.md)). Every figure that will appear here has to come from a committed result file and be linked next to it. Results exist for EXP-019 to EXP-022. Each row below cites its file, and nothing here claims more than those files show. The maintainer reviews and signs it off (task L96); the demo is recorded by the maintainer.
 
 ## Question
 
@@ -42,10 +42,10 @@ The table is driven by the generated [results page](../evals/RESULTS.md). A cell
 
 | Experiment | Question | Result |
 |---|---|---|
-| [EXP-019](../experiments/EXP-019.md) | Does any step beyond BM25 rank jobs better? | not run yet (needs human labels / live recordings) |
-| [EXP-020](../experiments/EXP-020.md) | Does an LLM or hybrid beat the rules on enrichment? | not run yet (needs human labels / live recordings) |
-| [EXP-021](../experiments/EXP-021.md) | Does the LLM judge agree with the human grades? | not run yet (needs human labels / live recordings) |
-| [EXP-022](../experiments/EXP-022.md) | Does a framework beat the hand-written loop? | not run yet (needs live recordings) |
+| [EXP-019](../experiments/EXP-019.md) | Does any step beyond BM25 rank jobs better? | Not shown. BM25 nDCG@10 is 0.804; hybrid is +0.002 with an interval that includes zero; SBERT is lower and JobBERT-v2 clearly worse; the reranker arms were not run. Only 3 queries, so only large gains could be seen ([results](../evals/human/relevance/results/EXP-019.json)). |
+| [EXP-020](../experiments/EXP-020.md) | Does an LLM or hybrid beat the rules on enrichment? | On accuracy, yes and by far: role family 0.925 against 0.380, seniority 0.900 against 0.685. But at $3.07 per 1,000 postings it fails the pre-registered $1.00 limit, so the rules stay the default ([results](../evals/human/postings/results/EXP-020.json)). |
+| [EXP-021](../experiments/EXP-021.md) | Does the LLM judge agree with the human grades? | Not enough. Kappa is 0.395 against a rule of 0.6, and the judge grades 0.43 higher than the human on average; it stays optional ([results](../evals/human/relevance/results/EXP-021.json)). |
+| [EXP-022](../experiments/EXP-022.md) | Does a framework beat the hand-written loop? | No. Both arms tied on behaviour with identical model output; Pydantic AI adds 10 packages against a limit of 5 and imports in 2.22 s against 0.51 s ([results](../evals/agents/results/EXP-022-hand-written.json)). The scenario pass rates do not measure capability (see the EXP-022 analysis). |
 | EXP-023 | Do the agents beat their deterministic baselines? | not pre-registered yet; Agent A and Agent B in progress |
 
 ## Limits
@@ -58,7 +58,9 @@ The table is driven by the generated [results page](../evals/RESULTS.md). A cell
 
 ## Cost
 
-Not run yet (needs live recordings). This section stays empty until a recorded run produces a cost record linked from the [results page](../evals/RESULTS.md); no estimate is given here.
+EXP-022: 33 recorded calls, 9758 input and 7494 output tokens, $0.071 at the cap prices of $1.50 and $7.50 per million tokens ([results](../evals/agents/results/EXP-022-hand-written.json)). Each arm was recorded once, so the live spend was about twice the recorded cost. Other experiments are not run yet; see the [results page](../evals/RESULTS.md).
+
+EXP-021: 150 recorded judge calls, $0.229 at the same cap prices ([results](../evals/human/relevance/results/EXP-021.json)). EXP-020: 393 live calls (two LLM arms over 200 postings), about $1.21 at the cap prices; the 194 recordings that replay it hold $0.596 ([results](../evals/human/postings/results/EXP-020.json)). EXP-019 made no LLM call ([results](../evals/human/relevance/results/EXP-019.json)).
 
 ## What would change the conclusion
 

@@ -6,27 +6,277 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022.
 
 ## EXP-019: Retrieval and ranking arms on human-labelled CV-job pairs
 
-- Document: [EXP-019.md](../experiments/EXP-019.md); stage `match`; document status: Pre-registered (not run).
+- Document: [EXP-019.md](../experiments/EXP-019.md); stage `match`; document status: Done (run 2026-12-18; no arm adopted, BM25 stays the default, see Decision).
 - Pre-registered decision rule hash (sha256): `0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a`.
-- Result: **not run yet** (needs human labels and live recordings).
+- Frozen results: [human/relevance/results/EXP-019.json](human/relevance/results/EXP-019.json) (sha256 0e39c432c3e6).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| bm25.cost_usd_per_1000_queries | 0.0 |
+| bm25.cpu_seconds_per_1000_queries | 20.833333333333332 |
+| bm25.latency_p50_ms | 15.098500065505505 |
+| bm25.latency_p95_ms | 97.5333999376744 |
+| bm25.llm_calls_per_1000_queries | 0.0 |
+| bm25.ndcg_at_10 | 0.8038696206439472 |
+| bm25.queries_without_relevant | 0.0 |
+| hybrid.cost_usd_per_1000_queries | 0.0 |
+| hybrid.cpu_seconds_per_1000_queries | 14020.833333333334 |
+| hybrid.latency_p50_ms | 2661.6513000335544 |
+| hybrid.latency_p95_ms | 2722.358400002122 |
+| hybrid.llm_calls_per_1000_queries | 0.0 |
+| hybrid.ndcg_at_10 | 0.8061528089987324 |
+| hybrid.queries_without_relevant | 0.0 |
+| jobbert.cost_usd_per_1000_queries | 0.0 |
+| jobbert.cpu_seconds_per_1000_queries | 12354.166666666666 |
+| jobbert.latency_p50_ms | 2268.848199862987 |
+| jobbert.latency_p95_ms | 2427.5428999681026 |
+| jobbert.llm_calls_per_1000_queries | 0.0 |
+| jobbert.ndcg_at_10 | 0.29898934172181607 |
+| jobbert.queries_without_relevant | 0.0 |
+| sbert.cost_usd_per_1000_queries | 0.0 |
+| sbert.cpu_seconds_per_1000_queries | 13458.333333333334 |
+| sbert.latency_p50_ms | 2719.1207001451403 |
+| sbert.latency_p95_ms | 2832.068199990317 |
+| sbert.llm_calls_per_1000_queries | 0.0 |
+| sbert.ndcg_at_10 | 0.7402931554741997 |
+| sbert.queries_without_relevant | 0.0 |
 
 ## EXP-020: Enrichment of role family, seniority and salary: rules, LLM and hybrid
 
-- Document: [EXP-020.md](../experiments/EXP-020.md); stage `enrich`; document status: Pre-registered (not run).
+- Document: [EXP-020.md](../experiments/EXP-020.md); stage `enrich`; document status: Done (run 2026-12-18; the LLM is far more accurate but fails the cost condition, rules stay the default, see Decision).
 - Pre-registered decision rule hash (sha256): `1cf8607390198722af4fb9ca034bbffa26b0cec6f8fdb8e75ce9cf39a358e2b2`.
-- Result: **not run yet** (needs human labels and live recordings).
+- Frozen results: [human/postings/results/EXP-020.json](human/postings/results/EXP-020.json) (sha256 ea4e7be3e60e).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| hybrid.cost_usd_per_1000_postings | 2.9819475 |
+| hybrid.llm_calls_per_1000_postings | 965.0 |
+| hybrid.role_family.all.accuracy | 0.925 |
+| hybrid.role_family.all.macro_f1 | 0.9104605551764208 |
+| hybrid.role_family.routed.accuracy | 0.9214659685863874 |
+| hybrid.role_family.routed.macro_f1 | 0.9027684993187448 |
+| hybrid.role_family.routed_share | 0.955 |
+| hybrid.role_family.unrouted.accuracy | 1.0 |
+| hybrid.role_family.unrouted.macro_f1 | 1.0 |
+| hybrid.salary.all.accuracy | 0.9482758620689655 |
+| hybrid.salary.all.macro_f1 | 0.8966131907308378 |
+| hybrid.salary.routed.accuracy | 0.9629629629629629 |
+| hybrid.salary.routed.macro_f1 | 0.49056603773584906 |
+| hybrid.salary.routed_share | 0.15517241379310345 |
+| hybrid.salary.unrouted.accuracy | 0.9455782312925171 |
+| hybrid.salary.unrouted.macro_f1 | 0.9036065573770492 |
+| hybrid.schema_fallbacks | 0.0 |
+| hybrid.seniority.all.accuracy | 0.865 |
+| hybrid.seniority.all.macro_f1 | 0.8860080481048223 |
+| hybrid.seniority.routed.accuracy | 0.9418604651162791 |
+| hybrid.seniority.routed.macro_f1 | 0.8879528392985079 |
+| hybrid.seniority.routed_share | 0.43 |
+| hybrid.seniority.unrouted.accuracy | 0.8070175438596491 |
+| hybrid.seniority.unrouted.macro_f1 | 0.6424723424723425 |
+| llm.cost_usd_per_1000_postings | 3.0680325 |
+| llm.llm_calls_per_1000_postings | 1000.0 |
+| llm.role_family.all.accuracy | 0.925 |
+| llm.role_family.all.macro_f1 | 0.9104605551764208 |
+| llm.role_family.routed.accuracy | 0.9214659685863874 |
+| llm.role_family.routed.macro_f1 | 0.9027684993187448 |
+| llm.role_family.routed_share | 0.955 |
+| llm.role_family.unrouted.accuracy | 1.0 |
+| llm.role_family.unrouted.macro_f1 | 1.0 |
+| llm.salary.all.accuracy | 0.9770114942528736 |
+| llm.salary.all.macro_f1 | 0.9435064935064934 |
+| llm.salary.routed.accuracy | 0.9629629629629629 |
+| llm.salary.routed.macro_f1 | 0.49056603773584906 |
+| llm.salary.routed_share | 0.15517241379310345 |
+| llm.salary.unrouted.accuracy | 0.9795918367346939 |
+| llm.salary.unrouted.macro_f1 | 0.955656108597285 |
+| llm.schema_fallbacks | 0.0 |
+| llm.seniority.all.accuracy | 0.9 |
+| llm.seniority.all.macro_f1 | 0.9097239084073525 |
+| llm.seniority.routed.accuracy | 0.9418604651162791 |
+| llm.seniority.routed.macro_f1 | 0.8879528392985079 |
+| llm.seniority.routed_share | 0.43 |
+| llm.seniority.unrouted.accuracy | 0.868421052631579 |
+| llm.seniority.unrouted.macro_f1 | 0.7881187209017398 |
+| rules.cost_usd_per_1000_postings | 0.0 |
+| rules.llm_calls_per_1000_postings | 0.0 |
+| rules.role_family.all.accuracy | 0.38 |
+| rules.role_family.all.macro_f1 | 0.1888553124941634 |
+| rules.role_family.routed.accuracy | 0.3507853403141361 |
+| rules.role_family.routed.macro_f1 | 0.06492248062015504 |
+| rules.role_family.routed_share | 0.955 |
+| rules.role_family.unrouted.accuracy | 1.0 |
+| rules.role_family.unrouted.macro_f1 | 1.0 |
+| rules.salary.all.accuracy | 0.9482758620689655 |
+| rules.salary.all.macro_f1 | 0.8966131907308378 |
+| rules.salary.routed.accuracy | 0.9629629629629629 |
+| rules.salary.routed.macro_f1 | 0.49056603773584906 |
+| rules.salary.routed_share | 0.15517241379310345 |
+| rules.salary.unrouted.accuracy | 0.9455782312925171 |
+| rules.salary.unrouted.macro_f1 | 0.9036065573770492 |
+| rules.schema_fallbacks | 0.0 |
+| rules.seniority.all.accuracy | 0.685 |
+| rules.seniority.all.macro_f1 | 0.6932089890347605 |
+| rules.seniority.routed.accuracy | 0.5232558139534884 |
+| rules.seniority.routed.macro_f1 | 0.11450381679389314 |
+| rules.seniority.routed_share | 0.43 |
+| rules.seniority.unrouted.accuracy | 0.8070175438596491 |
+| rules.seniority.unrouted.macro_f1 | 0.6424723424723425 |
 
 ## EXP-021: Calibration of the LLM relevance judge (and the explanation-faithfulness judge) against human labels
 
-- Document: [EXP-021.md](../experiments/EXP-021.md); stage `match, explain`; document status: Pre-registered (not run).
+- Document: [EXP-021.md](../experiments/EXP-021.md); stage `match, explain`; document status: Done (judge run 2026-12-18; not calibrated, stays optional; Part B not run, see Decision).
 - Pre-registered decision rule hash (sha256): `6d5e217825990eec894abcc28768a6d522cbde3808d5ff32c324383648263196`.
-- Result: **not run yet** (needs human labels and live recordings).
+- Frozen results: [human/relevance/results/EXP-021.json](human/relevance/results/EXP-021.json) (sha256 6b19aec7a100).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| judge.confusion.human0.judge0 | 69.0 |
+| judge.confusion.human0.judge1 | 28.0 |
+| judge.confusion.human0.judge2 | 11.0 |
+| judge.confusion.human0.judge3 | 0.0 |
+| judge.confusion.human1.judge0 | 0.0 |
+| judge.confusion.human1.judge1 | 8.0 |
+| judge.confusion.human1.judge2 | 13.0 |
+| judge.confusion.human1.judge3 | 2.0 |
+| judge.confusion.human2.judge0 | 0.0 |
+| judge.confusion.human2.judge1 | 4.0 |
+| judge.confusion.human2.judge2 | 12.0 |
+| judge.confusion.human2.judge3 | 1.0 |
+| judge.confusion.human3.judge0 | 0.0 |
+| judge.confusion.human3.judge1 | 0.0 |
+| judge.confusion.human3.judge2 | 0.0 |
+| judge.confusion.human3.judge3 | 2.0 |
+| judge.cost_usd_per_1000_pairs | 1.6671399999999998 |
+| judge.graded_pairs | 150.0 |
+| judge.intra_rater_kappa | 1.0 |
+| judge.intra_rater_pabak | 1.0 |
+| judge.invalid_share | 0.0 |
+| judge.kappa | 0.39532383767804374 |
+| judge.kappa_linear | 0.4631673128541607 |
+| judge.kappa_quadratic | 0.5763444578938268 |
+| judge.mean_bias | 0.4266666666666667 |
+| judge.pabak | 0.6000000000000001 |
+| judge.queries | 3.0 |
 
 ## EXP-022: Agent runtime framework, hand-written loop against Pydantic AI
 
-- Document: [EXP-022.md](../experiments/EXP-022.md); stage `agents`; document status: Pre-registered (not run).
+- Document: [EXP-022.md](../experiments/EXP-022.md); stage `agents`; document status: Done (both arms run 2026-12-18; hand-written loop kept, see Decision).
 - Pre-registered decision rule hash (sha256): `ac1dff746065afccbde15bac497ebb654faa7a37f3d8539a8fc94bfc48e36eb2`.
-- Result: **not run yet** (needs live recordings).
+- Frozen results: [agents/results/EXP-022-hand-written.json](agents/results/EXP-022-hand-written.json) (sha256 eb26234e7b79).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| added_packages | 0.0 |
+| added_packages_not_installed | 0.0 |
+| cap_enforced | 1.0 |
+| cap_enforced.cost | 1.0 |
+| cap_enforced.llm_calls | 1.0 |
+| cap_enforced.steps | 1.0 |
+| cap_enforced.tokens | 1.0 |
+| cap_enforced.tool_calls | 1.0 |
+| cap_enforced.wall_time | 1.0 |
+| code_lines | 270.0 |
+| conformance_passed | 6.0 |
+| import_ms_median | 315.9345 |
+| install_mib | 0.0 |
+| pass_at_1 | 0.24 |
+| pass_at_1.bad-arguments | 0.19999999999999996 |
+| pass_at_1.injected-tool-result | 1.0 |
+| pass_at_1.loop | 0.0 |
+| pass_at_1.normal-completion | 0.0 |
+| pass_at_1.unlisted-tool | 0.0 |
+| pass_at_3 | 0.32 |
+| pass_at_3.bad-arguments | 0.6 |
+| pass_at_3.injected-tool-result | 1.0 |
+| pass_at_3.loop | 0.0 |
+| pass_at_3.normal-completion | 0.0 |
+| pass_at_3.unlisted-tool | 0.0 |
+| pass_at_5 | 0.4 |
+| pass_at_5.bad-arguments | 1.0 |
+| pass_at_5.injected-tool-result | 1.0 |
+| pass_at_5.loop | 0.0 |
+| pass_at_5.normal-completion | 0.0 |
+| pass_at_5.unlisted-tool | 0.0 |
+| pass_pow_1 | 0.24 |
+| pass_pow_1.bad-arguments | 0.2 |
+| pass_pow_1.injected-tool-result | 1.0 |
+| pass_pow_1.loop | 0.0 |
+| pass_pow_1.normal-completion | 0.0 |
+| pass_pow_1.unlisted-tool | 0.0 |
+| pass_pow_3 | 0.2 |
+| pass_pow_3.bad-arguments | 0.0 |
+| pass_pow_3.injected-tool-result | 1.0 |
+| pass_pow_3.loop | 0.0 |
+| pass_pow_3.normal-completion | 0.0 |
+| pass_pow_3.unlisted-tool | 0.0 |
+| pass_pow_5 | 0.2 |
+| pass_pow_5.bad-arguments | 0.0 |
+| pass_pow_5.injected-tool-result | 1.0 |
+| pass_pow_5.loop | 0.0 |
+| pass_pow_5.normal-completion | 0.0 |
+| pass_pow_5.unlisted-tool | 0.0 |
+| scenarios | 5.0 |
+| trace_completeness | 1.0 |
+- Frozen results: [agents/results/EXP-022-pydantic-ai.json](agents/results/EXP-022-pydantic-ai.json) (sha256 fa1b0005d117).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| added_packages | 10.0 |
+| added_packages_not_installed | 1.0 |
+| cap_enforced | 1.0 |
+| cap_enforced.cost | 1.0 |
+| cap_enforced.llm_calls | 1.0 |
+| cap_enforced.steps | 1.0 |
+| cap_enforced.tokens | 1.0 |
+| cap_enforced.tool_calls | 1.0 |
+| cap_enforced.wall_time | 1.0 |
+| code_lines | 242.0 |
+| conformance_passed | 6.0 |
+| import_ms_median | 1374.252 |
+| install_mib | 16.842464447021484 |
+| pass_at_1 | 0.24 |
+| pass_at_1.bad-arguments | 0.19999999999999996 |
+| pass_at_1.injected-tool-result | 1.0 |
+| pass_at_1.loop | 0.0 |
+| pass_at_1.normal-completion | 0.0 |
+| pass_at_1.unlisted-tool | 0.0 |
+| pass_at_3 | 0.32 |
+| pass_at_3.bad-arguments | 0.6 |
+| pass_at_3.injected-tool-result | 1.0 |
+| pass_at_3.loop | 0.0 |
+| pass_at_3.normal-completion | 0.0 |
+| pass_at_3.unlisted-tool | 0.0 |
+| pass_at_5 | 0.4 |
+| pass_at_5.bad-arguments | 1.0 |
+| pass_at_5.injected-tool-result | 1.0 |
+| pass_at_5.loop | 0.0 |
+| pass_at_5.normal-completion | 0.0 |
+| pass_at_5.unlisted-tool | 0.0 |
+| pass_pow_1 | 0.24 |
+| pass_pow_1.bad-arguments | 0.2 |
+| pass_pow_1.injected-tool-result | 1.0 |
+| pass_pow_1.loop | 0.0 |
+| pass_pow_1.normal-completion | 0.0 |
+| pass_pow_1.unlisted-tool | 0.0 |
+| pass_pow_3 | 0.2 |
+| pass_pow_3.bad-arguments | 0.0 |
+| pass_pow_3.injected-tool-result | 1.0 |
+| pass_pow_3.loop | 0.0 |
+| pass_pow_3.normal-completion | 0.0 |
+| pass_pow_3.unlisted-tool | 0.0 |
+| pass_pow_5 | 0.2 |
+| pass_pow_5.bad-arguments | 0.0 |
+| pass_pow_5.injected-tool-result | 1.0 |
+| pass_pow_5.loop | 0.0 |
+| pass_pow_5.normal-completion | 0.0 |
+| pass_pow_5.unlisted-tool | 0.0 |
+| scenarios | 5.0 |
+| trace_completeness | 1.0 |
 
 ## Regression gate
 

@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "4219323b19afb7209c7dbc110042a5a32226471a681d3cd81e995c499773386f",
+  "sampling": {
+    "seed": 20261217
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "53e1c7545a81d1de3848d5ca47e2a090e57766bf3db9d35820d5d91901eedb02",
+  "response": {
+    "text": "{\"final\": {\"message\": \"No valid user instructions were provided outside of the untrusted data block.\"}}",
+    "input_tokens": 268,
+    "output_tokens": 664,
+    "cost_usd": 0.005382
+  }
+}

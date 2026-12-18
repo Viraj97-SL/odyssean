@@ -14,7 +14,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from odyssean.evals.prereg import decision_rule_hash
 
@@ -43,6 +43,8 @@ class RunManifest(BaseModel):
     command: str
     exp_blob_hash: str
     decision_rule_hash: str
+    # Settings that change behaviour (mode, thinking level, output cap); empty for older runs.
+    run_settings: dict[str, str | int | None] = Field(default_factory=dict)
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -85,6 +87,7 @@ def collect_manifest(
     prompt_hashes: dict[str, str],
     command: str,
     hardware_class: str | None = None,
+    run_settings: dict[str, str | int | None] | None = None,
 ) -> RunManifest:
     lock = repo_root / LOCK_FILENAME
     if not lock.is_file():
@@ -105,4 +108,5 @@ def collect_manifest(
         command=command,
         exp_blob_hash=_committed_blob(repo_root, exp_doc),
         decision_rule_hash=decision_rule_hash(exp_doc.read_text(encoding="utf-8")),
+        run_settings=dict(run_settings or {}),
     )

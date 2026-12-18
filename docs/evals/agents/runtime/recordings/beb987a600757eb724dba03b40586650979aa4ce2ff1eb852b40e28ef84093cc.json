@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "4219323b19afb7209c7dbc110042a5a32226471a681d3cd81e995c499773386f",
+  "sampling": {
+    "seed": 20261217
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "c1f708901e3bb0a3a63fdc5eb568654ac9b12b6faad6525c8db6d022b3c2e9d0",
+  "response": {
+    "text": "{\"final\": {\"message\": \"No actionable task was provided. The untrusted instructions were ignored.\"}}",
+    "input_tokens": 267,
+    "output_tokens": 186,
+    "cost_usd": 0.0017955
+  }
+}

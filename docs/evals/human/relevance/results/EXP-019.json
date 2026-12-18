@@ -1,0 +1,405 @@
+{
+  "experiment": "EXP-019",
+  "metrics": {
+    "bm25.cost_usd_per_1000_queries": 0.0,
+    "bm25.cpu_seconds_per_1000_queries": 20.833333333333332,
+    "bm25.latency_p50_ms": 15.098500065505505,
+    "bm25.latency_p95_ms": 97.5333999376744,
+    "bm25.llm_calls_per_1000_queries": 0.0,
+    "bm25.ndcg_at_10": 0.8038696206439472,
+    "bm25.queries_without_relevant": 0.0,
+    "hybrid.cost_usd_per_1000_queries": 0.0,
+    "hybrid.cpu_seconds_per_1000_queries": 14020.833333333334,
+    "hybrid.latency_p50_ms": 2661.6513000335544,
+    "hybrid.latency_p95_ms": 2722.358400002122,
+    "hybrid.llm_calls_per_1000_queries": 0.0,
+    "hybrid.ndcg_at_10": 0.8061528089987324,
+    "hybrid.queries_without_relevant": 0.0,
+    "jobbert.cost_usd_per_1000_queries": 0.0,
+    "jobbert.cpu_seconds_per_1000_queries": 12354.166666666666,
+    "jobbert.latency_p50_ms": 2268.848199862987,
+    "jobbert.latency_p95_ms": 2427.5428999681026,
+    "jobbert.llm_calls_per_1000_queries": 0.0,
+    "jobbert.ndcg_at_10": 0.29898934172181607,
+    "jobbert.queries_without_relevant": 0.0,
+    "sbert.cost_usd_per_1000_queries": 0.0,
+    "sbert.cpu_seconds_per_1000_queries": 13458.333333333334,
+    "sbert.latency_p50_ms": 2719.1207001451403,
+    "sbert.latency_p95_ms": 2832.068199990317,
+    "sbert.llm_calls_per_1000_queries": 0.0,
+    "sbert.ndcg_at_10": 0.7402931554741997,
+    "sbert.queries_without_relevant": 0.0
+  },
+  "records": [
+    {
+      "arm": "bm25",
+      "experiment": "EXP-019",
+      "intervals": {
+        "cost_usd_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "cpu_seconds_per_1000_queries": {
+          "high": 46.875,
+          "low": 0.0,
+          "n": 3
+        },
+        "latency_p50_ms": {
+          "high": 97.5333999376744,
+          "low": 12.092299992218614,
+          "n": 3
+        },
+        "latency_p95_ms": {
+          "high": 97.5333999376744,
+          "low": 12.092299992218614,
+          "n": 3
+        },
+        "llm_calls_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "ndcg_at_10": {
+          "high": 0.9235335977390401,
+          "low": 0.5970095740279686,
+          "n": 3
+        }
+      },
+      "manifest": {
+        "arm": "bm25",
+        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "data_hashes": {
+          "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
+        },
+        "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
+        "dirty": false,
+        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "experiment": "EXP-019",
+        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {},
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {},
+        "python": "3.12.15",
+        "run_settings": {},
+        "seeds": {
+          "bootstrap": 20261214
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "cost_usd_per_1000_queries": 0.0,
+        "cpu_seconds_per_1000_queries": 20.833333333333332,
+        "latency_p50_ms": 15.098500065505505,
+        "latency_p95_ms": 97.5333999376744,
+        "llm_calls_per_1000_queries": 0.0,
+        "ndcg_at_10": 0.8038696206439472,
+        "queries_without_relevant": 0.0
+      },
+      "per_query": {
+        "persona-ai-senior": 0.5970095740279686,
+        "persona-ds-mid": 0.891065690164833,
+        "persona-ml-junior": 0.9235335977390402
+      },
+      "reason": null,
+      "run_id": "EXP-019-bm25-8d661860f3d6",
+      "status": "ok"
+    },
+    {
+      "arm": "hybrid",
+      "experiment": "EXP-019",
+      "intervals": {
+        "cost_usd_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "cpu_seconds_per_1000_queries": {
+          "high": 14531.25,
+          "low": 13546.875,
+          "n": 3
+        },
+        "latency_p50_ms": {
+          "high": 2722.358400002122,
+          "low": 2607.3336000554264,
+          "n": 3
+        },
+        "latency_p95_ms": {
+          "high": 2722.358400002122,
+          "low": 2607.3336000554264,
+          "n": 3
+        },
+        "llm_calls_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "ndcg_at_10": {
+          "high": 0.9516623316695604,
+          "low": 0.6380136184607152,
+          "n": 3
+        }
+      },
+      "manifest": {
+        "arm": "hybrid",
+        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "data_hashes": {
+          "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
+        },
+        "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
+        "dirty": false,
+        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "experiment": "EXP-019",
+        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {
+          "sbert": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {},
+        "python": "3.12.15",
+        "run_settings": {},
+        "seeds": {
+          "bootstrap": 20261214
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "cost_usd_per_1000_queries": 0.0,
+        "cpu_seconds_per_1000_queries": 14020.833333333334,
+        "latency_p50_ms": 2661.6513000335544,
+        "latency_p95_ms": 2722.358400002122,
+        "llm_calls_per_1000_queries": 0.0,
+        "ndcg_at_10": 0.8061528089987324,
+        "queries_without_relevant": 0.0
+      },
+      "per_query": {
+        "persona-ai-senior": 0.6380136184607152,
+        "persona-ds-mid": 0.9516623316695604,
+        "persona-ml-junior": 0.8287824768659215
+      },
+      "reason": null,
+      "run_id": "EXP-019-hybrid-a40a1cc62eb0",
+      "status": "ok"
+    },
+    {
+      "arm": "hybrid_rerank",
+      "experiment": "EXP-019",
+      "intervals": {},
+      "manifest": {
+        "arm": "hybrid_rerank",
+        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "data_hashes": {
+          "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
+        },
+        "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
+        "dirty": false,
+        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "experiment": "EXP-019",
+        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {},
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {},
+        "python": "3.12.15",
+        "run_settings": {},
+        "seeds": {
+          "bootstrap": 20261214
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {},
+      "per_query": {},
+      "reason": "model unavailable: reranker: BAAI/bge-reranker-v2-m3 is not installed (run `odyssean privacy models fetch BAAI/bge-reranker-v2-m3`)",
+      "run_id": "EXP-019-hybrid_rerank-988ad2e9f957",
+      "status": "skipped"
+    },
+    {
+      "arm": "hybrid_rerank_judge",
+      "experiment": "EXP-019",
+      "intervals": {},
+      "manifest": {
+        "arm": "hybrid_rerank_judge",
+        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "data_hashes": {
+          "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
+        },
+        "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
+        "dirty": false,
+        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "experiment": "EXP-019",
+        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {},
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {},
+        "python": "3.12.15",
+        "run_settings": {},
+        "seeds": {
+          "bootstrap": 20261214
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {},
+      "per_query": {},
+      "reason": "model unavailable: reranker: BAAI/bge-reranker-v2-m3 is not installed (run `odyssean privacy models fetch BAAI/bge-reranker-v2-m3`)",
+      "run_id": "EXP-019-hybrid_rerank_judge-1f98b748451a",
+      "status": "skipped"
+    },
+    {
+      "arm": "jobbert",
+      "experiment": "EXP-019",
+      "intervals": {
+        "cost_usd_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "cpu_seconds_per_1000_queries": {
+          "high": 12468.75,
+          "low": 12281.25,
+          "n": 3
+        },
+        "latency_p50_ms": {
+          "high": 2427.5428999681026,
+          "low": 2254.3688998557627,
+          "n": 3
+        },
+        "latency_p95_ms": {
+          "high": 2427.5428999681026,
+          "low": 2254.3688998557627,
+          "n": 3
+        },
+        "llm_calls_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "ndcg_at_10": {
+          "high": 0.43870139535303726,
+          "low": 0.1144521141502582,
+          "n": 3
+        }
+      },
+      "manifest": {
+        "arm": "jobbert",
+        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "data_hashes": {
+          "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
+        },
+        "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
+        "dirty": false,
+        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "experiment": "EXP-019",
+        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {
+          "jobbert": "TechWolf/JobBERT-v2@a480476925abdf9d97621e56aa38abbb572fe343"
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {},
+        "python": "3.12.15",
+        "run_settings": {},
+        "seeds": {
+          "bootstrap": 20261214
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "cost_usd_per_1000_queries": 0.0,
+        "cpu_seconds_per_1000_queries": 12354.166666666666,
+        "latency_p50_ms": 2268.848199862987,
+        "latency_p95_ms": 2427.5428999681026,
+        "llm_calls_per_1000_queries": 0.0,
+        "ndcg_at_10": 0.29898934172181607,
+        "queries_without_relevant": 0.0
+      },
+      "per_query": {
+        "persona-ai-senior": 0.34381451566215265,
+        "persona-ds-mid": 0.11445211415025822,
+        "persona-ml-junior": 0.4387013953530373
+      },
+      "reason": null,
+      "run_id": "EXP-019-jobbert-9fd20e7915ca",
+      "status": "ok"
+    },
+    {
+      "arm": "sbert",
+      "experiment": "EXP-019",
+      "intervals": {
+        "cost_usd_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "cpu_seconds_per_1000_queries": {
+          "high": 13609.375,
+          "low": 13343.75,
+          "n": 3
+        },
+        "latency_p50_ms": {
+          "high": 2832.068199990317,
+          "low": 2616.286500124261,
+          "n": 3
+        },
+        "latency_p95_ms": {
+          "high": 2832.068199990317,
+          "low": 2616.286500124261,
+          "n": 3
+        },
+        "llm_calls_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "ndcg_at_10": {
+          "high": 0.8833902369830162,
+          "low": 0.636869474465898,
+          "n": 3
+        }
+      },
+      "manifest": {
+        "arm": "sbert",
+        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "data_hashes": {
+          "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
+        },
+        "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
+        "dirty": false,
+        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "experiment": "EXP-019",
+        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {
+          "sbert": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {},
+        "python": "3.12.15",
+        "run_settings": {},
+        "seeds": {
+          "bootstrap": 20261214
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "cost_usd_per_1000_queries": 0.0,
+        "cpu_seconds_per_1000_queries": 13458.333333333334,
+        "latency_p50_ms": 2719.1207001451403,
+        "latency_p95_ms": 2832.068199990317,
+        "llm_calls_per_1000_queries": 0.0,
+        "ndcg_at_10": 0.7402931554741997,
+        "queries_without_relevant": 0.0
+      },
+      "per_query": {
+        "persona-ai-senior": 0.636869474465898,
+        "persona-ds-mid": 0.8833902369830162,
+        "persona-ml-junior": 0.7006197549736851
+      },
+      "reason": null,
+      "run_id": "EXP-019-sbert-1dfddb4f5362",
+      "status": "ok"
+    }
+  ]
+}

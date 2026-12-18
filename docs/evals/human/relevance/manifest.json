@@ -1,0 +1,30 @@
+{
+  "arms_used": [
+    "bm25",
+    "hybrid_rrf",
+    "skill_coverage"
+  ],
+  "corpus_id": "231d647f4ae612f09dfa082da4b98d9b1433cb542513f2c8f8852b6ffe9d52d0",
+  "counts": {
+    "dev": 76,
+    "held_out": 74,
+    "items": 150
+  },
+  "files": {
+    "labels.v1.jsonl": "4b539f8c236a87a27f4780898ab1afdc7f28273a3c9b1de5e1d306fd1cd11435"
+  },
+  "frozen_on": "2026-12-18",
+  "intra_rater": {
+    "kappa": 1.0,
+    "pabak": 1.0,
+    "repeats": 15
+  },
+  "label_quality": "human",
+  "labeller_role": "maintainer",
+  "labels_file": "labels.v1.jsonl",
+  "rubric_version": "rubric-v1",
+  "seed": 0,
+  "set_name": "relevance",
+  "set_version": 1,
+  "tool_version": "0.0.1"
+}

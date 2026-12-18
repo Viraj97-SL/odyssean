@@ -32,10 +32,35 @@ TEMPLATE_SECTIONS = [
 ARMS = ["BM25", "SBERT", "JobBERT-v2", "hybrid RRF", "reranker", "LLM judge"]
 
 
+HUMAN_RESULTS = ROOT / "docs" / "evals" / "human"
+
+
+def _frozen(exp_id: str, set_name: str) -> Path | None:
+    """The committed results file of `exp_id`, or None while the experiment has not run."""
+    path = HUMAN_RESULTS / set_name / "results" / f"{exp_id}.json"
+    return path if path.is_file() else None
+
+
+def _check_status_and_outcome(text: str, exp_id: str, set_name: str) -> None:
+    """Before a run: placeholders with no numbers. After: status Done and the file is cited."""
+    frozen = _frozen(exp_id, set_name)
+    if frozen is None:
+        assert "| Status | Pre-registered (not run) |" in text
+        for title in ("Results", "Analysis", "Decision"):
+            body = extract_section(text, title)
+            assert "not run" in body.lower()
+            assert not re.search(r"\d", re.sub(r"[A-Z]+-\d+", "", body)), title
+        return
+    assert "| Status | Done (" in text, f"{exp_id} has frozen results: its status must say Done"
+    assert f"results/{exp_id}.json" in extract_section(text, "Results"), "results file not cited"
+    for title in ("Results", "Analysis", "Decision"):
+        assert "not run." not in extract_section(text, title).lower()[:9], title
+
+
 def test_exp019_sections_nonempty() -> None:
     """FR-20: EXP-019 states every pre-registration section, and no result, before any run."""
     text = EXP_019.read_text(encoding="utf-8")
-    assert "| Status | Pre-registered (not run) |" in text
+    _check_status_and_outcome(text, "EXP-019", "relevance")
     for title in TEMPLATE_SECTIONS:
         assert extract_section(text, title), f"section {title!r} is empty"
     candidates = extract_section(text, "Candidates")
@@ -63,6 +88,8 @@ def test_exp019_sections_nonempty() -> None:
 def test_results_sections_hold_no_numbers_before_a_run() -> None:
     """FR-20: Results, Analysis and Decision are placeholders while the status says not run."""
     text = EXP_019.read_text(encoding="utf-8")
+    if _frozen("EXP-019", "relevance") is not None:
+        pytest.skip("EXP-019 has run; its outcome sections are checked against the frozen file")
     for title in ("Results", "Analysis", "Decision"):
         body = extract_section(text, title)
         assert "not run" in body.lower()
@@ -130,12 +157,16 @@ def test_every_committed_results_file_matches_its_exp_rule() -> None:
 
 
 EXP_022 = ROOT / "docs" / "experiments" / "EXP-022.md"
+EXP_022_RESULTS = ROOT / "docs" / "evals" / "agents" / "results"
 
 
 def test_exp022_sections_nonempty() -> None:
     """FR-32, FR-20: EXP-022 states arms, metrics, rule and branching trigger before any run."""
     text = EXP_022.read_text(encoding="utf-8")
-    assert "| Status | Pre-registered (not run) |" in text
+    if any(EXP_022_RESULTS.glob("EXP-022-*.json")):
+        assert "| Status | Done (" in text, "EXP-022 has frozen results: its status must say Done"
+    else:
+        assert "| Status | Pre-registered (not run) |" in text
     for title in TEMPLATE_SECTIONS_AGENTS:
         assert extract_section(text, title), f"section {title!r} is empty"
     rule = extract_section(text, "Metrics and decision rule")
@@ -163,7 +194,7 @@ EXP_021 = ROOT / "docs" / "experiments" / "EXP-021.md"
 def test_exp020_sections_nonempty() -> None:
     """FR-17, FR-20: EXP-020 states arms, routing, metrics and the rule, and no result."""
     text = EXP_020.read_text(encoding="utf-8")
-    assert "| Status | Pre-registered (not run) |" in text
+    _check_status_and_outcome(text, "EXP-020", "postings")
     for title in TEMPLATE_SECTIONS:
         assert extract_section(text, title), f"section {title!r} is empty"
     candidates = extract_section(text, "Candidates")
@@ -185,10 +216,6 @@ def test_exp020_sections_nonempty() -> None:
     ):
         assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
     assert "not yet labelled" in extract_section(text, "Dataset").lower()
-    for title in ("Results", "Analysis", "Decision"):
-        body = extract_section(text, title)
-        assert "not run" in body.lower()
-        assert not re.search(r"\d", re.sub(r"[A-Z]+-\d+", "", body)), title
 
 
 TEMPLATE_SECTIONS_AGENTS = [
@@ -209,7 +236,7 @@ TEMPLATE_SECTIONS_AGENTS = [
 def test_exp021_sections_nonempty() -> None:
     """FR-19, FR-20: EXP-021 states the grade collapse, metrics, kappa rule and faithfulness."""
     text = EXP_021.read_text(encoding="utf-8")
-    assert "| Status | Pre-registered (not run) |" in text
+    _check_status_and_outcome(text, "EXP-021", "relevance")
     for title in TEMPLATE_SECTIONS:
         assert extract_section(text, title), f"section {title!r} is empty"
     rule = extract_section(text, "Metrics and decision rule")
@@ -229,7 +256,3 @@ def test_exp021_sections_nonempty() -> None:
     ):
         assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
     assert "not yet labelled" in extract_section(text, "Dataset").lower()
-    for title in ("Results", "Analysis", "Decision"):
-        body = extract_section(text, title)
-        assert "not run" in body.lower()
-        assert not re.search(r"\d", re.sub(r"[A-Z]+-\d+", "", body)), title

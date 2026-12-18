@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {},
+  "max_output_tokens": 1024,
+  "input_hash": "e4a53db470f3e607a63c3bd0ef739e195e5451af4700008868ce2390814f8daf",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"ashby\", \"board_slug\": \"elevenlabs\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 1444,
+    "output_tokens": 30,
+    "cost_usd": 0.002391
+  }
+}

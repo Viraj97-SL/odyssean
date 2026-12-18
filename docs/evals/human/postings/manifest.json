@@ -1,0 +1,26 @@
+{
+  "arms_used": [],
+  "corpus_id": "231d647f4ae612f09dfa082da4b98d9b1433cb542513f2c8f8852b6ffe9d52d0",
+  "counts": {
+    "dev": 101,
+    "held_out": 99,
+    "items": 200
+  },
+  "files": {
+    "labels.v1.jsonl": "6142e12679015c8ca60058d2fb9d3f699a14026884f43e6233fe7db719a5ae90"
+  },
+  "frozen_on": "2026-12-18",
+  "intra_rater": {
+    "kappa": 1.0,
+    "pabak": 1.0,
+    "repeats": 20
+  },
+  "label_quality": "human",
+  "labeller_role": "maintainer",
+  "labels_file": "labels.v1.jsonl",
+  "rubric_version": "rubric-v1",
+  "seed": 0,
+  "set_name": "postings",
+  "set_version": 1,
+  "tool_version": "0.0.1"
+}

@@ -159,9 +159,9 @@ def test_both_registered_and_manifest_records_model_id(tmp_path: Path) -> None:
     _install(settings, JOBBERT_ID)
     assert {m.model_id for m in installed_models(settings)} == {SBERT_ID, JOBBERT_ID}
     sbert = build_embedder("sbert", settings, loader=lambda path: _FakeModel(384))
-    jobbert = build_embedder("jobbert", settings, loader=lambda path: _FakeModel(768))
+    jobbert = build_embedder("jobbert", settings, loader=lambda path: _FakeModel(1024))
     assert (sbert.model_id, jobbert.model_id) == (SBERT_ID, JOBBERT_ID)
-    assert (jobbert.dimension, jobbert.licence) == (768, "Apache-2.0")  # licence from manifest
+    assert (jobbert.dimension, jobbert.licence) == (1024, "Apache-2.0")  # licence from manifest
 
 
 def test_jobbert_embeds_the_title_only_and_loads_no_remote_code(tmp_path: Path) -> None:
@@ -172,7 +172,7 @@ def test_jobbert_embeds_the_title_only_and_loads_no_remote_code(tmp_path: Path) 
 
     def loader(path: str) -> _FakeModel:
         seen["path"] = path
-        return _FakeModel(768)
+        return _FakeModel(1024)
 
     jobbert = build_embedder("jobbert", settings, loader=loader)
     posting = make_job("j1", "Senior ML Engineer", "A long description about pytorch " * 50)
