@@ -23,8 +23,8 @@ Gate from the [roadmap](ROADMAP.md): "nDCG target met". Spec: [SPEC-002](specs/S
 `src/odyssean/privacy/models_manifest.json` ships empty. For each model add one entry (model id, revision, licence, `weights_format: safetensors`, base URL, per-file SHA-256), computed from a download you trust. Then `odyssean privacy models fetch MODEL_ID` works, the licence gate checks each licence, and the slow tests stop skipping.
 
 - [ ] GLiNER name-redaction model (redaction of names beyond the header; without it a cloud call is refused by the gate)
-- [ ] SBERT embedder (`sentence-transformers/all-MiniLM-L6-v2`)
-- [ ] JobBERT-v2 (`TechWolf/JobBERT-v2`; confirm the 768 dimension and the MIT licence from the model card, see C49)
+- [x] SBERT embedder (`sentence-transformers/all-MiniLM-L6-v2`): pinned 2026-12-18 at revision `1110a243`, Apache-2.0, safetensors only
+- [x] JobBERT-v2 (`TechWolf/JobBERT-v2`): pinned 2026-12-18 at revision `a4804769`, MIT. Its dimension is 1024, not 768 (an Asym Dense layer maps 768 to 1024), and the registry is corrected (C49)
 - [ ] bge reranker (`BAAI/bge-reranker-v2-m3`; confirm the CrossEncoder loader arguments in the first real run, see C52)
 
 ### B2. Gemini key (spend approval)
@@ -33,6 +33,7 @@ Validate the key with a cheap call (model listing) before building on it (see LE
 
 - [ ] C11: silver grading of the 3 x 150 match pairs (`python -m odyssean.metrics.silver_run`; two labellers plus an adjudicator; freeze the set and its manifest in `docs/evals/match/`)
 - [ ] C65 and C82, EXP-010: baseline and comparison arms (BM25, SBERT, JobBERT-v2, hybrid RRF, reranker, skill coverage, judge, LLM-score-all); decide embedder default, fusion weights and judge use; write ADR-0006 (Superseded by EXP-019 and ADR-0012 in [SPEC-005](specs/SPEC-005-measured-ai-layer-and-agents.md); ADR-0006 is not written.)
+  - Partly measured by [EXP-019](experiments/EXP-019.md) on human labels (2026-12-18): BM25, SBERT, JobBERT-v2 and hybrid RRF ran, and no arm beats BM25. The reranker and judge arms are not run, and the judge failed calibration in [EXP-021](experiments/EXP-021.md).
 - [ ] C83, EXP-011: fairness with redaction on and off across embedders and reranker
 - [ ] C84, EXP-012: explanation faithfulness with a real, sanity-calibrated judge (kappa at least 0.6; unsupported-claim rate against the 2% provisional target) (Superseded by EXP-021 in [SPEC-005](specs/SPEC-005-measured-ai-layer-and-agents.md); EXP-011 stays reserved.)
 - [ ] Real-model runs of the three LLM stages (field proposer C40, judge C55, rephrase C61), which are stub-tested only
