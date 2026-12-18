@@ -79,7 +79,9 @@ def _list_known(known: Sequence[KnownEmployer], args: ListKnownArgs) -> ListKnow
 
 def board_check_text(check: BoardCheck) -> str:
     """The untrusted part of a check: company name as reported, titles and the reason."""
-    parts = [f"company name as reported: {check.reported_name or 'none'}"]
+    source = {"vendor": "stated by the vendor", "slug": "board slug; the vendor states no name"}
+    origin = f" ({source[check.name_source]})" if check.name_source else ""
+    parts = [f"company name as reported: {check.reported_name or 'none'}{origin}"]
     if check.sample_titles:
         parts.append("sample titles: " + " | ".join(check.sample_titles))
     if check.reason:

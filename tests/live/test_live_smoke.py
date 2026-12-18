@@ -137,7 +137,7 @@ async def test_discovery_step_proposes_nothing_outside_the_allowlist(
     engine = ensure_eval_store(settings)
     migrate_eval_store(engine, settings)
     store = ProposalStore(engine)
-    ats = FakeAts({"larkspur": greenhouse_payload([LONDON, LONDON])})
+    ats = FakeAts({"larkspur": greenhouse_payload([LONDON, LONDON], company_name="Larkspur AI")})
     caps = RunCaps(
         max_steps=DISCOVERY_STEP_CALLS,
         max_llm_calls=DISCOVERY_STEP_CALLS,

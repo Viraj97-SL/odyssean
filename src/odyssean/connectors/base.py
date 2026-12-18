@@ -49,6 +49,10 @@ class FetchContext:
     max_postings: int | None = None
     stats: FetchStats = field(default_factory=FetchStats)
     now: Callable[[], datetime] = _utc_now
+    # Board check only: when set, an ATS connector records here, by board slug, the company name
+    # the vendor's own response states. Never copied onto a posting (`company_name` stays the
+    # registry name); a board whose vendor states no name has no entry.
+    board_names: dict[str, str] | None = None
 
     @property
     def source_id(self) -> str:

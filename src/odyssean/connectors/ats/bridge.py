@@ -52,10 +52,14 @@ class BridgeError(ScraperError):
 class SharedClientTransport(httpx.AsyncBaseTransport):
     """An httpx transport that sends GET requests through a `SourceClient`."""
 
-    def __init__(self, client: SourceClient) -> None:
+    def __init__(self, client: SourceClient, *, keep_first_body: bool = False) -> None:
         if client.allowed_hosts is None:
             raise ValueError("the ATS bridge requires a SourceClient built with allowed_hosts")
         self._client = client
+        self._keep_first_body = keep_first_body
+        # The first successful response, kept only on request: the board listing, from which a
+        # connector may read the company name the vendor states (board check).
+        self.first_body: bytes | None = None
         self.failures: list[str] = []  # failed GETs by kind, including ones the library hides
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
@@ -74,15 +78,23 @@ class SharedClientTransport(httpx.AsyncBaseTransport):
             raise BridgeError(error) from error
         if response.status_code >= HTTP_ERROR_STATUS:  # plain 4xx come back as responses
             self.failures.append(f"HTTP {response.status_code}")
+        elif self._keep_first_body and self.first_body is None:
+            self.first_body = response.content
         return response
 
 
 def make_scraper[ScraperT: BaseScraper](
-    scraper_class: type[ScraperT], slug: str, client: SourceClient, **kwargs: Any
+    scraper_class: type[ScraperT],
+    slug: str,
+    client: SourceClient,
+    *,
+    keep_first_body: bool = False,
+    **kwargs: Any,
 ) -> ScraperT:
     """Build a scraper that sends everything through `client` and ignores proxy settings."""
     scraper = scraper_class(slug, proxy="", **kwargs)
-    scraper.transport = SharedClientTransport(client)  # a few scrapers take no such argument
+    # a few scrapers take no transport argument, so it is set afterwards
+    scraper.transport = SharedClientTransport(client, keep_first_body=keep_first_body)
     return scraper
 
 
@@ -114,6 +126,12 @@ def swallowed_failures(scraper: BaseScraper) -> list[str]:
     """
     transport = scraper.transport
     return list(transport.failures) if isinstance(transport, SharedClientTransport) else []
+
+
+def first_response_body(scraper: BaseScraper) -> bytes | None:
+    """The first successful response of a scraper built with `keep_first_body`, else None."""
+    transport = scraper.transport
+    return transport.first_body if isinstance(transport, SharedClientTransport) else None
 
 
 async def fetch_board_jobs(scraper: BaseScraper, *, source: str) -> list[Job]:

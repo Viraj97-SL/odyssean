@@ -6,15 +6,17 @@ sample, on a client bound to the connector's declared hosts. A vendor that is no
 is refused before any request is made. What comes back is a typed `BoardCheck`; the text in it
 (company name as reported, posting titles) is untrusted and is fenced before a model sees it.
 
-The reported company name is the one the connector layer reports for the board. The shipped
-connectors take it from the registry entry they are given, so for a probe it is the board slug
-unless a vendor's API names the company; the name match (`discovery_acceptance`) is built for
-that.
+The reported company name is the one the vendor's own board response states (Greenhouse
+`company_name`, Workable `name`, SmartRecruiters `company.name`), with `name_source="vendor"`.
+A board whose vendor states no name (Ashby, Lever, or a Greenhouse board without the field)
+falls back to its board slug with `name_source="slug"`, the weaker evidence the name match
+(`discovery_acceptance`) was first built for, so those vendors stay usable and the agent sees
+which kind of evidence it has. The stored postings are untouched: they keep the registry name.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import Final, Literal, Protocol
 
@@ -47,6 +49,7 @@ class BoardCheck(BaseModel):
     postings: int = 0
     uk_postings: int = 0
     reported_name: str | None = None
+    name_source: Literal["vendor", "slug"] | None = None  # None when no posting was sampled
     sample_titles: tuple[str, ...] = ()
     reason: str | None = None
 
@@ -75,6 +78,21 @@ def _status(result: SourceResult) -> BoardStatus:
     if result.status is SourceStatus.DEGRADED and result.postings and _only_cap_reached(result):
         return "ok"
     return result.status.value
+
+
+def _reported_name(stated: str | None, board_slug: str, postings: Sequence[object]) -> str | None:
+    """The vendor-stated name, else the board slug; None when the board sampled no posting."""
+    if not postings:
+        return None
+    return stated or board_slug
+
+
+def _name_source(
+    stated: str | None, postings: Sequence[object]
+) -> Literal["vendor", "slug"] | None:
+    if not postings:
+        return None
+    return "vendor" if stated else "slug"
 
 
 class SourcesCheckVerifier:
@@ -106,6 +124,7 @@ class SourcesCheckVerifier:
             return _refused(vendor, board_slug, exc.message)
         except ValidationError:
             return _refused(vendor, board_slug, "not a valid board slug")
+        board_names: dict[str, str] = {}
         result, postings = await fetch_source(
             connector,
             self._http,
@@ -113,6 +132,7 @@ class SourcesCheckVerifier:
             employers=(employer,),
             max_postings=CHECK_SAMPLE_POSTINGS,
             now=self._now,
+            board_names=board_names,
         )
         uk = sum(1 for p in postings if parse_location(p.location_raw).country == UK_COUNTRY)
         titles = tuple((p.title or "")[:MAX_TITLE_CHARS] for p in postings[:SAMPLE_TITLES])
@@ -122,7 +142,8 @@ class SourcesCheckVerifier:
             status=_status(result),
             postings=len(postings),
             uk_postings=uk,
-            reported_name=postings[0].company_name if postings else None,
+            reported_name=_reported_name(board_names.get(board_slug), board_slug, postings),
+            name_source=_name_source(board_names.get(board_slug), postings),
             sample_titles=titles,
             reason=result.reason,
         )

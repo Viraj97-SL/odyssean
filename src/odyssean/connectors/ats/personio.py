@@ -12,6 +12,10 @@ Each tenant has its own host, so the client's declared hosts come from the emplo
 (`build_client(shared, employers)`); a client built without employers refuses every host. The XML
 is untrusted: DOCTYPE and entity declarations are refused before parsing (T-07), the body is
 already size-capped by the shared client, and any failure is a typed `ParseError`.
+
+Board check: this connector is not an `AtsConnector`, so discovery does not verify Personio
+boards. The feed has no company-name element (`subcompany` names a legal entity or sub-unit and
+may differ per position), so no vendor-stated name would be reported for it anyway.
 """
 
 from __future__ import annotations

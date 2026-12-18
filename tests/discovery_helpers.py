@@ -23,8 +23,14 @@ LONDON = "London, UK"
 NEW_YORK = "New York, NY, United States"
 
 
-def greenhouse_payload(locations: list[str], *, title: str = "Research Engineer") -> str:
-    """A Greenhouse board document with one synthetic posting per location."""
+def greenhouse_payload(
+    locations: list[str], *, title: str = "Research Engineer", company_name: str | None = None
+) -> str:
+    """A Greenhouse board document with one synthetic posting per location.
+
+    A real `content=true` board states the company on each job (`company_name`); leave it out
+    here to model a board that states none.
+    """
     jobs: list[dict[str, Any]] = []
     for index, location in enumerate(locations):
         jobs.append(
@@ -39,6 +45,7 @@ def greenhouse_payload(locations: list[str], *, title: str = "Research Engineer"
                 "content": "A synthetic posting.",
                 "departments": [],
                 "offices": [],
+                **({"company_name": company_name} if company_name else {}),
             }
         )
     return json.dumps({"jobs": jobs, "meta": {"total": len(jobs)}})
