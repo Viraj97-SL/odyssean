@@ -44,9 +44,85 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022.
 
 ## EXP-020: Enrichment of role family, seniority and salary: rules, LLM and hybrid
 
-- Document: [EXP-020.md](../experiments/EXP-020.md); stage `enrich`; document status: Pre-registered (not run).
+- Document: [EXP-020.md](../experiments/EXP-020.md); stage `enrich`; document status: Done (run 2026-12-18; the LLM is far more accurate but fails the cost condition, rules stay the default, see Decision).
 - Pre-registered decision rule hash (sha256): `1cf8607390198722af4fb9ca034bbffa26b0cec6f8fdb8e75ce9cf39a358e2b2`.
-- Result: **not run yet** (needs human labels and live recordings).
+- Frozen results: [human/postings/results/EXP-020.json](human/postings/results/EXP-020.json) (sha256 ea4e7be3e60e).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| hybrid.cost_usd_per_1000_postings | 2.9819475 |
+| hybrid.llm_calls_per_1000_postings | 965.0 |
+| hybrid.role_family.all.accuracy | 0.925 |
+| hybrid.role_family.all.macro_f1 | 0.9104605551764208 |
+| hybrid.role_family.routed.accuracy | 0.9214659685863874 |
+| hybrid.role_family.routed.macro_f1 | 0.9027684993187448 |
+| hybrid.role_family.routed_share | 0.955 |
+| hybrid.role_family.unrouted.accuracy | 1.0 |
+| hybrid.role_family.unrouted.macro_f1 | 1.0 |
+| hybrid.salary.all.accuracy | 0.9482758620689655 |
+| hybrid.salary.all.macro_f1 | 0.8966131907308378 |
+| hybrid.salary.routed.accuracy | 0.9629629629629629 |
+| hybrid.salary.routed.macro_f1 | 0.49056603773584906 |
+| hybrid.salary.routed_share | 0.15517241379310345 |
+| hybrid.salary.unrouted.accuracy | 0.9455782312925171 |
+| hybrid.salary.unrouted.macro_f1 | 0.9036065573770492 |
+| hybrid.schema_fallbacks | 0.0 |
+| hybrid.seniority.all.accuracy | 0.865 |
+| hybrid.seniority.all.macro_f1 | 0.8860080481048223 |
+| hybrid.seniority.routed.accuracy | 0.9418604651162791 |
+| hybrid.seniority.routed.macro_f1 | 0.8879528392985079 |
+| hybrid.seniority.routed_share | 0.43 |
+| hybrid.seniority.unrouted.accuracy | 0.8070175438596491 |
+| hybrid.seniority.unrouted.macro_f1 | 0.6424723424723425 |
+| llm.cost_usd_per_1000_postings | 3.0680325 |
+| llm.llm_calls_per_1000_postings | 1000.0 |
+| llm.role_family.all.accuracy | 0.925 |
+| llm.role_family.all.macro_f1 | 0.9104605551764208 |
+| llm.role_family.routed.accuracy | 0.9214659685863874 |
+| llm.role_family.routed.macro_f1 | 0.9027684993187448 |
+| llm.role_family.routed_share | 0.955 |
+| llm.role_family.unrouted.accuracy | 1.0 |
+| llm.role_family.unrouted.macro_f1 | 1.0 |
+| llm.salary.all.accuracy | 0.9770114942528736 |
+| llm.salary.all.macro_f1 | 0.9435064935064934 |
+| llm.salary.routed.accuracy | 0.9629629629629629 |
+| llm.salary.routed.macro_f1 | 0.49056603773584906 |
+| llm.salary.routed_share | 0.15517241379310345 |
+| llm.salary.unrouted.accuracy | 0.9795918367346939 |
+| llm.salary.unrouted.macro_f1 | 0.955656108597285 |
+| llm.schema_fallbacks | 0.0 |
+| llm.seniority.all.accuracy | 0.9 |
+| llm.seniority.all.macro_f1 | 0.9097239084073525 |
+| llm.seniority.routed.accuracy | 0.9418604651162791 |
+| llm.seniority.routed.macro_f1 | 0.8879528392985079 |
+| llm.seniority.routed_share | 0.43 |
+| llm.seniority.unrouted.accuracy | 0.868421052631579 |
+| llm.seniority.unrouted.macro_f1 | 0.7881187209017398 |
+| rules.cost_usd_per_1000_postings | 0.0 |
+| rules.llm_calls_per_1000_postings | 0.0 |
+| rules.role_family.all.accuracy | 0.38 |
+| rules.role_family.all.macro_f1 | 0.1888553124941634 |
+| rules.role_family.routed.accuracy | 0.3507853403141361 |
+| rules.role_family.routed.macro_f1 | 0.06492248062015504 |
+| rules.role_family.routed_share | 0.955 |
+| rules.role_family.unrouted.accuracy | 1.0 |
+| rules.role_family.unrouted.macro_f1 | 1.0 |
+| rules.salary.all.accuracy | 0.9482758620689655 |
+| rules.salary.all.macro_f1 | 0.8966131907308378 |
+| rules.salary.routed.accuracy | 0.9629629629629629 |
+| rules.salary.routed.macro_f1 | 0.49056603773584906 |
+| rules.salary.routed_share | 0.15517241379310345 |
+| rules.salary.unrouted.accuracy | 0.9455782312925171 |
+| rules.salary.unrouted.macro_f1 | 0.9036065573770492 |
+| rules.schema_fallbacks | 0.0 |
+| rules.seniority.all.accuracy | 0.685 |
+| rules.seniority.all.macro_f1 | 0.6932089890347605 |
+| rules.seniority.routed.accuracy | 0.5232558139534884 |
+| rules.seniority.routed.macro_f1 | 0.11450381679389314 |
+| rules.seniority.routed_share | 0.43 |
+| rules.seniority.unrouted.accuracy | 0.8070175438596491 |
+| rules.seniority.unrouted.macro_f1 | 0.6424723424723425 |
 
 ## EXP-021: Calibration of the LLM relevance judge (and the explanation-faithfulness judge) against human labels
 
