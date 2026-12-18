@@ -1,0 +1,11 @@
+title = "Odyssean gitleaks config"
+
+[extend]
+useDefault = true
+
+# Google's newer API key format (AQ. prefix) is not covered by the default rules.
+[[rules]]
+id = "google-api-key-aq"
+description = "Google API key in the newer AQ. format"
+regex = '''AQ\.[A-Za-z0-9_-]{40,}'''
+keywords = ["AQ."]

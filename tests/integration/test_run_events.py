@@ -122,6 +122,18 @@ def test_event_messages_are_redacted_and_bounded(engine: Engine) -> None:
     assert len(message) <= 300
 
 
+def test_aq_keys_are_redacted_from_event_messages(engine: Engine) -> None:
+    """AC-21: Google's newer AQ. key format never reaches the timeline."""
+    key = "AQ." + "x" * 20 + "-_" + "Y" * 28
+    with engine.begin() as conn:
+        conn.execute(run.insert().values(run_id="r1", started_at=NOW, status="running"))
+    RunEventLog(engine, "r1", lambda: NOW).emit("source_finished", message=f"auth failed: {key}")
+    with engine.connect() as conn:
+        message = conn.execute(select(run_event.c.message)).scalar_one()
+    assert key not in message
+    assert "x" * 20 not in message
+
+
 async def test_progress_is_logged_at_every_page(
     engine: Engine, caplog: pytest.LogCaptureFixture
 ) -> None:
