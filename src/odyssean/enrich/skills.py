@@ -12,7 +12,7 @@ labels are not used because the extract's are too generic ("algorithm", "formula
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, cached_property
 from typing import Final
 
 from odyssean.domain.job import Skill
@@ -41,6 +41,14 @@ class SkillMatcher:
     skills: dict[str, Skill]
     longest: int
 
+    @cached_property
+    def _first_sensitive(self) -> frozenset[str]:
+        return frozenset(key[0] for key in self.sensitive if key)
+
+    @cached_property
+    def _first_insensitive(self) -> frozenset[str]:
+        return frozenset(key[0] for key in self.insensitive if key)
+
     def extract(self, text: str) -> list[Skill]:
         found: dict[str, Skill] = {}
         tokens = words(text[:MAX_SCAN_CHARS])
@@ -63,6 +71,12 @@ class SkillMatcher:
     def _match_at(
         self, tokens: list[str], folded: list[str], index: int
     ) -> tuple[_Entry, int] | None:
+        # A match starts with one of the alias first words; most text positions start none.
+        if (
+            tokens[index] not in self._first_sensitive
+            and folded[index] not in self._first_insensitive
+        ):
+            return None
         for length in range(min(self.longest, len(tokens) - index), 0, -1):
             entry = self.sensitive.get(tuple(tokens[index : index + length]))
             entry = entry or self.insensitive.get(tuple(folded[index : index + length]))
