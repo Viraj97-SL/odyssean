@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261221
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "a61811c846478f5b1ac7753d59e4d998c079e3e0297aacc0b1ad7b5ddc81b2ee",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"greenhouse\", \"board_slug\": \"isomorphiclabs\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 1568,
+    "output_tokens": 30,
+    "cost_usd": 0.002577
+  }
+}

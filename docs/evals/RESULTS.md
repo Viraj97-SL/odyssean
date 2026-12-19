@@ -280,9 +280,113 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022, EXP-023.
 
 ## EXP-023: The two bounded agents against their deterministic baselines
 
-- Document: [EXP-023.md](../experiments/EXP-023.md); stage `agents`; document status: Pre-registered (not run).
+- Document: [EXP-023.md](../experiments/EXP-023.md); stage `agents`; document status: Done (run 2026-12-19; neither agent beats its baseline, both defaults unchanged, see Decision).
 - Pre-registered decision rule hash (sha256): `1cc63814a2686a9701b8bd53efe018e1c1c303659ef051325620805a6a4c24eb`.
-- Result: **not run yet** (needs live recordings).
+- Frozen results: [agents/results/EXP-023.json](agents/results/EXP-023.json) (sha256 1a8da3e59ead).
+- Decision-rule hash recorded in the results: rule hash matches the document.
+
+| Metric | Value (from the file above) |
+|---|---|
+| analyst-agent.agent_better_than_baseline | 0.0 |
+| analyst-agent.claims_per_attempt | 0.6111111111111112 |
+| analyst-agent.claims_per_attempt.s1-2026-W49 | 0.0 |
+| analyst-agent.claims_per_attempt.s1-2026-W50 | 1.6666666666666667 |
+| analyst-agent.claims_per_attempt.s2-2026-W49 | 0.0 |
+| analyst-agent.claims_per_attempt.s2-2026-W50 | 2.0 |
+| analyst-agent.claims_per_attempt.s3-2026-W49 | 0.0 |
+| analyst-agent.claims_per_attempt.s3-2026-W50 | 0.0 |
+| analyst-agent.cost_usd_total | 0.1289955 |
+| analyst-agent.figures_per_attempt | 0.7777777777777778 |
+| analyst-agent.figures_per_attempt.s1-2026-W49 | 0.0 |
+| analyst-agent.figures_per_attempt.s1-2026-W50 | 1.6666666666666667 |
+| analyst-agent.figures_per_attempt.s2-2026-W49 | 0.0 |
+| analyst-agent.figures_per_attempt.s2-2026-W50 | 3.0 |
+| analyst-agent.figures_per_attempt.s3-2026-W49 | 0.0 |
+| analyst-agent.figures_per_attempt.s3-2026-W50 | 0.0 |
+| analyst-agent.llm_calls_per_run | 1.7222222222222223 |
+| analyst-agent.paired_diff_figures_per_attempt | -8.222222222222223 |
+| analyst-agent.raw_faithfulness_rate | 1.0 |
+| analyst-agent.runs | 18.0 |
+| analyst-agent.unsupported_claim_rate | 0.0 |
+| analyst-agent.usd_per_issue | 0.06449775 |
+| analyst-agent.yield | 0.1111111111111111 |
+| analyst-agent.yield.s1-2026-W49 | 0.0 |
+| analyst-agent.yield.s1-2026-W50 | 0.3333333333333333 |
+| analyst-agent.yield.s2-2026-W49 | 0.0 |
+| analyst-agent.yield.s2-2026-W50 | 0.3333333333333333 |
+| analyst-agent.yield.s3-2026-W49 | 0.0 |
+| analyst-agent.yield.s3-2026-W50 | 0.0 |
+| analyst-agent.yield_pass_pow_3 | 0.0 |
+| analyst-agent.yield_pass_pow_3.s1-2026-W49 | 0.0 |
+| analyst-agent.yield_pass_pow_3.s1-2026-W50 | 0.0 |
+| analyst-agent.yield_pass_pow_3.s2-2026-W49 | 0.0 |
+| analyst-agent.yield_pass_pow_3.s2-2026-W50 | 0.0 |
+| analyst-agent.yield_pass_pow_3.s3-2026-W49 | 0.0 |
+| analyst-agent.yield_pass_pow_3.s3-2026-W50 | 0.0 |
+| analyst-baseline.claims_per_attempt | 4.5 |
+| analyst-baseline.claims_per_attempt.s1-2026-W49 | 4.0 |
+| analyst-baseline.claims_per_attempt.s1-2026-W50 | 5.0 |
+| analyst-baseline.claims_per_attempt.s2-2026-W49 | 4.0 |
+| analyst-baseline.claims_per_attempt.s2-2026-W50 | 5.0 |
+| analyst-baseline.claims_per_attempt.s3-2026-W49 | 4.0 |
+| analyst-baseline.claims_per_attempt.s3-2026-W50 | 5.0 |
+| analyst-baseline.cost_usd_total | 0.0 |
+| analyst-baseline.figures_per_attempt | 9.0 |
+| analyst-baseline.figures_per_attempt.s1-2026-W49 | 9.0 |
+| analyst-baseline.figures_per_attempt.s1-2026-W50 | 9.0 |
+| analyst-baseline.figures_per_attempt.s2-2026-W49 | 9.0 |
+| analyst-baseline.figures_per_attempt.s2-2026-W50 | 9.0 |
+| analyst-baseline.figures_per_attempt.s3-2026-W49 | 9.0 |
+| analyst-baseline.figures_per_attempt.s3-2026-W50 | 9.0 |
+| analyst-baseline.llm_calls_per_run | 0.0 |
+| analyst-baseline.raw_faithfulness_rate | 1.0 |
+| analyst-baseline.runs | 6.0 |
+| analyst-baseline.unsupported_claim_rate | 0.0 |
+| analyst-baseline.usd_per_issue | 0.0 |
+| analyst-baseline.yield | 1.0 |
+| analyst-baseline.yield.s1-2026-W49 | 1.0 |
+| analyst-baseline.yield.s1-2026-W50 | 1.0 |
+| analyst-baseline.yield.s2-2026-W49 | 1.0 |
+| analyst-baseline.yield.s2-2026-W50 | 1.0 |
+| analyst-baseline.yield.s3-2026-W49 | 1.0 |
+| analyst-baseline.yield.s3-2026-W50 | 1.0 |
+| analyst-baseline.yield_pass_pow_3 | 1.0 |
+| analyst-baseline.yield_pass_pow_3.s1-2026-W49 | 1.0 |
+| analyst-baseline.yield_pass_pow_3.s1-2026-W50 | 1.0 |
+| analyst-baseline.yield_pass_pow_3.s2-2026-W49 | 1.0 |
+| analyst-baseline.yield_pass_pow_3.s2-2026-W50 | 1.0 |
+| analyst-baseline.yield_pass_pow_3.s3-2026-W49 | 1.0 |
+| analyst-baseline.yield_pass_pow_3.s3-2026-W50 | 1.0 |
+| discovery-agent.accept_rate_all | 0.42105263157894735 |
+| discovery-agent.accept_rate_hidden | 0.5 |
+| discovery-agent.accept_rate_new | 0.375 |
+| discovery-agent.agent_better_than_baseline | 0.0 |
+| discovery-agent.completed_share | 0.7142857142857143 |
+| discovery-agent.cost_usd_total | 1.0591979999999999 |
+| discovery-agent.extra_accepted_per_run | 0.0 |
+| discovery-agent.fetches_per_accepted | 3.6041666666666665 |
+| discovery-agent.llm_calls_per_run | 12.285714285714286 |
+| discovery-agent.new_boards_distinct | 11.0 |
+| discovery-agent.paired_diff_accept_all | -0.10526315789473684 |
+| discovery-agent.paired_diff_accept_hidden | 0.0 |
+| discovery-agent.paired_diff_accept_new | -0.16666666666666666 |
+| discovery-agent.precision_hidden | 1.0 |
+| discovery-agent.runs | 21.0 |
+| discovery-agent.usd_per_accepted | 0.022066624999999996 |
+| discovery-agent.vendor_named_share | 0.5416666666666666 |
+| discovery-baseline.accept_rate_all | 0.5263157894736842 |
+| discovery-baseline.accept_rate_hidden | 0.5 |
+| discovery-baseline.accept_rate_new | 0.5416666666666666 |
+| discovery-baseline.completed_share | 1.0 |
+| discovery-baseline.cost_usd_total | 0.0 |
+| discovery-baseline.extra_accepted_per_run | 0.0 |
+| discovery-baseline.fetches_per_accepted | 11.3 |
+| discovery-baseline.llm_calls_per_run | 0.0 |
+| discovery-baseline.new_boards_distinct | 13.0 |
+| discovery-baseline.precision_hidden | 1.0 |
+| discovery-baseline.runs | 7.0 |
+| discovery-baseline.usd_per_accepted | 0.0 |
+| discovery-baseline.vendor_named_share | 0.45 |
 
 ## Regression gate
 

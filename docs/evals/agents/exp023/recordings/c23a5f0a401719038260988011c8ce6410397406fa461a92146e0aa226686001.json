@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+  "sampling": {
+    "seed": 20261219
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "4fc688b9991d7f491dbea4fd685467ea0b7d16518a69f0716c73b48c93c07c91",
+  "response": {
+    "text": "{\"arguments\": {\"dimension\": \"group\", \"key\": \"combined\", \"metric\": \"salary_median\", \"week\": \"2026-W49\"}, \"name\": \"get_metric\"}",
+    "input_tokens": 3568,
+    "output_tokens": 44,
+    "cost_usd": 0.005682
+  }
+}

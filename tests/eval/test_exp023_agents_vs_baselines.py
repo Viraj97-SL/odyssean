@@ -202,3 +202,18 @@ def test_registry_in_scenarios_is_the_stub_world() -> None:
     for scenario in _discovery_scenarios():
         if scenario.kind == "hide":
             assert {c.name for c in scenario.candidates} <= registered
+
+
+def test_committed_recordings_and_frozen_results_agree() -> None:
+    """EXP-023: frozen verdicts match the rule, and the board recordings hold no titles."""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2] / "docs" / "evals" / "agents"
+    frozen = json.loads((root / "results" / "EXP-023.json").read_text(encoding="utf-8"))
+    metrics = frozen["metrics"]
+    assert metrics["discovery-agent.agent_better_than_baseline"] == 0.0
+    assert metrics["analyst-agent.agent_better_than_baseline"] == 0.0
+    assert list((root / "exp023" / "recordings").glob("*.json"))
+    boards = json.loads((root / "exp023" / "boards.json").read_text(encoding="utf-8"))
+    assert "titles" not in json.dumps(boards).lower()

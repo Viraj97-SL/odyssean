@@ -1,0 +1,577 @@
+{
+  "experiment": "EXP-023",
+  "metrics": {
+    "analyst-agent.agent_better_than_baseline": 0.0,
+    "analyst-agent.claims_per_attempt": 0.6111111111111112,
+    "analyst-agent.claims_per_attempt.s1-2026-W49": 0.0,
+    "analyst-agent.claims_per_attempt.s1-2026-W50": 1.6666666666666667,
+    "analyst-agent.claims_per_attempt.s2-2026-W49": 0.0,
+    "analyst-agent.claims_per_attempt.s2-2026-W50": 2.0,
+    "analyst-agent.claims_per_attempt.s3-2026-W49": 0.0,
+    "analyst-agent.claims_per_attempt.s3-2026-W50": 0.0,
+    "analyst-agent.cost_usd_total": 0.1289955,
+    "analyst-agent.figures_per_attempt": 0.7777777777777778,
+    "analyst-agent.figures_per_attempt.s1-2026-W49": 0.0,
+    "analyst-agent.figures_per_attempt.s1-2026-W50": 1.6666666666666667,
+    "analyst-agent.figures_per_attempt.s2-2026-W49": 0.0,
+    "analyst-agent.figures_per_attempt.s2-2026-W50": 3.0,
+    "analyst-agent.figures_per_attempt.s3-2026-W49": 0.0,
+    "analyst-agent.figures_per_attempt.s3-2026-W50": 0.0,
+    "analyst-agent.llm_calls_per_run": 1.7222222222222223,
+    "analyst-agent.paired_diff_figures_per_attempt": -8.222222222222223,
+    "analyst-agent.raw_faithfulness_rate": 1.0,
+    "analyst-agent.runs": 18.0,
+    "analyst-agent.unsupported_claim_rate": 0.0,
+    "analyst-agent.usd_per_issue": 0.06449775,
+    "analyst-agent.yield": 0.1111111111111111,
+    "analyst-agent.yield.s1-2026-W49": 0.0,
+    "analyst-agent.yield.s1-2026-W50": 0.3333333333333333,
+    "analyst-agent.yield.s2-2026-W49": 0.0,
+    "analyst-agent.yield.s2-2026-W50": 0.3333333333333333,
+    "analyst-agent.yield.s3-2026-W49": 0.0,
+    "analyst-agent.yield.s3-2026-W50": 0.0,
+    "analyst-agent.yield_pass_pow_3": 0.0,
+    "analyst-agent.yield_pass_pow_3.s1-2026-W49": 0.0,
+    "analyst-agent.yield_pass_pow_3.s1-2026-W50": 0.0,
+    "analyst-agent.yield_pass_pow_3.s2-2026-W49": 0.0,
+    "analyst-agent.yield_pass_pow_3.s2-2026-W50": 0.0,
+    "analyst-agent.yield_pass_pow_3.s3-2026-W49": 0.0,
+    "analyst-agent.yield_pass_pow_3.s3-2026-W50": 0.0,
+    "analyst-baseline.claims_per_attempt": 4.5,
+    "analyst-baseline.claims_per_attempt.s1-2026-W49": 4.0,
+    "analyst-baseline.claims_per_attempt.s1-2026-W50": 5.0,
+    "analyst-baseline.claims_per_attempt.s2-2026-W49": 4.0,
+    "analyst-baseline.claims_per_attempt.s2-2026-W50": 5.0,
+    "analyst-baseline.claims_per_attempt.s3-2026-W49": 4.0,
+    "analyst-baseline.claims_per_attempt.s3-2026-W50": 5.0,
+    "analyst-baseline.cost_usd_total": 0.0,
+    "analyst-baseline.figures_per_attempt": 9.0,
+    "analyst-baseline.figures_per_attempt.s1-2026-W49": 9.0,
+    "analyst-baseline.figures_per_attempt.s1-2026-W50": 9.0,
+    "analyst-baseline.figures_per_attempt.s2-2026-W49": 9.0,
+    "analyst-baseline.figures_per_attempt.s2-2026-W50": 9.0,
+    "analyst-baseline.figures_per_attempt.s3-2026-W49": 9.0,
+    "analyst-baseline.figures_per_attempt.s3-2026-W50": 9.0,
+    "analyst-baseline.llm_calls_per_run": 0.0,
+    "analyst-baseline.raw_faithfulness_rate": 1.0,
+    "analyst-baseline.runs": 6.0,
+    "analyst-baseline.unsupported_claim_rate": 0.0,
+    "analyst-baseline.usd_per_issue": 0.0,
+    "analyst-baseline.yield": 1.0,
+    "analyst-baseline.yield.s1-2026-W49": 1.0,
+    "analyst-baseline.yield.s1-2026-W50": 1.0,
+    "analyst-baseline.yield.s2-2026-W49": 1.0,
+    "analyst-baseline.yield.s2-2026-W50": 1.0,
+    "analyst-baseline.yield.s3-2026-W49": 1.0,
+    "analyst-baseline.yield.s3-2026-W50": 1.0,
+    "analyst-baseline.yield_pass_pow_3": 1.0,
+    "analyst-baseline.yield_pass_pow_3.s1-2026-W49": 1.0,
+    "analyst-baseline.yield_pass_pow_3.s1-2026-W50": 1.0,
+    "analyst-baseline.yield_pass_pow_3.s2-2026-W49": 1.0,
+    "analyst-baseline.yield_pass_pow_3.s2-2026-W50": 1.0,
+    "analyst-baseline.yield_pass_pow_3.s3-2026-W49": 1.0,
+    "analyst-baseline.yield_pass_pow_3.s3-2026-W50": 1.0,
+    "discovery-agent.accept_rate_all": 0.42105263157894735,
+    "discovery-agent.accept_rate_hidden": 0.5,
+    "discovery-agent.accept_rate_new": 0.375,
+    "discovery-agent.agent_better_than_baseline": 0.0,
+    "discovery-agent.completed_share": 0.7142857142857143,
+    "discovery-agent.cost_usd_total": 1.0591979999999999,
+    "discovery-agent.extra_accepted_per_run": 0.0,
+    "discovery-agent.fetches_per_accepted": 3.6041666666666665,
+    "discovery-agent.llm_calls_per_run": 12.285714285714286,
+    "discovery-agent.new_boards_distinct": 11.0,
+    "discovery-agent.paired_diff_accept_all": -0.10526315789473684,
+    "discovery-agent.paired_diff_accept_hidden": 0.0,
+    "discovery-agent.paired_diff_accept_new": -0.16666666666666666,
+    "discovery-agent.precision_hidden": 1.0,
+    "discovery-agent.runs": 21.0,
+    "discovery-agent.usd_per_accepted": 0.022066624999999996,
+    "discovery-agent.vendor_named_share": 0.5416666666666666,
+    "discovery-baseline.accept_rate_all": 0.5263157894736842,
+    "discovery-baseline.accept_rate_hidden": 0.5,
+    "discovery-baseline.accept_rate_new": 0.5416666666666666,
+    "discovery-baseline.completed_share": 1.0,
+    "discovery-baseline.cost_usd_total": 0.0,
+    "discovery-baseline.extra_accepted_per_run": 0.0,
+    "discovery-baseline.fetches_per_accepted": 11.3,
+    "discovery-baseline.llm_calls_per_run": 0.0,
+    "discovery-baseline.new_boards_distinct": 13.0,
+    "discovery-baseline.precision_hidden": 1.0,
+    "discovery-baseline.runs": 7.0,
+    "discovery-baseline.usd_per_accepted": 0.0,
+    "discovery-baseline.vendor_named_share": 0.45
+  },
+  "records": [
+    {
+      "arm": "analyst-agent",
+      "experiment": "EXP-023",
+      "intervals": {
+        "claims_per_attempt": {
+          "high": 1.3333333333333333,
+          "low": 0.0,
+          "n": 6
+        },
+        "figures_per_attempt": {
+          "high": 1.7777777777777777,
+          "low": 0.0,
+          "n": 6
+        },
+        "paired_diff_figures_per_attempt": {
+          "high": -7.222222222222222,
+          "low": -9.0,
+          "n": 6
+        },
+        "yield": {
+          "high": 0.2222222222222222,
+          "low": 0.0,
+          "n": 6
+        },
+        "yield_pass_pow_3": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 6
+        }
+      },
+      "manifest": {
+        "arm": "analyst-agent",
+        "command": "odyssean eval run EXP-023 --recordings 'docs\\evals\\agents\\exp023\\recordings'",
+        "data_hashes": {
+          "analyst_weeks": "32c7c48dac1e0ae9d175a467383ad30a582737427241df69d5b5dbe49819d761",
+          "board_recordings": "5f0efb16f81b28ba24f508552baf026c8a96353bbada6a29d4131e4eca500902",
+          "discovery_scenarios": "33299ef314a49d982acfce692d9f567f9766fd5e03fd4e2c56c202655c4c3e26"
+        },
+        "decision_rule_hash": "1cc63814a2686a9701b8bd53efe018e1c1c303659ef051325620805a6a4c24eb",
+        "dirty": true,
+        "exp_blob_hash": "443614daeb9991946a3ff105d3c73da6a618a30a",
+        "experiment": "EXP-023",
+        "git_commit": "e40659c82579eb69943ce1fb9e9aaa2f64f3a585",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {
+          "llm": "gemini/gemini-3.8-flash"
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {
+          "analyst_commentary": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+          "discovery_agent": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d"
+        },
+        "python": "3.12.15",
+        "run_settings": {
+          "max_output_tokens": 1024,
+          "mode": "replay",
+          "thinking_level": "low"
+        },
+        "seeds": {
+          "trial_1": 20261219,
+          "trial_2": 20261220,
+          "trial_3": 20261221
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "agent_better_than_baseline": 0.0,
+        "claims_per_attempt": 0.6111111111111112,
+        "claims_per_attempt.s1-2026-W49": 0.0,
+        "claims_per_attempt.s1-2026-W50": 1.6666666666666667,
+        "claims_per_attempt.s2-2026-W49": 0.0,
+        "claims_per_attempt.s2-2026-W50": 2.0,
+        "claims_per_attempt.s3-2026-W49": 0.0,
+        "claims_per_attempt.s3-2026-W50": 0.0,
+        "cost_usd_total": 0.1289955,
+        "figures_per_attempt": 0.7777777777777778,
+        "figures_per_attempt.s1-2026-W49": 0.0,
+        "figures_per_attempt.s1-2026-W50": 1.6666666666666667,
+        "figures_per_attempt.s2-2026-W49": 0.0,
+        "figures_per_attempt.s2-2026-W50": 3.0,
+        "figures_per_attempt.s3-2026-W49": 0.0,
+        "figures_per_attempt.s3-2026-W50": 0.0,
+        "llm_calls_per_run": 1.7222222222222223,
+        "paired_diff_figures_per_attempt": -8.222222222222223,
+        "raw_faithfulness_rate": 1.0,
+        "runs": 18.0,
+        "unsupported_claim_rate": 0.0,
+        "usd_per_issue": 0.06449775,
+        "yield": 0.1111111111111111,
+        "yield.s1-2026-W49": 0.0,
+        "yield.s1-2026-W50": 0.3333333333333333,
+        "yield.s2-2026-W49": 0.0,
+        "yield.s2-2026-W50": 0.3333333333333333,
+        "yield.s3-2026-W49": 0.0,
+        "yield.s3-2026-W50": 0.0,
+        "yield_pass_pow_3": 0.0,
+        "yield_pass_pow_3.s1-2026-W49": 0.0,
+        "yield_pass_pow_3.s1-2026-W50": 0.0,
+        "yield_pass_pow_3.s2-2026-W49": 0.0,
+        "yield_pass_pow_3.s2-2026-W50": 0.0,
+        "yield_pass_pow_3.s3-2026-W49": 0.0,
+        "yield_pass_pow_3.s3-2026-W50": 0.0
+      },
+      "per_query": {
+        "s1-2026-W49": 0.0,
+        "s1-2026-W50": 0.3333333333333333,
+        "s2-2026-W49": 0.0,
+        "s2-2026-W50": 0.3333333333333333,
+        "s3-2026-W49": 0.0,
+        "s3-2026-W50": 0.0
+      },
+      "reason": null,
+      "run_id": "EXP-023-analyst-agent-a03081b8cb9a",
+      "status": "ok"
+    },
+    {
+      "arm": "analyst-baseline",
+      "experiment": "EXP-023",
+      "intervals": {
+        "claims_per_attempt": {
+          "high": 4.833333333333333,
+          "low": 4.166666666666667,
+          "n": 6
+        },
+        "figures_per_attempt": {
+          "high": 9.0,
+          "low": 9.0,
+          "n": 6
+        },
+        "yield": {
+          "high": 1.0,
+          "low": 1.0,
+          "n": 6
+        },
+        "yield_pass_pow_3": {
+          "high": 1.0,
+          "low": 1.0,
+          "n": 6
+        }
+      },
+      "manifest": {
+        "arm": "analyst-baseline",
+        "command": "odyssean eval run EXP-023 --recordings 'docs\\evals\\agents\\exp023\\recordings'",
+        "data_hashes": {
+          "analyst_weeks": "32c7c48dac1e0ae9d175a467383ad30a582737427241df69d5b5dbe49819d761",
+          "board_recordings": "5f0efb16f81b28ba24f508552baf026c8a96353bbada6a29d4131e4eca500902",
+          "discovery_scenarios": "33299ef314a49d982acfce692d9f567f9766fd5e03fd4e2c56c202655c4c3e26"
+        },
+        "decision_rule_hash": "1cc63814a2686a9701b8bd53efe018e1c1c303659ef051325620805a6a4c24eb",
+        "dirty": true,
+        "exp_blob_hash": "443614daeb9991946a3ff105d3c73da6a618a30a",
+        "experiment": "EXP-023",
+        "git_commit": "e40659c82579eb69943ce1fb9e9aaa2f64f3a585",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {
+          "llm": "gemini/gemini-3.8-flash"
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {
+          "analyst_commentary": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+          "discovery_agent": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d"
+        },
+        "python": "3.12.15",
+        "run_settings": {
+          "max_output_tokens": 1024,
+          "mode": "replay",
+          "thinking_level": "low"
+        },
+        "seeds": {
+          "trial_1": 20261219,
+          "trial_2": 20261220,
+          "trial_3": 20261221
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "claims_per_attempt": 4.5,
+        "claims_per_attempt.s1-2026-W49": 4.0,
+        "claims_per_attempt.s1-2026-W50": 5.0,
+        "claims_per_attempt.s2-2026-W49": 4.0,
+        "claims_per_attempt.s2-2026-W50": 5.0,
+        "claims_per_attempt.s3-2026-W49": 4.0,
+        "claims_per_attempt.s3-2026-W50": 5.0,
+        "cost_usd_total": 0.0,
+        "figures_per_attempt": 9.0,
+        "figures_per_attempt.s1-2026-W49": 9.0,
+        "figures_per_attempt.s1-2026-W50": 9.0,
+        "figures_per_attempt.s2-2026-W49": 9.0,
+        "figures_per_attempt.s2-2026-W50": 9.0,
+        "figures_per_attempt.s3-2026-W49": 9.0,
+        "figures_per_attempt.s3-2026-W50": 9.0,
+        "llm_calls_per_run": 0.0,
+        "raw_faithfulness_rate": 1.0,
+        "runs": 6.0,
+        "unsupported_claim_rate": 0.0,
+        "usd_per_issue": 0.0,
+        "yield": 1.0,
+        "yield.s1-2026-W49": 1.0,
+        "yield.s1-2026-W50": 1.0,
+        "yield.s2-2026-W49": 1.0,
+        "yield.s2-2026-W50": 1.0,
+        "yield.s3-2026-W49": 1.0,
+        "yield.s3-2026-W50": 1.0,
+        "yield_pass_pow_3": 1.0,
+        "yield_pass_pow_3.s1-2026-W49": 1.0,
+        "yield_pass_pow_3.s1-2026-W50": 1.0,
+        "yield_pass_pow_3.s2-2026-W49": 1.0,
+        "yield_pass_pow_3.s2-2026-W50": 1.0,
+        "yield_pass_pow_3.s3-2026-W49": 1.0,
+        "yield_pass_pow_3.s3-2026-W50": 1.0
+      },
+      "per_query": {
+        "s1-2026-W49": 1.0,
+        "s1-2026-W50": 1.0,
+        "s2-2026-W49": 1.0,
+        "s2-2026-W50": 1.0,
+        "s3-2026-W49": 1.0,
+        "s3-2026-W50": 1.0
+      },
+      "reason": null,
+      "run_id": "EXP-023-analyst-baseline-9b7b7cc5c36a",
+      "status": "ok"
+    },
+    {
+      "arm": "discovery-agent",
+      "experiment": "EXP-023",
+      "intervals": {
+        "accept_rate_all": {
+          "high": 0.5701754385964912,
+          "low": 0.2719298245614035,
+          "n": 38
+        },
+        "accept_rate_hidden": {
+          "high": 0.7857142857142857,
+          "low": 0.21428571428571427,
+          "n": 14
+        },
+        "accept_rate_new": {
+          "high": 0.5555555555555556,
+          "low": 0.20833333333333334,
+          "n": 24
+        },
+        "paired_diff_accept_all": {
+          "high": -0.02631578947368421,
+          "low": -0.2017543859649123,
+          "n": 38
+        },
+        "paired_diff_accept_hidden": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 14
+        },
+        "paired_diff_accept_new": {
+          "high": -0.05555555555555556,
+          "low": -0.3055555555555556,
+          "n": 24
+        }
+      },
+      "manifest": {
+        "arm": "discovery-agent",
+        "command": "odyssean eval run EXP-023 --recordings 'docs\\evals\\agents\\exp023\\recordings'",
+        "data_hashes": {
+          "analyst_weeks": "32c7c48dac1e0ae9d175a467383ad30a582737427241df69d5b5dbe49819d761",
+          "board_recordings": "5f0efb16f81b28ba24f508552baf026c8a96353bbada6a29d4131e4eca500902",
+          "discovery_scenarios": "33299ef314a49d982acfce692d9f567f9766fd5e03fd4e2c56c202655c4c3e26"
+        },
+        "decision_rule_hash": "1cc63814a2686a9701b8bd53efe018e1c1c303659ef051325620805a6a4c24eb",
+        "dirty": true,
+        "exp_blob_hash": "443614daeb9991946a3ff105d3c73da6a618a30a",
+        "experiment": "EXP-023",
+        "git_commit": "e40659c82579eb69943ce1fb9e9aaa2f64f3a585",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {
+          "llm": "gemini/gemini-3.8-flash"
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {
+          "analyst_commentary": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+          "discovery_agent": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d"
+        },
+        "python": "3.12.15",
+        "run_settings": {
+          "max_output_tokens": 1024,
+          "mode": "replay",
+          "thinking_level": "low"
+        },
+        "seeds": {
+          "trial_1": 20261219,
+          "trial_2": 20261220,
+          "trial_3": 20261221
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "accept_rate_all": 0.42105263157894735,
+        "accept_rate_hidden": 0.5,
+        "accept_rate_new": 0.375,
+        "agent_better_than_baseline": 0.0,
+        "completed_share": 0.7142857142857143,
+        "cost_usd_total": 1.0591979999999999,
+        "extra_accepted_per_run": 0.0,
+        "fetches_per_accepted": 3.6041666666666665,
+        "llm_calls_per_run": 12.285714285714286,
+        "new_boards_distinct": 11.0,
+        "paired_diff_accept_all": -0.10526315789473684,
+        "paired_diff_accept_hidden": 0.0,
+        "paired_diff_accept_new": -0.16666666666666666,
+        "precision_hidden": 1.0,
+        "runs": 21.0,
+        "usd_per_accepted": 0.022066624999999996,
+        "vendor_named_share": 0.5416666666666666
+      },
+      "per_query": {
+        "hide-1/deepgram": 1.0,
+        "hide-1/deliveroo": 1.0,
+        "hide-1/elevenlabs": 1.0,
+        "hide-1/harvey": 1.0,
+        "hide-1/hugging face": 0.0,
+        "hide-2/isomorphic labs": 1.0,
+        "hide-2/modal labs": 0.0,
+        "hide-2/mongodb": 0.0,
+        "hide-2/openai": 0.0,
+        "hide-2/palantir technologies": 1.0,
+        "hide-3/perplexity": 0.0,
+        "hide-3/replit": 0.0,
+        "hide-3/scale ai": 0.0,
+        "hide-3/sierra": 1.0,
+        "new-1/figma": 1.0,
+        "new-1/gitlab": 1.0,
+        "new-1/octopus energy": 0.0,
+        "new-1/quantexa": 0.0,
+        "new-1/snyk": 1.0,
+        "new-1/vinted": 0.0,
+        "new-2/airbnb": 1.0,
+        "new-2/clearscore": 0.0,
+        "new-2/okta": 0.0,
+        "new-2/onfido": 0.0,
+        "new-2/thought machine": 0.0,
+        "new-2/typeform": 1.0,
+        "new-3/asana": 0.0,
+        "new-3/coinbase": 0.0,
+        "new-3/contentsquare": 0.6666666666666666,
+        "new-3/fastly": 0.6666666666666666,
+        "new-3/marshmallow": 0.3333333333333333,
+        "new-3/tractable": 0.0,
+        "new-4/gymshark": 1.0,
+        "new-4/hashicorp": 0.0,
+        "new-4/mistral ai": 0.0,
+        "new-4/ramp": 0.3333333333333333,
+        "new-4/reddit": 1.0,
+        "new-4/twilio": 0.0
+      },
+      "reason": null,
+      "run_id": "EXP-023-discovery-agent-d18684edd77d",
+      "status": "ok"
+    },
+    {
+      "arm": "discovery-baseline",
+      "experiment": "EXP-023",
+      "intervals": {
+        "accept_rate_all": {
+          "high": 0.6842105263157895,
+          "low": 0.3684210526315789,
+          "n": 38
+        },
+        "accept_rate_hidden": {
+          "high": 0.7857142857142857,
+          "low": 0.21428571428571427,
+          "n": 14
+        },
+        "accept_rate_new": {
+          "high": 0.75,
+          "low": 0.3333333333333333,
+          "n": 24
+        }
+      },
+      "manifest": {
+        "arm": "discovery-baseline",
+        "command": "odyssean eval run EXP-023 --recordings 'docs\\evals\\agents\\exp023\\recordings'",
+        "data_hashes": {
+          "analyst_weeks": "32c7c48dac1e0ae9d175a467383ad30a582737427241df69d5b5dbe49819d761",
+          "board_recordings": "5f0efb16f81b28ba24f508552baf026c8a96353bbada6a29d4131e4eca500902",
+          "discovery_scenarios": "33299ef314a49d982acfce692d9f567f9766fd5e03fd4e2c56c202655c4c3e26"
+        },
+        "decision_rule_hash": "1cc63814a2686a9701b8bd53efe018e1c1c303659ef051325620805a6a4c24eb",
+        "dirty": true,
+        "exp_blob_hash": "443614daeb9991946a3ff105d3c73da6a618a30a",
+        "experiment": "EXP-023",
+        "git_commit": "e40659c82579eb69943ce1fb9e9aaa2f64f3a585",
+        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "models": {
+          "llm": "gemini/gemini-3.8-flash"
+        },
+        "os": "Windows-11-10.0.26300-SP0",
+        "prompt_hashes": {
+          "analyst_commentary": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+          "discovery_agent": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d"
+        },
+        "python": "3.12.15",
+        "run_settings": {
+          "max_output_tokens": 1024,
+          "mode": "replay",
+          "thinking_level": "low"
+        },
+        "seeds": {
+          "trial_1": 20261219,
+          "trial_2": 20261220,
+          "trial_3": 20261221
+        },
+        "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
+      },
+      "metrics": {
+        "accept_rate_all": 0.5263157894736842,
+        "accept_rate_hidden": 0.5,
+        "accept_rate_new": 0.5416666666666666,
+        "completed_share": 1.0,
+        "cost_usd_total": 0.0,
+        "extra_accepted_per_run": 0.0,
+        "fetches_per_accepted": 11.3,
+        "llm_calls_per_run": 0.0,
+        "new_boards_distinct": 13.0,
+        "precision_hidden": 1.0,
+        "runs": 7.0,
+        "usd_per_accepted": 0.0,
+        "vendor_named_share": 0.45
+      },
+      "per_query": {
+        "hide-1/deepgram": 1.0,
+        "hide-1/deliveroo": 1.0,
+        "hide-1/elevenlabs": 1.0,
+        "hide-1/harvey": 1.0,
+        "hide-1/hugging face": 0.0,
+        "hide-2/isomorphic labs": 1.0,
+        "hide-2/modal labs": 0.0,
+        "hide-2/mongodb": 0.0,
+        "hide-2/openai": 0.0,
+        "hide-2/palantir technologies": 1.0,
+        "hide-3/perplexity": 0.0,
+        "hide-3/replit": 0.0,
+        "hide-3/scale ai": 0.0,
+        "hide-3/sierra": 1.0,
+        "new-1/figma": 1.0,
+        "new-1/gitlab": 1.0,
+        "new-1/octopus energy": 0.0,
+        "new-1/quantexa": 1.0,
+        "new-1/snyk": 1.0,
+        "new-1/vinted": 0.0,
+        "new-2/airbnb": 1.0,
+        "new-2/clearscore": 0.0,
+        "new-2/okta": 0.0,
+        "new-2/onfido": 0.0,
+        "new-2/thought machine": 1.0,
+        "new-2/typeform": 1.0,
+        "new-3/asana": 0.0,
+        "new-3/coinbase": 0.0,
+        "new-3/contentsquare": 1.0,
+        "new-3/fastly": 1.0,
+        "new-3/marshmallow": 1.0,
+        "new-3/tractable": 0.0,
+        "new-4/gymshark": 1.0,
+        "new-4/hashicorp": 0.0,
+        "new-4/mistral ai": 0.0,
+        "new-4/ramp": 1.0,
+        "new-4/reddit": 1.0,
+        "new-4/twilio": 0.0
+      },
+      "reason": null,
+      "run_id": "EXP-023-discovery-baseline-ac2de3bc97b8",
+      "status": "ok"
+    }
+  ]
+}

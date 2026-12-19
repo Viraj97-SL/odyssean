@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "99b5d9c573b61d2e3d51970213e96d3fe745119cdadf77fddac52967f784b80a",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"ashby\", \"board_slug\": \"harvey\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 2805,
+    "output_tokens": 29,
+    "cost_usd": 0.004425
+  }
+}

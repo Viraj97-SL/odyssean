@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "e0bf3a28f6b7f98be97d97463418bdb04e98834225e8dcd2b1f2ebf472f67752",
+  "response": {
+    "text": "{\"final\": {\"paragraphs\": [{\"claims\": [{\"refs\": [\"r_696d342b\", \"d_c732a54d\"], \"text\": \"Total open roles rose to 674 in 2026-W50.\"}, {\"refs\": [\"r_f32501cd\", \"d_ab91b083\"], \"text\": \"New postings fell to 88 over the same period.\"}]}, {\"claims\": [{\"refs\": [\"r_e4cd87b3\", \"d_7190e7ac\"], \"text\": \"The median salary rose to £65,753.\"}]}, {\"claims\": [{\"refs\": [\"r_fff26f15\"], \"text\": \"Data scientists accounted for 26.6% of roles with 179 postings.\"}, {\"refs\": [\"r_aa700699\"], \"text\": \"Data engineers made up 24% of roles with 162 postings.\"}, {\"refs\": [\"r_9a1d8e3f\"], \"text\": \"AI engineers represented 18.4% of roles with 124 postings.\"}]}], \"week\": \"2026-W50\"}}",
+    "input_tokens": 3788,
+    "output_tokens": 274,
+    "cost_usd": 0.007737
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "e12d0c5329c0ec1a40db1aa7da6cead3cafbd658ea3136ab1c19ad13f0b2990b",
+  "response": {
+    "text": "{\"tool\": \"list_known_employers\", \"arguments\": {\"limit\": 100}}",
+    "input_tokens": 1107,
+    "output_tokens": 22,
+    "cost_usd": 0.0018255
+  }
+}

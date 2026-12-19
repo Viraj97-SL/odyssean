@@ -251,6 +251,24 @@ def _spend_line(tally: UsageTally) -> str:
     )
 
 
+def _echo_runs(done: Measurement) -> None:
+    for arm, d_runs in done.discovery.items():
+        for run in d_runs:
+            found = ", ".join(sorted(b.name for b in run.accepted)) or "none"
+            typer.echo(
+                f"discovery {run.scenario_id} {arm} seed={run.seed}: {run.outcome}, "
+                f"{run.llm_calls} call(s), ${run.cost_usd:.4f}, {run.fetches} fetch(es); "
+                f"accepted: {found}"
+            )
+    for arm, a_runs in done.analyst.items():
+        for a_run in a_runs:
+            typer.echo(
+                f"analyst {a_run.scenario_id} {arm} seed={a_run.seed}: {a_run.status}, "
+                f"{a_run.llm_calls} call(s), ${a_run.cost_usd:.4f}, "
+                f"{a_run.numbers_checked} verified figure(s), {a_run.claims} claim(s)"
+            )
+
+
 async def _measure(
     discovery: list[DiscoveryScenario],
     analyst: list[AnalystScenario],
@@ -317,6 +335,7 @@ def run_agents_experiment(opts: AgentsRunOptions) -> None:
         runs = sum(len(v) for v in done.discovery.values()) + sum(
             len(v) for v in done.analyst.values()
         )
+        _echo_runs(done)
         typer.echo(f"recorded and measured {runs} run(s); nothing stored (partial run).")
         return
     _finish(settings, opts, done, all_d, all_a, seeds, boards_path, exp_dir)

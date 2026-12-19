@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "6e90ef35f348f518094f209875f41844713bf742440f60acdd5dd26ed7562077",
+  "response": {
+    "text": "{\"tool\": \"propose_employer\", \"arguments\": {\"ats_vendor\": \"lever\", \"board_slug\": \"palantir\", \"name\": \"Palantir Technologies\"}}",
+    "input_tokens": 3420,
+    "output_tokens": 39,
+    "cost_usd": 0.0054225
+  }
+}

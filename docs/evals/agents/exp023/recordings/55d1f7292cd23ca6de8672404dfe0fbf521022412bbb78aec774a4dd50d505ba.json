@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261219
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "ef92dfbbd7dfb1a9ed0714b69538c057e60a710817cb9d115e2ff0ba0df004dc",
+  "response": {
+    "text": "{\"tool\": \"propose_employer\", \"arguments\": {\"ats_vendor\": \"ashby\", \"board_slug\": \"snyk\", \"name\": \"snyk\"}}",
+    "input_tokens": 4079,
+    "output_tokens": 37,
+    "cost_usd": 0.006396
+  }
+}
