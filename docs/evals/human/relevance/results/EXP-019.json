@@ -2,19 +2,26 @@
   "experiment": "EXP-019",
   "metrics": {
     "bm25.cost_usd_per_1000_queries": 0.0,
-    "bm25.cpu_seconds_per_1000_queries": 20.833333333333332,
-    "bm25.latency_p50_ms": 15.098500065505505,
-    "bm25.latency_p95_ms": 97.5333999376744,
+    "bm25.cpu_seconds_per_1000_queries": 41.10448199999972,
+    "bm25.latency_p50_ms": 18.52369200787507,
+    "bm25.latency_p95_ms": 132.03053300094325,
     "bm25.llm_calls_per_1000_queries": 0.0,
     "bm25.ndcg_at_10": 0.8038696206439472,
     "bm25.queries_without_relevant": 0.0,
     "hybrid.cost_usd_per_1000_queries": 0.0,
-    "hybrid.cpu_seconds_per_1000_queries": 14020.833333333334,
-    "hybrid.latency_p50_ms": 2661.6513000335544,
-    "hybrid.latency_p95_ms": 2722.358400002122,
+    "hybrid.cpu_seconds_per_1000_queries": 17992.536657,
+    "hybrid.latency_p50_ms": 973.6220439954195,
+    "hybrid.latency_p95_ms": 979.1638680035248,
     "hybrid.llm_calls_per_1000_queries": 0.0,
     "hybrid.ndcg_at_10": 0.8061528089987324,
     "hybrid.queries_without_relevant": 0.0,
+    "hybrid_rerank.cost_usd_per_1000_queries": 0.0,
+    "hybrid_rerank.cpu_seconds_per_1000_queries": 455871.1078273333,
+    "hybrid_rerank.latency_p50_ms": 22314.188238000497,
+    "hybrid_rerank.latency_p95_ms": 27775.29640799912,
+    "hybrid_rerank.llm_calls_per_1000_queries": 0.0,
+    "hybrid_rerank.ndcg_at_10": 0.869322539969872,
+    "hybrid_rerank.queries_without_relevant": 0.0,
     "jobbert.cost_usd_per_1000_queries": 0.0,
     "jobbert.cpu_seconds_per_1000_queries": 12354.166666666666,
     "jobbert.latency_p50_ms": 2268.848199862987,
@@ -23,9 +30,9 @@
     "jobbert.ndcg_at_10": 0.29898934172181607,
     "jobbert.queries_without_relevant": 0.0,
     "sbert.cost_usd_per_1000_queries": 0.0,
-    "sbert.cpu_seconds_per_1000_queries": 13458.333333333334,
-    "sbert.latency_p50_ms": 2719.1207001451403,
-    "sbert.latency_p95_ms": 2832.068199990317,
+    "sbert.cpu_seconds_per_1000_queries": 23360.90528133333,
+    "sbert.latency_p50_ms": 1209.050784993451,
+    "sbert.latency_p95_ms": 1519.4291730003897,
     "sbert.llm_calls_per_1000_queries": 0.0,
     "sbert.ndcg_at_10": 0.7402931554741997,
     "sbert.queries_without_relevant": 0.0
@@ -41,18 +48,18 @@
           "n": 3
         },
         "cpu_seconds_per_1000_queries": {
-          "high": 46.875,
-          "low": 0.0,
+          "high": 88.66799699999994,
+          "low": 16.660526999999092,
           "n": 3
         },
         "latency_p50_ms": {
-          "high": 97.5333999376744,
-          "low": 12.092299992218614,
+          "high": 132.03053300094325,
+          "low": 17.312598996795714,
           "n": 3
         },
         "latency_p95_ms": {
-          "high": 97.5333999376744,
-          "low": 12.092299992218614,
+          "high": 132.03053300094325,
+          "low": 17.312598996795714,
           "n": 3
         },
         "llm_calls_per_1000_queries": {
@@ -68,20 +75,20 @@
       },
       "manifest": {
         "arm": "bm25",
-        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "command": "odyssean eval run EXP-019 --pairs /job/pairs.json --arm bm25 --recordings /work/rec --seed 20261214 --resamples 10000",
         "data_hashes": {
           "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
         },
         "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
         "dirty": false,
-        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "exp_blob_hash": "8f3f655fd7315eb1313816f02347a13b7fa15df7",
         "experiment": "EXP-019",
-        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
-        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "git_commit": "7de817eb052d5befd612b8e9cf97550e168b0ab8",
+        "hardware_class": "linux-x86_64-24cpu-nogpu",
         "models": {},
-        "os": "Windows-11-10.0.26300-SP0",
+        "os": "Linux-6.18.60-railway-x86_64-with-glibc2.36",
         "prompt_hashes": {},
-        "python": "3.12.15",
+        "python": "3.12.16",
         "run_settings": {},
         "seeds": {
           "bootstrap": 20261214
@@ -90,9 +97,9 @@
       },
       "metrics": {
         "cost_usd_per_1000_queries": 0.0,
-        "cpu_seconds_per_1000_queries": 20.833333333333332,
-        "latency_p50_ms": 15.098500065505505,
-        "latency_p95_ms": 97.5333999376744,
+        "cpu_seconds_per_1000_queries": 41.10448199999972,
+        "latency_p50_ms": 18.52369200787507,
+        "latency_p95_ms": 132.03053300094325,
         "llm_calls_per_1000_queries": 0.0,
         "ndcg_at_10": 0.8038696206439472,
         "queries_without_relevant": 0.0
@@ -103,7 +110,7 @@
         "persona-ml-junior": 0.9235335977390402
       },
       "reason": null,
-      "run_id": "EXP-019-bm25-8d661860f3d6",
+      "run_id": "EXP-019-bm25-60d67bb5f01a",
       "status": "ok"
     },
     {
@@ -116,18 +123,18 @@
           "n": 3
         },
         "cpu_seconds_per_1000_queries": {
-          "high": 14531.25,
-          "low": 13546.875,
+          "high": 19406.526437000004,
+          "low": 15567.641478999996,
           "n": 3
         },
         "latency_p50_ms": {
-          "high": 2722.358400002122,
-          "low": 2607.3336000554264,
+          "high": 979.1638680035248,
+          "low": 765.441663999809,
           "n": 3
         },
         "latency_p95_ms": {
-          "high": 2722.358400002122,
-          "low": 2607.3336000554264,
+          "high": 979.1638680035248,
+          "low": 765.441663999809,
           "n": 3
         },
         "llm_calls_per_1000_queries": {
@@ -143,22 +150,22 @@
       },
       "manifest": {
         "arm": "hybrid",
-        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "command": "odyssean eval run EXP-019 --pairs /job/pairs.json --arm hybrid --recordings /work/rec --seed 20261214 --resamples 10000",
         "data_hashes": {
           "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
         },
         "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
         "dirty": false,
-        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "exp_blob_hash": "8f3f655fd7315eb1313816f02347a13b7fa15df7",
         "experiment": "EXP-019",
-        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
-        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "git_commit": "7de817eb052d5befd612b8e9cf97550e168b0ab8",
+        "hardware_class": "linux-x86_64-24cpu-nogpu",
         "models": {
           "sbert": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
         },
-        "os": "Windows-11-10.0.26300-SP0",
+        "os": "Linux-6.18.60-railway-x86_64-with-glibc2.36",
         "prompt_hashes": {},
-        "python": "3.12.15",
+        "python": "3.12.16",
         "run_settings": {},
         "seeds": {
           "bootstrap": 20261214
@@ -167,9 +174,9 @@
       },
       "metrics": {
         "cost_usd_per_1000_queries": 0.0,
-        "cpu_seconds_per_1000_queries": 14020.833333333334,
-        "latency_p50_ms": 2661.6513000335544,
-        "latency_p95_ms": 2722.358400002122,
+        "cpu_seconds_per_1000_queries": 17992.536657,
+        "latency_p50_ms": 973.6220439954195,
+        "latency_p95_ms": 979.1638680035248,
         "llm_calls_per_1000_queries": 0.0,
         "ndcg_at_10": 0.8061528089987324,
         "queries_without_relevant": 0.0
@@ -180,40 +187,86 @@
         "persona-ml-junior": 0.8287824768659215
       },
       "reason": null,
-      "run_id": "EXP-019-hybrid-a40a1cc62eb0",
+      "run_id": "EXP-019-hybrid-d6cf9d046043",
       "status": "ok"
     },
     {
       "arm": "hybrid_rerank",
       "experiment": "EXP-019",
-      "intervals": {},
+      "intervals": {
+        "cost_usd_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "cpu_seconds_per_1000_queries": {
+          "high": 511181.552804,
+          "low": 424535.23232099996,
+          "n": 3
+        },
+        "latency_p50_ms": {
+          "high": 27775.29640799912,
+          "low": 21011.59530300356,
+          "n": 3
+        },
+        "latency_p95_ms": {
+          "high": 27775.29640799912,
+          "low": 21011.59530300356,
+          "n": 3
+        },
+        "llm_calls_per_1000_queries": {
+          "high": 0.0,
+          "low": 0.0,
+          "n": 3
+        },
+        "ndcg_at_10": {
+          "high": 0.8981972280021843,
+          "low": 0.8352491879067627,
+          "n": 3
+        }
+      },
       "manifest": {
         "arm": "hybrid_rerank",
-        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "command": "odyssean eval run EXP-019 --pairs /job/pairs.json --arm hybrid_rerank --recordings /work/rec --seed 20261214 --resamples 10000",
         "data_hashes": {
           "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
         },
         "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
         "dirty": false,
-        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "exp_blob_hash": "8f3f655fd7315eb1313816f02347a13b7fa15df7",
         "experiment": "EXP-019",
-        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
-        "hardware_class": "windows-amd64-8cpu-nogpu",
-        "models": {},
-        "os": "Windows-11-10.0.26300-SP0",
+        "git_commit": "7de817eb052d5befd612b8e9cf97550e168b0ab8",
+        "hardware_class": "linux-x86_64-24cpu-nogpu",
+        "models": {
+          "reranker": "BAAI/bge-reranker-v2-m3",
+          "sbert": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+        },
+        "os": "Linux-6.18.60-railway-x86_64-with-glibc2.36",
         "prompt_hashes": {},
-        "python": "3.12.15",
+        "python": "3.12.16",
         "run_settings": {},
         "seeds": {
           "bootstrap": 20261214
         },
         "uv_lock_hash": "639d74ce05429126eae9d4e1cef753177605adff12d067cd8edfc280858628c5"
       },
-      "metrics": {},
-      "per_query": {},
-      "reason": "model unavailable: reranker: BAAI/bge-reranker-v2-m3 is not installed (run `odyssean privacy models fetch BAAI/bge-reranker-v2-m3`)",
-      "run_id": "EXP-019-hybrid_rerank-988ad2e9f957",
-      "status": "skipped"
+      "metrics": {
+        "cost_usd_per_1000_queries": 0.0,
+        "cpu_seconds_per_1000_queries": 455871.1078273333,
+        "latency_p50_ms": 22314.188238000497,
+        "latency_p95_ms": 27775.29640799912,
+        "llm_calls_per_1000_queries": 0.0,
+        "ndcg_at_10": 0.869322539969872,
+        "queries_without_relevant": 0.0
+      },
+      "per_query": {
+        "persona-ai-senior": 0.8981972280021843,
+        "persona-ds-mid": 0.8352491879067627,
+        "persona-ml-junior": 0.874521204000669
+      },
+      "reason": null,
+      "run_id": "EXP-019-hybrid_rerank-afe20fa75d08",
+      "status": "ok"
     },
     {
       "arm": "hybrid_rerank_judge",
@@ -334,18 +387,18 @@
           "n": 3
         },
         "cpu_seconds_per_1000_queries": {
-          "high": 13609.375,
-          "low": 13343.75,
+          "high": 26445.861801000003,
+          "low": 19115.27147899999,
           "n": 3
         },
         "latency_p50_ms": {
-          "high": 2832.068199990317,
-          "low": 2616.286500124261,
+          "high": 1519.4291730003897,
+          "low": 911.4502919983352,
           "n": 3
         },
         "latency_p95_ms": {
-          "high": 2832.068199990317,
-          "low": 2616.286500124261,
+          "high": 1519.4291730003897,
+          "low": 911.4502919983352,
           "n": 3
         },
         "llm_calls_per_1000_queries": {
@@ -361,22 +414,22 @@
       },
       "manifest": {
         "arm": "sbert",
-        "command": "odyssean eval run EXP-019 --pairs 'data\\local\\eval\\exp019-pairs.json' --arm all --recordings 'docs\\evals\\human\\pairs\\recordings' --seed 20261214 --resamples 10000",
+        "command": "odyssean eval run EXP-019 --pairs /job/pairs.json --arm sbert --recordings /work/rec --seed 20261214 --resamples 10000",
         "data_hashes": {
           "pairs": "d05bfc02e3d194cf002b670b328234c7b8d1a2898e5e60598e2e8d3f3a149baa"
         },
         "decision_rule_hash": "0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a",
         "dirty": false,
-        "exp_blob_hash": "b7a89386d0c377b73be482b393710f637072533e",
+        "exp_blob_hash": "8f3f655fd7315eb1313816f02347a13b7fa15df7",
         "experiment": "EXP-019",
-        "git_commit": "aaf85171e94cbb878f022df24e16ba894512ff2b",
-        "hardware_class": "windows-amd64-8cpu-nogpu",
+        "git_commit": "7de817eb052d5befd612b8e9cf97550e168b0ab8",
+        "hardware_class": "linux-x86_64-24cpu-nogpu",
         "models": {
           "sbert": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
         },
-        "os": "Windows-11-10.0.26300-SP0",
+        "os": "Linux-6.18.60-railway-x86_64-with-glibc2.36",
         "prompt_hashes": {},
-        "python": "3.12.15",
+        "python": "3.12.16",
         "run_settings": {},
         "seeds": {
           "bootstrap": 20261214
@@ -385,9 +438,9 @@
       },
       "metrics": {
         "cost_usd_per_1000_queries": 0.0,
-        "cpu_seconds_per_1000_queries": 13458.333333333334,
-        "latency_p50_ms": 2719.1207001451403,
-        "latency_p95_ms": 2832.068199990317,
+        "cpu_seconds_per_1000_queries": 23360.90528133333,
+        "latency_p50_ms": 1209.050784993451,
+        "latency_p95_ms": 1519.4291730003897,
         "llm_calls_per_1000_queries": 0.0,
         "ndcg_at_10": 0.7402931554741997,
         "queries_without_relevant": 0.0
@@ -398,7 +451,7 @@
         "persona-ml-junior": 0.7006197549736851
       },
       "reason": null,
-      "run_id": "EXP-019-sbert-1dfddb4f5362",
+      "run_id": "EXP-019-sbert-e602a38fcc93",
       "status": "ok"
     }
   ]
