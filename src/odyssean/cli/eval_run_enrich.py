@@ -19,7 +19,14 @@ from odyssean.cli.live_options import exit_on_live_refusal
 from odyssean.config.settings import load_settings
 from odyssean.domain.errors import OdysseanError
 from odyssean.enrich.hybrid import route
-from odyssean.enrich.llm_enrich import MAX_OUTPUT_TOKENS, build_enrich_prompt, enrich_prompt_hash
+from odyssean.enrich.llm_enrich import (
+    MAX_OUTPUT_TOKENS,
+    SHORT_MAX_OUTPUT_TOKENS,
+    build_enrich_prompt,
+    build_short_prompt,
+    enrich_prompt_hash,
+    short_prompt_hash,
+)
 from odyssean.evals.enrich_decision import (
     build_enrich_report,
     evaluate_enrich_rule,
@@ -32,7 +39,12 @@ from odyssean.evals.enrich_set import (
     load_enrich_set,
     write_enrich_set,
 )
-from odyssean.evals.experiments.enrich_arms import ENRICH_ARM_NAMES, ENRICH_LLM_ARMS, rules_for
+from odyssean.evals.experiments.enrich_arms import (
+    ENRICH_LLM_ARMS,
+    EXPERIMENT_ARMS,
+    SHORT_ARM,
+    rules_for,
+)
 from odyssean.evals.experiments.enrich_runner import run_enrich_arm
 from odyssean.evals.experiments.run import RunRefusedError, build_llm_client
 from odyssean.evals.manifest import ManifestError
@@ -65,7 +77,9 @@ def _workload(data: EnrichSet, arms: list[str]) -> tuple[int, int]:
     for item in data.items:
         needs_call = route(rules_for(item), item.title, item.text).any
         prompt_len = len(build_enrich_prompt(item.title, item.text))
+        short_len = len(build_short_prompt(item.title, item.text))
         sizes += [prompt_len] * (("llm" in arms) + (("hybrid" in arms) and needs_call))
+        sizes += [short_len] * (SHORT_ARM in arms)
     if not sizes:
         return 0, 0
     return len(sizes), math.ceil(sum(sizes) / len(sizes) / CHARS_PER_TOKEN)
@@ -84,9 +98,9 @@ def _client(opts: RunOptions, data: EnrichSet, arms: list[str]) -> RecordingClie
         approve_usd=opts.approve_usd,
         calls=calls,
         input_tokens_per_call=tokens,
-        output_tokens_per_call=MAX_OUTPUT_TOKENS,
+        output_tokens_per_call=SHORT_MAX_OUTPUT_TOKENS if SHORT_ARM in arms else MAX_OUTPUT_TOKENS,
         echo=typer.echo,
-        prompt_hash=enrich_prompt_hash(),
+        prompt_hash=short_prompt_hash() if SHORT_ARM in arms else enrich_prompt_hash(),
     )
 
 
@@ -99,11 +113,10 @@ def run_enrichment(opts: RunOptions) -> None:
     elif opts.build_only:
         typer.echo("error: --build-only needs --from-labels", err=True)
         raise typer.Exit(EXIT_HARD_FAILURE)
-    arms = list(ENRICH_ARM_NAMES) if opts.arm == ALL_ARMS else [opts.arm]
-    if any(a not in ENRICH_ARM_NAMES for a in arms):
-        typer.echo(
-            f"error: unknown arm {opts.arm!r}; known: {', '.join(ENRICH_ARM_NAMES)}", err=True
-        )
+    known = EXPERIMENT_ARMS[opts.experiment]
+    arms = list(known) if opts.arm == ALL_ARMS else [opts.arm]
+    if any(a not in known for a in arms):
+        typer.echo(f"error: unknown arm {opts.arm!r}; known: {', '.join(known)}", err=True)
         raise typer.Exit(EXIT_HARD_FAILURE)
     command = shlex.join(
         ["odyssean", "eval", "run", opts.experiment, "--pairs", str(opts.data_file),

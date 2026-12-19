@@ -54,9 +54,10 @@ RUNTIME_EXPERIMENT: Final = "EXP-022"
 AGENTS_EXPERIMENT: Final = "EXP-023"
 _EXPERIMENT_RUNNERS: Final[dict[str, Callable[[RunOptions], None]]] = {
     "EXP-020": run_enrichment,
+    "EXP-024": run_enrichment,
     "EXP-021": run_judge_calibration,
 }
-_RECORDINGS_DIRS: Final = {"EXP-020": "postings"}
+_RECORDINGS_DIRS: Final = {"EXP-020": "postings", "EXP-024": "postings"}
 CHARS_PER_TOKEN: Final = 4
 EXP_DIR: Final = Path("docs") / "experiments"
 

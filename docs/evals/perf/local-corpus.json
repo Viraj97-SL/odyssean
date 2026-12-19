@@ -1,0 +1,178 @@
+{
+  "corpus_db_mib": 181.3,
+  "machine": {
+    "logical_cpus": 8,
+    "machine": "AMD64",
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "python": "3.12.15"
+  },
+  "notes": "Local corpus of 9,592 raw postings (9,036 open canonical jobs after processing), 8 logical CPUs, about 8 GB RAM shared with other work. Median of 3 repetitions, each on a fresh copy of the database, each stage in its own process. Wall-clock is noisy: the first single run measured normalise 160 s, dedup 65 s, enrich 145 s while the machine was idle, and the committed runs overlapped with editing and a live model recording session. peak_rss_mb is the process peak working set. BM25 queries are 200 sampled postings (title plus first 60 words), top 50, one at a time. Reproduce: python scripts/perf_local_corpus.py --repeats 3 --out docs/evals/perf/local-corpus.json",
+  "repetitions": 3,
+  "stages": {
+    "bm25": {
+      "median": {
+        "jobs_indexed": 9036,
+        "load_jobs_seconds": 3.314,
+        "peak_rss_mb": 421.703,
+        "peak_rss_mb_before": 54.32,
+        "queries": 200,
+        "query_ms_max": 123.624,
+        "query_ms_p50": 43.855,
+        "query_ms_p95": 80.666,
+        "seconds": 11.884
+      },
+      "repetitions": [
+        {
+          "jobs_indexed": 9036,
+          "load_jobs_seconds": 8.154260999988765,
+          "peak_rss_mb": 419.08984375,
+          "peak_rss_mb_before": 54.39453125,
+          "queries": 200,
+          "query_ms_max": 42.04980004578829,
+          "query_ms_p50": 16.1854000762105,
+          "query_ms_p95": 29.813700122758746,
+          "seconds": 6.331163099966943,
+          "stage": "bm25"
+        },
+        {
+          "jobs_indexed": 9036,
+          "load_jobs_seconds": 3.314304299885407,
+          "peak_rss_mb": 421.703125,
+          "peak_rss_mb_before": 54.3203125,
+          "queries": 200,
+          "query_ms_max": 123.62379999831319,
+          "query_ms_p50": 43.8549998216331,
+          "query_ms_p95": 80.6663001421839,
+          "seconds": 12.388994100037962,
+          "stage": "bm25"
+        },
+        {
+          "jobs_indexed": 9036,
+          "load_jobs_seconds": 2.7556541999801993,
+          "peak_rss_mb": 422.21484375,
+          "peak_rss_mb_before": 54.3046875,
+          "queries": 200,
+          "query_ms_max": 269.9537998996675,
+          "query_ms_p50": 48.029299825429916,
+          "query_ms_p95": 113.22149983607233,
+          "seconds": 11.883769299834967,
+          "stage": "bm25"
+        }
+      ]
+    },
+    "dedup": {
+      "median": {
+        "merged": 556,
+        "peak_rss_mb": 1031.484,
+        "peak_rss_mb_before": 51.652,
+        "seconds": 117.11
+      },
+      "repetitions": [
+        {
+          "merged": 556,
+          "peak_rss_mb": 892.140625,
+          "peak_rss_mb_before": 51.40625,
+          "seconds": 152.85135130002163,
+          "stage": "dedup"
+        },
+        {
+          "merged": 556,
+          "peak_rss_mb": 1031.484375,
+          "peak_rss_mb_before": 51.65234375,
+          "seconds": 78.25222860020585,
+          "stage": "dedup"
+        },
+        {
+          "merged": 556,
+          "peak_rss_mb": 1213.84375,
+          "peak_rss_mb_before": 51.68359375,
+          "seconds": 117.10964040015824,
+          "stage": "dedup"
+        }
+      ]
+    },
+    "enrich": {
+      "median": {
+        "peak_rss_mb": 147.309,
+        "peak_rss_mb_before": 51.625,
+        "seconds": 225.23
+      },
+      "repetitions": [
+        {
+          "peak_rss_mb": 140.3671875,
+          "peak_rss_mb_before": 51.625,
+          "seconds": 152.14528640010394,
+          "stage": "enrich"
+        },
+        {
+          "peak_rss_mb": 147.30859375,
+          "peak_rss_mb_before": 51.390625,
+          "seconds": 403.6565298999194,
+          "stage": "enrich"
+        },
+        {
+          "peak_rss_mb": 199.12109375,
+          "peak_rss_mb_before": 51.64453125,
+          "seconds": 225.22965390002355,
+          "stage": "enrich"
+        }
+      ]
+    },
+    "normalise": {
+      "median": {
+        "peak_rss_mb": 322.801,
+        "peak_rss_mb_before": 51.535,
+        "seconds": 267.101
+      },
+      "repetitions": [
+        {
+          "peak_rss_mb": 305.4140625,
+          "peak_rss_mb_before": 51.53515625,
+          "seconds": 718.9894571001641,
+          "stage": "normalise"
+        },
+        {
+          "peak_rss_mb": 322.80078125,
+          "peak_rss_mb_before": 51.4921875,
+          "seconds": 128.41513779992238,
+          "stage": "normalise"
+        },
+        {
+          "peak_rss_mb": 323.48828125,
+          "peak_rss_mb_before": 51.58984375,
+          "seconds": 267.1011612000875,
+          "stage": "normalise"
+        }
+      ]
+    },
+    "snapshot": {
+      "median": {
+        "peak_rss_mb": 214.297,
+        "peak_rss_mb_before": 135.945,
+        "seconds": 14.583
+      },
+      "repetitions": [
+        {
+          "peak_rss_mb": 148.52734375,
+          "peak_rss_mb_before": 132.6484375,
+          "seconds": 14.583027699962258,
+          "stage": "snapshot"
+        },
+        {
+          "peak_rss_mb": 214.296875,
+          "peak_rss_mb_before": 136.20703125,
+          "seconds": 21.037578100105748,
+          "stage": "snapshot"
+        },
+        {
+          "peak_rss_mb": 214.546875,
+          "peak_rss_mb_before": 135.9453125,
+          "seconds": 13.704991100123152,
+          "stage": "snapshot"
+        }
+      ]
+    }
+  },
+  "week": "2026-W51"
+}

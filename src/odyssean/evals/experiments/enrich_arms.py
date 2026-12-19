@@ -13,13 +13,24 @@ from typing import Final, Protocol
 
 from odyssean.domain.job import RoleFamily, Seniority
 from odyssean.enrich.hybrid import HybridEnricher, rule_values
-from odyssean.enrich.llm_enrich import Completer, LLMEnricher, RuleValues, enrich_prompt_hash
+from odyssean.enrich.llm_enrich import (
+    Completer,
+    LLMEnricher,
+    RuleValues,
+    enrich_prompt_hash,
+    short_prompt_hash,
+)
 from odyssean.enrich.salary import ExtractedSalary
 from odyssean.evals.enrich_set import EnrichItem
 from odyssean.llm.sync import run_sync
 
 ENRICH_ARM_NAMES: Final = ("rules", "llm", "hybrid")
-ENRICH_LLM_ARMS: Final = frozenset({"llm", "hybrid"})
+SHORT_ARM: Final = "llm-short"  # EXP-024
+ENRICH_LLM_ARMS: Final = frozenset({"llm", "hybrid", SHORT_ARM})
+EXPERIMENT_ARMS: Final = {
+    "EXP-020": ENRICH_ARM_NAMES,
+    "EXP-024": ("rules", SHORT_ARM),
+}
 
 
 class ArmUnavailableError(Exception):
@@ -90,6 +101,19 @@ class LLMArm:
         return {"enrich_classify": enrich_prompt_hash()}
 
 
+class ShortArm(LLMArm):
+    """EXP-024: one call per posting, short input, role family and seniority only."""
+
+    name = SHORT_ARM
+
+    def __init__(self, client: Completer) -> None:
+        self._client = client
+        self._enricher = LLMEnricher(client, short=True)
+
+    def prompt_hashes(self) -> dict[str, str]:
+        return {"enrich_classify_short": short_prompt_hash()}
+
+
 class HybridArm:
     name = "hybrid"
 
@@ -117,10 +141,13 @@ class HybridArm:
 
 def build_enrich_arm(name: str, client: Completer | None) -> EnrichArm:
     """The arm `name`; raises `KeyError` for an unknown name, `ArmUnavailableError` w/o a client."""
-    if name not in ENRICH_ARM_NAMES:
-        raise KeyError(f"unknown arm {name!r}; known: {', '.join(ENRICH_ARM_NAMES)}")
+    known = (*ENRICH_ARM_NAMES, SHORT_ARM)
+    if name not in known:
+        raise KeyError(f"unknown arm {name!r}; known: {', '.join(known)}")
     if name == "rules":
         return RulesArm()
     if client is None:
         raise ArmUnavailableError(f"{name}: no LLM client configured (replay or live guard)")
+    if name == SHORT_ARM:
+        return ShortArm(client)
     return LLMArm(client) if name == "llm" else HybridArm(client)

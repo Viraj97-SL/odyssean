@@ -31,6 +31,9 @@ PROMPT_VERSION: Final = 1
 # Thinking models (Gemini 3.x) spend output tokens on thinking before the JSON answer; at 150
 # most answers would be cut off and fall back to the rules, so the llm arm would measure nothing.
 MAX_OUTPUT_TOKENS: Final = 1024
+SHORT_PROMPT_NAME: Final = "enrich_classify_short"
+SHORT_MAX_OUTPUT_TOKENS: Final = 400
+SHORT_DESCRIPTION_CHARS: Final = 400  # EXP-024: the start of the description is what is sent
 FALLBACK_INVALID: Final = "invalid_answer"
 FALLBACK_EMPTY: Final = "empty_answer"
 FALLBACK_CALL_FAILED: Final = "call_failed"
@@ -84,6 +87,15 @@ class EnrichAnswer(BaseModel):
     salary: SalaryAnswer
 
 
+class ShortAnswer(BaseModel):
+    """EXP-024: role family and seniority only; salary stays with the rules."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    role_family: RoleFamily
+    seniority: Seniority
+
+
 @dataclass(frozen=True)
 class RuleValues:
     """What the deterministic rules decided; the fallback when the LLM answer cannot be used."""
@@ -123,11 +135,26 @@ def enrich_prompt_hash() -> str:
     return load_prompt(PROMPT_NAME, PROMPT_VERSION).sha256
 
 
+def build_short_prompt(title: str, description: str) -> str:
+    """EXP-024 prompt: title and the first characters of the description, PII stripped, fenced."""
+    payload = {
+        "title": strip_pii(title).text,
+        "description": strip_pii(description[:SHORT_DESCRIPTION_CHARS]).text,
+    }
+    template = load_prompt(SHORT_PROMPT_NAME, PROMPT_VERSION).text
+    return template.replace("{notice}", SECURITY_NOTICE).replace("{data}", data_block(payload))
+
+
+def short_prompt_hash() -> str:
+    return load_prompt(SHORT_PROMPT_NAME, PROMPT_VERSION).sha256
+
+
 class LLMEnricher:
     """Classify postings through any `LLMClient` (a recording client in tests and evals)."""
 
-    def __init__(self, client: Completer) -> None:
+    def __init__(self, client: Completer, *, short: bool = False) -> None:
         self._client = client
+        self._short = short
         self.fallbacks: Counter[str] = Counter()
         self.calls = 0
 
@@ -136,9 +163,12 @@ class LLMEnricher:
         return sum(self.fallbacks.values())
 
     async def classify(self, title: str, description: str, rules: RuleValues) -> EnrichOutcome:
-        prompt = build_enrich_prompt(title, description)
+        if self._short:
+            prompt, limit = build_short_prompt(title, description), SHORT_MAX_OUTPUT_TOKENS
+        else:
+            prompt, limit = build_enrich_prompt(title, description), MAX_OUTPUT_TOKENS
         try:
-            response = await self._client.complete(prompt, max_output_tokens=MAX_OUTPUT_TOKENS)
+            response = await self._client.complete(prompt, max_output_tokens=limit)
         except RecordingMissError:
             raise
         except LLMError:
@@ -146,6 +176,8 @@ class LLMEnricher:
         self.calls += 1
         if not response.text.strip():
             return self._fallback(rules, FALLBACK_EMPTY, response.cost_usd)
+        if self._short:
+            return self._short_outcome(response, rules)
         try:
             answer = parse_structured(response.text, EnrichAnswer)
         except StructuredOutputError:
@@ -154,6 +186,19 @@ class LLMEnricher:
             answer.role_family,
             answer.seniority,
             _salary_from(answer.salary),
+            fell_back=False,
+            cost_usd=response.cost_usd,
+        )
+
+    def _short_outcome(self, response: LLMResponse, rules: RuleValues) -> EnrichOutcome:
+        try:
+            short = parse_structured(response.text, ShortAnswer)
+        except StructuredOutputError:
+            return self._fallback(rules, FALLBACK_INVALID, response.cost_usd)
+        return EnrichOutcome(
+            short.role_family,
+            short.seniority,
+            rules.salary,
             fell_back=False,
             cost_usd=response.cost_usd,
         )

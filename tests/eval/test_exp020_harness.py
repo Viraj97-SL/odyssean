@@ -208,3 +208,39 @@ def test_decision_needs_a_positive_interval_and_the_cost_ceiling() -> None:
     hybrid = next(v for v in again.verdicts if v.arm == "hybrid")
     assert not hybrid.meets_rule
     assert "role_family" in hybrid.reason
+
+
+def test_short_arm_asks_two_fields_cuts_the_text_and_keeps_rule_salary(tmp_path: Path) -> None:
+    """EXP-024: llm-short sends 400 characters, asks two fields, keeps the rule salary."""
+    from odyssean.enrich.llm_enrich import SHORT_DESCRIPTION_CHARS, build_short_prompt
+
+    prompts: list[str] = []
+
+    class _Short(_Inner):
+        async def complete(
+            self, prompt: str, *, max_output_tokens: int | None = None
+        ) -> LLMResponse:
+            prompts.append(prompt)
+            if "tok2" in prompt:
+                return LLMResponse(text='{"role_family": "bogus"}', cost_usd=CALL_COST)
+            return LLMResponse(
+                text='{"role_family": "ml_engineer", "seniority": "senior"}', cost_usd=CALL_COST
+            )
+
+    client = RecordingClient(
+        store=RecordingStore(tmp_path / "rec"), provider="stub", model="stub-1",
+        mode="record", inner=_Short(),
+    )  # fmt: skip
+    record = run_enrich_arm(
+        "llm-short", EnrichSet(items=ITEMS), client, _manifest("llm-short"), seed=7,
+        resamples=RESAMPLES,
+    )  # fmt: skip
+    values = _values(record)
+    assert values["schema_fallbacks"] == 1  # tok2: the answer lacks seniority
+    assert values["salary.all.accuracy"] == pytest.approx(1.0)  # rule salary, unchanged
+    assert values["llm_calls_per_1000_postings"] == 1000.0
+    assert record.manifest.prompt_hashes["enrich_classify_short"]
+    assert len(prompts) == len(ITEMS)
+    long_text = "x" * (SHORT_DESCRIPTION_CHARS + 50)
+    assert "x" * (SHORT_DESCRIPTION_CHARS + 1) not in build_short_prompt("T", long_text)
+    assert "x" * SHORT_DESCRIPTION_CHARS in build_short_prompt("T", long_text)

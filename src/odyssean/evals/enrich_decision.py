@@ -14,7 +14,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from odyssean.evals.experiments.enrich_arms import ENRICH_ARM_NAMES, ENRICH_LLM_ARMS
+from odyssean.evals.experiments.enrich_arms import (
+    ENRICH_ARM_NAMES,
+    ENRICH_LLM_ARMS,
+    EXPERIMENT_ARMS,
+)
 from odyssean.evals.experiments.enrich_runner import (
     COST_PER_1000,
     FALLBACKS,
@@ -142,9 +146,10 @@ def build_enrich_report(
     seed: int = DEFAULT_SEED,
     resamples: int = DEFAULT_RESAMPLES,
 ) -> EnrichReport:
+    arms = EXPERIMENT_ARMS.get(experiment, ENRICH_ARM_NAMES)
     by_arm = {r.manifest.arm: r for r in records}
     base = by_arm.get(BASELINE_ARM)
-    rows = tuple(_row(n, by_arm.get(n), base, seed, resamples) for n in ENRICH_ARM_NAMES)
+    rows = tuple(_row(n, by_arm.get(n), base, seed, resamples) for n in arms)
     return EnrichReport(experiment, rows, resamples, seed)
 
 
