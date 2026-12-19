@@ -7,6 +7,7 @@ Short or vocabulary-only text (a list of tool names) returns None instead of a g
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Final
 
 _SAMPLE_CHARS: Final = 3_000
@@ -53,8 +54,10 @@ _STOPWORDS: Final[dict[str, frozenset[str]]] = {
 
 def _scores(tokens: list[str]) -> dict[str, float]:
     total = len(tokens)
+    counts = Counter(tokens)  # one pass over the tokens, then a lookup per stop word
     return {
-        code: sum(token in words for token in tokens) / total for code, words in _STOPWORDS.items()
+        code: sum(counts[word] for word in words if word in counts) / total
+        for code, words in _STOPWORDS.items()
     }
 
 
