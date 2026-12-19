@@ -9,6 +9,7 @@ imports of this package).
 from __future__ import annotations
 
 import csv
+import hashlib
 import re
 import uuid
 from datetime import UTC, datetime
@@ -106,8 +107,22 @@ class StoredRun(BaseModel):
 class ProposalStore:
     """Agent runs and proposals in the eval store."""
 
-    def __init__(self, engine: Engine) -> None:
+    def __init__(self, engine: Engine, *, deterministic_ids: bool = False) -> None:
+        """`deterministic_ids` derives each id from the run id and its order within the run.
+
+        Proposal ids reach the model in tool results, so a replayed run only finds its recorded
+        answers if the ids repeat; evaluation runs set it, normal use keeps random ids.
+        """
         self.engine = engine
+        self._deterministic = deterministic_ids
+        self._issued: dict[str, int] = {}
+
+    def _new_id(self, run_id: str) -> str:
+        if not self._deterministic:
+            return f"p_{uuid.uuid4().hex[:16]}"
+        count = self._issued.get(run_id, 0)
+        self._issued[run_id] = count + 1
+        return "p_" + hashlib.sha256(f"{run_id}:{count}".encode()).hexdigest()[:16]
 
     def begin_run(self, run_id: str, *, agent: str, runtime: str) -> None:
         with self.engine.begin() as conn:
@@ -145,7 +160,7 @@ class ProposalStore:
         return StoredRun(**{k: row[k] for k in StoredRun.model_fields})
 
     def add(self, run_id: str, kind: str, payload: dict[str, JsonValue]) -> StoredProposal:
-        proposal_id = f"p_{uuid.uuid4().hex[:16]}"
+        proposal_id = self._new_id(run_id)
         with self.engine.begin() as conn:
             conn.execute(
                 insert(proposal).values(
