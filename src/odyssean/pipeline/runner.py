@@ -16,7 +16,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable, Coroutine, Sequence
+from collections.abc import Callable, Coroutine, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -68,8 +68,9 @@ DEFAULT_IO_THREADS = 16
 logger = logging.getLogger("odyssean.pipeline")
 
 DEFAULT_MAX_CONCURRENT_SOURCES: Final = 4
-# Per-source time budget. A paced source (a SmartRecruiters board fetches one page per posting at
-# 60 requests a minute) legitimately needs ~15 minutes; this bounds a source that never finishes.
+# Per-source time budget (override per source with `source_deadline_overrides`). A paced source
+# (a SmartRecruiters board fetches one page per posting at 60 requests a minute) legitimately needs
+# a long time; this bounds a source that never finishes.
 DEFAULT_SOURCE_DEADLINE_SECONDS: Final = 1800.0
 
 
@@ -88,9 +89,18 @@ class RunConfig:
     fetch_batch_size: int = DEFAULT_BATCH_SIZE  # postings per database write while fetching
     io_threads: int = DEFAULT_IO_THREADS  # cap on the event loop's default thread pool
     source_deadline_seconds: float | None = DEFAULT_SOURCE_DEADLINE_SECONDS  # None: no limit
+    # Per-source budgets that replace `source_deadline_seconds` for the named sources; 0 means no
+    # limit for that source. Ignored when the global deadline is disabled.
+    source_deadline_overrides: Mapping[str, float] = field(default_factory=dict)
     lease: timedelta = DEFAULT_LEASE
     reference_dir: Path | None = None  # `<data_dir>/reference`; None skips reference refresh
     now: Callable[[], datetime] = _utc_now
+
+    def deadline_for(self, source_id: str) -> float | None:
+        """The time budget for one source: its override if any, else the global deadline."""
+        if self.source_deadline_seconds is None:
+            return None
+        return self.source_deadline_overrides.get(source_id, self.source_deadline_seconds) or None
 
 
 @dataclass
@@ -158,7 +168,7 @@ async def _fan_out(
                     employers=employers,
                     max_postings=config.max_postings,
                     now=config.now,
-                    deadline_seconds=config.source_deadline_seconds,
+                    deadline_seconds=config.deadline_for(source_id),
                     sink=sink,
                     batch_size=config.fetch_batch_size,
                 )

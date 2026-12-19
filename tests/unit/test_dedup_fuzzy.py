@@ -8,7 +8,8 @@ from hypothesis import strategies as st
 from pydantic import ValidationError
 
 from odyssean.config.settings import DedupSettings, Settings
-from odyssean.dedup.fuzzy import fuzzy_merges, shingles
+from odyssean.dedup.exact import fold_text
+from odyssean.dedup.fuzzy import company_boilerplate, fuzzy_merges, shingles, signature
 from odyssean.dedup.models import Candidate, MergeRule
 
 T0 = datetime(2026, 12, 1, tzinfo=UTC)
@@ -101,3 +102,25 @@ def test_result_is_independent_of_input_order() -> None:
 def test_shingles_never_raise_and_ignore_spacing(body: str, company: str) -> None:
     spaced = body.replace(" ", "   ")
     assert shingles(company, body, PARAMS) == shingles(company, spaced, PARAMS)
+
+
+def test_signature_equals_the_one_shingle_at_a_time_minhash() -> None:
+    """The batched MinHash is the same signature as updating shingle by shingle."""
+    from datasketch import MinHash
+
+    cand = _cand("a", "ML Engineer", BODY)
+    mh = signature(cand, PARAMS)
+    assert mh is not None
+    reference = MinHash(num_perm=PARAMS.num_perm)
+    for gram in sorted(shingles(cand.company_norm, cand.description_text, PARAMS)):
+        reference.update(gram.encode("utf-8"))
+    assert list(mh.hashvalues) == list(reference.hashvalues)
+
+
+def test_precomputed_words_give_the_same_shingles_and_boilerplate() -> None:
+    cands = [_cand(str(n), f"Role {n}", f"{OTHER_BODY} {BODY}") for n in range(6)]
+    words = {c.job_id: fold_text(c.description_text).split() for c in cands}
+    assert company_boilerplate(cands, PARAMS, words) == company_boilerplate(cands, PARAMS)
+    assert shingles("acme", cands[0].description_text, PARAMS, words=words["0"]) == shingles(
+        "acme", cands[0].description_text, PARAMS
+    )

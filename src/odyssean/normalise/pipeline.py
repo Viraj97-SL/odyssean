@@ -142,15 +142,25 @@ def _schema_reason(exc: ValidationError) -> str:
     return f"{RejectReason.SCHEMA_INVALID}: {', '.join(fields)}"
 
 
-def normalise_posting(posting: RawPosting, *, description_max_chars: int) -> NormalisedPosting:
-    """Strip PII, then normalise and validate one posting (never raises on bad data)."""
-    stripped = strip_raw_posting(posting)
-    clean = stripped.posting
+def normalise_posting(
+    posting: RawPosting, *, description_max_chars: int, already_stripped: bool = False
+) -> NormalisedPosting:
+    """Strip PII, then normalise and validate one posting (never raises on bad data).
+
+    `already_stripped` skips the strip for a posting read back from `raw_posting`: the sink
+    strips every row before its first write (FR-15), and stripping is idempotent, so a second
+    pass finds nothing and was about half of the stage's run time.
+    """
+    if already_stripped:
+        clean, counts = posting, {}
+    else:
+        stripped = strip_raw_posting(posting)
+        clean, counts = stripped.posting, stripped.counts
     reasons = _field_problems(clean)
     if reasons:
-        return NormalisedPosting(clean, None, tuple(reasons), stripped.counts)
+        return NormalisedPosting(clean, None, tuple(reasons), counts)
     try:
-        job = Job(**_job_fields(clean, description_max_chars, stripped.counts))
+        job = Job(**_job_fields(clean, description_max_chars, counts))
     except ValidationError as exc:
-        return NormalisedPosting(clean, None, (_schema_reason(exc),), stripped.counts)
-    return NormalisedPosting(clean, job, (), stripped.counts)
+        return NormalisedPosting(clean, None, (_schema_reason(exc),), counts)
+    return NormalisedPosting(clean, job, (), counts)

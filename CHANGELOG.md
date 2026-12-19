@@ -2,6 +2,10 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Fixed (backlog: performance and first run)
+- SmartRecruiters timed out at the 600 s source deadline (one paced detail request per posting). New setting `ODYSSEAN_SOURCE_DEADLINE_OVERRIDES` (JSON map of source id to seconds, 0 for no limit) replaces the global deadline for the named sources; the default gives `smartrecruiters` 3600 s, so the deploy does not need a bigger global `ODYSSEAN_SOURCE_DEADLINE_SECONDS`. Setting the variable replaces the whole map.
+- The first `odyssean run --weekly` on a fresh database exited 3 ("Crashed" on Railway): the last complete week is empty. When that week has no open postings and no snapshot was ever built, it now exits 0, prints `nothing to report yet`, builds nothing and sends no email. An empty week after a snapshot exists still exits 3. See `docs/runbooks/weekly-run.md`.
+- The normalise stage took about 12.6 minutes for 8,000 postings. It read the existing job with one query per posting, wrote each job, reject and sighting on its own and re-ran the PII regexes over rows the sink had already stripped. It now works in chunks of 1,000 (one known-key query per chunk, bulk inserts, one `executemany` for sightings) and does not strip again. On 9,595 postings (SQLite) the stage went from 147.6 s to 21.4 s with identical clean, enrichment, dedup, skill and observation tables. MinHash signatures (dedup) and skill matching (enrich) are also faster with identical output.
 ### Security
 - The log redactor (logs, run events, exception text) now also masks Google's newer `AQ.` API key format. `.gitleaks.toml` adds a matching `google-api-key-aq` rule on top of the default rules.
 

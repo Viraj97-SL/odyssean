@@ -62,6 +62,7 @@ def run_config(settings: Settings) -> RunConfig:
         description_max_chars=settings.description_max_chars,
         raw_retention_days=settings.raw_retention_days,
         source_deadline_seconds=settings.source_deadline_seconds or None,
+        source_deadline_overrides=settings.source_deadline_overrides,
         fetch_batch_size=settings.fetch_batch_size,
         io_threads=settings.io_threads,
         lease=timedelta(minutes=settings.run_lease_minutes),

@@ -265,3 +265,40 @@ async def test_pacer_wait_counts_against_the_deadline(engine: Engine) -> None:
 async def test_deadline_can_be_disabled(engine: Engine) -> None:
     result = await _run(engine, FakeConnector("good"), config=_deadline_config(None))
     assert result.sources[0].status is SourceStatus.OK  # type: ignore[attr-defined]
+
+
+async def test_per_source_deadline_override_beats_the_global_deadline(engine: Engine) -> None:
+    """A slow-by-design source gets its own budget; the others keep the global one."""
+    slow = SlowPacedConnector(
+        "slow",
+        rate_limit=RateLimit(requests_per_minute=600, burst=1),
+        hosts=frozenset({"api.example.com"}),
+    )
+    stalled = StallingConnector("stalled", count=1)
+    config = RunConfig(
+        description_max_chars=15_000,
+        raw_retention_days=90,
+        now=lambda: NOW,
+        source_deadline_seconds=0.3,
+        source_deadline_overrides={"slow": 30.0},
+    )
+    result = await asyncio.wait_for(_run(engine, slow, stalled, config=config), timeout=20)
+    by_id = {s.source_id: s for s in result.sources}  # type: ignore[attr-defined]
+    assert by_id["slow"].status is SourceStatus.OK
+    assert by_id["stalled"].error_type == "SourceDeadlineExceeded"
+
+
+def test_deadline_for_prefers_the_override_and_zero_means_no_limit() -> None:
+    config = RunConfig(
+        description_max_chars=1,
+        raw_retention_days=1,
+        source_deadline_seconds=600.0,
+        source_deadline_overrides={"a": 3600.0, "b": 0.0},
+    )
+    assert config.deadline_for("a") == 3600.0
+    assert config.deadline_for("b") is None
+    assert config.deadline_for("c") == 600.0
+    unlimited = RunConfig(
+        description_max_chars=1, raw_retention_days=1, source_deadline_seconds=None
+    )
+    assert unlimited.deadline_for("a") is None

@@ -9,12 +9,12 @@ clean layer is counted as `existing`; its `last_seen_at` moves forward (FR-17).
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Connection, delete, insert, select
+from sqlalchemy import Connection, bindparam, delete, insert, select, update
 
 from odyssean.dedup.exact import record_sighting
 from odyssean.domain.job import Job
@@ -25,6 +25,7 @@ from odyssean.storage.tables import job_observation, raw_posting, reject
 
 _JOB_COLUMNS = frozenset(column.name for column in job_table.columns)
 RUN_CHUNK = 1_000
+KEY_BATCH = 400  # ids per IN list: well under SQLite's bound-variable limit
 
 
 @dataclass
@@ -117,6 +118,87 @@ def _apply_result(
         counts.normalised += 1
 
 
+def _known_last_seen(conn: Connection, jobs: Sequence[Job]) -> dict[tuple[str, str], datetime]:
+    """`last_seen_at` of the clean jobs that already exist, one query per source and id batch."""
+    ids_by_source: dict[str, list[str]] = {}
+    for item in jobs:
+        ids_by_source.setdefault(item.source, []).append(item.source_job_id)
+    known: dict[tuple[str, str], datetime] = {}
+    for source, ids in ids_by_source.items():
+        for start in range(0, len(ids), KEY_BATCH):
+            query = select(job_table.c.source_job_id, job_table.c.last_seen_at).where(
+                job_table.c.source == source,
+                job_table.c.source_job_id.in_(ids[start : start + KEY_BATCH]),
+            )
+            known.update({(source, sjid): seen for sjid, seen in conn.execute(query)})
+    return known
+
+
+def _store_jobs(
+    conn: Connection, items: Sequence[tuple[int, Job]], counts: NormaliseCounts
+) -> None:
+    """Insert the new jobs and move `last_seen_at` of the known ones, with a few statements.
+
+    Same outcome as handling each job in turn: the first sighting of an unknown job inserts it,
+    later ones (also within `items`) only move `last_seen_at` forward, never backwards (FR-17).
+    """
+    known = _known_last_seen(conn, [item for _, item in items])
+    new_rows: dict[tuple[str, str], dict[str, Any]] = {}
+    moved: dict[tuple[str, str], datetime] = {}
+    for raw_id, item in items:
+        key = (item.source, item.source_job_id)
+        seen = item.last_seen_at
+        if key in new_rows:
+            counts.existing += 1
+            if seen > new_rows[key]["last_seen_at"]:
+                new_rows[key]["last_seen_at"] = seen
+        elif key in known:
+            counts.existing += 1
+            if seen > moved.get(key, known[key]):
+                moved[key] = seen
+        else:
+            new_rows[key] = _job_values(item, raw_id)
+            counts.normalised += 1
+    if new_rows:
+        conn.execute(insert(job_table), list(new_rows.values()))
+    if moved:
+        conn.execute(
+            update(job_table)
+            .where(
+                job_table.c.source == bindparam("b_source"),
+                job_table.c.source_job_id == bindparam("b_job_id"),
+            )
+            .values(last_seen_at=bindparam("b_seen")),
+            [
+                {"b_source": source, "b_job_id": sjid, "b_seen": seen}
+                for (source, sjid), seen in moved.items()
+            ],
+        )
+
+
+def _store_rejects(
+    conn: Connection, rejected: Sequence[NormalisedPosting], run_id: str, counts: NormaliseCounts
+) -> None:
+    rows = [
+        {
+            "run_id": run_id,
+            "source": result.posting.source,
+            "source_job_id": result.posting.source_job_id,
+            "reason": reason,
+            "rejected_at": result.posting.fetched_at,
+            "payload": result.posting.model_dump(mode="json"),
+        }
+        for result in rejected
+        for reason in result.reasons
+    ]
+    if rows:
+        conn.execute(insert(reject), rows)
+    for result in rejected:
+        for reason in result.reasons:
+            counts.reject_reasons[reason.split(":")[0]] += 1
+    counts.rejected_postings += len(rejected)
+
+
 def store_normalised(
     conn: Connection,
     run_id: str,
@@ -190,15 +272,22 @@ def normalise_run(
         if not rows:
             return counts
         observed: dict[str, dict[str, Any]] = {}
+        kept: list[tuple[int, Job]] = []
+        rejected: list[NormalisedPosting] = []
         for raw_id, payload in rows:
             counts.received += 1
             result = normalise_posting(
-                RawPosting.model_validate(payload), description_max_chars=description_max_chars
+                RawPosting.model_validate(payload),
+                description_max_chars=description_max_chars,
+                already_stripped=True,  # the sink stripped the row before it was written
             )
-            counts.pii_removed.update(result.strip_counts)
-            _apply_result(conn, result, int(raw_id), run_id, counts)
-            if result.job is not None:
+            if result.job is None:
+                rejected.append(result)
+            else:
+                kept.append((int(raw_id), result.job))
                 observed.setdefault(result.job.job_id, _observation(result.job, run_id))
+        _store_rejects(conn, rejected, run_id, counts)
+        _store_jobs(conn, kept, counts)
         _record_observations(conn, run_id, observed)
         last_id = int(rows[-1][0])
 
@@ -229,18 +318,16 @@ def rebuild_clean_from_raw(conn: Connection, *, description_max_chars: int) -> N
             raw_posting.c.fetched_at, raw_posting.c.id
         )
     ).all()
-    for raw_id, payload in rows:
-        counts.received += 1
-        result = normalise_posting(
-            RawPosting.model_validate(payload), description_max_chars=description_max_chars
-        )
-        posting = result.posting
-        if result.job is None:
-            counts.rejected_postings += 1
-        elif _is_known(conn, posting.source, posting.source_job_id):
-            record_sighting(conn, posting.source, posting.source_job_id, posting.fetched_at)
-            counts.existing += 1
-        else:
-            conn.execute(insert(job_table).values(**_job_values(result.job, int(raw_id))))
-            counts.normalised += 1
+    for start in range(0, len(rows), RUN_CHUNK):
+        kept: list[tuple[int, Job]] = []
+        for raw_id, payload in rows[start : start + RUN_CHUNK]:
+            counts.received += 1
+            result = normalise_posting(
+                RawPosting.model_validate(payload), description_max_chars=description_max_chars
+            )
+            if result.job is None:
+                counts.rejected_postings += 1
+            else:
+                kept.append((int(raw_id), result.job))
+        _store_jobs(conn, kept, counts)
     return counts
