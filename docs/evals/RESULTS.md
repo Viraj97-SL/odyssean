@@ -8,25 +8,32 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022.
 
 - Document: [EXP-019.md](../experiments/EXP-019.md); stage `match`; document status: Done (run 2026-12-18; no arm adopted, BM25 stays the default, see Decision).
 - Pre-registered decision rule hash (sha256): `0a1e0a192eba21d98890c75c38b01d28bae032bd8701913b0d4fb2d88e9b363a`.
-- Frozen results: [human/relevance/results/EXP-019.json](human/relevance/results/EXP-019.json) (sha256 0e39c432c3e6).
+- Frozen results: [human/relevance/results/EXP-019.json](human/relevance/results/EXP-019.json) (sha256 bd9b0c989e45).
 - Decision-rule hash recorded in the results: rule hash matches the document.
 
 | Metric | Value (from the file above) |
 |---|---|
 | bm25.cost_usd_per_1000_queries | 0.0 |
-| bm25.cpu_seconds_per_1000_queries | 20.833333333333332 |
-| bm25.latency_p50_ms | 15.098500065505505 |
-| bm25.latency_p95_ms | 97.5333999376744 |
+| bm25.cpu_seconds_per_1000_queries | 41.10448199999972 |
+| bm25.latency_p50_ms | 18.52369200787507 |
+| bm25.latency_p95_ms | 132.03053300094325 |
 | bm25.llm_calls_per_1000_queries | 0.0 |
 | bm25.ndcg_at_10 | 0.8038696206439472 |
 | bm25.queries_without_relevant | 0.0 |
 | hybrid.cost_usd_per_1000_queries | 0.0 |
-| hybrid.cpu_seconds_per_1000_queries | 14020.833333333334 |
-| hybrid.latency_p50_ms | 2661.6513000335544 |
-| hybrid.latency_p95_ms | 2722.358400002122 |
+| hybrid.cpu_seconds_per_1000_queries | 17992.536657 |
+| hybrid.latency_p50_ms | 973.6220439954195 |
+| hybrid.latency_p95_ms | 979.1638680035248 |
 | hybrid.llm_calls_per_1000_queries | 0.0 |
 | hybrid.ndcg_at_10 | 0.8061528089987324 |
 | hybrid.queries_without_relevant | 0.0 |
+| hybrid_rerank.cost_usd_per_1000_queries | 0.0 |
+| hybrid_rerank.cpu_seconds_per_1000_queries | 455871.1078273333 |
+| hybrid_rerank.latency_p50_ms | 22314.188238000497 |
+| hybrid_rerank.latency_p95_ms | 27775.29640799912 |
+| hybrid_rerank.llm_calls_per_1000_queries | 0.0 |
+| hybrid_rerank.ndcg_at_10 | 0.869322539969872 |
+| hybrid_rerank.queries_without_relevant | 0.0 |
 | jobbert.cost_usd_per_1000_queries | 0.0 |
 | jobbert.cpu_seconds_per_1000_queries | 12354.166666666666 |
 | jobbert.latency_p50_ms | 2268.848199862987 |
@@ -35,9 +42,9 @@ Pre-registered experiments: EXP-019, EXP-020, EXP-021, EXP-022.
 | jobbert.ndcg_at_10 | 0.29898934172181607 |
 | jobbert.queries_without_relevant | 0.0 |
 | sbert.cost_usd_per_1000_queries | 0.0 |
-| sbert.cpu_seconds_per_1000_queries | 13458.333333333334 |
-| sbert.latency_p50_ms | 2719.1207001451403 |
-| sbert.latency_p95_ms | 2832.068199990317 |
+| sbert.cpu_seconds_per_1000_queries | 23360.90528133333 |
+| sbert.latency_p50_ms | 1209.050784993451 |
+| sbert.latency_p95_ms | 1519.4291730003897 |
 | sbert.llm_calls_per_1000_queries | 0.0 |
 | sbert.ndcg_at_10 | 0.7402931554741997 |
 | sbert.queries_without_relevant | 0.0 |
