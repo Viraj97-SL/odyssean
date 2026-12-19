@@ -96,6 +96,13 @@ def _weekly_snapshot(settings: Settings, engine: Engine, run_id: str, *, confirm
     """Build the snapshot after a successful run; send dry-run unless `confirm`."""
     from odyssean.cli import snapshot as snapshot_cli  # late: snapshot imports this package
 
+    week = weekly.default_week(wiring.today())
+    if weekly.is_first_run_without_data(engine, week):
+        typer.echo(
+            f"nothing to report yet: no postings were open in {week} and no snapshot has been "
+            "built before (first run on a new database). No snapshot built, no email sent."
+        )
+        return
     minimum = snapshot_cli.resolve_cli_min_cell(None, override=False)
     out = snapshot_cli.build_and_report(
         settings, week=None, out=None, min_cell=minimum, sources=None, confirm=False, run_id=run_id

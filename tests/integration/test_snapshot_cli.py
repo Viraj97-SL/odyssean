@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -234,15 +234,45 @@ def test_send_is_dry_run_unless_confirmed_and_records_the_result(
     assert "reader@example.org" not in json.dumps(report)
 
 
-def test_run_weekly_builds_the_snapshot_and_dry_runs_the_send(
+def test_run_weekly_on_a_fresh_database_reports_nothing_yet_and_exits_zero(
     home: Path, monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime
 ) -> None:
-    """run --weekly: pipeline, then snapshot; the fixture web is too small for any section."""
+    """First run on a new DB: the last complete week is empty and no snapshot exists yet.
+
+    That is not a crash (exit 3 showed as "Crashed" on Railway): say so, exit 0, send nothing.
+    """
     monkeypatch.setattr(wiring, "make_http_client", lambda _s: RecordedWeb().client(fake_time))
     monkeypatch.setattr(wiring, "today", lambda: date(2026, 12, 12))
     employer = ["employers", "add", "Larkspur AI", "--vendor", "greenhouse", "--slug", "larkspur"]
     assert runner.invoke(app, employer).exit_code == 0
-    result = runner.invoke(app, ["run", "--weekly"])
-    assert result.exit_code == 3  # fixture web has a handful of postings: no section clears
-    assert "no section" in result.output
+    with respx.mock(assert_all_called=False) as mock:
+        route = mock.post("https://api.resend.com/emails").respond(200, json={"id": "m1"})
+        result = runner.invoke(app, ["run", "--weekly", "--confirm"])
+    assert result.exit_code == 0, result.output
+    assert "nothing to report yet" in result.output
+    assert "2026-W49" in result.output
+    assert not route.called
     assert not (home / SNAPSHOTS).exists()
+
+
+def test_run_weekly_still_fails_on_an_empty_week_once_a_snapshot_exists(
+    home: Path, monkeypatch: pytest.MonkeyPatch, fake_time: FakeTime
+) -> None:
+    """An empty week on an established database is an anomaly, not a first run: keep exit 3."""
+    monkeypatch.setattr(wiring, "make_http_client", lambda _s: RecordedWeb().client(fake_time))
+    monkeypatch.setattr(wiring, "today", lambda: date(2026, 12, 12))
+    engine = _engine(home)
+    with engine.begin() as conn:
+        conn.execute(
+            snapshot.insert().values(
+                week="2026-W48",
+                built_at=datetime(2026, 12, 5, tzinfo=UTC),
+                params={},
+            )
+        )
+    engine.dispose()
+    employer = ["employers", "add", "Larkspur AI", "--vendor", "greenhouse", "--slug", "larkspur"]
+    assert runner.invoke(app, employer).exit_code == 0
+    result = runner.invoke(app, ["run", "--weekly"])
+    assert result.exit_code == 3
+    assert "no section" in result.output

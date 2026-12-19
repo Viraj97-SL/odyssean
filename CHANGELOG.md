@@ -4,6 +4,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 ## [Unreleased]
 ### Fixed (backlog: performance and first run)
 - SmartRecruiters timed out at the 600 s source deadline (one paced detail request per posting). New setting `ODYSSEAN_SOURCE_DEADLINE_OVERRIDES` (JSON map of source id to seconds, 0 for no limit) replaces the global deadline for the named sources; the default gives `smartrecruiters` 3600 s, so the deploy does not need a bigger global `ODYSSEAN_SOURCE_DEADLINE_SECONDS`. Setting the variable replaces the whole map.
+- The first `odyssean run --weekly` on a fresh database exited 3 ("Crashed" on Railway): the last complete week is empty. When that week has no open postings and no snapshot was ever built, it now exits 0, prints `nothing to report yet`, builds nothing and sends no email. An empty week after a snapshot exists still exits 3. See `docs/runbooks/weekly-run.md`.
 ### Security
 - The log redactor (logs, run events, exception text) now also masks Google's newer `AQ.` API key format. `.gitleaks.toml` adds a matching `google-api-key-aq` rule on top of the default rules.
 
