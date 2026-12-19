@@ -256,3 +256,41 @@ def test_exp021_sections_nonempty() -> None:
     ):
         assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
     assert "not yet labelled" in extract_section(text, "Dataset").lower()
+
+
+EXP_023 = ROOT / "docs" / "experiments" / "EXP-023.md"
+EXP_023_RESULTS = ROOT / "docs" / "evals" / "agents" / "results" / "EXP-023.json"
+
+
+def test_exp023_sections_nonempty() -> None:
+    """FR-49, FR-20: EXP-023 states scenarios, both rules and its stopping rule before any run."""
+    text = EXP_023.read_text(encoding="utf-8")
+    if EXP_023_RESULTS.is_file():
+        assert "| Status | Done (" in text, "EXP-023 has frozen results: its status must say Done"
+        check_results_file(EXP_023_RESULTS, EXP_023)
+    else:
+        assert "| Status | Pre-registered (not run) |" in text
+        for title in ("Results", "Analysis", "Decision"):
+            body = extract_section(text, title)
+            assert "not run" in body.lower()
+            assert not re.search(r"\d", re.sub(r"[A-Z]+-\d+", "", body)), title
+    for title in TEMPLATE_SECTIONS_AGENTS:
+        assert extract_section(text, title), f"section {title!r} is empty"
+    candidates = extract_section(text, "Candidates")
+    for arm in ("discovery-agent", "discovery-baseline", "analyst-agent", "analyst-baseline"):
+        assert arm in candidates, f"arm {arm!r} missing from Candidates"
+    rule = extract_section(text, "Metrics and decision rule")
+    for needle in (
+        "paired",
+        "bootstrap",
+        "lower bound is above zero",
+        "pass^3",
+        "seed 20261219",
+        "minimum detectable difference",
+        "inconclusive",
+        "negative results",
+        "default does not change",
+        "stopping rule for spend",
+        "$10",
+    ):
+        assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
