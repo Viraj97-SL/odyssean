@@ -66,7 +66,7 @@ def peak_rss_mb() -> float:
             kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
         ):
             raise OSError(ctypes.get_last_error(), "GetProcessMemoryInfo failed")
-        return counters.PeakWorkingSetSize / MIB
+        return float(counters.PeakWorkingSetSize) / MIB
     import resource
 
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
