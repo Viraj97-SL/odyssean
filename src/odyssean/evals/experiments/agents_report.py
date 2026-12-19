@@ -14,7 +14,6 @@ from pydantic import JsonValue
 
 from odyssean.agents.board_recording import board_key
 from odyssean.agents.proposals import EMPLOYER_KIND, ProposalStore
-from odyssean.agents.runtime import AgentResult
 from odyssean.evals.experiments.agents_discovery_metrics import Verdict
 from odyssean.evals.experiments.agents_runs import AGENT, BASELINE, DiscoveryRun
 from odyssean.evals.experiments.agents_scenarios import DiscoveryScenario
@@ -91,6 +90,6 @@ def write_proposals(
             existing.add(key)
             added += 1
         if added:
-            store.finish_run(AgentResult(run_id=run_id, outcome="completed", final={"exp": "023"}))
+            store.finish_completed(run_id, {"exp": "023"})
         counts[arm] = added
     return counts

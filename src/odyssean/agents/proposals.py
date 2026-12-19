@@ -134,6 +134,10 @@ class ProposalStore:
                 )
             )  # fmt: skip
 
+    def finish_completed(self, run_id: str, final: dict[str, JsonValue]) -> None:
+        """Close `run_id` as completed (for runs a report replays rather than an agent drives)."""
+        self.finish_run(AgentResult(run_id=run_id, outcome="completed", final=final))
+
     def finish_run(self, result: AgentResult) -> None:
         with self.engine.begin() as conn:
             conn.execute(
