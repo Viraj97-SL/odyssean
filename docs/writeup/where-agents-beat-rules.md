@@ -1,6 +1,6 @@
 # Where agents and LLM stages beat rules, and where they do not
 
-Status: Signed off by the maintainer on 2026-12-18 (task L96), partial results (EXP-019 to EXP-022; EXP-023 run).
+Status: Signed off by the maintainer on 2026-12-18 (task L96), results for EXP-019 to EXP-024.
 
 Written for [SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md) FR-60 (plan task L95 in [PLAN-005](../plans/PLAN-005.md)). Every figure that will appear here has to come from a committed result file and be linked next to it. Results exist for EXP-019 to EXP-023. Each row below cites its file, and nothing here claims more than those files show. The maintainer reviewed and signed it off on 2026-12-18 (task L96); the demo is still to be recorded by the maintainer.
 
@@ -42,11 +42,12 @@ The table is driven by the generated [results page](../evals/RESULTS.md). A cell
 
 | Experiment | Question | Result |
 |---|---|---|
-| [EXP-019](../experiments/EXP-019.md) | Does any step beyond BM25 rank jobs better? | Not shown. BM25 nDCG@10 is 0.804; hybrid is +0.002 with an interval that includes zero; SBERT is lower and JobBERT-v2 clearly worse; the reranker arms were not run. Only 3 queries, so only large gains could be seen ([results](../evals/human/relevance/results/EXP-019.json)). |
+| [EXP-019](../experiments/EXP-019.md) | Does any step beyond BM25 rank jobs better? | Not shown. BM25 nDCG@10 is 0.804; hybrid is +0.002 with an interval that includes zero; SBERT is lower and JobBERT-v2 clearly worse. The bge reranker on top of hybrid is the best arm at 0.869, +0.066 over BM25, but its interval [-0.056, +0.301] also includes zero and it takes 22 s per query on CPU. Only 3 queries, so only large gains could be seen ([results](../evals/human/relevance/results/EXP-019.json)). |
 | [EXP-020](../experiments/EXP-020.md) | Does an LLM or hybrid beat the rules on enrichment? | On accuracy, yes and by far: role family 0.925 against 0.380, seniority 0.900 against 0.685. But at $3.07 per 1,000 postings it fails the pre-registered $1.00 limit, so the rules stay the default ([results](../evals/human/postings/results/EXP-020.json)). |
 | [EXP-021](../experiments/EXP-021.md) | Does the LLM judge agree with the human grades? | Not enough. Kappa is 0.395 against a rule of 0.6, and the judge grades 0.43 higher than the human on average; it stays optional ([results](../evals/human/relevance/results/EXP-021.json)). |
 | [EXP-022](../experiments/EXP-022.md) | Does a framework beat the hand-written loop? | No. Both arms tied on behaviour with identical model output; Pydantic AI adds 10 packages against a limit of 5 and imports in 2.22 s against 0.51 s ([results](../evals/agents/results/EXP-022-hand-written.json)). The scenario pass rates do not measure capability (see the EXP-022 analysis). |
 | EXP-023 | Do the agents beat their deterministic baselines? | No, on these scenarios and this model. Agent A found fewer new boards than its baseline (accept rate 0.375 against 0.542 on 24 new names, paired difference -0.167, interval below zero), at about a third of the fetches. Agent B produced an accepted draft in 2 of 18 runs against 6 of 6 for the template, mostly because of a reply-format failure. Both baselines stay the default. See [EXP-023](../experiments/EXP-023.md) and [the frozen results](../evals/agents/results/EXP-023.json) |
+| [EXP-024](../experiments/EXP-024.md) | Can a shorter LLM prompt pass the cost limit and still beat the rules? | It passes the cost limit at $0.73 per 1,000 postings, but not the rules. Role family improves (0.485 against 0.380) while seniority falls (0.350 against 0.685), so the primary metric is -0.115 [-0.165, -0.062] against the rules, and they stay the default ([results](../evals/human/postings/results/EXP-024.json)). |
 
 ## Limits
 
