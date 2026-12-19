@@ -1,6 +1,6 @@
 # Where agents and LLM stages beat rules, and where they do not
 
-Status: Signed off by the maintainer on 2026-12-18 (task L96), results for EXP-019 to EXP-024.
+Status: Signed off by the maintainer on 2026-12-18 (task L96), partial results (EXP-019 to EXP-024 run; the EXP-019 judge arm is skipped).
 
 Written for [SPEC-005](../specs/SPEC-005-measured-ai-layer-and-agents.md) FR-60 (plan task L95 in [PLAN-005](../plans/PLAN-005.md)). Every figure that will appear here has to come from a committed result file and be linked next to it. Results exist for EXP-019 to EXP-023. Each row below cites its file, and nothing here claims more than those files show. The maintainer reviewed and signed it off on 2026-12-18 (task L96); the demo is still to be recorded by the maintainer.
 
