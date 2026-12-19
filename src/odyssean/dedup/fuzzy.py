@@ -14,7 +14,8 @@ prefix is cut, and two postings merge only when their titles and locations share
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from functools import cache
 from typing import Final
 
 from datasketch import MinHash, MinHashLSH
@@ -50,14 +51,19 @@ def shingles(
     description: str,
     params: DedupSettings,
     boilerplate: frozenset[str] = frozenset(),
+    *,
+    words: list[str] | None = None,
 ) -> set[str]:
     """Word shingles of the company and the first characters of the description.
+
+    `words` is the folded, split description when the caller already has it (it is not
+    recomputed for every pass over the candidates).
 
     Boilerplate shingles are removed from the description first, so the prefix window sees the
     posting's own text. A description with fewer words than one shingle has no signal and yields
     an empty set, so two empty postings from one company do not match on the company name alone.
     """
-    words = fold_text(description).split()
+    words = fold_text(description).split() if words is None else words
     kept = strip_boilerplate(words, boilerplate, params.shingle_size) if boilerplate else words
     body = " ".join(kept)[: params.description_prefix_chars].split()
     if len(body) < params.shingle_size:
@@ -66,7 +72,9 @@ def shingles(
 
 
 def company_boilerplate(
-    candidates: Iterable[Candidate], params: DedupSettings
+    candidates: Iterable[Candidate],
+    params: DedupSettings,
+    words: Mapping[str, list[str]] | None = None,
 ) -> dict[str, frozenset[str]]:
     """Per company, the shingles shared by postings with many distinct titles.
 
@@ -76,7 +84,8 @@ def company_boilerplate(
     titles: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for cand in candidates:
         title = fold_text(cand.title)
-        for gram in _grams(fold_text(cand.description_text).split(), params.shingle_size):
+        folded = words[cand.job_id] if words else fold_text(cand.description_text).split()
+        for gram in _grams(folded, params.shingle_size):
             titles[cand.company_norm][gram].add(title)
     return {
         company: frozenset(
@@ -119,16 +128,25 @@ def location_compatible(a: str, b: str, min_overlap: float) -> bool:
     return _overlap_ok(a, b, min_overlap)
 
 
+@cache
+def _permutations(num_perm: int) -> MinHash:
+    """A MinHash whose permutations are shared by every signature of this size."""
+    return MinHash(num_perm=num_perm)
+
+
 def signature(
-    cand: Candidate, params: DedupSettings, boilerplate: frozenset[str] = frozenset()
+    cand: Candidate,
+    params: DedupSettings,
+    boilerplate: frozenset[str] = frozenset(),
+    words: list[str] | None = None,
 ) -> MinHash | None:
     """MinHash of a candidate, or None when it has no shingles."""
-    grams = shingles(cand.company_norm, cand.description_text, params, boilerplate)
+    grams = shingles(cand.company_norm, cand.description_text, params, boilerplate, words=words)
     if not grams:
         return None
-    mh = MinHash(num_perm=params.num_perm)
-    for gram in sorted(grams):
-        mh.update(gram.encode("utf-8"))
+    shared = _permutations(params.num_perm)
+    mh = MinHash(num_perm=params.num_perm, permutations=shared.permutations, scheme=shared.scheme)
+    mh.update_batch([gram.encode("utf-8") for gram in sorted(grams)])
     return mh
 
 
@@ -139,11 +157,17 @@ def fuzzy_merges(candidates: Iterable[Candidate], params: DedupSettings) -> list
     member of a cluster is canonical and the result does not depend on input order.
     """
     ordered = sorted(candidates, key=lambda c: c.order)
-    boilerplate = company_boilerplate(ordered, params)
+    words = {c.job_id: fold_text(c.description_text).split() for c in ordered}
+    boilerplate = company_boilerplate(ordered, params, words)
     index = _Index(params)
     merges: list[Merge] = []
     for cand in ordered:
-        mh = signature(cand, params, boilerplate.get(cand.company_norm, frozenset()))
+        mh = signature(
+            cand,
+            params,
+            boilerplate.get(cand.company_norm, frozenset()),
+            words[cand.job_id],
+        )
         if mh is None:
             continue
         best = index.best_match(cand, mh)
