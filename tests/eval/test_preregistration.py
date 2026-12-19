@@ -294,3 +294,20 @@ def test_exp023_sections_nonempty() -> None:
         "$10",
     ):
         assert needle.lower() in rule.lower(), f"decision rule lacks {needle!r}"
+
+
+EXP_024 = ROOT / "docs" / "experiments" / "EXP-024.md"
+
+
+def test_exp024_sections_nonempty() -> None:
+    """FR-17, FR-20: EXP-024 states its arm, prompt limits, rule and spend stop before any run."""
+    text = EXP_024.read_text(encoding="utf-8")
+    _check_status_and_outcome(text, "EXP-024", "postings")
+    for title in TEMPLATE_SECTIONS:
+        assert extract_section(text, title), f"section {title!r} is empty"
+    candidates = extract_section(text, "Candidates")
+    for arm in ("rules", "llm-short"):
+        assert arm in candidates, f"arm {arm!r} missing from Candidates"
+    rule = extract_section(text, "Metrics and decision rule").lower()
+    for needle in ("paired bootstrap", "excludes zero", "usd 1.00", "seed", "negative result"):
+        assert needle in rule, f"decision rule lacks {needle!r}"
