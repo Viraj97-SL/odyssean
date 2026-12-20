@@ -61,7 +61,8 @@ def _handover(clock: _Clock, said: list[str], **over: float) -> HumanHandover:
 
 def test_the_user_is_told_once_and_the_handler_waits_until_the_challenge_is_gone() -> None:
     """FR-15: tell the user, wait, and report resolved once the page no longer shows it."""
-    clock, said, probe = _Clock(), [], _Probe(rounds=3)
+    clock, probe = _Clock(), _Probe(rounds=3)
+    said: list[str] = []
     handler: ChallengeHandler = _handover(clock, said, timeout_s=60, poll_s=2)
 
     assert handler.handle(_challenge(probe)) is True
@@ -74,7 +75,8 @@ def test_the_user_is_told_once_and_the_handler_waits_until_the_challenge_is_gone
 
 def test_an_unresolved_challenge_times_out_and_reports_false() -> None:
     """FR-15: nothing is retried or solved; after the timeout the handler just says no."""
-    clock, said = _Clock(), []
+    clock = _Clock()
+    said: list[str] = []
     probe = _Probe(rounds=10_000)
 
     assert _handover(clock, said, timeout_s=5, poll_s=2).handle(_challenge(probe)) is False
@@ -84,13 +86,15 @@ def test_an_unresolved_challenge_times_out_and_reports_false() -> None:
 
 
 def test_a_challenge_that_is_already_gone_needs_no_wait() -> None:
-    clock, said = _Clock(), []
+    clock = _Clock()
+    said: list[str] = []
     assert _handover(clock, said).handle(_challenge(_Probe(rounds=0))) is True
     assert clock.sleeps == []
 
 
 def test_a_zero_timeout_checks_once_and_does_not_sleep() -> None:
-    clock, said = _Clock(), []
+    clock = _Clock()
+    said: list[str] = []
     probe = _Probe(rounds=5)
     assert _handover(clock, said, timeout_s=0).handle(_challenge(probe)) is False
     assert (probe.calls, clock.sleeps) == (1, [])

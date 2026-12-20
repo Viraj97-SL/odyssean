@@ -24,6 +24,7 @@ from odyssean.apply.plan import PlanResult
 from odyssean.apply.settings import ApplySettings, load_apply_settings
 from odyssean.config.settings import FeatureSettings, Settings
 from odyssean.services import apply as service
+from odyssean.services.apply_env import ApplyEnvironment
 
 APP = "app-1"
 AUTO_SETTINGS = ApplySettings.model_validate(AUTO)
@@ -134,7 +135,7 @@ def test_complete_plan_is_approved_by_auto_with_the_approved_set_hash(rig: AutoR
 
 def _blank(status: str) -> FieldPlan:
     reason = None if status == "unmapped" else "left for the user"
-    return FieldPlan(field_id=PHONE, status=status, origin="user_input", reason=reason)  # type: ignore[arg-type]
+    return FieldPlan(field_id=PHONE, status=status, origin="user_input", reason=reason)
 
 
 @pytest.mark.parametrize("status", ["needs_user", "unmapped", "refused"])
@@ -257,7 +258,7 @@ def test_langgraph_flow_records_an_automatic_approval_the_same_way(rig: AutoRig)
 # ---- the service wiring -----------------------------------------------------------------------
 
 
-def _unused_environment(_settings: Settings, _apply: ApplySettings) -> service.ApplyEnvironment:
+def _unused_environment(_settings: Settings, _apply: ApplySettings) -> ApplyEnvironment:
     raise AssertionError("approval never needs the browser environment")
 
 
