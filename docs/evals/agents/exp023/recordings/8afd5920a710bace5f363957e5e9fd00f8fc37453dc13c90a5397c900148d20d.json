@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+  "sampling": {
+    "seed": 20261221
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "4ba270871299ee96d98ec7a61f578ed7494933e049e1a63e9e6890c581193109",
+  "response": {
+    "text": "{\"arguments\": {\"week\": \"2026-W49\"}, \"name\": \"list_metrics\", \"tool\": \"list_metrics\"}",
+    "input_tokens": 2034,
+    "output_tokens": 32,
+    "cost_usd": 0.003291
+  }
+}

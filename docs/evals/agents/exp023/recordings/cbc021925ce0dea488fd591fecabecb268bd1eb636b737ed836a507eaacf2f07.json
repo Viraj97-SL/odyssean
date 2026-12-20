@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "ab50eff5d67d2628ea5fa2c9585f9ceab30994c3c39adf7c9e258e57d8a1f5de",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"smartrecruiters\", \"board_slug\": \"Quantexa\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 3434,
+    "output_tokens": 30,
+    "cost_usd": 0.005376
+  }
+}

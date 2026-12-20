@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "8b4da240eb8c761903057679c6fa0db3b79fe7fe9b8a4b386b413985ddda380e",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "89314d742b7f3100a9670b4b9b702336cd816ec710f90986424ed7426d76cd0c",
+  "response": {
+    "text": "{\n  \"final\": {\n    \"week\": \"2026-W50\",\n    \"paragraphs\": [\n      {\n        \"claims\": [\n          {\n            \"text\": \"Open roles rose to 661 in 2026-W50.\",\n            \"refs\": [\n              \"d_c732a54d\"\n            ]\n          },\n          {\n            \"text\": \"New postings stood at 85 during the week.\",\n            \"refs\": [\n              \"r_f32501cd\"\n            ]\n          }\n        ]\n      },\n      {\n        \"claims\": [\n          {\n            \"text\": \"The median salary rose to £62,183.\",\n            \"refs\": [\n              \"d_7190e7ac\"\n            ]\n          }\n        ]\n      },\n      {\n        \"claims\": [\n          {\n            \"text\": \"Research scientists accounted for 28.14% of role family postings.\",\n            \"refs\": [\n              \"r_3c471f0f\"\n            ]\n          },\n          {\n            \"text\": \"Data scientists represented 23.6% of the total.\",\n            \"refs\": [\n              \"r_fff26f15\"\n            ]\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "input_tokens": 3583,
+    "output_tokens": 324,
+    "cost_usd": 0.0078045
+  }
+}

@@ -120,3 +120,20 @@ def test_source_deadline_defaults_to_thirty_minutes_and_zero_disables_it(
     assert run_config(load_settings()).source_deadline_seconds == 1800.0
     monkeypatch.setenv("ODYSSEAN_SOURCE_DEADLINE_SECONDS", "0")
     assert run_config(load_settings()).source_deadline_seconds is None
+
+
+def test_source_deadline_overrides_default_gives_smartrecruiters_more_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from odyssean.cli.wiring import run_config
+    from odyssean.config.settings import load_settings
+
+    monkeypatch.delenv("ODYSSEAN_SOURCE_DEADLINE_OVERRIDES", raising=False)
+    monkeypatch.setenv("ODYSSEAN_SOURCE_DEADLINE_SECONDS", "600")
+    config = run_config(load_settings())
+    assert config.deadline_for("smartrecruiters") == 3600.0
+    assert config.deadline_for("greenhouse") == 600.0
+    monkeypatch.setenv("ODYSSEAN_SOURCE_DEADLINE_OVERRIDES", '{"greenhouse": 900}')
+    config = run_config(load_settings())
+    assert config.deadline_for("greenhouse") == 900.0
+    assert config.deadline_for("smartrecruiters") == 600.0  # env replaces the default map

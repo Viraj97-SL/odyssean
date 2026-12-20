@@ -26,10 +26,17 @@ should alert on any non-zero code and treat zero as success.
 
 | Code | Meaning | Typical action |
 |------|---------|----------------|
-| 0 | The run succeeded and the snapshot was built. The email was sent only if `ODYSSEAN_WEEKLY_SEND=true`; otherwise it was prepared and nothing left the machine. | None. |
+| 0 | The run succeeded and the snapshot was built (or, on the first run of a new database, there was nothing to report yet; see below). The email was sent only if `ODYSSEAN_WEEKLY_SEND=true`; otherwise it was prepared and nothing left the machine. | None. |
 | 1 | Hard failure: a pipeline stage failed, any source failed (the weekly entry passes `--fail-on-source-failure`), the database is not ready or locked by another run, a send failed, or configuration is missing (for example no recipients with sending on). | Read the run summary in the logs, or `odyssean report last`. |
 | 2 | Usage error: an unknown source or a bad option. | Fix the command. |
 | 3 | Policy refusal, nothing published: a forced source is not eligible, a source's terms review is overdue and was forced, no section of the week clears the cell rule (`ODYSSEAN_SNAPSHOT_MIN_CELL`; the old total floor is gone, ADR-0008), or the validation gate failed (NaN, overlapping chart labels, a weekly median far from the rolling one, personal data in the text). | The message names the check. No snapshot files are left behind. Often the right response is to skip the week or run the review in `tos-review.md`. |
+
+**First run on a new database.** The weekly snapshot reports the last complete ISO week, which is
+empty when the database is new (everything was first seen this week). When that week has no open
+postings and no snapshot was ever built, the run exits 0 after the pipeline, prints `nothing to
+report yet`, builds no snapshot and sends no email (not even with `ODYSSEAN_WEEKLY_SEND=true`). The
+next weekly run reports normally. An empty week once a snapshot exists is still an anomaly and
+exits 3 as above. `odyssean snapshot build --week W` is unchanged and still exits 3 on an empty week.
 
 Exit 0 also means the run report row exists, so a separate freshness probe is
 `odyssean report last` (exit 1 when no run was ever stored). A dry run

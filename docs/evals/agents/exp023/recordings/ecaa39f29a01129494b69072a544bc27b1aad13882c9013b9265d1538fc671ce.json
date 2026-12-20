@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261219
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "5ef963da686364dfcac757cc1d1ed520d101eb1fdfe9ad74dae83485452a7721",
+  "response": {
+    "text": "{\"tool\": \"propose_employer\", \"arguments\": {\"ats_vendor\": \"greenhouse\", \"board_slug\": \"reddit\", \"name\": \"Reddit\"}}",
+    "input_tokens": 1909,
+    "output_tokens": 35,
+    "cost_usd": 0.003126
+  }
+}

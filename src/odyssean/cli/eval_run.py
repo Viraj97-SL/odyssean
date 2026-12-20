@@ -17,6 +17,7 @@ from typing import Annotated, Final
 
 import typer
 
+from odyssean.cli.eval_run_agents import AgentsRunOptions, run_agents_experiment
 from odyssean.cli.eval_run_enrich import run_enrichment
 from odyssean.cli.eval_run_judge import run_judge_calibration
 from odyssean.cli.eval_run_options import RunOptions
@@ -50,11 +51,13 @@ from odyssean.storage.eval_store import ensure_eval_store, migrate_eval_store
 
 ALL_ARMS: Final = "all"
 RUNTIME_EXPERIMENT: Final = "EXP-022"
+AGENTS_EXPERIMENT: Final = "EXP-023"
 _EXPERIMENT_RUNNERS: Final[dict[str, Callable[[RunOptions], None]]] = {
     "EXP-020": run_enrichment,
+    "EXP-024": run_enrichment,
     "EXP-021": run_judge_calibration,
 }
-_RECORDINGS_DIRS: Final = {"EXP-020": "postings"}
+_RECORDINGS_DIRS: Final = {"EXP-020": "postings", "EXP-024": "postings"}
 CHARS_PER_TOKEN: Final = 4
 EXP_DIR: Final = Path("docs") / "experiments"
 
@@ -147,7 +150,7 @@ def eval_run(
         typer.Option(
             "--pairs",
             help="Local input JSON: the pair set, or the posting set for EXP-020 "
-            "(never committed; output with --from-labels). Required, except for EXP-022.",
+            "(never committed; output with --from-labels). Not used by EXP-022 and EXP-023.",
         ),
     ] = None,
     from_labels: Annotated[
@@ -170,6 +173,18 @@ def eval_run(
     repo: Annotated[Path, typer.Option("--repo", help="Repository root.")] = Path(),
     seed: Annotated[int, typer.Option("--seed")] = DEFAULT_SEED,
     resamples: Annotated[int, typer.Option("--resamples", min=100)] = DEFAULT_RESAMPLES,
+    only: Annotated[
+        list[str] | None,
+        typer.Option("--only", help="EXP-023: run only this scenario id (repeatable)."),
+    ] = None,
+    trial: Annotated[
+        list[int] | None,
+        typer.Option("--trial", min=1, help="EXP-023: run only this trial number (repeatable)."),
+    ] = None,
+    propose: Annotated[
+        bool,
+        typer.Option("--propose", help="EXP-023: leave accepted new boards as pending proposals."),
+    ] = False,
     live: LiveOption = False,
     approve_usd: ApprovalOption = None,
 ) -> None:
@@ -179,6 +194,14 @@ def eval_run(
             RuntimeRunOptions(
                 arm, recordings or evals_root / "agents" / "recordings", repo, evals_root, seed,
                 live, approve_usd,
+            )
+        )  # fmt: skip
+        return
+    if experiment == AGENTS_EXPERIMENT:
+        run_agents_experiment(
+            AgentsRunOptions(
+                recordings or evals_root / "agents" / "exp023" / "recordings", repo, evals_root,
+                live, approve_usd, tuple(only or ()), tuple(trial or ()), propose,
             )
         )  # fmt: skip
         return

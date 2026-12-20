@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261221
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "bf65d6cc58694d06f61dcc0ce8b677f9dd182a8a379a7e66768774c358f46233",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"workable\", \"board_slug\": \"quantexa\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 3435,
+    "output_tokens": 29,
+    "cost_usd": 0.00537
+  }
+}

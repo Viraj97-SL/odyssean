@@ -246,6 +246,13 @@ class Settings(BaseSettings):
     # Most seconds one source may spend fetching in a run (including rate-limiter waits) before it
     # is cut off and reported degraded; 0 disables the limit.
     source_deadline_seconds: float = Field(default=1800.0, ge=0)
+    # Per-source budgets that replace the deadline above for the named sources, so one slow source
+    # does not need a global bump. SmartRecruiters fetches one detail page per posting at 60
+    # requests a minute and needs about an hour. As an env var this is JSON and replaces the whole
+    # map: ODYSSEAN_SOURCE_DEADLINE_OVERRIDES='{"smartrecruiters": 5400}'. 0 means no limit.
+    source_deadline_overrides: dict[str, float] = Field(
+        default_factory=lambda: {"smartrecruiters": 3600.0}
+    )
     # Postings per database write while a source is fetched (SPEC-004 FR-1): a crash loses at most
     # one batch, and a run holds at most this many postings per source in memory.
     fetch_batch_size: int = Field(default=100, ge=1, le=10_000)

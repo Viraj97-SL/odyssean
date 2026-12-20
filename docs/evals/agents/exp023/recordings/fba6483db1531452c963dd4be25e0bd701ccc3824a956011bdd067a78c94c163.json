@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261221
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "64076ba814b98bec10bf698be5358583626b01ffa0262d45099508f3c7fc09d5",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"greenhouse\", \"board_slug\": \"gymshark\", \"name\": \"Gymshark\"}, \"tool\": \"propose_employer\"}",
+    "input_tokens": 3098,
+    "output_tokens": 37,
+    "cost_usd": 0.0049245
+  }
+}

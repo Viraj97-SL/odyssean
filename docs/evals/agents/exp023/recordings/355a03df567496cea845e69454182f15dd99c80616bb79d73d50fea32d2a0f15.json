@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261219
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "2cd5dcfb10b431a9e4a773662f47fd73afb053950f8e2aa9f40a4abd6e95b37c",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"ashby\", \"board_slug\": \"deepgram\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 2461,
+    "output_tokens": 29,
+    "cost_usd": 0.003909
+  }
+}

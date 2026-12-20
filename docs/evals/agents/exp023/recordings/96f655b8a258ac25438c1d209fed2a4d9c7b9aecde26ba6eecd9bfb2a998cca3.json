@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261219
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "6f7caed283f918de275d19f1ffa606c2621bf2be6eb227462c897a56e10338a6",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"greenhouse\", \"board_slug\": \"airbnb\", \"name\": \"Airbnb\"}, \"tool\": \"propose_employer\"}",
+    "input_tokens": 2544,
+    "output_tokens": 35,
+    "cost_usd": 0.0040785
+  }
+}

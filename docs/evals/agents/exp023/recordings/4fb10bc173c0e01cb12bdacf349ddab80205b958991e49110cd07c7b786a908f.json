@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "6467cc2436e86403f8c66203c867b86cbd74432de983196745d61519fd7edb56",
+  "response": {
+    "text": "{\"tool\": \"verify_board\", \"arguments\": {\"ats_vendor\": \"lever\", \"board_slug\": \"octopusenergy\"}}",
+    "input_tokens": 3993,
+    "output_tokens": 28,
+    "cost_usd": 0.0061995
+  }
+}

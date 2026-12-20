@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, select
 
 from odyssean.cli import wiring
 from odyssean.config.settings import Settings
@@ -22,15 +22,28 @@ from odyssean.snapshot.publish import (
     PublishLimits,
     publish,
 )
-from odyssean.snapshot.rows import week_label
+from odyssean.snapshot.rows import count_rows_by_source, parse_week, week_label
 from odyssean.snapshot.send import find_snapshot_dir, load_email, snapshot_root
 from odyssean.snapshot.store import record_snapshot
 from odyssean.snapshot.suppression import MinCell
+from odyssean.storage.tables import snapshot
 
 
 def default_week(now: date) -> str:
     """The last complete ISO week (its Sunday is the data cut-off)."""
     return week_label(now - timedelta(days=7))
+
+
+def is_first_run_without_data(engine: Engine, week: str) -> bool:
+    """True on a fresh database: no snapshot was ever built and `week` has no open postings.
+
+    The last complete week is empty on the first run, so there is nothing to report yet; that is
+    not a failure. With an earlier snapshot an empty week is an anomaly and is not covered.
+    """
+    with engine.connect() as conn:
+        if conn.execute(select(snapshot.c.snapshot_id).limit(1)).first() is not None:
+            return False
+        return not count_rows_by_source(conn, current_monday=parse_week(week))
 
 
 def default_out_dir(settings: Settings, week: str) -> Path:
@@ -112,6 +125,7 @@ __all__ = [
     "build_snapshot",
     "default_out_dir",
     "default_week",
+    "is_first_run_without_data",
     "is_inside",
     "locate",
     "send_snapshot",

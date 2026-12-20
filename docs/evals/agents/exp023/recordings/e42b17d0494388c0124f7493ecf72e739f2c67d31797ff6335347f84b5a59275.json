@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261219
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "a095f355b3e993add5555293ed21071b9280ca8b5fe699c32695cb9357acfd0b",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"ashby\", \"board_slug\": \"sierra\", \"name\": \"Sierra\"}, \"tool\": \"propose_employer\"}",
+    "input_tokens": 2643,
+    "output_tokens": 36,
+    "cost_usd": 0.0042345
+  }
+}

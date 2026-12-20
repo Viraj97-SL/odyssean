@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261219
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "b499c80aefa249bbfd02392fb61756288dca29ce78b27d0b7ef4a1ccf2bd3d9c",
+  "response": {
+    "text": "{\"arguments\": {\"ats_vendor\": \"workable\", \"board_slug\": \"gymshark\"}, \"tool\": \"verify_board\"}",
+    "input_tokens": 2889,
+    "output_tokens": 29,
+    "cost_usd": 0.004551
+  }
+}

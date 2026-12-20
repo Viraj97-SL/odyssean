@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261220
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "9b259bc8c2867b56b21e38f59cb9d117350fca7d636d931792bf5da44e263faa",
+  "response": {
+    "text": "{\"tool\": \"verify_board\", \"arguments\": {\"ats_vendor\": \"lever\", \"board_slug\": \"huggingface\"}}",
+    "input_tokens": 3577,
+    "output_tokens": 29,
+    "cost_usd": 0.005583
+  }
+}

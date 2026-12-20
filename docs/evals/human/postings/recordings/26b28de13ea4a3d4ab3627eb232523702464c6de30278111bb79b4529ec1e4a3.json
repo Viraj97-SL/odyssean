@@ -1,0 +1,14 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "42e1dc0959af8a5b2effc4aa95aff8cc0aa23833589a339923d792d9cd85ac3b",
+  "sampling": {},
+  "max_output_tokens": 400,
+  "input_hash": "f8521250c062841b97967461e551bef3dd02e2bb182428ebf8a64eb386308f02",
+  "response": {
+    "text": "{\"role_family\": \"data_scientist\", \"seniority\": \"intern\"}",
+    "input_tokens": 326,
+    "output_tokens": 17,
+    "cost_usd": 0.0006165
+  }
+}

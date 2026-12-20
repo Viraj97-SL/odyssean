@@ -1,0 +1,16 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_hash": "91407ba75e8bc598eeda21642af8d55d31aeb4e630cfd31418acf7550f43622d",
+  "sampling": {
+    "seed": 20261221
+  },
+  "max_output_tokens": 1024,
+  "input_hash": "4eb00c30bbb7f503f188fa5ab1cc1cd2eefb89ad0295a04fbd2d7adb298978b1",
+  "response": {
+    "text": "{\"tool\": \"propose_employer\", \"arguments\": {\"ats_vendor\": \"greenhouse\", \"board_slug\": \"typeform\", \"name\": \"Typeform\"}}",
+    "input_tokens": 3521,
+    "output_tokens": 37,
+    "cost_usd": 0.005559
+  }
+}
