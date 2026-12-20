@@ -13,6 +13,13 @@
 {{ banners.stale(corpus) }}
 {{ banners.degraded(reasons) }}
 
+{% if apply_enabled %}
+<form method="post" action="/apply/plan" class="actions">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="job_id" value="{{ job.job_id }}">
+  <button type="submit">Plan application</button>
+</form>
+{% endif %}
 {% if result.match %}
 <div class="actions">
   {% for action, label in [("saved", "Save"), ("dismissed", "Dismiss"), ("clear", "Clear mark")] %}

@@ -1,15 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Review pack - Odyssean{% endblock %}
+{% block head %}{% if running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 {% block content %}
 {% set app = report.application %}
+{% set base = "/apply/approvals/" ~ app.application_id %}
 <section aria-labelledby="review-heading">
-  <p class="crumb"><a href="/apply/approvals">Approval queue</a></p>
+  <p class="crumb"><a href="/apply/approvals">Applications</a></p>
   <h1 id="review-heading">{{ app.employer }}</h1>
   <p class="meta">
     {{ app.ats }} &middot; state: <strong>{{ app.state | replace("_", " ") }}</strong>
     &middot; next: {{ report.next_step }}
-    &middot; <a href="/apply/approvals/{{ app.application_id }}/audit">Audit trail</a>
+    &middot; <a href="{{ base }}/audit">Audit trail</a>
   </p>
+  {% if running %}
+  <p class="notice" role="status">
+    The browser is open{% if job.opened_state %} ({{ job.opened_state | replace("_", " ") }}){% endif %}.
+    Review the form there and press its send button yourself, then close the browser window.
+    This page refreshes by itself.
+  </p>
+  {% elif job and job.error %}
+  <p class="notice" role="alert">The last browser session stopped: {{ job.error }}</p>
+  {% elif job and job.fallback_url %}
+  <p class="notice" role="status">The form could not be filled here. Apply by hand: {{ job.fallback_url }}</p>
+  {% endif %}
   <ol class="pack">
     {% for row in rows %}
     <li class="field field-{{ row.status }}">
@@ -30,8 +43,19 @@
       {% endfor %}
       {% if row.reason %}<p class="meta">note: {{ row.reason }}</p>{% endif %}
       <p class="meta">next: {{ row.next_step }}</p>
+      {% if can_decide and row.status in ("ready", "needs_user") %}
+      <form method="post" action="{{ base }}/edit-field" hx-boost="true" class="row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="field_id" value="{{ row.field_id }}">
+        <div class="field">
+          <label for="edit-{{ loop.index }}">Your own value for {{ row.label }}</label>
+          <input id="edit-{{ loop.index }}" type="text" name="value" value="{{ row.value or '' }}">
+        </div>
+        <button class="quiet">Use my value</button>
+      </form>
+      {% endif %}
       {% if can_decide and row.status == "ready" %}
-      <form method="post" action="/apply/approvals/{{ app.application_id }}/reject-field" hx-boost="true">
+      <form method="post" action="{{ base }}/reject-field" hx-boost="true">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="field_id" value="{{ row.field_id }}">
         <button class="quiet">Reject this value</button>
@@ -40,20 +64,54 @@
     </li>
     {% endfor %}
   </ol>
-  {% if can_decide %}
   <div class="decision">
-    <form method="post" action="/apply/approvals/{{ app.application_id }}/approve" hx-boost="true">
+    {% if can_decide %}
+    <form method="post" action="{{ base }}/approve" hx-boost="true">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="primary">Approve exactly these values</button>
     </form>
-    <form method="post" action="/apply/approvals/{{ app.application_id }}/reject" hx-boost="true">
+    <form method="post" action="{{ base }}/reject" hx-boost="true">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="quiet">Reject this application</button>
     </form>
+    {% endif %}
+    {% if can_open %}
+    <form method="post" action="{{ base }}/open">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="primary">Open the form and fill it</button>
+    </form>
+    {% endif %}
+    {% if can_attest %}
+    <form method="post" action="{{ base }}/mark-submitted">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="primary">I sent this application myself</button>
+    </form>
+    {% endif %}
+    {% if can_abandon %}
+    <form method="post" action="{{ base }}/reject">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="quiet">Abandon this application</button>
+    </form>
+    {% endif %}
   </div>
+  {% if can_record_outcome %}
+  <form method="post" action="{{ base }}/outcome" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="outcome">What happened{% if app.outcome %} (recorded: {{ app.outcome | replace("_", " ") }}){% endif %}</label>
+      <select id="outcome" name="result">
+        {% for name in outcomes %}
+        <option value="{{ name }}"{% if app.outcome == name %} selected{% endif %}>{{ name | replace("_", " ") }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="quiet">Record</button>
+  </form>
+  {% endif %}
+  {% if can_decide %}
   <p class="meta">
-    Approving does not open or send anything. Afterwards run
-    <code>odyssean apply open {{ app.application_id }} --fill</code> yourself.
+    Approving does not open or send anything. Afterwards use "Open the form and fill it" here, or
+    <code>odyssean apply open {{ app.application_id }} --fill</code> in a terminal.
   </p>
   {% endif %}
 </section>

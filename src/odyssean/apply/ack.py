@@ -2,7 +2,8 @@
 
 Every `apply` command goes through `gate_apply_command`: the feature flag first ("feature
 disabled", exit 3), then the versioned acknowledgement stored in the apply store. A
-non-interactive run can never acknowledge, so it is refused with exit 3.
+non-interactive command never acknowledges by itself: it is refused with exit 3 until the user
+accepts the notice with `odyssean apply ack` or the UI's notice page (SPEC-006 FR-2).
 """
 
 from __future__ import annotations
@@ -30,6 +31,10 @@ NOTICE_TEXT: Final = (
 
 class ApplyRefusedError(RuntimeError):
     exit_code = EXIT_POLICY_REFUSAL
+
+
+class NoticeNotAcknowledgedError(ApplyRefusedError):
+    """The notice has not been accepted yet; the CLI or the UI can record it (SPEC-006 FR-2)."""
 
 
 class AckStore:
@@ -65,9 +70,9 @@ def gate_apply_command(
     if store.is_acknowledged(NOTICE_VERSION):
         return
     if not interactive:
-        raise ApplyRefusedError(
-            "responsible-use notice not acknowledged; run `apply` once in a terminal to read "
-            "and acknowledge it"
+        raise NoticeNotAcknowledgedError(
+            "responsible-use notice not acknowledged; read and accept it with "
+            "`odyssean apply ack` or on the Apply page of the UI"
         )
     show(NOTICE_TEXT)
     if not confirm():

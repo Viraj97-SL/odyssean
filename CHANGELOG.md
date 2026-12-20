@@ -2,6 +2,14 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Added (SPEC-006: one-surface apply)
+- [SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md): apply orchestration in three tiers with a supervisor and layered memory, the whole apply flow on one surface, and IT role families beyond AI/ML. Only the first slice below is built.
+- The whole assisted-apply flow now works in the local UI as well as the terminal: accept the notice (`/apply/notice`), "Plan application" on a match or a job page, type your own value for a field, "Open the form and fill it" (a visible browser on a worker thread; close its window when you are done), "I sent this application myself", and the outcome. Each action calls the same service function as its command.
+- `odyssean apply ack [--yes]` accepts the responsible-use notice without running another command.
+### Changed (SPEC-006)
+- A non-interactive `apply` command with the notice not yet accepted now names `apply ack` and the UI in its refusal; in the UI the same case leads to the notice page (it was a 403).
+- The UI's navigation entry "Approval queue" is now "Applications".
+- Test premise changed by SPEC-006 section 3.1: the UI test that forbade any open or fill control now forbids only a control or route that sends an application. The proofs that no code path submits are unchanged.
 ### Fixed (backlog: performance and first run)
 - SmartRecruiters timed out at the 600 s source deadline (one paced detail request per posting). New setting `ODYSSEAN_SOURCE_DEADLINE_OVERRIDES` (JSON map of source id to seconds, 0 for no limit) replaces the global deadline for the named sources; the default gives `smartrecruiters` 3600 s, so the deploy does not need a bigger global `ODYSSEAN_SOURCE_DEADLINE_SECONDS`. Setting the variable replaces the whole map.
 - The first `odyssean run --weekly` on a fresh database exited 3 ("Crashed" on Railway): the last complete week is empty. When that week has no open postings and no snapshot was ever built, it now exits 0, prints `nothing to report yet`, builds nothing and sends no email. An empty week after a snapshot exists still exits 3. See `docs/runbooks/weekly-run.md`.

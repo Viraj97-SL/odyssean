@@ -155,6 +155,22 @@ def doctor(
         raise typer.Exit(EXIT_HARD_FAILURE)
 
 
+@apply_app.command("ack")
+def ack(yes: YesOption = False) -> None:
+    """Read and accept the responsible-use notice (once; the UI's notice page does the same)."""
+    from odyssean.apply.ack import NOTICE_TEXT, ApplyRefusedError
+    from odyssean.services import apply as service
+
+    typer.echo(NOTICE_TEXT)
+    if not yes and not typer.confirm("Do you accept this notice?"):
+        raise _fail("responsible-use notice declined; nothing was done", EXIT_POLICY_REFUSAL)
+    try:
+        service.acknowledge_notice(load_settings())
+    except ApplyRefusedError as error:
+        raise _fail(str(error), EXIT_POLICY_REFUSAL) from error
+    typer.echo("notice accepted.")
+
+
 @apply_app.command("plan")
 def plan(
     job_id: Annotated[str, typer.Argument(help="A job id from your database.")],
@@ -236,24 +252,16 @@ def open_form(
     """Open the visible browser and pre-fill the approved values. You press Submit yourself."""
     from odyssean.services import apply as service
 
+    def opened(state: State, fallback: str | None) -> None:
+        typer.echo(f"state: {state.value}")
+        if fallback is not None:
+            typer.echo(f"stopped: apply by hand at {fallback}")
+
     with _guarded() as ctx:
-        result = service.open_application(ctx, application_id, fill=fill)
-        typer.echo(f"state: {result.state.value}")
-        if result.fallback is not None:
-            typer.echo(f"stopped: apply by hand at {result.fallback.apply_url}")
-        try:
-            if result.state is State.FILLED_AWAITING_USER:
-                ctx.env.wait_for_user(
-                    result.session,
-                    service.confirmation_watcher(ctx, application_id, result.session),
-                )
-        finally:
-            result.session.close()
-        report = service.application_status(ctx, application_id)
-        next_step = report.next_step
-        if report.application.state != result.state.value:
-            typer.echo(f"state now: {report.application.state}")
-    typer.echo(f"next: {next_step}")
+        report = service.run_open_session(ctx, application_id, fill=fill, on_opened=opened)
+    if report.final_state != report.opened_state.value:
+        typer.echo(f"state now: {report.final_state}")
+    typer.echo(f"next: {report.next_step}")
 
 
 @apply_app.command("status")

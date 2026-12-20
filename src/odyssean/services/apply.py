@@ -28,6 +28,7 @@ from sqlalchemy import Engine, insert, select
 
 from odyssean.apply.ack import (
     FEATURE_DISABLED_MESSAGE,
+    NOTICE_VERSION,
     AckStore,
     ApplyRefusedError,
     gate_apply_command,
@@ -169,6 +170,28 @@ def apply_session(
         context = ApplyContext(settings, apply_settings, engine, env_factory)
         record_cap_changes(context.audit, apply_settings)
         yield context
+    finally:
+        engine.dispose()
+
+
+def notice_acknowledged(settings: Settings) -> bool:
+    """Whether the current responsible-use notice has been accepted (SPEC-006 FR-2)."""
+    if not settings.features.assisted_apply:
+        raise ApplyRefusedError(FEATURE_DISABLED_MESSAGE)
+    engine = open_apply_store(settings)
+    try:
+        return AckStore(engine).is_acknowledged(NOTICE_VERSION)
+    finally:
+        engine.dispose()
+
+
+def acknowledge_notice(settings: Settings) -> None:
+    """Record that the user accepted the notice; the CLI and the UI both call this."""
+    if not settings.features.assisted_apply:
+        raise ApplyRefusedError(FEATURE_DISABLED_MESSAGE)
+    engine = open_apply_store(settings)
+    try:
+        AckStore(engine).acknowledge(NOTICE_VERSION)
     finally:
         engine.dispose()
 
@@ -464,6 +487,47 @@ def open_application(ctx: ApplyContext, application_id: str, *, fill: bool) -> O
             pace=lambda: pacer.wait(host),
         )
     )
+
+
+@dataclass(frozen=True)
+class OpenSessionReport:
+    """What one open-and-fill session did, from the browser opening to its closing."""
+
+    opened_state: State
+    final_state: str
+    next_step: str
+    fallback_url: str | None
+
+
+OnOpened = Callable[[State, str | None], None]
+
+
+def run_open_session(
+    ctx: ApplyContext,
+    application_id: str,
+    *,
+    fill: bool,
+    on_opened: OnOpened | None = None,
+) -> OpenSessionReport:
+    """Open and fill, keep the browser until the user is done, close it, report the state.
+
+    This is the whole session on the calling thread (the browser API is bound to it). The CLI
+    calls it directly; the UI runs it on a worker thread (`apply_fill.start_fill`). How long the
+    browser stays open is the environment's `wait_for_user` (SPEC-006 FR-1, FR-4).
+    """
+    result = open_application(ctx, application_id, fill=fill)
+    fallback = None if result.fallback is None else str(result.fallback.apply_url)
+    try:
+        if on_opened is not None:
+            on_opened(result.state, fallback)
+        if result.state is State.FILLED_AWAITING_USER:
+            ctx.env.wait_for_user(
+                result.session, confirmation_watcher(ctx, application_id, result.session)
+            )
+    finally:
+        result.session.close()
+    report = application_status(ctx, application_id)
+    return OpenSessionReport(result.state, report.application.state, report.next_step, fallback)
 
 
 def confirmation_watcher(

@@ -72,6 +72,7 @@ def render(
         "active": active,
         "notice": notice,
         "labelling": app_settings(request).features.labelling,
+        "apply_enabled": app_settings(request).features.assisted_apply,
     }
     return templates.TemplateResponse(request, name, {**base, **context}, status_code=status)
 

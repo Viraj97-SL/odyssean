@@ -256,7 +256,19 @@ uv run odyssean apply audit <application_id> verify # check the hash chain
 uv run odyssean apply abandon <application_id>
 ```
 
-- Off by default. The first `apply` command shows a responsible-use notice you must acknowledge; non-interactive runs are refused.
+**The same flow in the UI.** Every step above can also be done in the local UI (`odyssean ui`), so you can stay on one surface ([SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md)):
+
+| Step | Terminal | UI |
+|---|---|---|
+| Accept the responsible-use notice (once) | `odyssean apply ack` | Applications, which shows the notice first |
+| Plan | `apply plan <job_id>` | "Plan application" on a match or a job page |
+| Review, type your own value, reject a value, approve | `apply approve <id> [--edit F=V] [--reject F]` | the application's review page |
+| Open and fill | `apply open <id> --fill` | "Open the form and fill it"; close the browser window when you are done |
+| Record that you sent it, and what happened | `apply mark-submitted <id>`, `apply outcome <id> <result>` | buttons on the same page |
+
+Both surfaces call the same service functions; a test fails if a UI action has no matching command.
+
+- Off by default. A responsible-use notice must be accepted once, in the terminal (`apply ack`, or the prompt on your first interactive `apply` command) or in the UI.
 - Allowlisted hosts only: Greenhouse, Lever and Ashby application pages, matched by exact host.
 - Low volume: one application at a time, a daily cap (default 5) and a per-employer cooldown (default 7 days), set in the config file only, not by flags.
 - Sensitive questions (right to work, sponsorship, criminal record, disability, demographics, salary and similar) are never answered by a model. Free-text drafts need a configured provider and consent, and must cite your profile.

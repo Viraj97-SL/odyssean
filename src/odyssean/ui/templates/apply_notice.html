@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Responsible use - Odyssean{% endblock %}
+{% block content %}
+<section aria-labelledby="notice-heading">
+  <h1 id="notice-heading">{{ lines[0] }}</h1>
+  <ul>
+    {% for line in lines[1:] %}
+    <li>{{ line.lstrip("- ") }}</li>
+    {% endfor %}
+  </ul>
+  {% if accepted %}
+  <p class="notice" role="status">You have accepted this notice.</p>
+  <p><a href="/apply/approvals">Go to your applications</a></p>
+  {% else %}
+  <form method="post" action="/apply/notice">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="primary">I accept this notice</button>
+  </form>
+  <p class="meta">The same thing from a terminal: <code>odyssean apply ack</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}
