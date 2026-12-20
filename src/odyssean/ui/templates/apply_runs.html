@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Runs - Odyssean{% endblock %}
+{% block content %}
+<section aria-labelledby="runs-heading">
+  <p class="crumb"><a href="/apply/approvals">Applications</a></p>
+  <h1 id="runs-heading">Runs</h1>
+  <p class="meta">A run hands a list of jobs to the supervisor. It plans each one and reports what is left for you; it never sends an application.</p>
+  {% if runs %}
+  <ul class="ledger">
+    {% for run in runs %}
+    <li>
+      <a class="ledger-title" href="/apply/runs/{{ run.run_id }}">{{ run.started_at.strftime("%Y-%m-%d %H:%M") }}</a>
+      <span class="tag{% if run.status != 'finished' %} tag-wait{% endif %}">{{ run.status | replace("_", " ") }}</span>
+      <span class="meta">{{ run.job_count }} job{{ "" if run.job_count == 1 else "s" }} &middot; <code>{{ run.run_id }}</code></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No runs yet. Start one below, or use <code>odyssean apply run JOB_ID...</code> in a terminal.</p>
+  {% endif %}
+</section>
+<section aria-labelledby="start-heading">
+  <h2 id="start-heading">Start a run</h2>
+  <form method="post" action="/apply/runs">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>
+      <label for="job-ids">Job ids (separate with spaces, commas or new lines)</label><br>
+      <textarea id="job-ids" name="job_ids" rows="3" cols="50" required></textarea>
+    </p>
+    <p>
+      <label for="max-tier">Highest tier a job may reach</label><br>
+      <select id="max-tier" name="max_tier">
+        {% for value, label in tiers %}
+        <option value="{{ value }}"{% if value == default_tier %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <button type="submit">Start run</button>
+  </form>
+</section>
+{% endblock %}

@@ -4,7 +4,8 @@ Unlike an ATS board, a search API never shows "the whole source", so these conne
 mark the fetch incomplete: a job missing from the latest results has not necessarily closed, and
 lifecycle closure (FR-31) must not act on it. Without credentials the connector sends nothing and
 reports why. Queries cover every AI/ML role family of the taxonomy (SPEC-001, FR-21), not one
-person's target roles as in v0.x.
+person's target roles as in v0.x; the `it` role scope adds the IT searches (SPEC-006, FR-22).
+The phrases live in `odyssean.connectors.queries`.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from typing import Any, ClassVar, Final
 
 from odyssean.connectors.base import FetchContext
 from odyssean.connectors.http.client import HttpClient, SourceClient
+from odyssean.connectors.queries import AI_ML_SEARCH_QUERIES
 from odyssean.domain.errors import ParseError, SourceUnavailable
 from odyssean.domain.policy import SourcePolicy
 from odyssean.domain.raw import RawPosting
@@ -25,22 +27,8 @@ logger = logging.getLogger("odyssean.connectors.search_api")
 
 HTTP_OK: Final = 200
 
-# AI/ML-targeted searches, UK-wide. Phrases are deliberately plain so both engines' keyword
-# matching returns the usual titles. "data engineer" and "data analyst" were dropped: they spent
-# quota on non-AI/ML families (T81-yield2).
-SEARCH_QUERIES: Final[tuple[str, ...]] = (
-    "machine learning engineer",
-    "data scientist",
-    "AI engineer",
-    "research scientist machine learning",
-    "MLOps engineer",
-    "LLM engineer",
-    "generative AI engineer",
-    "applied scientist",
-    "NLP engineer",
-    "computer vision engineer",
-    "AI research engineer",
-)
+# What a connector built without settings asks: the AI/ML searches shipped before SPEC-006.
+SEARCH_QUERIES: Final[tuple[str, ...]] = AI_ML_SEARCH_QUERIES
 
 UNCONFIGURED_REASON: Final = "not configured: no credentials set, nothing was requested"
 SEARCH_REASON: Final = "keyword search window: absence from results does not mean a job closed"
@@ -71,6 +59,7 @@ class SearchApiConnector(ABC):
     allowed_hosts: ClassVar[frozenset[str]]
     page_size: ClassVar[int]
     max_pages: ClassVar[int]
+    queries: tuple[str, ...] = SEARCH_QUERIES  # set per instance from the role scope (FR-22)
 
     def build_client(self, shared: HttpClient) -> SourceClient:
         """The per-source client; the declared hosts are always passed."""
@@ -108,7 +97,7 @@ class SearchApiConnector(ABC):
             return
         ctx.stats.mark_incomplete(SEARCH_REASON)
         seen: set[str] = set()
-        for query in SEARCH_QUERIES:
+        for query in self.queries:
             async for posting in self._query(ctx, query, seen):
                 yield posting
                 if ctx.cap_reached():

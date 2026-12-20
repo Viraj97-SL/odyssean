@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from odyssean.domain.role_scope import DEFAULT_SNAPSHOT_ROLE_SCOPE, RoleScope
 from odyssean.snapshot.suppression import DEFAULT_MIN_CELL, MinCell
 
 
@@ -19,3 +20,5 @@ class SnapshotParams:
     top_companies: int = 10
     movers: int = 5
     source_names: Mapping[str, str] = field(default_factory=dict)
+    # SPEC-006 FR-22: `ai_ml` counts IT families as `other`; `it` breaks them out.
+    role_scope: RoleScope = DEFAULT_SNAPSHOT_ROLE_SCOPE

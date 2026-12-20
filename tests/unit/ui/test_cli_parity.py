@@ -199,6 +199,14 @@ CASES = [
         ("apply", "outcome", "app-1", "interview"),
         "odyssean.services.apply:set_outcome",
     ),
+    # SPEC-006 FR-10: a supervisor run starts from the UI or the terminal.
+    Case(
+        "/apply/runs",
+        "/apply/runs",
+        {"job_ids": "j1", "max_tier": "1"},
+        ("apply", "run", "j1", "--max-tier", "1"),
+        "odyssean.services.apply_run:run_jobs",
+    ),
     Case(
         "/label/{set_name}",
         "/label/postings",
@@ -227,6 +235,8 @@ READ_ROUTES: dict[str, tuple[str, ...]] = {
     "/apply/approvals": ("apply", "list"),
     "/apply/approvals/{application_id}": ("apply", "status"),
     "/apply/approvals/{application_id}/audit": ("apply", "audit"),
+    "/apply/runs": ("apply", "runs"),
+    "/apply/runs/{run_id}": ("apply", "run-show"),
     "/label": ("eval", "label", "status"),
     "/label/{set_name}": ("eval", "label", "show"),
 }

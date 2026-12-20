@@ -14,7 +14,7 @@ import asyncio
 import json
 import sys
 import threading
-from collections.abc import Callable, Coroutine, Iterator
+from collections.abc import Callable, Coroutine, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING, Annotated, Any, Final
@@ -36,8 +36,10 @@ from odyssean.privacy.consent import ConsentRefusedError, ConsentText
 
 if TYPE_CHECKING:  # the service layer imports the browser layer, which needs the `apply` extra
     from odyssean.apply.open import BrowserSession
+    from odyssean.orchestrator.models import RunReport
     from odyssean.services import apply as service
     from odyssean.services.apply_env import ApplyEnvironment
+    from odyssean.services.apply_run import RunSummary, StoredRun
 
 apply_app = typer.Typer(
     help="Assisted apply (opt-in, M6).",
@@ -52,6 +54,9 @@ apply_app = typer.Typer(
 AppIdArg = Annotated[str, typer.Argument(help="Application id (from `apply plan`).")]
 YesOption = Annotated[bool, typer.Option("--yes", help="Do not ask for confirmation.")]
 TICK_SECONDS: Final = 1.0  # how often the open browser is observed for confirmation (A37)
+TIER_LOWEST: Final = 1  # scripts only
+TIER_HIGHEST: Final = 3  # scripts, LLM, browser agent
+NO_RUNS: Final = "no runs yet; run `odyssean apply run JOB_ID...`"
 OVERRIDE_PROMPT: Final = "An application for this job already exists. Plan another anyway?"
 _POLICY_ERRORS: Final = (LaunchRefused, ProfileRefused, ConsentRefusedError)
 _FAILURES: Final = (OdysseanError, ApprovalError, OutcomeRefusedError, IllegalTransitionError)
@@ -353,3 +358,86 @@ def abandon(application_id: AppIdArg, yes: YesOption = False) -> None:
     with _guarded() as ctx:
         state = service.abandon_application(ctx, application_id)
     typer.echo(f"state: {state.value}")
+
+
+def _render_report(report: RunReport) -> str:
+    lines = [f"run id: {report.run_id}"]
+    lines += [
+        f"{t.job_id}  {t.status}  tier {'-' if t.tier is None else t.tier.value}  "
+        f"attempts {t.attempts}  {t.user_action or '-'}"
+        for t in report.tasks
+    ]
+    lines.append(f"next: `odyssean apply run-show {report.run_id}`")
+    return "\n".join(lines)
+
+
+def _render_runs(runs: Sequence[RunSummary]) -> str:
+    if not runs:
+        return NO_RUNS
+    return "\n".join(
+        f"{r.run_id}  {r.status:<9} {r.started_at:%Y-%m-%d %H:%M}  {r.job_count} job(s)"
+        for r in runs
+    )
+
+
+def _render_run(stored: StoredRun) -> str:
+    run = stored.run
+    lines = [
+        f"run id: {run.run_id}",
+        f"status: {run.status}   started: {run.started_at:%Y-%m-%d %H:%M}   jobs: {run.job_count}",
+        "tasks:",
+    ]
+    lines += [
+        f"{t.job_id}  {t.status}  tier {'-' if t.tier is None else t.tier}  "
+        f"attempts {t.attempts}  {t.user_action or t.detail or '-'}"
+        for t in stored.tasks
+    ]
+    lines.append("whiteboard:")
+    lines += [
+        f"{e.seq:>5}  {e.at:%Y-%m-%d %H:%M:%S}  {e.author}  {e.kind.value}  "
+        f"{json.dumps(e.payload, sort_keys=True, default=str)}"
+        for e in stored.entries
+    ]
+    return "\n".join(lines)
+
+
+@apply_app.command("run")
+def run(
+    job_ids: Annotated[list[str], typer.Argument(help="One or more job ids from your database.")],
+    max_tier: Annotated[
+        int,
+        typer.Option(
+            "--max-tier",
+            min=TIER_LOWEST,
+            max=TIER_HIGHEST,
+            help="Highest tier a job may reach: 1 scripts, 2 LLM, 3 browser agent.",
+        ),
+    ] = TIER_HIGHEST,
+) -> None:
+    """Hand the jobs to the supervisor: it plans each one and says what is left for you."""
+    from odyssean.orchestrator.models import Tier
+    from odyssean.services import apply_run
+
+    with _guarded() as ctx:
+        report = _run_async(
+            lambda: apply_run.run_jobs(ctx, job_ids, max_tier=Tier(max_tier), notify=typer.echo)
+        )
+    typer.echo(_render_report(report))
+
+
+@apply_app.command("runs")
+def runs() -> None:
+    """All supervisor runs, the latest first."""
+    from odyssean.services import apply_run
+
+    with _guarded() as ctx:
+        typer.echo(_render_runs(apply_run.list_runs(ctx)))
+
+
+@apply_app.command("run-show")
+def run_show(run_id: Annotated[str, typer.Argument(help="Run id (from `apply run`).")]) -> None:
+    """The tasks of one run and its whiteboard: every delegation, event and decision in order."""
+    from odyssean.services import apply_run
+
+    with _guarded() as ctx:
+        typer.echo(_render_run(apply_run.get_run(ctx, run_id)))

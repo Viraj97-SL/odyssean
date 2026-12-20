@@ -2,7 +2,8 @@
 
 Caps come from `ApplySettings` (config file only). A refusal is `CapRefusalError`, which carries
 exit code 3 and the name of the cap. An application counts as opened when it entered `opening`;
-the daily cap is a rolling 24 hours.
+the daily cap is a rolling 24 hours. With `submit_mode = "auto"` (SPEC-006 FR-18) the same caps
+are checked again before the automatic submission, counting automatic submissions.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from sqlalchemy import Engine, Select, func, select
+from sqlalchemy import Engine, Select, func, insert, select
 
 from odyssean.apply.audit import AuditLog
 from odyssean.apply.flow.machine import State
@@ -30,6 +31,8 @@ IN_FLIGHT_STATES: Final = (
 _LEGAL_SUFFIX: Final = re.compile(r"(limited|ltd|plc|llc|inc|incorporated|gmbh)$")
 _NON_ALNUM: Final = re.compile(r"[^a-z0-9]+")
 CAP_NAMES: Final = ("daily_cap", "employer_cooldown_days", "nav_min_interval_s")
+# SPEC-006 FR-18: one `application_events` row per automatic submission; the caps count these.
+AUTO_SUBMIT_EVENT: Final = "auto_submit"
 
 
 class CapRefusalError(RuntimeError):
@@ -89,6 +92,67 @@ class CapGuard:
         ):
             days = self._settings.employer_cooldown_days
             raise CapRefusalError("employer_cooldown", f"same employer within {days} days")
+
+    def check_can_submit(self, application_id: str) -> None:
+        """Raise `CapRefusalError` naming the first cap that blocks an automatic submission.
+
+        Counted in the same windows as opening (FR-18): the rolling daily cap, the per-employer
+        cooldown, a minimum interval between two automatic submissions, and never twice for one
+        application.
+        """
+        now = self._clock()
+        day = timedelta(days=1)
+        cooldown = timedelta(days=self._settings.employer_cooldown_days)
+        gap = timedelta(seconds=self._settings.submit_min_interval_s)
+        with self._engine.connect() as conn:
+            employer = conn.execute(
+                select(applications.c.employer).where(
+                    applications.c.application_id == application_id
+                )
+            ).scalar_one()
+            rows = conn.execute(self._submitted_query(since=now - max(cooldown, day))).all()
+            earlier = conn.execute(
+                select(func.count()).where(
+                    application_events.c.application_id == application_id,
+                    application_events.c.event_type == AUTO_SUBMIT_EVENT,
+                )
+            ).scalar_one()
+        if earlier:
+            raise CapRefusalError("already_submitted", "this application was already submitted")
+        if len({r.application_id for r in rows if r.at > now - day}) >= self._settings.daily_cap:
+            raise CapRefusalError("daily_cap", f"{self._settings.daily_cap} per day reached")
+        key = employer_key(employer)
+        if any(employer_key(r.employer) == key and r.at > now - cooldown for r in rows):
+            days = self._settings.employer_cooldown_days
+            raise CapRefusalError("employer_cooldown", f"same employer within {days} days")
+        if any(r.at > now - gap for r in rows):
+            seconds = self._settings.submit_min_interval_s
+            raise CapRefusalError("submit_rate_limit", f"one submission per {seconds:g} s")
+
+    def record_auto_submission(self, application_id: str) -> None:
+        """Count an automatic submission; written before the click so a crash cannot hide it."""
+        with self._engine.begin() as conn:
+            conn.execute(
+                insert(application_events).values(
+                    application_id=application_id,
+                    event_type=AUTO_SUBMIT_EVENT,
+                    at=self._clock(),
+                )
+            )
+
+    @staticmethod
+    def _submitted_query(*, since: datetime) -> Select[tuple[str, str, datetime]]:
+        return (
+            select(applications.c.application_id, applications.c.employer, application_events.c.at)
+            .join(
+                application_events,
+                application_events.c.application_id == applications.c.application_id,
+            )
+            .where(
+                application_events.c.event_type == AUTO_SUBMIT_EVENT,
+                application_events.c.at > since,
+            )
+        )
 
     @staticmethod
     def _opened_query(*, since: datetime) -> Select[tuple[str, str]]:

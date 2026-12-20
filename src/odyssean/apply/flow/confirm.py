@@ -1,10 +1,11 @@
 """Turn page observations into submission status (A37; FR-23; AC-23; T-48).
 
-The tool never submits; the user does. After that, the observer is shown pages and a flag saying
-whether a submission was seen (a POST by the page, not a click). Only ATS-specific confirmation
-evidence on an allowlisted page makes `confirmed`. A visible submit without evidence leaves
-`submit_unconfirmed`; anything else changes nothing. `user_attested` is reachable only through
-`attest_submission`, which the user-only `apply mark-submitted` command calls.
+By default the tool never submits; the user does (with `submit_mode = "auto"`, SPEC-006 section
+3.1, `flow.auto_submit` makes the one click instead). After that, the observer is shown pages and
+a flag saying whether a submission was seen (a POST by the page, not a click). Only ATS-specific
+confirmation evidence on an allowlisted page makes `confirmed`. A visible submit without evidence
+leaves `submit_unconfirmed`; anything else changes nothing. `user_attested` is reachable only
+through `attest_submission`, which the user-only `apply mark-submitted` command calls.
 """
 
 from __future__ import annotations

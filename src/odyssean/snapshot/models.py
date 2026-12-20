@@ -18,6 +18,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from odyssean.domain.role_scope import DEFAULT_SNAPSHOT_ROLE_SCOPE, RoleScope
 from odyssean.snapshot.stats import TrendResult
 
 SNAPSHOT_SCHEMA_VERSION = 2  # 2: the base population is open roles (ADR-0008)
@@ -169,3 +170,5 @@ class SnapshotData(_Frozen):
     combined_series: tuple[WeekPoint, ...] = ()
     trends: tuple[TrendSeries, ...] = ()
     salary_rolling: SalaryStat | None = None  # same figure over the trailing window (FR-42)
+    # SPEC-006 FR-22: the scope the role families and the wording follow.
+    role_scope: RoleScope = DEFAULT_SNAPSHOT_ROLE_SCOPE

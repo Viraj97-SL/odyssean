@@ -9,9 +9,17 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Final, Protocol
 
 from odyssean.apply.flow.machine import State
+
+USER_ACTOR: Final = "user"
+
+
+def approval_meta(approved_set_hash: str, who: str) -> dict[str, str]:
+    """The audit payload of an approval; a user approval is recorded as it always was."""
+    meta = {"approved_set_hash": approved_set_hash}
+    return meta if who == USER_ACTOR else {**meta, "who": who}
 
 
 @dataclass(frozen=True)
@@ -40,8 +48,13 @@ class ApplyFlow(Protocol):
         """planned -> awaiting_approval."""
         ...
 
-    def approve(self, application_id: str, approved_set_hash: str) -> State:
-        """awaiting_approval -> approved, recording the approved-set hash."""
+    def approve(
+        self, application_id: str, approved_set_hash: str, *, who: str = USER_ACTOR
+    ) -> State:
+        """awaiting_approval -> approved, recording the approved-set hash.
+
+        `who` is recorded only when it is not the user (SPEC-006: an automatic approval).
+        """
         ...
 
     def invalidate_approval(self, application_id: str) -> State:

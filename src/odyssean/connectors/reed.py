@@ -18,7 +18,13 @@ from pydantic import SecretStr
 
 from odyssean.config.settings import Settings
 from odyssean.connectors.base import FetchContext
-from odyssean.connectors.search_api import SearchApiConnector, clean_text, positive_decimal
+from odyssean.connectors.queries import search_queries
+from odyssean.connectors.search_api import (
+    SEARCH_QUERIES,
+    SearchApiConnector,
+    clean_text,
+    positive_decimal,
+)
 from odyssean.domain.errors import ParseError, PolicyViolation
 from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
 from odyssean.domain.raw import RawPosting
@@ -51,19 +57,22 @@ POLICY: Final = SourcePolicy(
 
 
 class ReedConnector(SearchApiConnector):
-    """Reed UK search, one query per AI/ML role family."""
+    """Reed UK search, one query per phrase of the role scope (AI/ML unless widened)."""
 
     allowed_hosts: ClassVar[frozenset[str]] = frozenset({"www.reed.co.uk"})
     page_size: ClassVar[int] = PAGE_SIZE
     max_pages: ClassVar[int] = MAX_PAGES
     policy = POLICY
 
-    def __init__(self, api_key: SecretStr | None = None) -> None:
+    def __init__(
+        self, api_key: SecretStr | None = None, *, queries: tuple[str, ...] = SEARCH_QUERIES
+    ) -> None:
         self._api_key = api_key
+        self.queries = queries
 
     @classmethod
     def from_settings(cls, settings: Settings) -> ReedConnector:
-        return cls(settings.sources.reed_api_key)
+        return cls(settings.sources.reed_api_key, queries=search_queries(settings.role_scope))
 
     def is_configured(self) -> bool:
         return self._api_key is not None and bool(self._api_key.get_secret_value().strip())

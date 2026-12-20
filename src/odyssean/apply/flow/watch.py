@@ -6,6 +6,9 @@ page verb used is `read` (through the `ActionGuard`), there is no click, key pre
 the browser's own request events are only listened to, never issued. A form submission that the
 page makes as a navigation is the "submission seen" fact the observer needs (never a tool click).
 A page off the allowlist is not read at all. Once the browser is closed the watcher stops.
+
+With `submit_mode = "auto"` (SPEC-006 section 3.1) the same watcher observes the page after the
+click made by `flow.auto_submit`; the watcher itself still only reads.
 """
 
 from __future__ import annotations

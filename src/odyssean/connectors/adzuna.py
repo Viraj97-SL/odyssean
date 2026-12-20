@@ -16,7 +16,13 @@ from pydantic import SecretStr
 
 from odyssean.config.settings import Settings
 from odyssean.connectors.base import FetchContext
-from odyssean.connectors.search_api import SearchApiConnector, clean_text, positive_decimal
+from odyssean.connectors.queries import search_queries
+from odyssean.connectors.search_api import (
+    SEARCH_QUERIES,
+    SearchApiConnector,
+    clean_text,
+    positive_decimal,
+)
 from odyssean.domain.errors import ParseError, PolicyViolation
 from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
 from odyssean.domain.raw import RawPosting
@@ -49,20 +55,31 @@ POLICY: Final = SourcePolicy(
 
 
 class AdzunaConnector(SearchApiConnector):
-    """Adzuna UK search, one query per AI/ML role family."""
+    """Adzuna UK search, one query per phrase of the role scope (AI/ML unless widened)."""
 
     allowed_hosts: ClassVar[frozenset[str]] = frozenset({"api.adzuna.com"})
     page_size: ClassVar[int] = PAGE_SIZE
     max_pages: ClassVar[int] = MAX_PAGES
     policy = POLICY
 
-    def __init__(self, app_id: SecretStr | None = None, app_key: SecretStr | None = None) -> None:
+    def __init__(
+        self,
+        app_id: SecretStr | None = None,
+        app_key: SecretStr | None = None,
+        *,
+        queries: tuple[str, ...] = SEARCH_QUERIES,
+    ) -> None:
         self._app_id = app_id
         self._app_key = app_key
+        self.queries = queries
 
     @classmethod
     def from_settings(cls, settings: Settings) -> AdzunaConnector:
-        return cls(settings.sources.adzuna_app_id, settings.sources.adzuna_app_key)
+        return cls(
+            settings.sources.adzuna_app_id,
+            settings.sources.adzuna_app_key,
+            queries=search_queries(settings.role_scope),
+        )
 
     def is_configured(self) -> bool:
         return all(

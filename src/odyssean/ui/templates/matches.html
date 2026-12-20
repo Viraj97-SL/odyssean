@@ -19,6 +19,15 @@
     <input id="match-q" type="search" name="q" value="{{ query }}">
   </div>
   <div class="field">
+    <label for="match-family">Role family</label>
+    <select id="match-family" name="family">
+      <option value=""{% if not family %} selected{% endif %}>All role families</option>
+      {% for value, label in families %}
+      <option value="{{ value }}"{% if family == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
     <label for="match-view">Show</label>
     <select id="match-view" name="view">
       <option value="active"{% if view == "active" %} selected{% endif %}>Active</option>
@@ -58,7 +67,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="job_id" value="{{ entry.match.job_id }}">
         <input type="hidden" name="mark" value="{{ action }}">
-        <input type="hidden" name="back" value="/matches?view={{ view }}">
+        <input type="hidden" name="back" value="/matches?view={{ view }}{% if family %}&family={{ family }}{% endif %}">
         <button type="submit" class="quiet" aria-label="{{ label }} {{ entry.job.title if entry.job else entry.match.job_id }}">{{ label }}</button>
       </form>
       {% endif %}

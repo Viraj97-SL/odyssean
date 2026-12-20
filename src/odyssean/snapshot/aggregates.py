@@ -10,9 +10,11 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import replace
 from datetime import timedelta
 from typing import Final
 
+from odyssean.domain.role_scope import RoleScope, stored_family_in_scope
 from odyssean.snapshot.models import (
     Breakdown,
     Cell,
@@ -254,11 +256,24 @@ def build_core(rows: Sequence[PostingRow], params: SnapshotParams) -> SnapshotDa
             "offers_sponsorship", [r.offers_sponsorship for r in this], minimum
         ),
         top_companies=_companies(this, params),
+        role_scope=params.role_scope,
     )
+
+
+def scoped_rows(rows: Sequence[PostingRow], scope: RoleScope) -> Sequence[PostingRow]:
+    """Rows with the role family as `scope` reads it (SPEC-006 FR-22, A4).
+
+    Under `ai_ml` an IT family counts as `other`, as it did before the classifier was widened,
+    so the historical role-family series is unchanged.
+    """
+    if scope is RoleScope.IT:
+        return rows
+    return [replace(r, role_family=stored_family_in_scope(r.role_family, scope)) for r in rows]
 
 
 def build_snapshot_data(rows: Sequence[PostingRow], params: SnapshotParams) -> SnapshotData:
     """The full `SnapshotData` for one week from the (already gated) rows of the trend window."""
+    rows = scoped_rows(rows, params.role_scope)
     core = build_core(rows, params)
     trends = build_trends(
         rows, week=params.week, trend_weeks=params.trend_weeks, min_cell=params.min_cell.value

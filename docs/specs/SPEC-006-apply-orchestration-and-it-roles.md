@@ -130,8 +130,11 @@ Rollback: set `apply.tiers: [scripts]` and both modes to `manual`; the new table
 | Requirement | Acceptance criteria | Tests | Status |
 |---|---|---|---|
 | FR-1 to FR-5 | AC-1 to AC-4 | tests/e2e/ui/test_approval_queue.py (notice, plan, edit-field, open, mark-submitted and outcome tests); tests/unit/ui/test_cli_parity.py | Built (slice 1). Not yet tried against a real ATS form from the UI |
-| FR-6, FR-9 to FR-13, FR-19 | AC-5 to AC-10 | slice 3 | Not started |
-| FR-7, FR-8, FR-14 to FR-16 | AC-11, AC-12 | slice 4 | Not started |
-| FR-17, FR-18 | AC-13, AC-14, AC-16 | slice 5 | Not started |
+| FR-6, FR-9 to FR-12, FR-19 | AC-5 to AC-8, AC-10 | tests/unit/orchestrator/test_supervisor.py, test_analyser.py; tests/unit/memory/test_memory_layers.py; tests/unit/apply/test_apply_run_service.py; tests/e2e/apply/test_cli_apply_run.py; tests/e2e/ui/test_apply_runs.py | Built. The supervisor and analyser are deterministic rules, not model-driven |
+| FR-13 (Redis; similarity search over stored postings) | AC-9 | | Not started. Memory is SQLite only; the long layer holds keyed facts |
+| FR-7 | AC-11 | tests/unit/orchestrator/test_tier_llm.py | Built; tested with a fake model only, no eval set for mapping quality yet |
+| FR-8, FR-15, FR-16 | AC-12 | tests/unit/orchestrator/test_tier_browser.py, test_challenge.py | Partly built; tested with stand-in pages only. A challenge at planning time ends the task for the user; resuming the same application is not built. Covers Lever and Ashby only |
+| FR-14 | | tests/unit/apply/test_credentials.py | Partly built: sign-in is typed, the user presses the button; storage is in memory, the OS keyring needs a new dependency |
+| FR-17, FR-18 | AC-13, AC-14, AC-16 | tests/unit/apply/test_auto_modes.py, test_auto_submit.py; tests/e2e/apply/test_auto_submit_e2e.py | Built; tested against the local mock forms only |
 | FR-20, FR-21 | AC-15 | tests/unit/enrich/test_role_family.py | Built (slice 2) |
-| FR-22 | | | Not started |
+| FR-22 | AC-15 | tests/unit/test_role_scope.py; tests/unit/connectors/test_search_queries.py; tests/unit/snapshot/test_role_scope_wording.py; tests/unit/ui/test_matches_role_filter.py | Built. The pipeline default is `it` at the owner's request, which departs from section 12 (new keys default to today's behaviour); the snapshot default stays `ai_ml` |

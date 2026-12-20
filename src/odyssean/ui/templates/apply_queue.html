@@ -3,6 +3,7 @@
 {% block content %}
 <section aria-labelledby="pending-heading">
   <h1 id="pending-heading">Waiting for your approval</h1>
+  <p class="meta"><a href="/apply/runs">Runs</a>: hand several jobs to the supervisor and see what it did.</p>
   {% if pending %}
   <ul class="ledger">
     {% for row in pending %}

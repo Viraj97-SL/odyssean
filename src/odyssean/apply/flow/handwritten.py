@@ -14,7 +14,7 @@ from sqlalchemy import Engine, insert, select, update
 
 from odyssean.apply.audit import AuditLog
 from odyssean.apply.flow.machine import State, StateMachine
-from odyssean.apply.flow.protocol import NewApplication, ResumeInfo
+from odyssean.apply.flow.protocol import USER_ACTOR, NewApplication, ResumeInfo, approval_meta
 from odyssean.apply.store.tables import application_events, applications
 
 _FINAL_EVENT: Final = {
@@ -64,14 +64,14 @@ class HandWrittenFlow:
     def request_approval(self, application_id: str) -> State:
         return self._machine.transition(application_id, State.AWAITING_APPROVAL)
 
-    def approve(self, application_id: str, approved_set_hash: str) -> State:
+    def approve(
+        self, application_id: str, approved_set_hash: str, *, who: str = USER_ACTOR
+    ) -> State:
         state = self._machine.transition(
             application_id, State.APPROVED, expected=State.AWAITING_APPROVAL
         )
         self._set_hash(application_id, approved_set_hash)
-        self._audit.append(
-            application_id, "approval", meta={"approved_set_hash": approved_set_hash}
-        )
+        self._audit.append(application_id, "approval", meta=approval_meta(approved_set_hash, who))
         return state
 
     def invalidate_approval(self, application_id: str) -> State:

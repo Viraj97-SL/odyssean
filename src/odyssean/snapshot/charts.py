@@ -18,6 +18,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter
 
+from odyssean.domain.role_scope import SCOPE_PHRASES
 from odyssean.snapshot.attribution import SnapshotNotes
 from odyssean.snapshot.chart_style import (
     BASELINE,
@@ -164,8 +165,13 @@ def _breakdown_builder(
 HEADLINE_ROWS_FIT = 3  # rows that fit at full type size
 
 
+def headline_title(data: SnapshotData) -> str:
+    """The headline chart's title, worded for the snapshot's role scope (SPEC-006 FR-22)."""
+    return f"This week in {SCOPE_PHRASES[data.role_scope]} hiring"
+
+
 def _headline(data: SnapshotData, notes: SnapshotNotes, size: CanvasSize) -> Figure | None:
-    frame = Frame(size, data, notes, "This week in UK AI/ML hiring", f"ISO week {data.week}")
+    frame = Frame(size, data, notes, headline_title(data), f"ISO week {data.week}")
     ax = frame.content_axes(axis_pad_px=0)
     ax.axis("off")
     ax.set_xlim(0, 1)

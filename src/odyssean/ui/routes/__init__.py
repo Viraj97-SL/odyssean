@@ -16,6 +16,7 @@ from odyssean.ui.routes.approvals import (
     notice_redirect,
     render_error,
 )
+from odyssean.ui.routes.runs import runs_router
 
 
 def install(app: FastAPI, load_apply_settings: Callable[[], Settings]) -> None:
@@ -32,3 +33,4 @@ def install(app: FastAPI, load_apply_settings: Callable[[], Settings]) -> None:
     app.include_router(privacy.router)
     app.include_router(label.router)
     app.include_router(approvals_router(load_apply_settings))
+    app.include_router(runs_router(load_apply_settings))

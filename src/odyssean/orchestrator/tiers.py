@@ -16,7 +16,7 @@ from odyssean.privacy.consent import ConsentRefusedError
 from odyssean.services import apply as service
 from odyssean.services.apply_jobs import JobNotFoundError
 
-_BLOCKERS: Final = {
+BLOCKERS: Final = {
     service.DUPLICATE_CODE: Failure.DUPLICATE,
     "posting_closed": Failure.JOB_CLOSED,
     "unsupported_form": Failure.UNSUPPORTED_FORM,
@@ -40,7 +40,7 @@ class ApplyTier(Protocol):
     async def attempt(self, ctx: service.ApplyContext, job_id: str) -> TierEvent: ...
 
 
-def _failure_of(error: Exception) -> Failure:
+def failure_of(error: Exception) -> Failure:
     return next((code for kind, code in _ERRORS if isinstance(error, kind)), Failure.ERROR)
 
 
@@ -57,7 +57,7 @@ class ScriptTier:
                 job_id=job_id,
                 tier=self.tier,
                 outcome=Outcome.FAILED,
-                failure=_failure_of(error),
+                failure=failure_of(error),
                 detail=str(error)[:DETAIL_CHARS],
             )
         plan = outcome.result.plan
@@ -70,7 +70,7 @@ class ScriptTier:
             )
         blockers = outcome.result.blockers
         codes = [b.code for b in blockers]
-        failure = next((_BLOCKERS[c] for c in codes if c in _BLOCKERS), Failure.ERROR)
+        failure = next((BLOCKERS[c] for c in codes if c in BLOCKERS), Failure.ERROR)
         detail = "; ".join(service.describe_blockers(blockers))[:DETAIL_CHARS]
         return TierEvent(
             job_id=job_id, tier=self.tier, outcome=Outcome.FAILED, failure=failure, detail=detail

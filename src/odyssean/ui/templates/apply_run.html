@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Run - Odyssean{% endblock %}
+{% block content %}
+<section aria-labelledby="run-heading">
+  <p class="crumb"><a href="/apply/runs">Runs</a></p>
+  <h1 id="run-heading">Run of {{ run.started_at.strftime("%Y-%m-%d %H:%M") }}</h1>
+  <p class="meta">
+    status: <strong>{{ run.status | replace("_", " ") }}</strong>
+    &middot; {{ run.job_count }} job{{ "" if run.job_count == 1 else "s" }}
+    {% if run.finished_at %}&middot; finished {{ run.finished_at.strftime("%Y-%m-%d %H:%M") }}{% endif %}
+    &middot; <code>{{ run.run_id }}</code>
+  </p>
+  <table class="audit">
+    <caption>Jobs in this run</caption>
+    <thead>
+      <tr><th scope="col">Job</th><th scope="col">Status</th><th scope="col">Tier</th><th scope="col">Attempts</th><th scope="col">What you must do</th></tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <td><a href="/jobs/{{ task.job_id | urlencode }}">{{ task.job_id }}</a></td>
+        <td>{{ task.status | replace("_", " ") }}</td>
+        <td>{{ task.tier if task.tier is not none else "-" }}</td>
+        <td>{{ task.attempts }}</td>
+        <td>
+          {% if task.application_id %}<a href="/apply/approvals/{{ task.application_id | urlencode }}">Review and approve</a>
+          {% else %}{{ task.user_action or task.detail or "-" }}{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No task was stored for this run.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section aria-labelledby="board-heading">
+  <h2 id="board-heading">Whiteboard</h2>
+  <p class="meta">Everything the supervisor, the tiers and the analyser posted, in order.</p>
+  <table class="audit">
+    <thead>
+      <tr><th scope="col">#</th><th scope="col">When</th><th scope="col">Author</th><th scope="col">Kind</th><th scope="col">Detail</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in timeline %}
+      <tr>
+        <td>{{ entry.seq }}</td><td>{{ entry.at }}</td><td>{{ entry.author }}</td>
+        <td class="kind">{{ entry.kind }}</td><td><code>{{ entry.payload }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

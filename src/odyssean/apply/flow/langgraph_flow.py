@@ -23,7 +23,7 @@ from sqlalchemy import Engine, insert, select, update
 
 from odyssean.apply.audit import AuditLog
 from odyssean.apply.flow.machine import State, StateMachine
-from odyssean.apply.flow.protocol import NewApplication, ResumeInfo
+from odyssean.apply.flow.protocol import USER_ACTOR, NewApplication, ResumeInfo, approval_meta
 from odyssean.apply.store.tables import application_events, applications
 
 _FINAL_EVENT: Final = {
@@ -42,6 +42,7 @@ class _Step(TypedDict, total=False):
     expected: State
     detail: dict[str, Any]
     text: str
+    who: str
     result: State
 
 
@@ -83,7 +84,8 @@ class LangGraphFlow:
         app_id, kind, text = step["app_id"], step["kind"], step.get("text", "")
         if kind == "approve":
             self._set_hash(app_id, text)
-            self._audit.append(app_id, "approval", meta={"approved_set_hash": text})
+            who = step.get("who", USER_ACTOR)
+            self._audit.append(app_id, "approval", meta=approval_meta(text, who))
         elif kind == "invalidate":
             self._set_hash(app_id, None)
             self._audit.append(app_id, "flag", meta={"reason": "approval_invalidated"})
@@ -128,13 +130,16 @@ class LangGraphFlow:
     def request_approval(self, application_id: str) -> State:
         return self._run(application_id, State.AWAITING_APPROVAL)
 
-    def approve(self, application_id: str, approved_set_hash: str) -> State:
+    def approve(
+        self, application_id: str, approved_set_hash: str, *, who: str = USER_ACTOR
+    ) -> State:
         return self._run(
             application_id,
             State.APPROVED,
             "approve",
             expected=State.AWAITING_APPROVAL,
             text=approved_set_hash,
+            who=who,
         )
 
     def invalidate_approval(self, application_id: str) -> State:

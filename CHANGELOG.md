@@ -11,7 +11,22 @@ Format: Keep a Changelog. Versioning: SemVer.
 - The human-labelled sets (rubric v1) and the experiments frozen on them still use the original eight families: an IT family reads as `other` there (`to_ai_ml_taxonomy`).
 - MCP: `search_jobs` accepts the new families, so the pinned tool-list digest changed.
 - Not done yet: discovery queries and the snapshot wording still say AI/ML (SPEC-006 FR-22), and the LLM enrichment prompts still list the original eight families.
+### Added (SPEC-006: supervised runs, three tiers, memory)
+- `odyssean apply run JOB_ID... [--max-tier 1|2|3]`, `apply runs` and `apply run-show RUN_ID`; in the UI, "Runs" on the Applications page (`/apply/runs`). A supervisor plans the run, delegates each job to the lowest tier, and an analyser decides after each report: escalate, retry once, stop, or hand to you. The final report has one line per job.
+- Tier 1 (scripts): the existing plan from a public form schema. Tier 2 (LLM mapping): the model chooses which profile field each unmapped question matches; it sees labels and profile field names, never values or CV text, sensitive questions are never sent, and its answer is schema-validated. Tier 3 (browser): reads the form from the live page in a visible browser, which covers Lever and Ashby. Every tier ends with a plan awaiting approval.
+- A CAPTCHA, bot check or sign-in page is handed to you: the browser stays open, you are told, and the tool waits. Nothing solves, hides from or retries a challenge.
+- Whiteboard (append-only log per run) and three memory layers (short per run, medium 30 days, long) in the local store. CV-store migration `0005_orchestration` adds `orch_run`, `orch_task`, `whiteboard_entry`, `memory_item`; it is additive. New audit event type `orchestrator_decision`.
+- A saved sign-in for a site can be typed into a plain login form on an allowlisted host; you press the button. Storage is in memory only: OS keyring storage needs a new dependency and is not built.
+- Not built: Redis, similarity search in long-term memory, resuming the same application after a challenge, a background job for long runs in the UI (the page waits for the run). Tiers 2 and 3 are tested with a fake model and stand-in pages only.
+### Added (SPEC-006: automatic modes, off by default)
+- `approval_mode` and `submit_mode` in the `[apply]` table of `odyssean.toml`, both `manual` by default; with the defaults nothing changes. `approval_mode = "auto"` approves a plan with nothing left for the user. `submit_mode = "auto"` presses the form's submit control once after an approved plan is fully filled, then watches for a confirmation page.
+- Automatic submission is refused, and the refusal audited, when the notice is not accepted, a challenge is present, a sensitive question is unanswered or model-answered, a required field is empty, an approved value is not on the page, a cap or the new `submit_min_interval_s` (default 60) is reached, the host is not allowlisted, or the site is LinkedIn or Indeed. Tested against the local mock forms only.
+### Added (SPEC-006: IT roles in search and filters)
+- `ODYSSEAN_ROLE_SCOPE` (`it` by default, or `ai_ml`): with `it`, Adzuna and Reed are asked 25 phrases (the 11 AI/ML ones first, then 14 IT ones) and DWP 12 more; this uses half of Adzuna's daily quota. The Matches page gains a role-family filter.
+- `ODYSSEAN_SNAPSHOT_ROLE_SCOPE` (`ai_ml` by default): the weekly snapshot keeps its AI/ML wording and counts IT families as `other`, so its series does not change; `it` words it "UK IT and AI/ML" and breaks out the IT families. The snapshot manifest gains a `role_scope` field.
 ### Changed (SPEC-006)
+- The README no longer says the tool never submits: it never submits unless `submit_mode = "auto"` is set.
+- Test premises changed by SPEC-006 section 3.1 are listed in the spec's traceability section.
 - A non-interactive `apply` command with the notice not yet accepted now names `apply ack` and the UI in its refusal; in the UI the same case leads to the notice page (it was a 403).
 - The UI's navigation entry "Approval queue" is now "Applications".
 - Test premise changed by SPEC-006 FR-20: six titles the role-family tests expected to be `other` (for example "DevOps Engineer", "QA Engineer") are now expected in their IT family, and "Product Manager" is `technical_manager`.

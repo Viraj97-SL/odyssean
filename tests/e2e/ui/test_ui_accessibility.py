@@ -205,6 +205,7 @@ class Site:
             "/apply/approvals",
             f"/apply/approvals/{APP_ID}",
             f"/apply/approvals/{APP_ID}/audit",
+            "/apply/runs",  # SPEC-006 FR-10: the run list and its start form
             "/apply/approvals/nope",  # approval error page
             "/jobs/does-not-exist",  # shared error page
         ]
