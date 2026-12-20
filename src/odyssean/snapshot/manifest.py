@@ -14,6 +14,7 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict
 
 import odyssean
+from odyssean.domain.role_scope import DEFAULT_SNAPSHOT_ROLE_SCOPE
 from odyssean.snapshot.gate import ExclusionReason, GateDecision
 from odyssean.snapshot.models import Breakdown, SnapshotData
 
@@ -40,6 +41,7 @@ class ManifestParameters(BaseModel):
     top_skills: int
     top_companies: int
     movers: int
+    role_scope: str = DEFAULT_SNAPSHOT_ROLE_SCOPE.value  # SPEC-006 FR-22
 
 
 class _ManifestBody(BaseModel):

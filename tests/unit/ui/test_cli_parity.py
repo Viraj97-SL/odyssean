@@ -152,6 +152,61 @@ CASES = [
         ("apply", "abandon", "app-1", "--yes"),
         "odyssean.services.apply:abandon_application",
     ),
+    # SPEC-006 FR-1 to FR-5: the steps that used to need a terminal.
+    Case(
+        "/apply/notice",
+        "/apply/notice",
+        {},
+        ("apply", "ack", "--yes"),
+        "odyssean.services.apply:acknowledge_notice",
+    ),
+    Case(
+        "/apply/plan",
+        "/apply/plan",
+        {"job_id": "j1"},
+        ("apply", "plan", "j1"),
+        "odyssean.services.apply:plan_job",
+    ),
+    Case(
+        "/apply/approvals/{application_id}/edit-field",
+        "/apply/approvals/app-1/edit-field",
+        {"field_id": "why_us", "value": "mine"},
+        ("apply", "approve", "app-1", "--edit", "why_us=mine", "--yes"),
+        "odyssean.services.apply:revise_plan",
+    ),
+    # The UI cannot block a request on an open browser, so its entry point is the worker-thread
+    # starter; that starter runs `run_open_session`, the function the CLI calls directly
+    # (tests/e2e/ui/test_approval_queue.py proves the worker reaches it).
+    Case(
+        "/apply/approvals/{application_id}/open",
+        "/apply/approvals/app-1/open",
+        {},
+        ("apply", "open", "app-1", "--fill"),
+        "odyssean.services.apply_fill:start_fill",
+        cli_target="odyssean.services.apply:run_open_session",
+    ),
+    Case(
+        "/apply/approvals/{application_id}/mark-submitted",
+        "/apply/approvals/app-1/mark-submitted",
+        {},
+        ("apply", "mark-submitted", "app-1", "--yes"),
+        "odyssean.services.apply:attest_submitted",
+    ),
+    Case(
+        "/apply/approvals/{application_id}/outcome",
+        "/apply/approvals/app-1/outcome",
+        {"result": "interview"},
+        ("apply", "outcome", "app-1", "interview"),
+        "odyssean.services.apply:set_outcome",
+    ),
+    # SPEC-006 FR-10: a supervisor run starts from the UI or the terminal.
+    Case(
+        "/apply/runs",
+        "/apply/runs",
+        {"job_ids": "j1", "max_tier": "1"},
+        ("apply", "run", "j1", "--max-tier", "1"),
+        "odyssean.services.apply_run:run_jobs",
+    ),
     Case(
         "/label/{set_name}",
         "/label/postings",
@@ -176,9 +231,12 @@ READ_ROUTES: dict[str, tuple[str, ...]] = {
     "/privacy": ("privacy", "status"),
     "/privacy/consent/{provider}": ("privacy", "consent"),
     "/": ("--help",),
+    "/apply/notice": ("apply", "ack"),
     "/apply/approvals": ("apply", "list"),
     "/apply/approvals/{application_id}": ("apply", "status"),
     "/apply/approvals/{application_id}/audit": ("apply", "audit"),
+    "/apply/runs": ("apply", "runs"),
+    "/apply/runs/{run_id}": ("apply", "run-show"),
     "/label": ("eval", "label", "status"),
     "/label/{set_name}": ("eval", "label", "show"),
 }

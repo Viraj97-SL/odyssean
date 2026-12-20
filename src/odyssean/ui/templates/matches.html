@@ -19,6 +19,15 @@
     <input id="match-q" type="search" name="q" value="{{ query }}">
   </div>
   <div class="field">
+    <label for="match-family">Role family</label>
+    <select id="match-family" name="family">
+      <option value=""{% if not family %} selected{% endif %}>All role families</option>
+      {% for value, label in families %}
+      <option value="{{ value }}"{% if family == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
     <label for="match-view">Show</label>
     <select id="match-view" name="view">
       <option value="active"{% if view == "active" %} selected{% endif %}>Active</option>
@@ -45,13 +54,20 @@
       <p class="muted">Rank {{ entry.match.rank }}, score {{ "%.3f" | format(entry.match.score) }}{% if entry.match.mark %} <span class="tag">{{ entry.match.mark }}</span>{% endif %}</p>
     </div>
     <div class="actions">
+      {% if apply_enabled and entry.job %}
+      <form method="post" action="/apply/plan">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="job_id" value="{{ entry.match.job_id }}">
+        <button type="submit" aria-label="Plan application for {{ entry.job.title }}">Plan application</button>
+      </form>
+      {% endif %}
       {% for action, label in [("saved", "Save"), ("dismissed", "Dismiss"), ("clear", "Clear mark")] %}
       {% if not (action == "clear" and not entry.match.mark) and entry.match.mark != action %}
       <form method="post" action="/matches/mark">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="job_id" value="{{ entry.match.job_id }}">
         <input type="hidden" name="mark" value="{{ action }}">
-        <input type="hidden" name="back" value="/matches?view={{ view }}">
+        <input type="hidden" name="back" value="/matches?view={{ view }}{% if family %}&family={{ family }}{% endif %}">
         <button type="submit" class="quiet" aria-label="{{ label }} {{ entry.job.title if entry.job else entry.match.job_id }}">{{ label }}</button>
       </form>
       {% endif %}

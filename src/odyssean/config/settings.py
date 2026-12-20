@@ -15,6 +15,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from odyssean.domain.role_scope import DEFAULT_ROLE_SCOPE, DEFAULT_SNAPSHOT_ROLE_SCOPE, RoleScope
+
 ENV_PREFIX = "ODYSSEAN_"
 REDACTED = "***"
 logger = logging.getLogger("odyssean.config")
@@ -45,6 +47,9 @@ class SnapshotSettings(BaseModel):
     min_cell: int = Field(default=MIN_CELL_FLOOR, ge=MIN_CELL_FLOOR)  # FR-38
     linkedin_char_limit: int = Field(default=3000, ge=500)  # FR-41; LinkedIn's post limit
     salary_divergence_threshold: float = Field(default=0.25, gt=0, le=5)  # FR-42
+    # SPEC-006 FR-22, A4: the snapshot keeps its AI/ML scope and wording (IT families count as
+    # `other`) until this is `it`; it does not follow the top-level `role_scope`.
+    role_scope: RoleScope = DEFAULT_SNAPSHOT_ROLE_SCOPE
 
     @model_validator(mode="before")
     @classmethod
@@ -264,6 +269,9 @@ class Settings(BaseSettings):
     # Body cap in MiB for ATS vendors whose board is one JSON document (Greenhouse, Ashby, Lever,
     # Workable). Big employers exceed the shared 10 MiB default; a board over this is skipped.
     ats_max_response_mb: int = Field(default=64, ge=10, le=1_024)
+    # Which roles discovery searches for and the role filter offers (SPEC-006 FR-22): `ai_ml`
+    # (the behaviour before SPEC-006) or `it` (UK IT and AI/ML). The weekly snapshot has its own.
+    role_scope: RoleScope = DEFAULT_ROLE_SCOPE
     features: FeatureSettings = FeatureSettings()
     snapshot: SnapshotSettings = SnapshotSettings()
     salary: SalarySettings = SalarySettings()

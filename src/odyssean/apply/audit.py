@@ -39,6 +39,7 @@ EVENT_TYPES: Final[tuple[str, ...]] = (
     "final_status",
     "cap_change",
     "config_change",
+    "orchestrator_decision",  # SPEC-006 FR-19: what a tier reported and what was decided
 )
 
 

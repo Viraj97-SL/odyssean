@@ -2,6 +2,35 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Added (SPEC-006: one-surface apply)
+- [SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md): apply orchestration in three tiers with a supervisor and layered memory, the whole apply flow on one surface, and IT role families beyond AI/ML. Only the first slice below is built.
+- The whole assisted-apply flow now works in the local UI as well as the terminal: accept the notice (`/apply/notice`), "Plan application" on a match or a job page, type your own value for a field, "Open the form and fill it" (a visible browser on a worker thread; close its window when you are done), "I sent this application myself", and the outcome. Each action calls the same service function as its command.
+- `odyssean apply ack [--yes]` accepts the responsible-use notice without running another command.
+### Added (SPEC-006: IT role families)
+- The role-family classifier now also recognises IT roles beyond AI/ML: `software_engineer`, `frontend_engineer`, `backend_engineer` (includes full stack), `mobile_engineer`, `devops_sre`, `cloud_infrastructure`, `network_engineer`, `security_engineer`, `qa_test_engineer`, `it_support`, `systems_administrator`, `database_administrator`, `solutions_architect`, `technical_manager` and `ux_ui_designer`. These rules are a second tier, tried only when the AI/ML rules find nothing, so AI/ML classification is unchanged: on 9,918 real postings fetched on 2026-12-20 the AI/ML result was identical for every posting, and about 3,100 that were `other` now have an IT family. No migration: existing rows keep their stored family until `odyssean process` runs again.
+- The human-labelled sets (rubric v1) and the experiments frozen on them still use the original eight families: an IT family reads as `other` there (`to_ai_ml_taxonomy`).
+- MCP: `search_jobs` accepts the new families, so the pinned tool-list digest changed.
+- Not done yet: discovery queries and the snapshot wording still say AI/ML (SPEC-006 FR-22), and the LLM enrichment prompts still list the original eight families.
+### Added (SPEC-006: supervised runs, three tiers, memory)
+- `odyssean apply run JOB_ID... [--max-tier 1|2|3]`, `apply runs` and `apply run-show RUN_ID`; in the UI, "Runs" on the Applications page (`/apply/runs`). A supervisor plans the run, delegates each job to the lowest tier, and an analyser decides after each report: escalate, retry once, stop, or hand to you. The final report has one line per job.
+- Tier 1 (scripts): the existing plan from a public form schema. Tier 2 (LLM mapping): the model chooses which profile field each unmapped question matches; it sees labels and profile field names, never values or CV text, sensitive questions are never sent, and its answer is schema-validated. Tier 3 (browser): reads the form from the live page in a visible browser, which covers Lever and Ashby. Every tier ends with a plan awaiting approval.
+- A CAPTCHA, bot check or sign-in page is handed to you: the browser stays open, you are told, and the tool waits. Nothing solves, hides from or retries a challenge.
+- Whiteboard (append-only log per run) and three memory layers (short per run, medium 30 days, long) in the local store. CV-store migration `0005_orchestration` adds `orch_run`, `orch_task`, `whiteboard_entry`, `memory_item`; it is additive. New audit event type `orchestrator_decision`.
+- `odyssean apply signin HOST [--check|--forget]` saves your own sign-in for an allowlisted site in the OS keyring (new dependency in the `apply` extra: `keyring` 25.x, MIT). It is read from a hidden prompt, never printed, logged or audited. Tier 3 types it into a plain login form on that host; you press the button. Terminal only: there is no UI page for it.
+- Not built: Redis, similarity search in long-term memory, resuming the same application after a challenge, a background job for long runs in the UI (the page waits for the run). Tiers 2 and 3 are tested with a fake model and stand-in pages only.
+### Added (SPEC-006: automatic modes, off by default)
+- `approval_mode` and `submit_mode` in the `[apply]` table of `odyssean.toml`, both `manual` by default; with the defaults nothing changes. `approval_mode = "auto"` approves a plan with nothing left for the user. `submit_mode = "auto"` presses the form's submit control once after an approved plan is fully filled, then watches for a confirmation page.
+- Automatic submission is refused, and the refusal audited, when the notice is not accepted, a challenge is present, a sensitive question is unanswered or model-answered, a required field is empty, an approved value is not on the page, a cap or the new `submit_min_interval_s` (default 60) is reached, the host is not allowlisted, or the site is LinkedIn or Indeed. Tested against the local mock forms only.
+### Added (SPEC-006: IT roles in search and filters)
+- `ODYSSEAN_ROLE_SCOPE` (`it` by default, or `ai_ml`): with `it`, Adzuna and Reed are asked 25 phrases (the 11 AI/ML ones first, then 14 IT ones) and DWP 12 more; this uses half of Adzuna's daily quota. The Matches page gains a role-family filter.
+- `ODYSSEAN_SNAPSHOT_ROLE_SCOPE` (`ai_ml` by default): the weekly snapshot keeps its AI/ML wording and counts IT families as `other`, so its series does not change; `it` words it "UK IT and AI/ML" and breaks out the IT families. The snapshot manifest gains a `role_scope` field.
+### Changed (SPEC-006)
+- The README no longer says the tool never submits: it never submits unless `submit_mode = "auto"` is set.
+- Test premises changed by SPEC-006 section 3.1 are listed in the spec's traceability section.
+- A non-interactive `apply` command with the notice not yet accepted now names `apply ack` and the UI in its refusal; in the UI the same case leads to the notice page (it was a 403).
+- The UI's navigation entry "Approval queue" is now "Applications".
+- Test premise changed by SPEC-006 FR-20: six titles the role-family tests expected to be `other` (for example "DevOps Engineer", "QA Engineer") are now expected in their IT family, and "Product Manager" is `technical_manager`.
+- Test premise changed by SPEC-006 section 3.1: the UI test that forbade any open or fill control now forbids only a control or route that sends an application. The proofs that no code path submits are unchanged.
 ### Fixed (backlog: performance and first run)
 - SmartRecruiters timed out at the 600 s source deadline (one paced detail request per posting). New setting `ODYSSEAN_SOURCE_DEADLINE_OVERRIDES` (JSON map of source id to seconds, 0 for no limit) replaces the global deadline for the named sources; the default gives `smartrecruiters` 3600 s, so the deploy does not need a bigger global `ODYSSEAN_SOURCE_DEADLINE_SECONDS`. Setting the variable replaces the whole map.
 - The first `odyssean run --weekly` on a fresh database exited 3 ("Crashed" on Railway): the last complete week is empty. When that week has no open postings and no snapshot was ever built, it now exits 0, prints `nothing to report yet`, builds nothing and sends no email. An empty week after a snapshot exists still exits 3. See `docs/runbooks/weekly-run.md`.

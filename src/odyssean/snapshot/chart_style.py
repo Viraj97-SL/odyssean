@@ -16,7 +16,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 
-from odyssean.snapshot.attribution import BRAND_LINE, SnapshotNotes
+from odyssean.snapshot.attribution import SnapshotNotes, brand_line
 from odyssean.snapshot.models import SnapshotData
 
 DPI: Final = 100
@@ -73,6 +73,7 @@ class Frame:
         self.s = size.scale
         self.fig = Figure(figsize=(size.width / DPI, size.height / DPI), dpi=DPI, facecolor=SURFACE)
         FigureCanvasAgg(self.fig)
+        self._brand_line = brand_line(data.role_scope)
         self._header(title, subtitle)
         self._footer(data, notes)
         self.top_pad_px = top_pad_px
@@ -98,7 +99,7 @@ class Frame:
         self.fig.text(
             self._x(margin + 18 * s),
             self._y_from_top(26 * s),
-            BRAND_LINE,
+            self._brand_line,
             fontsize=11 * s,
             color=INK_SECONDARY,
             va="center",

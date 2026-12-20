@@ -14,11 +14,23 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict
 
 from odyssean.domain.policy import Publication, SourcePolicy
+from odyssean.domain.role_scope import SCOPE_PHRASES, SCOPE_PROSE, RoleScope
 from odyssean.snapshot.models import SnapshotData
 from odyssean.snapshot.suppression import SUPPRESSED, MinCell, suppress_breakdown
 
 BRAND: Final = "Westwatch"
-BRAND_LINE: Final = f"{BRAND} · UK AI/ML Jobs Weekly"
+
+
+def weekly_title(scope: RoleScope) -> str:
+    """The publication's name for a scope: "UK AI/ML Jobs Weekly" unless widened (FR-22)."""
+    return f"{SCOPE_PHRASES[scope]} Jobs Weekly"
+
+
+def brand_line(scope: RoleScope) -> str:
+    return f"{BRAND} · {weekly_title(scope)}"
+
+
+BRAND_LINE: Final = brand_line(RoleScope.AI_ML)
 DATE_FORMAT: Final = "%d %b"
 PCT: Final = 100
 
@@ -93,8 +105,9 @@ def _methodology_text(data: SnapshotData, mix: tuple[SourceMixEntry, ...]) -> st
         if data.min_cell_override
         else ""
     )
+    scope = SCOPE_PROSE[data.role_scope]
     return (
-        f"{BRAND} counts open UK AI and ML roles in the week from {start} to {end} "
+        f"{BRAND} counts open {scope} roles in the week from {start} to {end} "
         f"(ISO week {data.week}): postings that were live at any point in the week, meaning "
         "first seen by us on or before its last day and not closed before its first day (a "
         "posting that is not seen again stays open for a week). "

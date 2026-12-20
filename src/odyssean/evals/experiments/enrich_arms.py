@@ -8,10 +8,10 @@ that needs an LLM and has no client is refused when it is built, not skipped.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final, Protocol
 
-from odyssean.domain.job import RoleFamily, Seniority
+from odyssean.domain.job import RoleFamily, Seniority, to_ai_ml_taxonomy
 from odyssean.enrich.hybrid import HybridEnricher, rule_values
 from odyssean.enrich.llm_enrich import (
     Completer,
@@ -62,7 +62,13 @@ class EnrichArm(Protocol):
 
 
 def rules_for(item: EnrichItem) -> RuleValues:
-    return rule_values(item.title, item.text)
+    """The rule values in the taxonomy the labels were made in (rubric v1, eight families).
+
+    SPEC-006 FR-20 added IT families to the classifier; the frozen labels call those postings
+    `other`, so they are read as `other` here and every arm sees what it saw when it was frozen.
+    """
+    values = rule_values(item.title, item.text)
+    return replace(values, role_family=to_ai_ml_taxonomy(values.role_family))
 
 
 class RulesArm:

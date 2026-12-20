@@ -17,7 +17,7 @@ from typing import Any, Final, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from odyssean.domain.errors import OdysseanError
-from odyssean.domain.job import RoleFamily, Seniority
+from odyssean.domain.job import AI_ML_TAXONOMY, Seniority
 from odyssean.metrics.golden import GoldenItem, LabelQuality, Provenance, Split
 
 SET_POSTINGS: Final = "postings"
@@ -25,7 +25,8 @@ SET_PAIRS: Final = "pairs"
 SET_RELEVANCE: Final = "relevance"
 SET_NAMES: Final = (SET_POSTINGS, SET_PAIRS, SET_RELEVANCE)
 UNSURE: Final = "unsure"
-ROLE_FAMILIES: Final = tuple(f.value for f in RoleFamily)
+# Rubric v1 labels use the original eight families; SPEC-006's IT families are not label values.
+ROLE_FAMILIES: Final = tuple(f.value for f in AI_ML_TAXONOMY)
 SENIORITIES: Final = tuple(s.value for s in Seniority)
 SALARY_PERIODS: Final = ("year", "month", "week", "day", "hour")
 DUPLICATE_CHOICES: Final = ("yes", "no", UNSURE)

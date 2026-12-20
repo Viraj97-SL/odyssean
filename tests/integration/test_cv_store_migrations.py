@@ -14,6 +14,10 @@ from odyssean.storage.cv_tables import cv_metadata
 from odyssean.storage.migrate import CV_MIGRATIONS_DIR, current_revision, head_revision
 
 CV_TABLES = {
+    "orch_run",  # SPEC-006: orchestration and memory tables
+    "orch_task",
+    "whiteboard_entry",
+    "memory_item",
     "applications",
     "application_events",
     "audit_log",

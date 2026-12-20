@@ -19,6 +19,7 @@ from odyssean.connectors.catalogue import default_registry
 from odyssean.connectors.dwp import DwpConnector
 from odyssean.connectors.hn import HnConnector
 from odyssean.connectors.opt_in import register_opt_in_connectors
+from odyssean.connectors.queries import dwp_queries
 from odyssean.connectors.registry import SourceRegistry
 from odyssean.connectors.sponsor_register import SponsorRegisterConnector
 from odyssean.reference.ons import OnsVacanciesConnector
@@ -46,7 +47,7 @@ def build_registry(
         SponsorRegisterConnector(),
         OnsVacanciesConnector(),
         HnConnector(),
-        DwpConnector(),
+        DwpConnector(queries=dwp_queries(settings.role_scope)),
     ):
         registry.register(connector)
     register_opt_in_connectors(registry, settings)

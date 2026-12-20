@@ -17,7 +17,7 @@ from jinja2 import Environment, PackageLoader, StrictUndefined
 
 from odyssean.delivery.models import Attachment, OutgoingEmail
 from odyssean.domain.errors import OdysseanError
-from odyssean.snapshot.attribution import BRAND, BRAND_LINE, SnapshotNotes
+from odyssean.snapshot.attribution import BRAND, SnapshotNotes, brand_line, weekly_title
 from odyssean.snapshot.models import SnapshotData
 from odyssean.snapshot.summary import Section, build_sections, headline, withheld_titles
 
@@ -48,13 +48,13 @@ class RenderedSnapshot:
 
 
 def subject_line(data: SnapshotData) -> str:
-    return f"{BRAND}: UK AI/ML Jobs Weekly, {data.week}"
+    return f"{BRAND}: {weekly_title(data.role_scope)}, {data.week}"
 
 
 def _context(data: SnapshotData, notes: SnapshotNotes) -> dict[str, object]:
     return {
         "subject": subject_line(data),
-        "brand_line": BRAND_LINE,
+        "brand_line": brand_line(data.role_scope),
         "headline": headline(data),
         "sections": build_sections(data),
         "withheld": withheld_titles(data),
@@ -70,7 +70,7 @@ def render_linkedin(data: SnapshotData, notes: SnapshotNotes, limit: int) -> str
     if notes.noncommercial_statement:
         tail.append(notes.noncommercial_statement)
     tail.append(notes.footer())
-    head = [BRAND_LINE, headline(data)]
+    head = [brand_line(data.role_scope), headline(data)]
 
     def join(sections: Sequence[Section]) -> str:
         blocks = [*head]

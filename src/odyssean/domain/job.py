@@ -9,7 +9,7 @@ import re
 from datetime import UTC
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Any, Self
+from typing import Annotated, Any, Final, Self
 
 from pydantic import (
     AfterValidator,
@@ -63,7 +63,58 @@ class RoleFamily(StrEnum):
     RESEARCH = "research"
     MLOPS = "mlops"
     ANALYST = "analyst"
+    # IT families beyond AI/ML (SPEC-006 FR-20). Values fit the 32-character column.
+    SOFTWARE_ENGINEER = "software_engineer"
+    FRONTEND_ENGINEER = "frontend_engineer"
+    BACKEND_ENGINEER = "backend_engineer"
+    MOBILE_ENGINEER = "mobile_engineer"
+    DEVOPS_SRE = "devops_sre"
+    CLOUD_INFRASTRUCTURE = "cloud_infrastructure"
+    NETWORK_ENGINEER = "network_engineer"
+    SECURITY_ENGINEER = "security_engineer"
+    QA_TEST_ENGINEER = "qa_test_engineer"
+    IT_SUPPORT = "it_support"
+    SYSTEMS_ADMINISTRATOR = "systems_administrator"
+    DATABASE_ADMINISTRATOR = "database_administrator"
+    SOLUTIONS_ARCHITECT = "solutions_architect"
+    TECHNICAL_MANAGER = "technical_manager"
+    UX_UI_DESIGNER = "ux_ui_designer"
     OTHER = "other"
+
+
+AI_ML_ROLE_FAMILIES: Final = frozenset(
+    {
+        RoleFamily.ML_ENGINEER,
+        RoleFamily.DATA_SCIENTIST,
+        RoleFamily.AI_ENGINEER,
+        RoleFamily.DATA_ENGINEER,
+        RoleFamily.RESEARCH,
+        RoleFamily.MLOPS,
+        RoleFamily.ANALYST,
+    }
+)
+
+
+# The original eight values, in their original order: what rubric v1 labels may hold.
+AI_ML_TAXONOMY: Final = (
+    RoleFamily.ML_ENGINEER,
+    RoleFamily.DATA_SCIENTIST,
+    RoleFamily.AI_ENGINEER,
+    RoleFamily.DATA_ENGINEER,
+    RoleFamily.RESEARCH,
+    RoleFamily.MLOPS,
+    RoleFamily.ANALYST,
+    RoleFamily.OTHER,
+)
+
+
+def to_ai_ml_taxonomy(family: RoleFamily) -> RoleFamily:
+    """The family in the original eight-value taxonomy: an IT family reads as `other`.
+
+    The human-labelled sets (rubric v1) and the experiments frozen on them use that taxonomy, so
+    they keep scoring the same predictions after SPEC-006 widened the classifier.
+    """
+    return family if family in AI_ML_ROLE_FAMILIES else RoleFamily.OTHER
 
 
 class Seniority(StrEnum):

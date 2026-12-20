@@ -113,6 +113,7 @@ def assemble_snapshot(
             top_skills=params.top_skills,
             top_companies=params.top_companies,
             movers=params.movers,
+            role_scope=params.role_scope.value,
         ),
     )
     notes = build_notes(

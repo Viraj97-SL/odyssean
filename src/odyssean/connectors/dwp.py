@@ -27,6 +27,7 @@ from urllib.parse import urljoin
 from odyssean.connectors.base import FetchContext
 from odyssean.connectors.fetching import get_ok
 from odyssean.connectors.http.client import HttpClient, SourceClient
+from odyssean.connectors.queries import DWP_AI_ML_QUERIES
 from odyssean.domain.errors import ParseError
 from odyssean.domain.policy import Publication, RateLimit, SourcePolicy, SourceTier
 from odyssean.domain.raw import RawPosting
@@ -34,7 +35,7 @@ from odyssean.domain.raw import RawPosting
 SOURCE_ID: Final = "dwp_work_hub"
 HOST: Final = "www.jobs.service.gov.uk"
 SEARCH_URL: Final = f"https://{HOST}/jobs"
-DEFAULT_QUERIES: Final = ("machine learning", "data scientist")
+DEFAULT_QUERIES: Final = DWP_AI_ML_QUERIES  # the `it` role scope widens them (SPEC-006 FR-22)
 DEFAULT_LOCATION: Final = "London"
 DEFAULT_MAX_PAGES: Final = 2
 MAX_TEXT_CHARS: Final = 300
@@ -177,7 +178,7 @@ class DwpConnector:
         location: str = DEFAULT_LOCATION,
         max_pages: int = DEFAULT_MAX_PAGES,
     ) -> None:
-        self._queries = queries
+        self.queries = queries
         self._location = location
         self._max_pages = max_pages
 
@@ -191,7 +192,7 @@ class DwpConnector:
 
     async def fetch(self, ctx: FetchContext) -> AsyncIterator[RawPosting]:
         seen: set[str] = set()
-        for query in self._queries:
+        for query in self.queries:
             async for listing in self._query_listings(ctx, query):
                 if listing.job_id in seen:
                     continue

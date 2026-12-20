@@ -209,3 +209,58 @@ ack = Table(
     Column("acknowledged_at", UtcDateTime, nullable=False),
     UniqueConstraint("notice_version", name="uq_ack_notice_version"),
 )
+
+
+# Orchestration and memory (SPEC-006 FR-10 to FR-12). They live in the CV store for the same
+# reason as the apply tables: owner-only file, one backup, one migration history. A whiteboard
+# entry is written once and never changed; `memory_item` holds the short- and medium-term layers.
+orch_run = Table(
+    "orch_run",
+    cv_metadata,
+    Column("run_id", String(64), primary_key=True),
+    Column("status", String(16), nullable=False),
+    Column("goal", JSON, nullable=False),
+    Column("report", JSON),
+    Column("started_at", UtcDateTime, nullable=False),
+    Column("finished_at", UtcDateTime),
+)
+
+orch_task = Table(
+    "orch_task",
+    cv_metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(64), ForeignKey("orch_run.run_id", ondelete="CASCADE"), nullable=False),
+    Column("job_id", String(64), nullable=False),
+    Column("status", String(24), nullable=False),
+    Column("tier", Integer),
+    Column("attempts", Integer, nullable=False),
+    Column("application_id", String(64)),
+    Column("detail", Text),
+    Column("updated_at", UtcDateTime, nullable=False),
+    UniqueConstraint("run_id", "job_id", name="uq_orch_task_run_job"),
+)
+
+whiteboard_entry = Table(
+    "whiteboard_entry",
+    cv_metadata,
+    Column("seq", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(64), ForeignKey("orch_run.run_id", ondelete="CASCADE"), nullable=False),
+    Column("author", String(32), nullable=False),
+    Column("kind", String(24), nullable=False),
+    Column("payload", JSON, nullable=False),
+    Column("at", UtcDateTime, nullable=False),
+    Index("ix_whiteboard_entry_run_id", "run_id"),
+)
+
+memory_item = Table(
+    "memory_item",
+    cv_metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("layer", String(8), nullable=False),
+    Column("namespace", String(96), nullable=False),
+    Column("key", String(128), nullable=False),
+    Column("value", JSON, nullable=False),
+    Column("updated_at", UtcDateTime, nullable=False),
+    Column("expires_at", UtcDateTime),
+    UniqueConstraint("layer", "namespace", "key", name="uq_memory_item_layer_namespace_key"),
+)

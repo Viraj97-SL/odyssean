@@ -12,11 +12,17 @@ click and no key press. The service wires the A49 to A54 building blocks to the 
   never a guess; a configured cloud adapter without consent is refused with exit code 3 (AC-16);
 - opening checks the approval, then the in-flight, daily and per-employer caps, then paces
   navigations, then fills the approved values only.
+
+SPEC-006 section 3.1 adds two opt-in modes, both `manual` by default, where the above holds
+unchanged. With `apply.approval_mode = "auto"` a plan with nothing left for the user is approved
+on planning (`flow.auto_approve`); with `apply.submit_mode = "auto"` the open session ends with
+the one audited click of `flow.auto_submit`, which is the only code that presses Submit.
 """
 
 from __future__ import annotations
 
 import functools
+import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -28,6 +34,7 @@ from sqlalchemy import Engine, insert, select
 
 from odyssean.apply.ack import (
     FEATURE_DISABLED_MESSAGE,
+    NOTICE_VERSION,
     AckStore,
     ApplyRefusedError,
     gate_apply_command,
@@ -39,13 +46,22 @@ from odyssean.apply.answers.draft import AnswerLLM
 from odyssean.apply.approval import approve, edit_field, reject_field, verify_approval
 from odyssean.apply.audit import AuditLog, AuditRecord, VerifyResult
 from odyssean.apply.caps import CapGuard, HostPacer, record_cap_changes
+from odyssean.apply.flow.auto_approve import AutoApproval, auto_approve
+from odyssean.apply.flow.auto_submit import AutoSubmitRequest, AutoSubmitResult, auto_submit
 from odyssean.apply.flow.confirm import ConfirmationObserver
 from odyssean.apply.flow.handwritten import HandWrittenFlow
 from odyssean.apply.flow.machine import State
+from odyssean.apply.flow.modes import require_auto_allowed
 from odyssean.apply.flow.watch import ConfirmationWatcher
 from odyssean.apply.models import ApplicationPlan, FormSchema
 from odyssean.apply.open import BrowserSession, CvFile, OpenRequest, OpenResult, open_and_fill
-from odyssean.apply.plan import PlanRequest, PlanResult, SchemaLoader, plan_application
+from odyssean.apply.plan import (
+    PlanRequest,
+    PlanResult,
+    SchemaLoader,
+    UnmappedMapper,
+    plan_application,
+)
 from odyssean.apply.plan_store import PlanNotFoundError, load_plan
 from odyssean.apply.preconditions import Blocker
 from odyssean.apply.review_pack import render_text, row_dict
@@ -110,6 +126,10 @@ class ApplyServiceError(OdysseanError):
     """A request that cannot be carried out (unknown id, wrong state); maps to exit code 1."""
 
 
+class NoFormSchemaError(ApplyServiceError):
+    """The site publishes no form schema a script can read; a higher tier may still manage."""
+
+
 class ManualApplyError(OdysseanError):
     """The job is not automatable here (allowlist, adapter); the link is kept. Exit code 3."""
 
@@ -118,6 +138,8 @@ class ManualApplyError(OdysseanError):
 
 EnvFactory = Callable[[Settings, ApplySettings], ApplyEnvironment]
 ConsentPrompt = Callable[[ConsentText], bool]
+# SPEC-006 FR-7: builds a mapper for unmapped fields around the consented, gated client.
+MapperFactory = Callable[[AnswerLLM], UnmappedMapper]
 
 
 class ApplyContext:
@@ -168,7 +190,32 @@ def apply_session(
         )
         context = ApplyContext(settings, apply_settings, engine, env_factory)
         record_cap_changes(context.audit, apply_settings)
+        # SPEC-006 3.1: an automatic mode is audited as a config change on first use (the
+        # notice was checked just above); with both modes manual this does nothing.
+        require_auto_allowed(engine, context.audit, apply_settings)
         yield context
+    finally:
+        engine.dispose()
+
+
+def notice_acknowledged(settings: Settings) -> bool:
+    """Whether the current responsible-use notice has been accepted (SPEC-006 FR-2)."""
+    if not settings.features.assisted_apply:
+        raise ApplyRefusedError(FEATURE_DISABLED_MESSAGE)
+    engine = open_apply_store(settings)
+    try:
+        return AckStore(engine).is_acknowledged(NOTICE_VERSION)
+    finally:
+        engine.dispose()
+
+
+def acknowledge_notice(settings: Settings) -> None:
+    """Record that the user accepted the notice; the CLI and the UI both call this."""
+    if not settings.features.assisted_apply:
+        raise ApplyRefusedError(FEATURE_DISABLED_MESSAGE)
+    engine = open_apply_store(settings)
+    try:
+        AckStore(engine).acknowledge(NOTICE_VERSION)
     finally:
         engine.dispose()
 
@@ -270,6 +317,9 @@ def _drafting(
 class PlanOutcome:
     result: PlanResult
     drafting_note: str | None = None
+    # SPEC-006 3.1: set only with `approval_mode = "auto"`; says whether the plan was approved
+    # without the user and, if not, the reason codes.
+    auto_approval: AutoApproval | None = None
 
     @property
     def exit_code(self) -> int:
@@ -291,7 +341,7 @@ def _schema_loader(ctx: ApplyContext, job: JobSummary) -> tuple[AtsAdapter, Sche
         raise ManualApplyError(f"no enabled adapter for this site; apply manually: {url}")
     loader = ctx.env.schema_loader(adapter, url)
     if loader is None:
-        raise ApplyServiceError(
+        raise NoFormSchemaError(
             f"{adapter.name} publishes no public form schema, so the form cannot be planned "
             f"without a browser; apply manually: {url}"
         )
@@ -320,8 +370,13 @@ async def plan_job(
     override_duplicate: bool = False,
     interactive: bool = False,
     consent_prompt: ConsentPrompt = lambda _text: False,
+    mapper_for: MapperFactory | None = None,
 ) -> PlanOutcome:
-    """Dry-run plan for a stored job; registers an application awaiting approval (FR-2)."""
+    """Dry-run plan for a stored job; registers an application awaiting approval (FR-2).
+
+    `mapper_for` (SPEC-006 FR-7) is given the same gated client the drafter uses and returns a
+    mapper for the fields the rules left open; without it this is the rules-only plan.
+    """
     job, cluster = lookup_job(ctx.settings, job_id)
     adapter, loader = _schema_loader(ctx, job)
     stored = load_stored_cv(ctx)
@@ -351,6 +406,7 @@ async def plan_job(
             job_excerpt=job.description_text,
             override_duplicate=override_duplicate,
             cv_file_label=CV_UPLOAD_LABEL if stored.file is not None else None,
+            map_unmapped=None if mapper_for is None else mapper_for(llm),
         )
     )
     if result.plan is not None and seen:
@@ -358,7 +414,18 @@ async def plan_job(
         excerpts = {s.snippet_id: s.text for s in snippets}
         _remember_labels(ctx, result.plan.application_id, seen[0], excerpts)
     note = llm.reason if llm.reason else None
-    return PlanOutcome(result, note)
+    return PlanOutcome(result, note, _auto_approval(ctx, result, stored.profile))
+
+
+def _auto_approval(
+    ctx: ApplyContext, result: PlanResult, profile: CandidateProfile
+) -> AutoApproval | None:
+    """Approve the new plan without the user when `approval_mode` is auto and it qualifies."""
+    if result.plan is None or ctx.apply_settings.approval_mode != "auto":
+        return None
+    return auto_approve(
+        ctx.engine, ctx.audit, ctx.apply_settings, result.plan.application_id, profile
+    )
 
 
 def review_pack(ctx: ApplyContext, application_id: str) -> str:
@@ -462,6 +529,91 @@ def open_application(ctx: ApplyContext, application_id: str, *, fill: bool) -> O
             cv=stored.file,
             harness_headless=env.harness_headless,
             pace=lambda: pacer.wait(host),
+        )
+    )
+
+
+@dataclass(frozen=True)
+class OpenSessionReport:
+    """What one open-and-fill session did, from the browser opening to its closing."""
+
+    opened_state: State
+    final_state: str
+    next_step: str
+    fallback_url: str | None
+    # SPEC-006 3.1: what the automatic-submit step did; None when `submit_mode` is manual or the
+    # form never reached `filled_awaiting_user`.
+    auto_submit: AutoSubmitResult | None = None
+
+
+OnOpened = Callable[[State, str | None], None]
+
+
+def run_open_session(
+    ctx: ApplyContext,
+    application_id: str,
+    *,
+    fill: bool,
+    on_opened: OnOpened | None = None,
+) -> OpenSessionReport:
+    """Open and fill, keep the browser until the user is done, close it, report the state.
+
+    This is the whole session on the calling thread (the browser API is bound to it). The CLI
+    calls it directly; the UI runs it on a worker thread (`apply_fill.start_fill`). How long the
+    browser stays open is the environment's `wait_for_user` (SPEC-006 FR-1, FR-4).
+    """
+    result = open_application(ctx, application_id, fill=fill)
+    fallback = None if result.fallback is None else str(result.fallback.apply_url)
+    try:
+        if on_opened is not None:
+            on_opened(result.state, fallback)
+        attempt = None
+        if result.state is State.FILLED_AWAITING_USER:
+            attempt = _auto_submit_filled(ctx, application_id, result)
+            if attempt is None or attempt.state in _HANDOVER_STATES:
+                ctx.env.wait_for_user(
+                    result.session, confirmation_watcher(ctx, application_id, result.session)
+                )
+    finally:
+        result.session.close()
+    report = application_status(ctx, application_id)
+    return OpenSessionReport(
+        result.state, report.application.state, report.next_step, fallback, attempt
+    )
+
+
+# After the automatic-submit step these states still need the user at the open browser: the step
+# declined (still filled), met a challenge, or saw no confirmation.
+_HANDOVER_STATES: Final = frozenset(
+    {State.FILLED_AWAITING_USER, State.BLOCKED_CAPTCHA, State.SUBMIT_UNCONFIRMED}
+)
+
+
+def _auto_submit_filled(
+    ctx: ApplyContext, application_id: str, result: OpenResult
+) -> AutoSubmitResult | None:
+    """SPEC-006 3.1: submit the filled form when `submit_mode` is auto and every check passes.
+
+    With the default `manual` this returns None before anything is read: the user presses Submit.
+    """
+    if ctx.apply_settings.submit_mode != "auto":
+        return None
+    adapter = ctx.env.registry.get(_plan_of(ctx, application_id).ats)
+    if adapter is None:
+        return None
+    interval = ctx.apply_settings.nav_min_interval_s
+    return auto_submit(
+        AutoSubmitRequest(
+            application_id=application_id,
+            engine=ctx.engine,
+            audit=ctx.audit,
+            settings=ctx.apply_settings,
+            profile=load_stored_cv(ctx).profile,
+            adapter=adapter,
+            allowlist=ctx.env.allowlist,
+            page=result.session.page,
+            outcomes=result.outcomes,
+            pace=lambda: time.sleep(interval),  # FR-18: pacing holds before the click too
         )
     )
 

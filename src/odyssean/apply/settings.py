@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import tomllib
 from pathlib import Path
-from typing import Final
+from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -20,7 +20,10 @@ from odyssean.apply.hosts import (
     normalise_host,
 )
 
-__all__ = ["FLOOR_HOSTS", "ApplySettings", "load_apply_settings"]
+__all__ = ["FLOOR_HOSTS", "ApplyMode", "ApplySettings", "load_apply_settings"]
+
+# SPEC-006 section 3.1: who approves a plan and who presses Submit. `manual` is the user.
+ApplyMode = Literal["manual", "auto"]
 
 CONFIG_FILE: Final = Path("odyssean.toml")
 ATS_NAMES: Final[tuple[str, ...]] = ("greenhouse", "lever", "ashby")
@@ -55,6 +58,11 @@ class ApplySettings(_Frozen):
     employer_cooldown_days: int = Field(default=7, ge=0)
     nav_min_interval_s: float = Field(default=1.0, ge=1.0)  # FR-8: at least one second
     unmapped_threshold: float = Field(default=0.30, ge=0.0, le=1.0)
+    # SPEC-006 section 3.1: both default to manual, which is the SPEC-003 behaviour unchanged.
+    approval_mode: ApplyMode = "manual"
+    submit_mode: ApplyMode = "manual"
+    # FR-18: the least time between two automatic submissions (only read in submit_mode auto).
+    submit_min_interval_s: float = Field(default=60.0, ge=1.0)
     llm: ApplyLLMSettings = ApplyLLMSettings()
     audit: ApplyAuditSettings = ApplyAuditSettings()
     adapters: dict[str, AdapterSettings] = Field(default_factory=_default_adapters)

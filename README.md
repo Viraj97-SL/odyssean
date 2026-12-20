@@ -1,6 +1,6 @@
 # Odyssean
 
-**A self-hosted, local-first toolkit for finding UK AI/ML jobs: policy-checked sourcing, explainable CV matching, and assisted apply where you always click Submit.**
+**A self-hosted, local-first toolkit for finding UK AI/ML jobs: policy-checked sourcing, explainable CV matching, and assisted apply where you click Submit unless you switch on automatic submission yourself.**
 
 [![CI](https://github.com/Viraj97-SL/odyssean/actions/workflows/ci.yml/badge.svg)](https://github.com/Viraj97-SL/odyssean/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
@@ -9,7 +9,7 @@
 ![lint: ruff](https://img.shields.io/badge/lint-ruff-d7ff64)
 ![status: pre-release](https://img.shields.io/badge/status-pre--release-orange)
 
-Odyssean collects postings from public, policy-checked sources, cleans and de-duplicates them, and matches them against your own CV with reasons for each fit and the gaps that remain. It can pre-fill an application form in a visible browser. It never submits it.
+Odyssean collects postings from public, policy-checked sources, cleans and de-duplicates them, and matches them against your own CV with reasons for each fit and the gaps that remain. It can pre-fill an application form in a visible browser. By default it never submits it; automatic submission is an opt-in setting for your own applications.
 
 There is no hosted service and no Odyssean account. The one thing the maintainer operates is **Westwatch: UK AI/ML Jobs Weekly**, a market snapshot built with `odyssean run --weekly`.
 
@@ -256,13 +256,52 @@ uv run odyssean apply audit <application_id> verify # check the hash chain
 uv run odyssean apply abandon <application_id>
 ```
 
-- Off by default. The first `apply` command shows a responsible-use notice you must acknowledge; non-interactive runs are refused.
+**The same flow in the UI.** Every step above can also be done in the local UI (`odyssean ui`), so you can stay on one surface ([SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md)):
+
+| Step | Terminal | UI |
+|---|---|---|
+| Accept the responsible-use notice (once) | `odyssean apply ack` | Applications, which shows the notice first |
+| Plan | `apply plan <job_id>` | "Plan application" on a match or a job page |
+| Review, type your own value, reject a value, approve | `apply approve <id> [--edit F=V] [--reject F]` | the application's review page |
+| Open and fill | `apply open <id> --fill` | "Open the form and fill it"; close the browser window when you are done |
+| Record that you sent it, and what happened | `apply mark-submitted <id>`, `apply outcome <id> <result>` | buttons on the same page |
+
+Both surfaces call the same service functions; a test fails if a UI action has no matching command.
+
+- Off by default. A responsible-use notice must be accepted once, in the terminal (`apply ack`, or the prompt on your first interactive `apply` command) or in the UI.
 - Allowlisted hosts only: Greenhouse, Lever and Ashby application pages, matched by exact host.
 - Low volume: one application at a time, a daily cap (default 5) and a per-employer cooldown (default 7 days), set in the config file only, not by flags.
 - Sensitive questions (right to work, sponsorship, criminal record, disability, demographics, salary and similar) are never answered by a model. Free-text drafts need a configured provider and consent, and must cite your profile.
 - `plan` works for Greenhouse postings; Lever and Ashby have no public form API, so `plan` stops and shows the link.
 - An application is `confirmed` only when a recognised confirmation page is seen after you submit; otherwise it stays `submit_unconfirmed` until you run `apply mark-submitted`, recorded as `user_attested`.
 - Tracking: `apply list --funnel`, `apply status`, `apply outcome`.
+
+**Supervised runs: three tiers.** `odyssean apply run JOB_ID... [--max-tier 1|2|3]` (or "Runs" on the Applications page) hands a list of jobs to a supervisor. It plans the run, gives each job to the lowest tier, reads what the tier reports, and moves the job up a tier when a stronger one could manage. It ends with one line per job saying what is left for you.
+
+| Tier | What it does | When it is used |
+|---|---|---|
+| 1. Scripts | Reads the site's public form description and maps fields with fixed rules. No model, no browser. | First, for every job |
+| 2. LLM mapping | Asks your configured model which profile field each remaining question matches. The model sees question labels and profile field names only; values always come from your profile. Needs a provider and your consent. | When tier 1 cannot map enough required fields |
+| 3. Browser | Opens the apply page in a visible browser and reads the form from the page itself. Covers Lever and Ashby, which publish no form description. | When there is nothing for tiers 1 and 2 to read |
+
+- Every tier ends with a plan waiting for your approval; filling is the same step as before.
+- The tiers, the analyser that decides what follows a failure, and the supervisor share a whiteboard: an ordered log of every delegation, report and decision. Read it with `apply run-show RUN_ID` or on the run's page. `apply runs` lists runs.
+- Memory has three layers in your local store: short (one run), medium (30 days, for example what failed for a job) and long (kept). Redis and similarity search over stored postings are not built.
+- A CAPTCHA, bot check or sign-in page is never worked around. The browser stays open, you are told what to do, and the tool waits for you (five minutes by default). If you do not clear it, the job is reported as needing you. If you saved a sign-in for that site (`odyssean apply signin HOST`, kept in your operating system's keyring and nowhere else; `--check` and `--forget` to inspect or remove it) it is typed in for you; you press the sign-in button and handle any second factor.
+- Tier 3 has only been tested against stand-in pages, not a real Lever or Ashby page.
+
+**Automatic modes (opt-in).** Two settings in the `[apply]` table of `odyssean.toml`, both `manual` by default. They are read from that file only, so no environment variable or flag can switch them on.
+
+```toml
+[apply]
+approval_mode = "auto"   # approve a plan that has nothing left for you to answer
+submit_mode = "auto"     # press the form's submit control once, after an approved plan is fully filled
+```
+
+- You are responsible for applications sent this way. Each mode needs the notice accepted and is written to the audit log when switched.
+- Automatic submission never happens when: a CAPTCHA or other challenge is on the page, a sensitive question is unanswered or would need a model's answer, a required field is empty, an approved value is not on the page as typed, a cap or the minimum gap between submissions (60 seconds by default) is reached, the host is not allowlisted, or the site is LinkedIn or Indeed.
+- The click is made once and never repeated. The application is `confirmed` only if a confirmation page is seen; otherwise `submit_unconfirmed`.
+- Tested against the local mock forms only, never against a real employer's form.
 
 ### Use from developer tools (MCP and Claude Code plugin)
 
@@ -297,6 +336,8 @@ Settings come from environment variables with the `ODYSSEAN_` prefix (pydantic-s
 |---|---|---|
 | `ODYSSEAN_DATA_DIR` | `data/local` | SQLite database, raw payloads, outputs |
 | `ODYSSEAN_DATABASE_URL` | unset (SQLite) | PostgreSQL URL; needs the `postgres` extra |
+| `ODYSSEAN_ROLE_SCOPE` | `it` | `it` searches Adzuna, Reed and DWP for all IT roles and offers every role family in the Matches filter; `ai_ml` keeps the AI/ML searches only. `it` uses half of Adzuna's daily quota |
+| `ODYSSEAN_SNAPSHOT_ROLE_SCOPE` | `ai_ml` | Scope and wording of the weekly snapshot; `it` words it "UK IT and AI/ML" and breaks out the IT families |
 | `ODYSSEAN_LLM_PROVIDER` | `none` | `none`, `gemini` or `openai`. `none` means zero calls |
 | `ODYSSEAN_LLM_API_KEY` | unset | Key for the chosen provider |
 | `ODYSSEAN_LLM_MODEL` | unset | Model id (no default, so no stale name ships) |
@@ -353,6 +394,8 @@ You are responsible for each site's terms, robots.txt and rate limits, and for t
 - **Core engine and Westwatch (SPEC-001):** approved and working end to end.
 - **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. all-MiniLM-L6-v2 and JobBERT-v2 are now pinned by checksum, and EXP-019 has measured the retrieval arms on human labels. Pending: the reranker model pin and run, the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
 - **Assisted apply (SPEC-003, M6):** implemented and tested against local mock forms only. It has not been run against a real ATS page; that check is a maintainer step ([runbook](docs/runbooks/apply-real-site.md)), as are the other items in [M6_GATE](docs/M6_GATE.md).
+
+- **Apply orchestration and IT roles ([SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md)):** on the branch `feat/SPEC-006-apply-orchestration`, not on `main`. Built: the whole apply flow in the UI or the terminal; IT role families beyond AI/ML (software, front end, back end, mobile, DevOps/SRE, cloud, network, security, QA, IT support, systems and database administration, architecture, technical management, UX/UI) with `ODYSSEAN_ROLE_SCOPE=it` to search for them; supervised runs over three tiers with a shared whiteboard and three memory layers; opt-in automatic approval and submission. Tested with mock forms and stand-in pages only, not against a real employer's site. Not built: Redis, similarity search in long-term memory, and resuming the same application after a challenge. The design excludes defeating CAPTCHAs or bot detection: a challenge is handed to you.
 
 **Known limitation: the rule-based CV parser does not generalise well to unseen layouts.** On held-out data field accuracy ranges from 0.39 to 0.82 depending on the split, and pattern-only name recall can be low, so a name may survive redaction on a real CV (see [EXP-009](docs/experiments/EXP-009.md) and [EXP-018](docs/experiments/EXP-018.md)). Review the parsed profile with `odyssean cv show` and correct it. The CV-parsing eval sets are silver (labelled by two LLMs, adjudicated by a third) plus small synthetic subsets, so those numbers show regressions, not how well it will work on your CV. The retrieval, enrichment and judge results above use the maintainer's human labels.
 

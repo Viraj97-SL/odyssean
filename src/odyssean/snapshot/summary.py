@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from odyssean.domain.role_scope import SCOPE_PROSE, RoleScope, is_ai_ml_family
 from odyssean.snapshot.labels import display_label
 from odyssean.snapshot.models import Breakdown, SalaryStat, SnapshotData
 from odyssean.snapshot.suppression import SUPPRESSED
@@ -17,6 +18,7 @@ from odyssean.snapshot.suppression import SUPPRESSED
 PCT: Final = 100
 SMALL_SHARE: Final = 0.095
 TOP_LINES: Final = 5
+AI_ML_TITLE: Final = "AI/ML roles"
 
 
 @dataclass(frozen=True)
@@ -46,7 +48,8 @@ def headline(data: SnapshotData) -> str:
     span = f"{data.week_start:%d %b} to {data.week_end:%d %b %Y}"
     if data.n_postings is None:
         return f"Week {data.week} ({span}): too few open roles to report a total."
-    text = f"{data.n_postings:,} open UK AI and ML roles in week {data.week} ({span})"
+    scope = SCOPE_PROSE[data.role_scope]
+    text = f"{data.n_postings:,} open {scope} roles in week {data.week} ({span})"
     text += _change(data.n_postings, data.n_postings_prev_week, "on the week before") + "."
     if data.n_new is not None:
         text += f" {data.n_new:,} new this week"
@@ -63,6 +66,24 @@ def _breakdown_lines(breakdown: Breakdown, limit: int = TOP_LINES) -> tuple[str,
         else:
             lines.append(f"{label}: {pct(cell.share)} (n={cell.n:,})")
     return tuple(lines)
+
+
+def _ai_ml(data: SnapshotData) -> tuple[str, ...]:
+    """AI/ML roles as their own figure under the widened scope (SPEC-006 FR-22).
+
+    It is the sum of the published AI/ML role-family cells, so it reveals nothing the breakdown
+    does not; when one of those cells is withheld (FR-38) the figure is withheld as well.
+    """
+    if data.role_scope is not RoleScope.IT:
+        return ()
+    cells = [c for c in data.role_family.cells if is_ai_ml_family(c.label)]
+    if not cells:
+        return ()
+    if any(c.suppressed or c.n is None or c.share is None for c in cells):
+        return (f"{AI_ML_TITLE}: {SUPPRESSED}",)
+    n = sum(c.n or 0 for c in cells)
+    share = sum(c.share or 0.0 for c in cells)
+    return (f"{AI_ML_TITLE}: {pct(share)} (n={n:,})",)
 
 
 def _salary_line(stat: SalaryStat, label: str) -> str:
@@ -144,6 +165,7 @@ def _is_withheld(line: str) -> bool:
 def _all_sections(data: SnapshotData) -> list[Section]:
     """Every section with lines, in the order a reader wants them (suppressed lines included)."""
     sections = [
+        Section("ai_ml", AI_ML_TITLE, _ai_ml(data)),
         Section("pay", "Pay", _pay(data)),
         Section("roles", "Which roles are hiring", _breakdown_lines(data.role_family)),
         Section("skills", "Skills employers ask for", _breakdown_lines(data.top_skills)),

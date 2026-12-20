@@ -3,6 +3,7 @@
 {% block content %}
 <section aria-labelledby="pending-heading">
   <h1 id="pending-heading">Waiting for your approval</h1>
+  <p class="meta"><a href="/apply/runs">Runs</a>: hand several jobs to the supervisor and see what it did.</p>
   {% if pending %}
   <ul class="ledger">
     {% for row in pending %}
@@ -14,7 +15,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p>Nothing is waiting. Plan one with <code>odyssean apply plan JOB_ID</code>.</p>
+  <p>Nothing is waiting. Use "Plan application" on a job in <a href="/matches">Matches</a>, or <code>odyssean apply plan JOB_ID</code> in a terminal.</p>
   {% endif %}
 </section>
 {% if others %}

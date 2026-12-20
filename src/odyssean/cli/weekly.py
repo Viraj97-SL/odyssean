@@ -78,7 +78,9 @@ def build_snapshot(
             conn,
             policies=policies,
             use=settings.snapshot.use,
-            params=SnapshotParams(week=week, min_cell=min_cell),
+            params=SnapshotParams(
+                week=week, min_cell=min_cell, role_scope=settings.snapshot.role_scope
+            ),
             today=wiring.today(),
             requested=list(sources) if sources else None,
             reference_policies=reference,

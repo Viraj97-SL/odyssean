@@ -12,6 +12,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.exc import OperationalError
 
 from odyssean.domain.errors import ConfigurationError
+from odyssean.domain.job import RoleFamily
+from odyssean.domain.role_scope import (
+    RoleScope,
+    families_in_scope,
+    family_in_scope,
+    offered_family,
+    role_family_label,
+)
 from odyssean.match.results import Mark
 from odyssean.services import match as match_service
 from odyssean.ui.routes.common import app_settings, redirect, render
@@ -48,14 +56,31 @@ def _visible(
     return [e for e in chosen if _matches_query(e, needle)] if needle else chosen
 
 
+def _in_family(
+    entries: list[match_service.ListedMatch], family: RoleFamily | None, scope: RoleScope
+) -> list[match_service.ListedMatch]:
+    """The role filter (SPEC-006 FR-22): a posting's family is read as the scope reads it."""
+    if family is None:
+        return entries
+    return [
+        e
+        for e in entries
+        if e.job is not None and family_in_scope(e.job.role_family, scope) is family
+    ]
+
+
 @router.get(MATCHES, response_class=HTMLResponse)
-def matches_page(request: Request, view: View = "active", q: str = "") -> HTMLResponse:
+def matches_page(
+    request: Request, view: View = "active", q: str = "", family: str = ""
+) -> HTMLResponse:
     settings = app_settings(request)
+    scope = settings.role_scope
+    chosen = offered_family(family, scope) if family else None
     with jobs_db_guard():
         listing = match_service.list_matches(
             settings, saved_only=view == "saved", include_dismissed=view == "dismissed"
         )
-    entries = _visible(listing.entries, view, q)
+    entries = _in_family(_visible(listing.entries, view, q), chosen, scope)
     reasons = listing.entries[0].match.detail.get("degraded_reasons", []) if listing.entries else []
     return render(
         request,
@@ -66,6 +91,8 @@ def matches_page(request: Request, view: View = "active", q: str = "") -> HTMLRe
         reasons=reasons,
         view=view,
         query=q,
+        family=chosen.value if chosen else "",
+        families=[(f.value, role_family_label(f)) for f in families_in_scope(scope)],
         corpus=match_service.corpus_status(settings),
     )
 

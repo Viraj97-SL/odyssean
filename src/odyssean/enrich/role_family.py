@@ -1,7 +1,10 @@
 """Role-family classifier (FR-21): ordered keyword rules on the title, `other` when none match.
 
 Ported from the v0.x `role_classifier` (most-specific-first, first match wins) and widened to
-the full taxonomy. Folding decisions: computer-vision, NLP and speech engineers are
+the full taxonomy. SPEC-006 FR-20 adds IT families (software, front end, back end, mobile,
+DevOps/SRE, cloud, network, security, QA, support, systems and database administration,
+architecture, technical management, UX/UI); their rules run after the AI/ML ones, so those are
+unchanged (FR-21). Folding decisions: computer-vision, NLP and speech engineers are
 `ml_engineer`; "<AI/ML/NLP> scientist" is `data_scientist`; "research scientist/engineer" and
 "applied scientist" are `research`; "analytics engineer" is `data_engineer`.
 
@@ -33,6 +36,122 @@ _SENIOR_OF = r"(?:head|director|vp|vice\s+president)\s+of\s+(?:the\s+)?"
 _SCIENCE_DOMAIN = (
     r"(?:ml|ai|nlp|machine\s+learning|deep\s+learning|natural\s+language\s+processing|"
     r"computer\s+vision)"
+)
+
+_STACK = r"(?:java|python|golang|ruby|php|node|rust|scala|kotlin|dotnet)"
+_ARCHITECT_OR_ENGINEER = r"(?:engineer|architect|consultant|administrator|specialist)"
+
+# IT families beyond AI/ML (SPEC-006 FR-20). They are a second tier, tried only when the AI/ML
+# rules found nothing (FR-21); within this block the specific ones run first.
+_IT_RULES: Final[tuple[tuple[RoleFamily, tuple[str, ...]], ...]] = (
+    (
+        RoleFamily.SECURITY_ENGINEER,
+        (
+            r"(?:cyber\s*)?security\s+(?:engineer|analyst|architect|consultant|specialist|officer)",
+            r"information\s+security|infosec|appsec|devsecops",
+            r"penetration\s+tester|pen\s*tester|soc\s+analyst",
+        ),
+    ),
+    (
+        RoleFamily.QA_TEST_ENGINEER,
+        (
+            r"qa\s+(?:engineer|analyst|tester|lead|automation)|quality\s+assurance",
+            r"test\s+(?:engineer|analyst|automation|lead|manager)",
+            r"(?:software|automation|manual)\s+tester|sdet",
+            r"software\s+(?:development\s+)?engineer\s+in\s+test",
+        ),
+    ),
+    (
+        RoleFamily.NETWORK_ENGINEER,
+        (
+            r"network\s+(?:engineer|administrator|architect|technician|analyst|specialist)",
+            r"noc\s+(?:engineer|analyst|technician)|wireless\s+engineer",
+        ),
+    ),
+    (
+        RoleFamily.DATABASE_ADMINISTRATOR,
+        (
+            r"database\s+(?:administrator|engineer|developer|reliability\s+engineer)",
+            r"dba|sql\s+developer",
+        ),
+    ),
+    (
+        RoleFamily.DEVOPS_SRE,
+        (
+            r"devops|site\s+reliability|sre",
+            r"(?:platform|release|build|reliability)\s+engineer",
+        ),
+    ),
+    (
+        RoleFamily.CLOUD_INFRASTRUCTURE,
+        (
+            rf"cloud\s+{_ARCHITECT_OR_ENGINEER}",
+            r"infrastructure\s+(?:engineer|architect)",
+            r"(?:aws|azure|gcp)\s+(?:engineer|architect)",
+        ),
+    ),
+    (
+        RoleFamily.SYSTEMS_ADMINISTRATOR,
+        (
+            r"sys(?:tems?)?\s*admin(?:istrator)?",
+            r"(?:linux|windows|unix)\s+(?:administrator|engineer)",
+            r"it\s+administrator|systems?\s+engineer",
+        ),
+    ),
+    (
+        RoleFamily.IT_SUPPORT,
+        (
+            r"(?:it|desktop|technical|application|service\s+desk|help\s*desk)\s+support",
+            r"help\s*desk|service\s+desk",
+            r"support\s+(?:engineer|technician|analyst)",
+            r"(?:it|field|computer)\s+technician",
+        ),
+    ),
+    (
+        RoleFamily.MOBILE_ENGINEER,
+        (rf"(?:ios|android|mobile|flutter|react\s+native){_GAP}\b{_ENGINEER}",),
+    ),
+    (
+        RoleFamily.FRONTEND_ENGINEER,
+        (
+            rf"front[\s-]*end{_GAP}\b{_ENGINEER}",
+            r"(?:react|angular|vue|ui|web|javascript|typescript)\s+(?:engineer|developer)",
+        ),
+    ),
+    (
+        RoleFamily.BACKEND_ENGINEER,
+        (
+            rf"back[\s-]*end{_GAP}\b{_ENGINEER}",
+            r"full[\s-]*stack",
+            rf"{_STACK}\s+(?:engineer|developer)",
+        ),
+    ),
+    (
+        RoleFamily.SOLUTIONS_ARCHITECT,
+        (r"(?:solutions?|enterprise|technical|software|systems?)\s+architect",),
+    ),
+    (
+        RoleFamily.UX_UI_DESIGNER,
+        (
+            r"(?:ux|ui|product|interaction)\s+designer|ux\s*/\s*ui|ui\s*/\s*ux",
+            r"ux\s+researcher|user\s+experience",
+        ),
+    ),
+    (
+        RoleFamily.TECHNICAL_MANAGER,
+        (
+            r"(?:product|project|programme|program|delivery|engineering|it)\s+manager",
+            r"scrum\s+master|product\s+owner|head\s+of\s+engineering",
+        ),
+    ),
+    (
+        RoleFamily.SOFTWARE_ENGINEER,
+        (
+            r"software\s+(?:engineer(?:ing)?|developer)|programmer",
+            r"(?:applications?)\s+developer",
+            r"member\s+of\s+technical\s+staff",
+        ),
+    ),
 )
 
 _RULES: Final[tuple[tuple[RoleFamily, tuple[str, ...]], ...]] = (
@@ -93,10 +212,22 @@ _RULES: Final[tuple[tuple[RoleFamily, tuple[str, ...]], ...]] = (
         ),
     ),
 )
-_COMPILED: Final[tuple[tuple[RoleFamily, re.Pattern[str]], ...]] = tuple(
-    (family, re.compile(r"(?:\b(?:" + "|".join(parts) + r")\b)", re.IGNORECASE | re.DOTALL))
-    for family, parts in _RULES
-)
+Compiled = tuple[tuple[RoleFamily, re.Pattern[str]], ...]
+
+
+def _compile(rules: tuple[tuple[RoleFamily, tuple[str, ...]], ...]) -> Compiled:
+    flags = re.IGNORECASE | re.DOTALL
+    return tuple(
+        (family, re.compile(r"(?:\b(?:" + "|".join(parts) + r")\b)", flags))
+        for family, parts in rules
+    )
+
+
+_AI_ML_COMPILED: Final = _compile(_RULES)
+_IT_COMPILED: Final = _compile(_IT_RULES)
+# AI/ML is decided in full (title, then description fallback) before any IT rule is tried, so
+# every posting the AI/ML rules classified before SPEC-006 keeps that family (FR-21).
+_TIERS: Final = (_AI_ML_COMPILED, _IT_COMPILED)
 _GENERIC_TITLE = re.compile(
     r"\b(?:engineer|scientist|developer|analyst|specialist|researcher|architect|programmer)\b",
     re.IGNORECASE,
@@ -112,22 +243,34 @@ class RoleFamilyMatch:
     source: Literal["title", "description", "none"]
 
 
-def _first_match(text: str) -> RoleFamily | None:
-    for family, pattern in _COMPILED:
+def _first_match(text: str, rules: Compiled) -> RoleFamily | None:
+    for family, pattern in rules:
         if pattern.search(text):
             return family
+    return None
+
+
+def _classify_with(rules: Compiled, title: str, opening: str | None) -> RoleFamilyMatch | None:
+    """One tier: the title first, then the description opening when the title is generic."""
+    family = _first_match(title, rules)
+    if family is not None:
+        return RoleFamilyMatch(family, family.value, "title")
+    if opening is not None:
+        family = _first_match(opening, rules)
+        if family is not None:
+            return RoleFamilyMatch(family, family.value, "description")
     return None
 
 
 def classify_role_family(title: str, description: str | None = None) -> RoleFamilyMatch:
     """Classify a posting; `other` when no rule matches (never a guess, FR-21)."""
     clean_title = " ".join(title.split())
-    family = _first_match(clean_title)
-    if family is not None:
-        return RoleFamilyMatch(family, family.value, "title")
+    opening = None
     if description and _GENERIC_TITLE.search(clean_title):
-        opening = " ".join(description[: DESCRIPTION_FALLBACK_CHARS * 2].split())
-        family = _first_match(opening[:DESCRIPTION_FALLBACK_CHARS])
-        if family is not None:
-            return RoleFamilyMatch(family, family.value, "description")
+        squeezed = " ".join(description[: DESCRIPTION_FALLBACK_CHARS * 2].split())
+        opening = squeezed[:DESCRIPTION_FALLBACK_CHARS]
+    for rules in _TIERS:
+        match = _classify_with(rules, clean_title, opening)
+        if match is not None:
+            return match
     return RoleFamilyMatch(RoleFamily.OTHER, None, "none")

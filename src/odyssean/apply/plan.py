@@ -12,7 +12,7 @@ here. Free-text fields are the only ones that can reach a model, and only when i
 from __future__ import annotations
 
 import uuid
-from collections.abc import Awaitable, Callable, Collection, Mapping
+from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -44,6 +44,11 @@ from odyssean.apply.settings import ApplySettings
 from odyssean.profile.models import CandidateProfile, ScoringView
 
 SchemaLoader = Callable[[], Awaitable[FormSchema]]
+# SPEC-006 FR-7: given the fields the rules left open and the profile KEYS no rule used, a caller
+# may choose a key per field id. It never sees or returns a value: values come from the profile.
+UnmappedMapper = Callable[[Sequence[FormField], Sequence[str]], Awaitable[Mapping[str, str]]]
+EXTRA_MAPPER_RULE: Final = "extra_mapper"
+EXTRA_MAPPER_CONFIDENCE: Final = 0.5
 FREE_TEXT_KINDS: Final = frozenset({"text", "textarea"})
 _PROFILE_ORIGIN: Final = "profile"
 
@@ -70,6 +75,7 @@ class PlanRequest:
     cv_file_label: str | None = None  # shown for the CV upload field; None means no stored CV
     source_channel: str = "direct"
     new_id: Callable[[], str] = lambda: uuid.uuid4().hex
+    map_unmapped: UnmappedMapper | None = None  # None (the default) means rules only
 
 
 @dataclass(frozen=True)
@@ -173,6 +179,39 @@ def _classify(
     )
 
 
+def _is_open(field: FormField, plan: FieldPlan | None) -> bool:
+    """True when the rules settled nothing for an on-page field (refusals are settled)."""
+    return field.source != "api" and (plan is None or plan.status == "unmapped")
+
+
+async def _extra_plans(
+    schema: FormSchema,
+    request: PlanRequest,
+    values: Mapping[str, str],
+    settled: Mapping[str, FieldPlan | None],
+    used: Collection[str],
+) -> dict[str, FieldPlan]:
+    """Plans for open fields the caller's mapper could place (SPEC-006 FR-7).
+
+    Refused and sensitive fields are settled before this and are never offered. An answer naming
+    an unknown field, a key that was not offered, or a key two fields claim is dropped.
+    """
+    mapper = request.map_unmapped
+    open_fields = [f for f in schema.fields if _is_open(f, settled[f.field_id])]
+    free = sorted(key for key in values if key not in used)
+    if mapper is None or not open_fields or not free:
+        return {}
+    chosen = await mapper(open_fields, free)
+    claims = [chosen.get(f.field_id) for f in open_fields]
+    plans: dict[str, FieldPlan] = {}
+    for field, key in zip(open_fields, claims, strict=True):
+        if key is None or key not in free or claims.count(key) > 1:
+            continue
+        mapped = MappedField(field.field_id, key, EXTRA_MAPPER_CONFIDENCE, EXTRA_MAPPER_RULE)
+        plans[field.field_id] = _mapped_plan(field, mapped, values, request.cv_file_label)
+    return plans
+
+
 async def _plans_for(
     schema: FormSchema, request: PlanRequest, context: AnswerContext
 ) -> list[FieldPlan]:
@@ -181,6 +220,9 @@ async def _plans_for(
     settled = {
         f.field_id: _classify(f, mapping.get(f.field_id), request, values) for f in schema.fields
     }
+    if request.map_unmapped is not None:
+        used = {m.key for m in mapping.values() if m.key}
+        settled = {**settled, **await _extra_plans(schema, request, values, settled, used)}
     pending = [f for f in schema.fields if settled[f.field_id] is None]
     caps = FormLLMCaps.from_settings(request.settings.llm)
     drafted = {p.field_id: p for p in await draft_form(request.llm, pending, context, caps)}
