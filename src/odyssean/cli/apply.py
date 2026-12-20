@@ -29,6 +29,7 @@ from odyssean.apply.profile_dir import ProfileRefused
 from odyssean.apply.settings import ApplySettings
 from odyssean.apply.tracking import OUTCOMES, OutcomeRefusedError
 from odyssean.cli import apply_render as view
+from odyssean.cli.apply_signin import signin
 from odyssean.cli.exit_codes import EXIT_HARD_FAILURE, EXIT_POLICY_REFUSAL
 from odyssean.config.settings import Settings, load_settings
 from odyssean.domain.errors import OdysseanError
@@ -441,3 +442,6 @@ def run_show(run_id: Annotated[str, typer.Argument(help="Run id (from `apply run
 
     with _guarded() as ctx:
         typer.echo(_render_run(apply_run.get_run(ctx, run_id)))
+
+
+apply_app.command("signin")(signin)

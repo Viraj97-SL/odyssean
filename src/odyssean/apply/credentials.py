@@ -1,9 +1,8 @@
 """The user's own sign-in for a site, and the one step that may use it (SPEC-006 FR-14).
 
 `CredentialStore` is the interface; `InMemoryCredentialStore` is for tests and for one process.
-The spec keeps credentials in the OS keyring. The `keyring` package is not a dependency of this
-project, and adding one needs the maintainer's approval (CLAUDE.md), so no keyring-backed store
-ships here yet: it would be a third implementation of this protocol and nothing else changes.
+The store used for real runs is `KeyringCredentialStore` (`apply/credential_keyring.py`), which
+keeps each sign-in in the operating system's keyring and nowhere else.
 
 `prefill_sign_in` types the stored sign-in into a login form and stops. It does not press the
 sign-in button, a key, or anything else: the user does that, and any second factor, in the open
@@ -62,7 +61,7 @@ class CredentialStore(Protocol):
     def delete(self, host: str) -> None: ...
 
 
-def _storable_host(host: str) -> str:
+def storable_host(host: str) -> str:
     cleaned = normalise_host(host)
     if not is_valid_hostname(cleaned):
         raise CredentialError("credentials are stored per bare hostname")
@@ -84,7 +83,7 @@ class InMemoryCredentialStore:
         return self._items.get(normalise_host(host))
 
     def put(self, host: str, credential: SiteCredential) -> None:
-        self._items[_storable_host(host)] = credential
+        self._items[storable_host(host)] = credential
 
     def delete(self, host: str) -> None:
         self._items.pop(normalise_host(host), None)

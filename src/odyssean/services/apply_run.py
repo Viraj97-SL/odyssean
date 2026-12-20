@@ -16,6 +16,7 @@ from typing import Any, Final
 
 from sqlalchemy import select
 
+from odyssean.apply.credential_keyring import KeyringCredentialStore
 from odyssean.domain.errors import OdysseanError
 from odyssean.memory.whiteboard import Entry, Whiteboard
 from odyssean.orchestrator.challenge import HumanHandover, Notify
@@ -89,7 +90,8 @@ def default_tiers(notify: Notify = _log_handover) -> tuple[ApplyTier, ...]:
 
     Tier 3 hands any challenge to the user through `notify` and never tries to get past one.
     """
-    return (ScriptTier(), LlmTier(), BrowserTier(HumanHandover(notify)))
+    browser = BrowserTier(HumanHandover(notify), credentials=KeyringCredentialStore())
+    return (ScriptTier(), LlmTier(), browser)
 
 
 async def run_jobs(

@@ -111,6 +111,10 @@
 - A3: the stop gates in CLAUDE.md are waived for this spec by the maintainer's "go now"; the spec, plan, tests-first and verification steps are still followed.
 - A4: the snapshot brand keeps the AI/ML headline figures; the widened families add a section and do not change the historical series.
 
+- A5: the maintainer asked for all IT roles, so `ODYSSEAN_ROLE_SCOPE` defaults to `it`. This departs from section 12 (new keys default to today's behaviour) for that one key.
+- A6: the maintainer approved the `keyring` dependency on 2026-12-20 for FR-14.
+- A7: "supervisor" and "analyser" are built as deterministic rules, not model-driven agents; only tier 2 calls a model (ADR-0015). A model-driven supervisor would need an experiment showing it decides better than the rules.
+
 ## 11. Open questions
 1. Which sites, beyond Greenhouse, Lever and Ashby, should tier 3 be allowed to open first?
 2. Should `approval_mode: auto` exist at all for a first release, or only `submit_mode: auto` after a human approval?
@@ -134,7 +138,7 @@ Rollback: set `apply.tiers: [scripts]` and both modes to `manual`; the new table
 | FR-13 (Redis; similarity search over stored postings) | AC-9 | | Not started. Memory is SQLite only; the long layer holds keyed facts |
 | FR-7 | AC-11 | tests/unit/orchestrator/test_tier_llm.py | Built; tested with a fake model only, no eval set for mapping quality yet |
 | FR-8, FR-15, FR-16 | AC-12 | tests/unit/orchestrator/test_tier_browser.py, test_challenge.py | Partly built; tested with stand-in pages only. A challenge at planning time ends the task for the user; resuming the same application is not built. Covers Lever and Ashby only |
-| FR-14 | | tests/unit/apply/test_credentials.py | Partly built: sign-in is typed, the user presses the button; storage is in memory, the OS keyring needs a new dependency |
+| FR-14 | | tests/unit/apply/test_credentials.py, test_credential_keyring.py | Built, with one limit: the sign-in is typed and the user presses the button. Stored in the OS keyring (`apply signin`); tested with a stand-in keyring, not the real OS store |
 | FR-17, FR-18 | AC-13, AC-14, AC-16 | tests/unit/apply/test_auto_modes.py, test_auto_submit.py; tests/e2e/apply/test_auto_submit_e2e.py | Built; tested against the local mock forms only |
 | FR-20, FR-21 | AC-15 | tests/unit/enrich/test_role_family.py | Built (slice 2) |
 | FR-22 | AC-15 | tests/unit/test_role_scope.py; tests/unit/connectors/test_search_queries.py; tests/unit/snapshot/test_role_scope_wording.py; tests/unit/ui/test_matches_role_filter.py | Built. The pipeline default is `it` at the owner's request, which departs from section 12 (new keys default to today's behaviour); the snapshot default stays `ai_ml` |
