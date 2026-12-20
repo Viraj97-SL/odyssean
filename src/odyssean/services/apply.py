@@ -111,6 +111,10 @@ class ApplyServiceError(OdysseanError):
     """A request that cannot be carried out (unknown id, wrong state); maps to exit code 1."""
 
 
+class NoFormSchemaError(ApplyServiceError):
+    """The site publishes no form schema a script can read; a higher tier may still manage."""
+
+
 class ManualApplyError(OdysseanError):
     """The job is not automatable here (allowlist, adapter); the link is kept. Exit code 3."""
 
@@ -314,7 +318,7 @@ def _schema_loader(ctx: ApplyContext, job: JobSummary) -> tuple[AtsAdapter, Sche
         raise ManualApplyError(f"no enabled adapter for this site; apply manually: {url}")
     loader = ctx.env.schema_loader(adapter, url)
     if loader is None:
-        raise ApplyServiceError(
+        raise NoFormSchemaError(
             f"{adapter.name} publishes no public form schema, so the form cannot be planned "
             f"without a browser; apply manually: {url}"
         )
