@@ -129,8 +129,9 @@ Rollback: set `apply.tiers: [scripts]` and both modes to `manual`; the new table
 ## 13. Traceability
 | Requirement | Acceptance criteria | Tests | Status |
 |---|---|---|---|
-| FR-1 to FR-5 | AC-1 to AC-4 | to be added in slice 1 | Not started |
+| FR-1 to FR-5 | AC-1 to AC-4 | tests/e2e/ui/test_approval_queue.py (notice, plan, edit-field, open, mark-submitted and outcome tests); tests/unit/ui/test_cli_parity.py | Built (slice 1). Not yet tried against a real ATS form from the UI |
 | FR-6, FR-9 to FR-13, FR-19 | AC-5 to AC-10 | slice 3 | Not started |
 | FR-7, FR-8, FR-14 to FR-16 | AC-11, AC-12 | slice 4 | Not started |
 | FR-17, FR-18 | AC-13, AC-14, AC-16 | slice 5 | Not started |
-| FR-20 to FR-22 | AC-15 | slice 2 | Not started |
+| FR-20, FR-21 | AC-15 | tests/unit/enrich/test_role_family.py | Built (slice 2) |
+| FR-22 | | | Not started |

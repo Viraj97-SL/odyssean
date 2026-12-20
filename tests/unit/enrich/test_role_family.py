@@ -75,12 +75,47 @@ LABELLED: list[tuple[str, RoleFamily]] = [
     ("BI Developer", R.ANALYST),
     ("Product Analyst", R.ANALYST),
     ("Insights Analyst", R.ANALYST),
-    ("Backend Software Engineer", R.OTHER),
-    ("Product Manager - AI Products", R.OTHER),
-    ("Solutions Architect", R.OTHER),
-    ("Frontend Developer", R.OTHER),
-    ("DevOps Engineer", R.OTHER),
-    ("QA Engineer", R.OTHER),
+    # SPEC-006 FR-20: IT families. The first six were `other` under SPEC-001 FR-21; the spec
+    # changed, so their expected family changed with it.
+    ("Backend Software Engineer", R.BACKEND_ENGINEER),
+    ("Product Manager - AI Products", R.TECHNICAL_MANAGER),
+    ("Solutions Architect", R.SOLUTIONS_ARCHITECT),
+    ("Frontend Developer", R.FRONTEND_ENGINEER),
+    ("DevOps Engineer", R.DEVOPS_SRE),
+    ("QA Engineer", R.QA_TEST_ENGINEER),
+    ("Software Engineer", R.SOFTWARE_ENGINEER),
+    ("Senior Software Developer", R.SOFTWARE_ENGINEER),
+    ("Member of Technical Staff", R.SOFTWARE_ENGINEER),
+    ("Full Stack Developer", R.BACKEND_ENGINEER),
+    ("Python Developer", R.BACKEND_ENGINEER),
+    ("React Developer", R.FRONTEND_ENGINEER),
+    ("Front-End Engineer", R.FRONTEND_ENGINEER),
+    ("iOS Developer", R.MOBILE_ENGINEER),
+    ("Android Engineer", R.MOBILE_ENGINEER),
+    ("Site Reliability Engineer", R.DEVOPS_SRE),
+    ("Platform Engineer", R.DEVOPS_SRE),
+    ("Cloud Engineer", R.CLOUD_INFRASTRUCTURE),
+    ("AWS Architect", R.CLOUD_INFRASTRUCTURE),
+    ("Infrastructure Engineer", R.CLOUD_INFRASTRUCTURE),
+    ("Network Engineer", R.NETWORK_ENGINEER),
+    ("NOC Technician", R.NETWORK_ENGINEER),
+    ("Cyber Security Analyst", R.SECURITY_ENGINEER),
+    ("Security Engineer", R.SECURITY_ENGINEER),
+    ("Penetration Tester", R.SECURITY_ENGINEER),
+    ("Test Automation Engineer", R.QA_TEST_ENGINEER),
+    ("Software Tester", R.QA_TEST_ENGINEER),
+    ("IT Support Technician", R.IT_SUPPORT),
+    ("Service Desk Analyst", R.IT_SUPPORT),
+    ("IT Technician", R.IT_SUPPORT),
+    ("Systems Administrator", R.SYSTEMS_ADMINISTRATOR),
+    ("Linux Administrator", R.SYSTEMS_ADMINISTRATOR),
+    ("Database Administrator", R.DATABASE_ADMINISTRATOR),
+    ("SQL Developer", R.DATABASE_ADMINISTRATOR),
+    ("Enterprise Architect", R.SOLUTIONS_ARCHITECT),
+    ("Engineering Manager", R.TECHNICAL_MANAGER),
+    ("Scrum Master", R.TECHNICAL_MANAGER),
+    ("UX Designer", R.UX_UI_DESIGNER),
+    ("Product Designer", R.UX_UI_DESIGNER),
     ("Business Analyst", R.OTHER),
     ("Office Manager", R.OTHER),
     ("Account Executive, AI Platform", R.OTHER),
@@ -124,14 +159,48 @@ def test_description_fallback_only_for_generic_technical_titles() -> None:
     generic = classify_role_family("Engineer II", description)
     assert generic == RoleFamilyMatch(R.ML_ENGINEER, "ml_engineer", "description")
     assert classify_role_family("Office Manager", description).family == R.OTHER
-    assert classify_role_family("Product Manager", description).family == R.OTHER
+    # SPEC-006 FR-20: "Product Manager" is now a family of its own; the point of this check is
+    # unchanged, the description still does not decide a non-generic title.
+    assert classify_role_family("Product Manager", description).family == R.TECHNICAL_MANAGER
 
 
 def test_description_fallback_reads_only_the_opening() -> None:
     """FR-21: a late mention in a long description is not a signal."""
     padding = "We value teamwork and curiosity. " * 40
-    late = classify_role_family("Software Engineer", padding + "machine learning engineer")
+    late = classify_role_family("Engineer II", padding + "machine learning engineer")
     assert late.family == R.OTHER
+    # SPEC-006 FR-20: a "Software Engineer" title is classified from the title alone.
+    titled = classify_role_family("Software Engineer", padding + "machine learning engineer")
+    assert titled == RoleFamilyMatch(R.SOFTWARE_ENGINEER, "software_engineer", "title")
+
+
+def test_it_rules_never_take_a_title_the_ai_ml_rules_classify() -> None:
+    """SPEC-006 AC-15 (FR-21): AI/ML rules run first, so those titles keep their family."""
+    from odyssean.domain.job import AI_ML_ROLE_FAMILIES
+
+    for title, family in LABELLED:
+        if family in AI_ML_ROLE_FAMILIES:
+            assert classify_role_family(title).family == family, title
+    assert classify_role_family("Machine Learning Software Engineer").family == R.ML_ENGINEER
+    assert classify_role_family("Data Platform Engineer").family == R.DATA_ENGINEER
+    assert classify_role_family("ML Platform Engineer").family == R.MLOPS
+    assert classify_role_family("Senior AI Software Engineer").family == R.AI_ENGINEER
+    # The AI/ML description fallback still wins over an IT title rule, as it did before.
+    opening = "You will build and deploy models as a machine learning engineer on our team."
+    kept = classify_role_family("Software Engineer", opening)
+    assert kept == RoleFamilyMatch(R.ML_ENGINEER, "ml_engineer", "description")
+    # A generic title with an IT opening is classified from that opening.
+    it_opening = "We are hiring a site reliability engineer to run our platform."
+    assert classify_role_family("Engineer II", it_opening).family == R.DEVOPS_SRE
+
+
+def test_it_families_read_as_other_in_the_ai_ml_taxonomy() -> None:
+    """SPEC-006 AC-15: the frozen label sets keep seeing the eight-value taxonomy."""
+    from odyssean.domain.job import AI_ML_ROLE_FAMILIES, to_ai_ml_taxonomy
+
+    for family in RoleFamily:
+        collapsed = to_ai_ml_taxonomy(family)
+        assert collapsed == (family if family in AI_ML_ROLE_FAMILIES else R.OTHER)
 
 
 def test_no_signal_is_other_not_a_guess() -> None:
