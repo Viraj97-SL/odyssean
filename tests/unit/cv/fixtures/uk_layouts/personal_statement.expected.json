@@ -1,0 +1,53 @@
+{
+  "sections": [
+    "summary",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "dropped": [
+    "referees"
+  ],
+  "identity": {
+    "name": "Rhodri Castellane",
+    "email": "rhodri.castellane@example.test",
+    "phone": "07700 900321",
+    "postcode": "ZZ10 1AA"
+  },
+  "summary_starts": "Machine learning engineer with four years of experience",
+  "roles": [
+    {
+      "title": "Machine Learning Engineer",
+      "employer": "Brightwater Robotics Ltd",
+      "start": "2022-03",
+      "end": null
+    },
+    {
+      "title": "Data Officer",
+      "employer": "Taff Valley Housing Association",
+      "start": "2019-09",
+      "end": "2022-02"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Marchmont University",
+      "degree": "MSc Artificial Intelligence",
+      "start_year": 2018,
+      "end_year": 2019
+    },
+    {
+      "institution": "University of Fictionshire",
+      "degree": "BSc (Hons) Physics (2:1)",
+      "start_year": 2015,
+      "end_year": 2018
+    }
+  ],
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Docker",
+    "MLOps",
+    "SQL"
+  ]
+}

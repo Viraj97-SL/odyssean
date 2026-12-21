@@ -1,0 +1,48 @@
+{
+  "sections": [
+    "summary",
+    "skills",
+    "experience",
+    "education"
+  ],
+  "dropped": [
+    "referees"
+  ],
+  "identity": {
+    "name": "Petra Vanterpool",
+    "email": "petra.vanterpool@example.test",
+    "phone": "020 7946 0355",
+    "postcode": "ZZ15 6RD",
+    "address": "9 Specimen Wharf, London"
+  },
+  "summary_starts": "Analytics engineer who likes tidy models",
+  "roles": [
+    {
+      "title": "Analytics Engineer",
+      "employer": "Thamesmead Placeholder Retail Ltd",
+      "start": "2021-09",
+      "end": "2023-03"
+    },
+    {
+      "title": "Data Analyst",
+      "employer": "Wandle Fictional Health Group",
+      "start": "2019-01",
+      "end": "2021-12"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Fictionshire",
+      "degree": "BSc (Hons) Statistics, First Class Honours",
+      "start_year": 2016,
+      "end_year": 2019
+    }
+  ],
+  "skills": [
+    "Python",
+    "SQL",
+    "Apache Spark",
+    "Data modelling",
+    "Tableau"
+  ]
+}

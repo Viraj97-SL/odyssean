@@ -1,0 +1,53 @@
+{
+  "sections": [
+    "summary",
+    "skills",
+    "experience",
+    "education"
+  ],
+  "dropped": [],
+  "identity": {
+    "name": "IMOGEN FAIRWEATHER-OKAFOR",
+    "email": "imogen.fo@example.test",
+    "phone": "07700 900456",
+    "postcode": "ZZ3 4QT",
+    "address": "Flat 3, 27 Specimen Row, Bristol"
+  },
+  "summary_starts": "Operations professional moving into data engineering",
+  "roles": [
+    {
+      "title": "Shift Manager",
+      "employer": "Severnside Fictional Freight Ltd",
+      "start": "2016-01",
+      "end": "2024-12"
+    },
+    {
+      "title": "Warehouse Supervisor",
+      "employer": "Avonmouth Placeholder Cold Stores",
+      "start": "2012-01",
+      "end": "2016-12"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Brunel Placeholder College",
+      "degree": "HND Business Management",
+      "start_year": null,
+      "end_year": 2012
+    },
+    {
+      "institution": "Redcliffe Specimen Sixth Form College",
+      "degree": "3 A-Levels: Mathematics (B), Economics (B), Geography (C)",
+      "start_year": null,
+      "end_year": 2010
+    }
+  ],
+  "skills": [
+    "Python",
+    "SQL",
+    "dbt",
+    "Apache Airflow",
+    "Team leadership",
+    "Stakeholder management"
+  ]
+}

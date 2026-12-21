@@ -1,0 +1,26 @@
+Petra Vanterpool
+9 Specimen Wharf, London ZZ15 6RD
+020 7946 0355 | petra.vanterpool@example.test
+
+Profile
+Analytics engineer who likes tidy models and honest dashboards.
+
+Key Skills
+Skill               Level          Years
+Python              Advanced       6
+SQL                 Expert         8
+Apache Spark        Intermediate   3
+Data modelling      Advanced       5
+Tableau             Basic          1
+
+Work Experience
+Analytics Engineer | Thamesmead Placeholder Retail Ltd | 09/2021 - 03/2023
+- Owned the dbt project and the metrics layer.
+Data Analyst | Wandle Fictional Health Group | 2019-2021
+- Built the weekly trading pack.
+
+Education
+BSc (Hons) Statistics, First Class Honours, University of Fictionshire, 2016 – 2019
+
+References
+Dr Example Referee, Wandle Fictional Health Group, 020 7946 0999

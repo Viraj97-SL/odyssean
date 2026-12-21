@@ -1,0 +1,65 @@
+{
+  "sections": [
+    "summary",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "dropped": [
+    "referees"
+  ],
+  "identity": {
+    "name": "Oluwaseun Abernethy-Cole",
+    "email": "o.abernethy-cole@example.test",
+    "phone": "0114 496 0188",
+    "postcode": "ZZ1 2ZZ",
+    "address": "8 Specimen Street, Sheffield"
+  },
+  "summary_starts": "Information analyst with twelve years",
+  "roles": [
+    {
+      "title": "Senior Information Analyst (Band 7)",
+      "employer": "Northmoor Teaching Hospitals NHS Foundation Trust",
+      "start": "2021-04",
+      "end": null
+    },
+    {
+      "title": "Information Analyst (Band 6)",
+      "employer": "Ridgeway Placeholder Community NHS Trust",
+      "start": "2015-09",
+      "end": "2021-03"
+    },
+    {
+      "title": "Performance Officer (Grade 5)",
+      "employer": "Hallamshire Fictional Borough Council",
+      "start": "2012-06",
+      "end": "2015-08"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Fictionshire",
+      "degree": "MSc Health Informatics",
+      "start_year": null,
+      "end_year": 2016
+    },
+    {
+      "institution": "Marchmont University",
+      "degree": "BSc (Hons) Biomedical Science, 2:1",
+      "start_year": null,
+      "end_year": 2010
+    },
+    {
+      "institution": "Sheffield Placeholder College",
+      "degree": "NVQ Level 3 in Business Administration",
+      "start_year": null,
+      "end_year": 2006
+    }
+  ],
+  "skills": [
+    "SQL",
+    "Power BI",
+    "Excel",
+    "Statistical process control"
+  ]
+}

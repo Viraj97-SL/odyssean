@@ -1,0 +1,58 @@
+{
+  "sections": [
+    "education",
+    "experience",
+    "skills"
+  ],
+  "dropped": [],
+  "identity": {
+    "name": "Tobias Whitlock-Adeyemi",
+    "email": "t.whitlock@example.test",
+    "phone": "+44 7700 900789",
+    "postcode": "ZZ1 3ZZ",
+    "address": "5 Specimen Lane, Durham",
+    "linkedin": "linkedin.com/in/synthetic-tobias-whitlock"
+  },
+  "summary_starts": null,
+  "roles": [
+    {
+      "title": "Software Engineering Intern",
+      "employer": "Northwind Traders Ltd",
+      "start": "2022-06",
+      "end": "2022-08"
+    },
+    {
+      "title": "Student Ambassador",
+      "employer": "University of Fictionshire",
+      "start": "2020-09",
+      "end": "2023-06"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Fictionshire",
+      "degree": "BSc (Hons) Computer Science, First Class",
+      "start_year": 2020,
+      "end_year": 2023
+    },
+    {
+      "institution": "Ashgrove Sixth Form College",
+      "degree": "A-Levels: Mathematics (A*), Further Mathematics (A), Physics (A)",
+      "start_year": 2018,
+      "end_year": 2020
+    },
+    {
+      "institution": "St Aldric's School",
+      "degree": "10 GCSEs at grades 9 to 6, including English and Mathematics",
+      "start_year": 2013,
+      "end_year": 2018
+    }
+  ],
+  "skills": [
+    "Python",
+    "Java",
+    "SQL",
+    "Git",
+    "Docker"
+  ]
+}

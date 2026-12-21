@@ -17,7 +17,9 @@ from typing import Final
 from odyssean.cv.sections import referee_ranges
 
 EMAIL: Final = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-PHONE: Final = re.compile(r"(?<![\w+])(?:\+44\s?\(?0?\)?\s?|0)\d(?:[\s-]?\d){8,10}(?!\d)")
+PHONE: Final = re.compile(  # +44, 0044 or a leading 0; `(0)` and a bracketed area code allowed
+    r"(?<![\w+])(?:(?:\+|00)44\s?\(?0?\)?\s?|\(?0)\d(?:\)?[\s-]?\d){8,10}(?!\d)"
+)
 POSTCODE: Final = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b")
 LINKEDIN: Final = re.compile(r"(?:https?://)?(?:www\.)?linkedin\.com/in/[\w%-]+", re.IGNORECASE)
 _NI_NUMBER: Final = re.compile(r"\b[A-Z]{2}(?:\s?\d{2}){3}\s?[A-D]\b")

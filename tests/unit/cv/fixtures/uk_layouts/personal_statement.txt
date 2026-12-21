@@ -1,0 +1,31 @@
+Rhodri Castellane
+Cardiff ZZ10 1AA | 07700 900321 | rhodri.castellane@example.test
+Full UK driving licence
+
+Personal Statement
+Machine learning engineer with four years of experience taking models from notebook to
+production. Looking for a role where careful evaluation matters as much as shipping.
+
+Career History
+
+Brightwater Robotics Ltd
+Machine Learning Engineer                         03/2022 - to date
+- Trained and deployed vision models for warehouse picking arms.
+- Built the offline evaluation harness used by the whole team.
+
+Taff Valley Housing Association
+Data Officer                                      09/2019 - 02/2022
+- Produced quarterly returns for the regulator.
+
+Education and Training
+MSc Artificial Intelligence, Marchmont University, 2018 – 2019
+BSc (Hons) Physics (2:1), University of Fictionshire, 2015 – 2018
+
+Core Competencies
+Python | PyTorch | Docker | MLOps | SQL
+
+Training
+Certified Kubernetes Application Developer, 2023
+First aid at work, 2022
+
+References available on request
