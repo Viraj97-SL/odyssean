@@ -40,3 +40,7 @@ python -m cvgen.heldout_set heldout4 [--check]     # with scripts on PYTHONPATH
 A later fix that raises these numbers re-baselines on purpose, and this split is then no longer
 independent. Field accuracy of a CV is capped at about 0.93 to 0.95 (street versus street and
 city).
+
+## Update 2026-12-20: no longer independent
+
+The UK-layout rules added to the parser on 2026-12-20 were written with [EXP-009](../../experiments/EXP-009.md) open, and that write-up lists this set's failure causes. The files and failures of this set were not read, but several new rules match those causes, so the improvement here (field accuracy 0.386 to 0.647, roles F1 0.200 to 0.728) overstates how the parser does on a layout nobody has looked at. `cv_parse/baseline.json` still holds the earlier numbers and was not regenerated; `designer_two_tone` and `moderncv_like` did not improve (0.216 and 0.234). See [EXP-025](../../experiments/EXP-025.md).

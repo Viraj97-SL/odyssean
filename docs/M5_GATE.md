@@ -22,10 +22,10 @@ Gate from the [roadmap](ROADMAP.md): "nDCG target met". Spec: [SPEC-002](specs/S
 
 `src/odyssean/privacy/models_manifest.json` ships empty. For each model add one entry (model id, revision, licence, `weights_format: safetensors`, base URL, per-file SHA-256), computed from a download you trust. Then `odyssean privacy models fetch MODEL_ID` works, the licence gate checks each licence, and the slow tests stop skipping.
 
-- [ ] GLiNER name-redaction model (redaction of names beyond the header; without it a cloud call is refused by the gate)
+- [x] GLiNER name-redaction model: `urchade/gliner_multi-v2.1` pinned 2026-12-20 at revision `443d26d6`, Apache-2.0, safetensors, with the tokenizer files of `microsoft/mdeberta-v3-base` (revision `a0484667`, MIT). Wired to the gate in `privacy/name_model.py`; with both installed a cloud call is no longer refused with `model_missing`
 - [x] SBERT embedder (`sentence-transformers/all-MiniLM-L6-v2`): pinned 2026-12-18 at revision `1110a243`, Apache-2.0, safetensors only
 - [x] JobBERT-v2 (`TechWolf/JobBERT-v2`): pinned 2026-12-18 at revision `a4804769`, MIT. Its dimension is 1024, not 768 (an Asym Dense layer maps 768 to 1024), and the registry is corrected (C49)
-- [ ] bge reranker (`BAAI/bge-reranker-v2-m3`; confirm the CrossEncoder loader arguments in the first real run, see C52)
+- [x] bge reranker (`BAAI/bge-reranker-v2-m3`): pinned at revision `953dc6f6`, Apache-2.0. First real run 2026-12-20: stage status ok, 951 s on a 7.7 GB CPU-only laptop for 1,662 candidates. Its effect on ranking quality is still not measured (EXP-019 did not run the reranker arms)
 
 ### B2. Gemini key (spend approval)
 
@@ -37,6 +37,7 @@ Validate the key with a cheap call (model listing) before building on it (see LE
 - [ ] C83, EXP-011: fairness with redaction on and off across embedders and reranker
 - [ ] C84, EXP-012: explanation faithfulness with a real, sanity-calibrated judge (kappa at least 0.6; unsupported-claim rate against the 2% provisional target) (Superseded by EXP-021 in [SPEC-005](specs/SPEC-005-measured-ai-layer-and-agents.md); EXP-011 stays reserved.)
 - [ ] Real-model runs of the three LLM stages (field proposer C40, judge C55, rephrase C61), which are stub-tested only
+  - Judge: ran live on 2026-12-20 (Gemini, 15 calls, $0.033, 116 s, stage status ok). Field proposer and rephrase: still not run with a real model.
 - [ ] The nDCG@10 target is met against the frozen silver set (`odyssean metrics match`)
 
 ### B3. Heavy-model runs

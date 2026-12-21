@@ -79,6 +79,6 @@ Any choice of method, model, source or threshold that affects quality is decided
 ## Commands
 - Install: uv sync --all-extras
 - Test: uv run --all-extras pytest -q --cov
-- Lint/type: uv run --all-extras ruff check . && uv run --all-extras ruff format --check . && uv run --all-extras mypy src
+- Lint/type: uv run --all-extras ruff check . && uv run --all-extras ruff format --check . && uv run --all-extras mypy src tests scripts
 - Security: uv run --all-extras pip-audit && gitleaks detect
 - Run locally: uv run --all-extras odyssean --help (CLI to be defined in SPEC-001)
