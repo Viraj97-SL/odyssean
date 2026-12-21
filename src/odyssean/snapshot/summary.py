@@ -7,6 +7,7 @@ when the alert rule (significant and at least two sources agree) holds.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -17,7 +18,10 @@ from odyssean.snapshot.suppression import SUPPRESSED
 
 PCT: Final = 100
 SMALL_SHARE: Final = 0.095
-TOP_LINES: Final = 5
+EMAIL_LINES: Final = 10  # the email lists up to ten lines a section
+COMPACT_LINES: Final = 5  # the LinkedIn text keeps five, and leaves out `EMAIL_ONLY`
+COMPACT_MOVERS: Final = 3
+EMAIL_ONLY: Final = frozenset({"pay_seniority", "pay_location", "pay_work_model", "employers"})
 AI_ML_TITLE: Final = "AI/ML roles"
 
 
@@ -57,15 +61,14 @@ def headline(data: SnapshotData) -> str:
     return text
 
 
-def _breakdown_lines(breakdown: Breakdown, limit: int = TOP_LINES) -> tuple[str, ...]:
-    lines = []
-    for cell in breakdown.cells[:limit]:
-        label = display_label(cell.label)
-        if cell.suppressed or cell.share is None or cell.n is None:
-            lines.append(f"{label}: {SUPPRESSED}")
-        else:
-            lines.append(f"{label}: {pct(cell.share)} (n={cell.n:,})")
-    return tuple(lines)
+def _breakdown_lines(breakdown: Breakdown, limit: int) -> tuple[str, ...]:
+    """Largest share first; a suppressed cell is named after the published ones, with no number."""
+    shown = [c for c in breakdown.cells if not c.suppressed and c.share is not None and c.n]
+    shown.sort(key=lambda c: (-(c.n or 0), c.label))
+    lines = [f"{display_label(c.label)}: {pct(c.share or 0.0)} (n={c.n:,})" for c in shown]
+    hidden = sorted(c.label for c in breakdown.cells if c not in shown)
+    lines += [f"{display_label(label)}: {SUPPRESSED}" for label in hidden]
+    return tuple(lines[:limit])
 
 
 def _ai_ml(data: SnapshotData) -> tuple[str, ...]:
@@ -98,16 +101,35 @@ def _salary_line(stat: SalaryStat, label: str) -> str:
 
 
 def _pay(data: SnapshotData) -> tuple[str, ...]:
+    """The combined figure, the same over the trailing window, and how many postings give pay."""
     if not data.salary:
         return ()
-    lines = [_salary_line(data.salary[0], "All roles")]
-    lines += [_salary_line(s, display_label(s.group)) for s in data.salary[1:TOP_LINES]]
+    combined = data.salary[0]
+    lines = [_salary_line(combined, "All roles")]
+    rolling = data.salary_rolling
+    if rolling is not None and not rolling.suppressed and data.combined_series:
+        weeks = len(data.combined_series)
+        lines.append(_salary_line(rolling, f"Last {weeks} weeks, each role counted once"))
+    if data.n_postings and not combined.suppressed:
+        share = pct(combined.n / data.n_postings)
+        lines.append(f"Postings that state pay: {share} (n={combined.n:,} of {data.n_postings:,})")
     return tuple(lines)
 
 
-def _movers(data: SnapshotData) -> tuple[str, ...]:
+def _pay_groups(stats: Sequence[SalaryStat], limit: int) -> tuple[str, ...]:
+    """The group with the most salaries first; groups under the minimum after, with no number."""
+    ranked = sorted(stats, key=lambda s: (s.suppressed, -s.n if not s.suppressed else 0, s.group))
+    return tuple(_salary_line(s, display_label(s.group)) for s in ranked[:limit])
+
+
+def _employers(data: SnapshotData, limit: int) -> tuple[str, ...]:
+    """Employers at or above the minimum (the aggregate lists no other), largest first."""
+    return tuple(f"{c.name}: {c.n:,} open roles" for c in data.top_companies[:limit])
+
+
+def _movers(data: SnapshotData, limit: int) -> tuple[str, ...]:
     lines = []
-    for mover in (*data.rising_skills[:3], *data.cooling_skills[:3]):
+    for mover in (*data.rising_skills[:limit], *data.cooling_skills[:limit]):
         noise = "within sampling noise" if mover.intervals_overlap else "outside sampling noise"
         arrow = "up" if mover.direction == "rising" else "down"
         lines.append(f"{mover.label}: {arrow} {abs(mover.delta_share_pp):.1f} pp, {noise}")
@@ -162,29 +184,44 @@ def _is_withheld(line: str) -> bool:
     return line.endswith(f": {SUPPRESSED}")
 
 
-def _all_sections(data: SnapshotData) -> list[Section]:
+def _all_sections(data: SnapshotData, max_lines: int) -> list[Section]:
     """Every section with lines, in the order a reader wants them (suppressed lines included)."""
+    compact = max_lines < EMAIL_LINES
+    movers = COMPACT_MOVERS if compact else max_lines
     sections = [
         Section("ai_ml", AI_ML_TITLE, _ai_ml(data)),
         Section("pay", "Pay", _pay(data)),
-        Section("roles", "Which roles are hiring", _breakdown_lines(data.role_family)),
-        Section("skills", "Skills employers ask for", _breakdown_lines(data.top_skills)),
-        Section("movers", "Skills on the move", _movers(data)),
-        Section("location", "Location", _breakdown_lines(data.location)),
-        Section("work_model", "Work model", _breakdown_lines(data.work_model)),
-        Section("seniority", "Seniority", _breakdown_lines(data.seniority)),
+        Section("pay_role", "Pay by role", _pay_groups(data.salary[1:], max_lines)),
+        Section("pay_seniority", "Pay by seniority", _pay_groups(data.salary_seniority, max_lines)),
+        Section("pay_location", "Pay by location", _pay_groups(data.salary_location, max_lines)),
+        Section(
+            "pay_work_model", "Pay by work model", _pay_groups(data.salary_work_model, max_lines)
+        ),
+        Section("roles", "Which roles are hiring", _breakdown_lines(data.role_family, max_lines)),
+        Section("skills", "Skills employers ask for", _breakdown_lines(data.top_skills, max_lines)),
+        Section("movers", "Skills on the move", _movers(data, movers)),
+        Section("employers", "Employers with the most open roles", _employers(data, max_lines)),
+        Section("location", "Location", _breakdown_lines(data.location, max_lines)),
+        Section("work_model", "Work model", _breakdown_lines(data.work_model, max_lines)),
+        Section("seniority", "Seniority", _breakdown_lines(data.seniority, max_lines)),
         Section("sponsorship", "Visa sponsorship", _sponsorship(data)),
         Section("sources", "By source", _sources(data)),
         Section("trends", "Trends", _trends(data)),
     ]
-    return [s for s in sections if s.lines]
+    return [s for s in sections if s.lines and not (compact and s.key in EMAIL_ONLY)]
 
 
-def build_sections(data: SnapshotData) -> list[Section]:
-    """Sections with at least one published figure; the rest are left out (ADR-0008)."""
-    return [s for s in _all_sections(data) if not all(_is_withheld(x) for x in s.lines)]
+def build_sections(data: SnapshotData, max_lines: int = EMAIL_LINES) -> list[Section]:
+    """Sections with at least one published figure; the rest are left out (ADR-0008).
+
+    `max_lines` is the most lines a list carries: `EMAIL_LINES` for the email, `COMPACT_LINES`
+    for the LinkedIn text, which also leaves out the sections in `EMAIL_ONLY`.
+    """
+    sections = _all_sections(data, max_lines)
+    return [s for s in sections if not all(_is_withheld(x) for x in s.lines)]
 
 
 def withheld_titles(data: SnapshotData) -> list[str]:
     """Titles of sections left out because every figure in them is under the cell rule."""
-    return [s.title for s in _all_sections(data) if all(_is_withheld(x) for x in s.lines)]
+    sections = _all_sections(data, EMAIL_LINES)
+    return [s.title for s in sections if all(_is_withheld(x) for x in s.lines)]

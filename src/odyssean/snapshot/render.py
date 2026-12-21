@@ -19,7 +19,13 @@ from odyssean.delivery.models import Attachment, OutgoingEmail
 from odyssean.domain.errors import OdysseanError
 from odyssean.snapshot.attribution import BRAND, SnapshotNotes, brand_line, weekly_title
 from odyssean.snapshot.models import SnapshotData
-from odyssean.snapshot.summary import Section, build_sections, headline, withheld_titles
+from odyssean.snapshot.summary import (
+    COMPACT_LINES,
+    Section,
+    build_sections,
+    headline,
+    withheld_titles,
+)
 
 LINKEDIN_FILENAME: Final = "linkedin.txt"
 _ENV_ARGS: Final = {
@@ -82,7 +88,7 @@ def render_linkedin(data: SnapshotData, notes: SnapshotNotes, limit: int) -> str
         raise LinkedInTooLongError(
             f"the fixed LinkedIn text is {len(join(chosen))} characters, over the limit of {limit}"
         )
-    for section in build_sections(data):
+    for section in build_sections(data, COMPACT_LINES):
         if len(join([*chosen, section])) <= limit:
             chosen.append(section)
     return join(chosen)

@@ -2,6 +2,12 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Changed (weekly snapshot email: more detail)
+- The email now lists every breakdown largest first (it was alphabetical, cut at five lines, so "Skills employers ask for" showed the first five skills by name, not the top five) and shows up to ten lines a section, with suppressed cells named last.
+- Pay: the week's figure, the same figure over the trailing window, and the share of postings that state pay. New sections give pay by role, by seniority, by location and by work model. Each is one dimension at a time and each group needs 20 postings with a stated salary; when one group alone is under that, a second is withheld so its size cannot be worked out.
+- New section "Employers with the most open roles": up to ten, only employers with at least 20 open roles, recruitment agencies left out. The figures were already in the snapshot data and were not printed.
+- The LinkedIn text keeps five lines a list and leaves out the three new pay cuts and the employer list, so it still fits its character limit.
+- The new pay figures are stored with the other snapshot metrics (`salary_*` rows with dimension `seniority`, `work_model` or `location`).
 ### Changed (close-out, 2026-12-21)
 - Active development ended on 2026-12-21. README project status, ROADMAP, M5 and M6 gate checklists, THREAT_MODEL (section 11.5: name model, embedding cache, apply link fallback) and the held-out 4 note are updated to what was measured on 2026-12-20; [EXP-025](docs/experiments/EXP-025.md) records the UK CV layout work.
 - CLAUDE.md: the type-check command now matches CI (`mypy src tests scripts`).

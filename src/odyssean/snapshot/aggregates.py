@@ -112,6 +112,31 @@ def _salaries(rows: Sequence[PostingRow], week: str, min_cell: int) -> tuple[Sal
     return tuple(stats)
 
 
+def _withheld(stat: SalaryStat) -> SalaryStat:
+    hidden = {"suppressed": True, "p25": None, "median": None, "p75": None, "median_interval": None}
+    return stat.model_copy(update=hidden)
+
+
+def _salaries_by(
+    rows: Sequence[PostingRow], dimension: str, week: str, min_cell: MinCell
+) -> tuple[SalaryStat, ...]:
+    """Pay per value of one dimension (never two at once), under the cell rules (FR-38).
+
+    The groups' sample sizes add up to the published number of postings with pay, so when one
+    group alone is under the minimum a second is withheld, as in any breakdown.
+    """
+    groups: dict[str, list[PostingRow]] = {}
+    for row in rows:
+        groups.setdefault(getattr(row, dimension), []).append(row)
+    with_pay = {g: sum(1 for r in rs if r.salary_gbp is not None) for g, rs in groups.items()}
+    cells = suppress_breakdown({g: n for g, n in with_pay.items() if n}, min_cell=min_cell).cells
+    hidden = {c.label for c in cells if c.suppressed}
+    stats = (
+        salary_stat(g, groups[g], min_cell.value, f"{week}:{dimension}:{g}") for g in sorted(groups)
+    )
+    return tuple(_withheld(s) if s.group in hidden else s for s in stats)
+
+
 def _share_figure(name: str, flags: Sequence[bool | None], min_cell: int) -> ShareFigure:
     known = [f for f in flags if f is not None]
     yes = sum(1 for f in known if f)
@@ -249,6 +274,9 @@ def build_core(rows: Sequence[PostingRow], params: SnapshotParams) -> SnapshotDa
         rising_skills=rising,
         cooling_skills=cooling,
         salary=_salaries(this, params.week, minimum),
+        salary_seniority=_salaries_by(this, "seniority", params.week, params.min_cell),
+        salary_work_model=_salaries_by(this, "work_model", params.week, params.min_cell),
+        salary_location=_salaries_by(this, "location", params.week, params.min_cell),
         sponsorship_licensed=_share_figure(
             "licensed_sponsor", [r.licensed_sponsor for r in this], minimum
         ),

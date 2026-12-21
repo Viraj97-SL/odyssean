@@ -162,6 +162,10 @@ class SnapshotData(_Frozen):
     rising_skills: tuple[SkillMover, ...]
     cooling_skills: tuple[SkillMover, ...]
     salary: tuple[SalaryStat, ...]  # first the combined figure, then per role family
+    # Pay by one other dimension at a time; each group is under the same minimum (FR-38).
+    salary_seniority: tuple[SalaryStat, ...] = ()
+    salary_work_model: tuple[SalaryStat, ...] = ()
+    salary_location: tuple[SalaryStat, ...] = ()
     sponsorship_licensed: ShareFigure
     sponsorship_offered: ShareFigure
     top_companies: tuple[CompanyCount, ...]
