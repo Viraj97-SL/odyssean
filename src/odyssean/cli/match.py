@@ -70,6 +70,26 @@ def match_list(
     typer.echo(render_listing(listing))
 
 
+@match_app.command("similar")
+def match_similar(
+    query: Annotated[str, typer.Argument(help="Text to look for, for example a job title.")],
+    top_k: Annotated[int, typer.Option("--top", "-k", min=1, max=100, help="How many.")] = 10,
+) -> None:
+    """Stored postings most similar to a text: by embedding, or by keywords without a model."""
+    from odyssean.memory.recall import recall_from_store
+
+    try:
+        with exit_on_domain_error():
+            result = recall_from_store(load_settings(), query, top_k=top_k)
+    except OperationalError as exc:
+        raise _jobs_db_hint(exc) from exc
+    typer.echo(f"{result.method} search ({result.model_id}) over {result.searched} postings")
+    for hit in result.hits:
+        typer.echo(
+            f"{hit.rank:3d}  {hit.score:7.3f}  {hit.job_id}  {hit.title} | {hit.company_name}"
+        )
+
+
 @match_app.command("explain")
 def match_explain(
     job_id: Annotated[str, typer.Argument(help="A job id from `match list`.")],
