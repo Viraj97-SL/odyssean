@@ -24,6 +24,7 @@ from odyssean.privacy.consent import (
 )
 from odyssean.privacy.gate import GateBlockedError, RedactionGate
 from odyssean.privacy.model_fetch import InstalledModel, installed_models
+from odyssean.privacy.name_model import installed_redactor
 from odyssean.privacy.providers import (
     CATALOGUE,
     ProviderEntry,
@@ -118,7 +119,7 @@ def preview_payload(
 ) -> PreviewResult:
     """The redacted CV text a call to the configured provider would carry. Sends nothing."""
     stored, text = cv_service.load_cv_text(settings, cv_id)
-    active = redactor or Redactor()
+    active = redactor or installed_redactor(settings)
     local = settings.privacy.local_llm_declared and settings.llm.provider == "openai"
     terms = tuple(r.employer for r in stored.roles)
     try:

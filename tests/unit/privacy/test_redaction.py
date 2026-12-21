@@ -134,3 +134,36 @@ def test_redacted_text_repr_hides_values_and_records_detectors() -> None:
     result = Redactor([_NerStub({})]).redact("mail a@example.com")
     assert "a@example.com" not in repr(result)
     assert "ner-stub" in result.redactor_version
+
+
+class _AddressStub:
+    """Marks a fixed street phrase as an address, the way a model that misses the number would."""
+
+    name = "address-stub"
+
+    def __init__(self, phrase: str) -> None:
+        self._phrase = phrase
+
+    def detect(self, text: str) -> list[PiiSpan]:
+        start = text.find(self._phrase)
+        if start < 0:
+            return []
+        return [PiiSpan(start=start, end=start + len(self._phrase), label="address")]
+
+
+@pytest.mark.parametrize("number", ["14", "14B", "27/A", "3-5", "Flat 2, 14"])
+def test_house_number_before_a_model_address_is_redacted_with_it(number: str) -> None:
+    """C32: a model address span that starts at the street name also takes the house number in
+    front of it, so the number does not survive as an identifying fragment."""
+    text = f"Contact\n{number}, Harbour Lane, Leeds\nSkills: Python"
+    redacted = Redactor(detectors=[_AddressStub("Harbour Lane")]).redact(text)
+    assert "14" not in redacted.text
+    assert "Harbour Lane" not in redacted.text
+    assert "Skills: Python" in redacted.text
+
+
+def test_a_number_that_is_not_next_to_the_address_is_kept() -> None:
+    """Only a number directly in front of the address span is taken; other numbers stay."""
+    text = "Led a team of 14 engineers.\nHarbour Lane, Leeds"
+    redacted = Redactor(detectors=[_AddressStub("Harbour Lane")]).redact(text)
+    assert "team of 14 engineers" in redacted.text
