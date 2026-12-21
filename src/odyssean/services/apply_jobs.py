@@ -56,7 +56,7 @@ def lookup_job(settings: Settings, job_id: str) -> tuple[JobSummary, tuple[str, 
         job_id=row.job_id,
         company_name=row.company_name,
         title=row.title,
-        apply_url=row.apply_url,
+        apply_url=row.apply_url or row.source_url,  # Greenhouse: the posting page is the form
         description_text=row.description_text,
         dedup_cluster_id=row.dedup_cluster_id,
     )

@@ -29,6 +29,7 @@ from odyssean.services.apply_env import (
     greenhouse_schema_loader,
     posting_from_html,
 )
+from odyssean.services.apply_jobs import lookup_job
 from odyssean.storage.engine import create_db_engine
 from odyssean.storage.tables import job as job_table
 from snapshot_helpers import seed_jobs
@@ -221,3 +222,31 @@ def test_blocked_redaction_gate_turns_drafting_off_with_the_reason(tmp_path: Pat
     assert drafter.enabled is False
     assert drafter.reason is not None
     assert "redaction gate blocked" in drafter.reason
+
+
+def test_posting_link_is_used_when_the_job_has_no_apply_link(tmp_path: Path) -> None:
+    """SPEC-006 FR-1: Greenhouse postings are stored with the posting page as `source_url` and
+    no `apply_url` (that page is the application form). The apply service uses the posting link
+    then, so a real Greenhouse job is not refused as "no apply link"."""
+    ctx = _context(tmp_path, GREENHOUSE_URL, "job-boards.greenhouse.io")
+    engine = create_db_engine(ctx.settings)
+    with engine.begin() as conn:
+        conn.execute(
+            update(job_table)
+            .where(job_table.c.job_id == "j1")
+            .values(apply_url=None, source_url="https://job-boards.greenhouse.io/acme/jobs/7")
+        )
+    engine.dispose()
+
+    job, _cluster = lookup_job(ctx.settings, "j1")
+
+    assert job.apply_url == "https://job-boards.greenhouse.io/acme/jobs/7"
+
+
+def test_an_apply_link_wins_over_the_posting_link(tmp_path: Path) -> None:
+    """When both links are stored the apply link is the one used."""
+    ctx = _context(tmp_path, GREENHOUSE_URL, "job-boards.greenhouse.io")
+
+    job, _cluster = lookup_job(ctx.settings, "j1")
+
+    assert job.apply_url == GREENHOUSE_URL
