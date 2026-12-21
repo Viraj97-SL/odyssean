@@ -12,7 +12,7 @@ from fake_embedder import make_job
 
 from odyssean.domain.job import Job
 from odyssean.match.dense import DenseRetriever
-from odyssean.match.embedding_store import DiskEmbeddingCache
+from odyssean.storage.embedding_cache import DiskEmbeddingCache
 
 
 class _CountingEmbedder:

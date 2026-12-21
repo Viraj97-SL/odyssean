@@ -8,7 +8,7 @@ Format: Keep a Changelog. Versioning: SemVer.
 - No new package: `gliner` was already in the `cv` extra.
 ### Added (SPEC-006: similarity search over stored postings)
 - `odyssean match similar "QUERY" [--top N]` searches every stored posting for the ones most like a phrase: dense search when dense retrieval is on and the model is installed, keyword search (BM25) otherwise. The output says which was used.
-- Posting vectors are now kept on disk (`<data_dir>/cache/embeddings.sqlite`), keyed by model, revision and text hash, so a second run embeds only new or changed postings. Before this every run embedded every posting again. The query (your redacted CV text or a search phrase) is embedded in memory and never written to that file.
+- Posting vectors are now kept on disk (`<data_dir>/cache/embeddings.sqlite`, written by `storage/embedding_cache.py`), keyed by model, revision and text hash, so a second run embeds only new or changed postings. Before this every run embedded every posting again. The query (your redacted CV text or a search phrase) is embedded in memory and never written to that file.
 - Still not built: Redis for the short- and medium-term memory layers.
 ### Fixed (found by a live run on 9,918 postings)
 - Apply: a posting with no separate apply link (every Greenhouse posting) is now planned from its posting link; before, it was refused as "the job has no apply link". The host allowlist still applies. On 8 real Greenhouse-hosted postings, 4 now plan through to "awaiting approval" and 4 stop because the profile has no phone number.

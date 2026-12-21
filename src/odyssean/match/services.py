@@ -10,12 +10,12 @@ from __future__ import annotations
 from odyssean.config.settings import Settings
 from odyssean.match.dense import DenseRetriever
 from odyssean.match.embedder_registry import build_embedder
-from odyssean.match.embedding_store import DiskEmbeddingCache
 from odyssean.match.judge import LLMJudge, ScoreCache
 from odyssean.match.rerank import BgeReranker, build_reranker
 from odyssean.match.run import MatchServices
 from odyssean.match.stages import StageUnavailableError
 from odyssean.privacy.llm import GatedLLMClient
+from odyssean.storage.embedding_cache import DiskEmbeddingCache
 
 EMBEDDING_CACHE_FILE = "cache/embeddings.sqlite"
 

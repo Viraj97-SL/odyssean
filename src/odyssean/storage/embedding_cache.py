@@ -8,6 +8,9 @@ hash of the text. Unchanged postings are then read back instead of embedded.
 Only posting text is passed through it (`DenseRetriever` embeds the query separately, in
 memory), so the file never holds a vector derived from a CV. A file that cannot be read is
 replaced: the cache is an optimisation and must not fail a run.
+
+It lives in `storage`, not `match`: no module in `match` writes a file (SPEC-002 AC-37), and
+this one holds public posting text only.
 """
 
 from __future__ import annotations
