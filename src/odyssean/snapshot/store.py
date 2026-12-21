@@ -69,13 +69,24 @@ def _breakdown(breakdown: Breakdown) -> list[MetricRow]:
     return rows
 
 
-def _salary(stat: SalaryStat, group: str | None = None) -> list[MetricRow]:
+def _salary(
+    stat: SalaryStat, group: str | None = None, dimension: str = "group"
+) -> list[MetricRow]:
     key = group or stat.group
     figures = (("salary_p25", stat.p25), ("salary_median", stat.median), ("salary_p75", stat.p75))
     return [
-        MetricRow(metric, value, stat.n, stat.suppressed, dimension="group", key=key)
+        MetricRow(metric, value, stat.n, stat.suppressed, dimension=dimension, key=key)
         for metric, value in figures
     ]
+
+
+def _salary_cuts(data: SnapshotData) -> list[MetricRow]:
+    cuts = (
+        ("seniority", data.salary_seniority),
+        ("work_model", data.salary_work_model),
+        ("location", data.salary_location),
+    )
+    return [row for name, stats in cuts for stat in stats for row in _salary(stat, dimension=name)]
 
 
 def _share(figure: ShareFigure) -> MetricRow:
@@ -175,6 +186,7 @@ def flatten(data: SnapshotData) -> list[MetricRow]:
         rows.extend(_salary(stat))
     if data.salary_rolling is not None:
         rows.extend(_salary(data.salary_rolling, group=ROLLING))
+    rows.extend(_salary_cuts(data))
     rows.extend(_share(f) for f in (data.sponsorship_licensed, data.sponsorship_offered))
     rows.extend(
         MetricRow("company_postings", None, c.n, False, dimension="company", key=c.name)
