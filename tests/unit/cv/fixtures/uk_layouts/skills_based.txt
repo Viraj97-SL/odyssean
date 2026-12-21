@@ -1,0 +1,30 @@
+IMOGEN FAIRWEATHER-OKAFOR
+Flat 3, 27 Specimen Row, Bristol ZZ3 4QT
+07700 900456 · imogen.fo@example.test
+
+Personal Profile
+Operations professional moving into data engineering after ten years in logistics. Comfortable
+owning a pipeline end to end and explaining it to people who do not write code.
+
+Key Skills
+
+Data and Programming
+- Python
+- SQL
+- dbt
+- Apache Airflow
+
+Leadership and Communication
+- Team leadership
+- Stakeholder management
+
+Employment History
+Shift Manager, Severnside Fictional Freight Ltd, 2016 – 2024
+Warehouse Supervisor, Avonmouth Placeholder Cold Stores, 2012 – 2016
+
+Education
+HND Business Management, Brunel Placeholder College, 2012
+3 A-Levels: Mathematics (B), Economics (B), Geography (C), Redcliffe Specimen Sixth Form College, 2010
+
+Hobbies
+Open-water swimming, restoring bicycles

@@ -100,7 +100,9 @@ What runs by default and what does not:
 |---|---|---|
 | Ingest, normalise, dedup, lifecycle, rule-based enrichment, snapshot | On | `odyssean run` |
 | BM25 matching and explanations built from your CV | Off until `ODYSSEAN_FEATURES_CV_MATCHING=true`; no LLM needed | see Match jobs to your CV |
-| Dense retrieval, reranker | Off; extras `ml` and `cv` pull torch | `uv sync --extra ml` |
+| Dense retrieval, reranker | Off; extras `ml` and `cv` pull torch; models are fetched by name and checksum-verified | `uv sync --extra ml`, `odyssean privacy models fetch MODEL_ID`, `ODYSSEAN_MATCHING_DENSE_ENABLED=true` |
+| Similarity search over every stored posting | With CV matching; dense when the model is installed, keyword otherwise | `odyssean match similar "network engineer"` |
+| Name model for redaction (needed before any CV text goes to a cloud LLM) | Not installed until you fetch it (1.2 GB) | `odyssean privacy models fetch microsoft/mdeberta-v3-base` then `... fetch urchade/gliner_multi-v2.1` |
 | LLM judge, LLM enrichment (hybrid), explanation rewording | Off; needs a provider, a key, consent and a per-run cost cap | `ODYSSEAN_LLM_PROVIDER`, `odyssean llm check` |
 | Agent runtime (Agent A, Agent B) | Off; proposals only, nothing is written without your approval | `odyssean agent list`, `agent approve`, `agent reject`; Agent A and Agent B themselves are in progress |
 | MCP server | Off; optional extra `mcp`, read-only | `uv run --extra mcp odyssean mcp serve` |
@@ -164,6 +166,43 @@ Each EXP document states its limits and follow-ups.
 | [EXP-019](docs/experiments/EXP-019.md) to [EXP-022](docs/experiments/EXP-022.md) | Pre-registered experiments: retrieval, enrichment, judge calibration, agent runtime |
 | [docs/evals/RESULTS.md](docs/evals/RESULTS.md) | Generated results page (`odyssean eval report`) |
 | [Write-up draft](docs/writeup/where-agents-beat-rules.md) | Where agents and LLM stages beat rules, where they did not; draft with EXP-019 to EXP-022 results |
+
+### Measured on a live run (2026-12-20)
+
+One end-to-end run with every optional feature switched on, on the maintainer's laptop (Windows 11, 7.7 GB RAM, CPU only, under 1 GB of memory free during the run) with Gemini (`gemini-3.8-flash`) as the provider. These are single measurements on one machine and one CV, not benchmarks: they show that each stage runs and roughly what it costs. Timings on a machine with free memory will be lower.
+
+| Step | Result | Time |
+|---|---|---|
+| `odyssean llm check` | provider reachable, 34 models listed | 7.5 s |
+| `odyssean process` | 9,918 postings normalised, deduplicated (581 merged) and enriched | 259.7 s |
+| Role families with IT scope | 3,157 postings moved from `other` to an IT family (software engineer 1,229, technical manager 733, solutions architect 321, backend 199, security 131, systems administrator 107, DevOps/SRE 94, IT support 76, UX/UI 73, and nine smaller ones); the AI/ML families were unchanged for all 9,918 | - |
+| `odyssean match run`: filters | 9,337 considered, 1,662 kept (the location filter removed 7,675) | 2.8 to 6.5 s |
+| `match run`: BM25 retrieval | status ok | 0.6 to 4.6 s |
+| `match run`: dense (all-MiniLM-L6-v2) | status ok; 1,662 postings embedded | 113 to 234 s |
+| `match run`: reranker (bge-reranker-v2-m3) | status ok when installed (2.2 GB) | 951 s |
+| `match run`: LLM judge | status ok; 15 calls, $0.033 | 116 s |
+| `odyssean match similar "network engineer"`: keyword | 9,918 postings searched | 32 s |
+| `match similar`: dense, nothing cached | 9,918 postings embedded | 909 s |
+| `odyssean privacy models fetch` | reranker 2.2 GB in 272 s; name model 1.16 GB in 144 s; tokenizer in 17 s; all verified against pinned SHA-256 | - |
+| `odyssean metrics cv-parse` | field accuracy 0.933 / 0.947 / 0.947 / 0.775 / 0.647 on the original and four held-out sets | - |
+| `odyssean apply run` on 8 real Greenhouse-hosted postings, tier 1 | 4 planned and waiting for approval; 4 stopped with "the form requires phone but the profile has no value" | 843 s |
+| `apply run` on 4 Ashby and 2 Lever postings, tiers 1 and 2 | 6 handed back: those sites publish no public form schema, so they need tier 3 (a browser you watch) | 14 to 16 s |
+
+What the run found and fixed:
+
+- **The LLM stages had never run on a CV.** The redaction gate refused every call (`model_missing`) because no name model was pinned. One is now pinned and installable; the judge then ran for the first time.
+- **A house number survived redaction** next to a street the model had marked, and the gate refused the prompt. The number is now redacted with the street.
+- **No Greenhouse posting could be planned.** All 4,862 are stored with the posting page as their link and no separate apply link, and the apply service only read the apply link. It now falls back to the posting link (the allowlist still applies). The mock-form tests had not covered this.
+- **Dense search embedded every posting on every run.** Posting vectors are now kept on disk.
+- **CI on `main` was red**: the type check over the tests failed, so the SPEC-006 tests had not run there. Fixed; all jobs pass on the three platforms.
+
+What was not measured, and why:
+
+- **No application was submitted.** Planning stops at "awaiting approval". Automatic submission is covered by the mock-form tests only.
+- **Tier 3 (the browser tier) was not run against a real site.** It needs a person at the keyboard for any sign-in or CAPTCHA page, and it is handed to you by design.
+- **The speed-up from the two caches was not measured.** The second apply run (name model kept in memory) and the second dense search (vectors read from disk) were both stopped by the machine's low-memory guard before they finished. The unit tests show that nothing is loaded or embedded twice; the time saved on real data is not known.
+- **The reranker and the LLM judge were not run in the same pass**: the laptop's disk could not hold both models at once.
+- **The quality of the LLM judge is not established by this run**: [EXP-021](docs/experiments/EXP-021.md) measured kappa 0.395 against a rule of 0.6, which is why it stays off by default.
 
 ## Install
 
@@ -358,7 +397,7 @@ Keyed sources (Adzuna, Reed) stay off until you add your own key and enable them
 
 - **Local by default.** The CV is parsed and stored on your machine in an owner-only database. Nothing leaves it except job-source requests.
 - **Optional LLM, off by default.** With a cloud provider, redacted CV text is sent only if the provider's flag is true **and** you have recorded consent (`odyssean privacy consent <provider>`, which shows exactly what is and is not sent). Without consent, the run exits with code 3 and sends nothing. `odyssean privacy preview` shows the exact payload; `privacy revoke <provider>` withdraws consent.
-- **Redaction fails closed.** Without a name model installed, a cloud call is refused and the stage reports `degraded`. Without a model, names are redacted by patterns only (`cv redact-preview` says so). Model checksums are not pinned yet, so no model downloads happen at run time; `privacy models fetch` is explicit.
+- **Redaction fails closed.** Without a name model installed, a cloud call is refused and the stage reports `degraded`. Without a model, names are redacted by patterns only (`cv redact-preview` says so). The name model is pinned by revision and checksum and is installed only when you ask: `odyssean privacy models fetch microsoft/mdeberta-v3-base` then `odyssean privacy models fetch urchade/gliner_multi-v2.1` (about 1.2 GB). Nothing downloads a model at run time. After redaction the gate still scans for your own name, email, phone, address and postcode and refuses the call if any is left.
 - **Constrained model output.** Answers must fit a schema, every field a proposer adds must be quoted from your CV, and a rewording may not add a fact.
 - **Apply cannot submit.** Enforced by an action guard, a navigation guard, an exact-host allowlist, and CI proofs (static and end-to-end) that no POST happens before the human submits.
 - **Cleanup.** `odyssean cv delete --verify` removes the file, profile, redacted text, embeddings, results and cached scores, and lists what remains. Consent records and audit counters hold no CV content and stay.
@@ -395,9 +434,9 @@ You are responsible for each site's terms, robots.txt and rate limits, and for t
 - **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. all-MiniLM-L6-v2 and JobBERT-v2 are now pinned by checksum, and EXP-019 has measured the retrieval arms on human labels. Pending: the reranker model pin and run, the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
 - **Assisted apply (SPEC-003, M6):** implemented and tested against local mock forms only. It has not been run against a real ATS page; that check is a maintainer step ([runbook](docs/runbooks/apply-real-site.md)), as are the other items in [M6_GATE](docs/M6_GATE.md).
 
-- **Apply orchestration and IT roles ([SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md)):** on the branch `feat/SPEC-006-apply-orchestration`, not on `main`. Built: the whole apply flow in the UI or the terminal; IT role families beyond AI/ML (software, front end, back end, mobile, DevOps/SRE, cloud, network, security, QA, IT support, systems and database administration, architecture, technical management, UX/UI) with `ODYSSEAN_ROLE_SCOPE=it` to search for them; supervised runs over three tiers with a shared whiteboard and three memory layers; opt-in automatic approval and submission. Tested with mock forms and stand-in pages only, not against a real employer's site. Not built: Redis, similarity search in long-term memory, and resuming the same application after a challenge. The design excludes defeating CAPTCHAs or bot detection: a challenge is handed to you.
+- **Apply orchestration and IT roles ([SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md)):** on `main`. Built: the whole apply flow in the UI or the terminal; IT role families beyond AI/ML (software, front end, back end, mobile, DevOps/SRE, cloud, network, security, QA, IT support, systems and database administration, architecture, technical management, UX/UI) with `ODYSSEAN_ROLE_SCOPE=it` to search for them; supervised runs over three tiers with a shared whiteboard and three memory layers; opt-in automatic approval and submission. Tested with mock forms and stand-in pages only, not against a real employer's site. Similarity search over stored postings is built (`odyssean match similar`). Not built: Redis, and resuming the same application after a challenge. The design excludes defeating CAPTCHAs or bot detection: a challenge is handed to you.
 
-**Known limitation: the rule-based CV parser does not generalise well to unseen layouts.** On held-out data field accuracy ranges from 0.39 to 0.82 depending on the split, and pattern-only name recall can be low, so a name may survive redaction on a real CV (see [EXP-009](docs/experiments/EXP-009.md) and [EXP-018](docs/experiments/EXP-018.md)). Review the parsed profile with `odyssean cv show` and correct it. The CV-parsing eval sets are silver (labelled by two LLMs, adjudicated by a third) plus small synthetic subsets, so those numbers show regressions, not how well it will work on your CV. The retrieval, enrichment and judge results above use the maintainer's human labels.
+**Known limitation: the rule-based CV parser does not generalise well to unseen layouts.** It now covers ten UK layouts (reverse-chronological, skills-based, graduate, academic, flattened two-column, personal statement first, contractor, career change, NHS / public sector, skills matrix) and UK headings, dates, qualifications, postcodes and phone forms, each with a synthetic fixture. On held-out data field accuracy still ranges from 0.65 to 0.95 depending on the split (the weakest split was 0.39 before the UK rules, and is no longer independent because its failure causes were known when the rules were written); two designer-style layouts stay at about 0.22, and pattern-only name recall can be low, so a name may survive redaction on a real CV (see [EXP-009](docs/experiments/EXP-009.md) and [EXP-018](docs/experiments/EXP-018.md)). Review the parsed profile with `odyssean cv show` and correct it. The CV-parsing eval sets are silver (labelled by two LLMs, adjudicated by a third) plus small synthetic subsets, so those numbers show regressions, not how well it will work on your CV. The retrieval, enrichment and judge results above use the maintainer's human labels.
 
 **Roadmap** ([ROADMAP](docs/ROADMAP.md)): M5 gate close-out, M6 real-site check, then M7 (v1.0: docs site, demo, contributor guide, release), preceded by a deferred legal review.
 

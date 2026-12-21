@@ -337,6 +337,14 @@ Newest first. Recurring learnings get promoted to rules in CLAUDE.md.
 - Action taken: extra `mcp` is pinned `>=2.3,<3` ([note](plans/notes/mcp-sdk.md)).
 - Tags: #mcp #dependencies
 
+## 2026-12-20: the first live run with every feature on found four defects the tests could not
+- Context: SPEC-006 was merged with its unit tests green on mock forms and stand-in models. A run on 9,918 real postings with a real provider had not been done.
+- What happened: (1) every CV-facing LLM stage was refused with `model_missing`, because no name model was pinned, so those stages had never run; (2) with a model installed the gate refused the prompt for a leftover house number; (3) no Greenhouse posting could be planned, because all 4,862 are stored with no `apply_url`; (4) dense search over the store took 909 s per query, because vectors were not kept between runs. Separately, PR #13 was merged while its three test jobs were failing at the type check over `tests`, so the SPEC-006 tests had not run in CI.
+- Root cause: features were reported as built on the strength of unit tests with doubles. The doubles gave every job an `apply_url`, injected a gate with a detector, and embedded a handful of postings.
+- Lesson: a feature is not done until it has run once on real data with the real optional pieces installed. Run the same checks CI runs (`mypy src tests scripts`), not the shorter local command, and do not merge on red.
+- Action taken: name model pinned and wired to the gate; house number redacted with the street; apply falls back to the posting link; posting vectors kept on disk; measured results in the README. Follow-up proposed: correct the type-check command in CLAUDE.md to include `tests scripts`.
+- Tags: #apply #privacy #matching #ci
+
 ## Template
 ## YYYY-MM-DD: <short title>
 - Context:

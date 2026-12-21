@@ -6,6 +6,13 @@ Both work on one section of the extracted text (from `cv.sections`) and return `
 text left on the date line or the line above it, and every line below, up to the next role's
 header, is its description (bullet glyphs are not part of a span, so the description is the
 spans' quotes joined). Lines that cannot be understood are skipped with a warning, never guessed.
+
+UK habits handled here: title and employer on separate lines around the date line (`Employer`
+then `Title  dates`, or dates, title, employer on three lines), a band or grade in brackets after
+the title (`(Band 7)` is no employer), a contract qualifier after the employer (`(6-month
+contract)` is no part of its name), and a career break, which is reported and is not a role. In
+education, a grade or classification between award and institution stays with the award (`BSc
+(Hons) Physics, 2:1, ...`), and an award on the line under its institution is joined to it.
 """
 
 from __future__ import annotations
@@ -18,7 +25,7 @@ from odyssean.cv.dates import DateRange, find_date_range
 from odyssean.cv.hooks import active_hooks
 from odyssean.cv.offsets import NormalisedText
 from odyssean.cv.sections import Section
-from odyssean.cv.titles import title_comes_first
+from odyssean.cv.titles import is_title_like, title_comes_first
 from odyssean.profile.models import Education, Role, SourceSpan
 
 _BULLET: Final = re.compile(r"^\s*(?:[-*•‣◦⁃∙▪–—]|·)\s+")
@@ -30,13 +37,45 @@ _BRACKETED: Final = re.compile(  # `Title (Employer)`
     r"^(?P<outer>[^()]+?)\s*\((?P<inner>[A-Z][^()]*)\)$"
 )
 _INSTITUTION: Final = re.compile(
-    r"\b(?:universit\w*|college|school|institute|academy|polytechnic)\b", re.IGNORECASE
+    r"\b(?:universit\w*|college|school|institute|academy|polytechnic|conservatoire|sixth\s+form)\b",
+    re.IGNORECASE,
 )
 _DEGREE: Final = re.compile(
     r"\b(?:b\.?sc|m\.?sc|b\.?a|m\.?a|b\.?eng|m\.?eng|mba|phd|dphil|bachelor\w*|master\w*|doctorate"
-    r"|diploma|certificate|degree|a[- ]levels?|gcse|hnd|hnc|pgce|llb|llm)\b",
+    r"|diploma|certificate|degree|a[- ]levels?|as[- ]levels?|o[- ]levels?|t[- ]levels?|gcses?"
+    r"|hnd|hnc|pgce|pgcert|pgdip|llb|llm|btec|nvq|svq|mphil|mres|msci|mmath|mphys|mchem|b\.?ed"
+    r"|mbbs|mbchb|highers?|baccalaureate|apprenticeship|foundation\s+degree)\b",
     re.IGNORECASE,
 )
+_GRADE_ONLY: Final = re.compile(  # `2:1`, `First Class Honours`, `Distinction`: never a place
+    r"^(?:(?:first|upper|lower|second|third|class|honou?rs|hons|division|distinction|merit|pass"
+    r"|with|predicted|expected|achieved|1st|2nd|3rd|2[:.][12]|2:i{1,2})[\s,()*:-]*)+$",
+    re.IGNORECASE,
+)
+_PART_BREAK: Final = re.compile(r"\s[|\u2014\u2013-]\s|,\s")
+_BREAK: Final = re.compile(
+    r"^(?:career\s+(?:break|gap)|sabbatical|(?:maternity|paternity|parental|adoption|shared"
+    r"\s+parental|garden(?:ing)?)\s+leave|gap\s+year|employment\s+gap|travelling"
+    r"|full[- ]time\s+(?:carer|parent)|caring\s+responsibilities|unemployed)\b",
+    re.IGNORECASE,
+)
+_BREAK_WARNING: Final = "a career break entry was skipped (it is not a role)"
+_QUALIFIER_WORDS: Final = (
+    r"\b(?:contract|contractor|permanent|temporary|temp|fixed[- ]term|ftc|part[- ]time"
+    r"|full[- ]time|maternity\s+cover|secondment|interim|freelance|placement|internship"
+    r"|seasonal|voluntary|remote|hybrid)\b"
+)
+_QUALIFIER: Final = re.compile(  # `Employer (6-month contract)`: no part of the employer's name
+    rf"\s*\((?=[^()]*{_QUALIFIER_WORDS})[^()]*\)\s*$", re.IGNORECASE
+)
+_NOT_AN_EMPLOYER: Final = re.compile(  # `Analyst (Band 7)`, `Officer (HEO)`: a grade in brackets
+    rf"^(?:(?:pay\s+|afc\s+)?(?:band|grade|level|point)\s*\w{{1,3}}|AA|AO|EO|HEO|SEO|SCS|G[67]"
+    rf"|FY[12]|ST[1-8]|CT[1-3])$|{_QUALIFIER_WORDS}",
+    re.IGNORECASE,
+)
+_HALF_EDGE: Final = " \t,;|-\u2013\u2014:"
+_SENTENCE_END: Final = re.compile(r"\.\s*$")
+_ABBREVIATION_END: Final = re.compile(r"\b(?:ltd|inc|plc|co|corp|llp)\.\s*$", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -104,7 +143,9 @@ def _split_pair(header: str) -> tuple[str, str] | None:
             if first.strip() and second.strip():
                 return first.strip(), second.strip()
     bracketed = _BRACKETED.match(header.strip())
-    return (bracketed["outer"].strip(), bracketed["inner"].strip()) if bracketed else None
+    if bracketed is None or _NOT_AN_EMPLOYER.search(bracketed["inner"].strip()):
+        return None
+    return bracketed["outer"].strip(), bracketed["inner"].strip()
 
 
 def _order(header: str, parts: tuple[str, str]) -> bool | None:
@@ -169,6 +210,8 @@ class _Entry:
     date: int  # index of the date line (may equal `header`)
     dates: DateRange
     header_text: str
+    pair: tuple[str, str] | None = None  # title and employer read from two lines, as written
+    is_break: bool = False  # a career break: it keeps its place between roles, but is no role
 
 
 def _wraps_into_header(line: _Line) -> bool:
@@ -183,12 +226,65 @@ def _starts_with_date_only_line(lines: list[_Line]) -> bool:
     return anchor is not None and not anchor[1]
 
 
+def _reads_as_header_half(text: str) -> bool:
+    """A short line that is no sentence: it may be the title or the employer of a role."""
+    if len(text.split()) > _MAX_HEADER_WORDS:
+        return False
+    return _SENTENCE_END.search(text) is None or _ABBREVIATION_END.search(text) is not None
+
+
+def _stacked(upper: str, lower: str) -> bool:
+    """True when two lines are the two halves of one role header (`Employer` over `Title`, or
+    the reverse): there is evidence which is which, and `upper` is not a whole header of its
+    own that merely wrapped onto `lower`."""
+    if not (_reads_as_header_half(upper) and _reads_as_header_half(lower)):
+        return False
+    if title_comes_first(upper, lower) is None:
+        return False
+    return _split_pair(upper) is None or (is_title_like(lower) and not is_title_like(upper))
+
+
+def _halves(upper: str, lower: str) -> tuple[str, str]:
+    """The two header lines without the comma or dash a line break left at their edges."""
+    return upper.strip(_HALF_EDGE), lower.strip(_HALF_EDGE)
+
+
 def _date_first_entry(lines: list[_Line], index: int, dates: DateRange) -> _Entry | None:
-    """The role whose date line is `index` and whose header is the plain line below it."""
+    """The role whose date line is `index` and whose header is the plain line below it, or the
+    two plain lines below it (`Title` then `Employer`)."""
     below = index + 1
     if below >= len(lines) or not _wraps_into_header(lines[below]):
         return None
-    return _Entry(index, below, index, dates, lines[below].text)
+    text = lines[below].text
+    if _BREAK.match(text):
+        return _Entry(index, below, index, dates, text, is_break=True)
+    second = below + 1
+    takes_second = second < len(lines) and _wraps_into_header(lines[second])
+    if _split_pair(text) is None and takes_second and _stacked(text, lines[second].text):
+        return _Entry(index, second, index, dates, "", pair=_halves(text, lines[second].text))
+    return _Entry(index, below, index, dates, text)
+
+
+def _dated_entry(
+    lines: list[_Line], index: int, dates: DateRange, rest: str, consumed: int
+) -> _Entry | None:
+    """The role whose date line is `index`: its header is the rest of that line or the line
+    above, and may take one more line above (the other half, or a header that wrapped)."""
+    header = index if rest else index - 1
+    if header <= consumed or header < 0:
+        return None
+    text = rest if rest else lines[header].text
+    above = header - 1
+    if _BREAK.match(text):
+        return _Entry(header, header, index, dates, text, is_break=True)
+    if _split_pair(text) is not None or above <= consumed or not _wraps_into_header(lines[above]):
+        return _Entry(header, header, index, dates, text)
+    upper = lines[above].text
+    if _stacked(upper, text):
+        return _Entry(above, header, index, dates, "", pair=_halves(upper, text))
+    if not rest and _title_employer(f"{upper} {text}"):
+        return _Entry(above, header, index, dates, f"{upper} {text}")
+    return _Entry(header, header, index, dates, text)
 
 
 def _entries(lines: list[_Line], warnings: list[str]) -> list[_Entry]:
@@ -207,19 +303,55 @@ def _entries(lines: list[_Line], warnings: list[str]) -> list[_Entry]:
             entries.append(entry)
             consumed = entry.header
             continue
-        header = index if rest else index - 1
-        if header <= consumed or header < 0:
+        if (entry := _dated_entry(lines, index, dates, rest, consumed)) is None:
             warnings.append("a date range with no role header above it was skipped")
             continue
-        text = rest if rest else lines[header].text
-        first = header
-        if not rest and _title_employer(text) is None and header - 1 > consumed:
-            joined = f"{lines[header - 1].text} {text}"
-            if _wraps_into_header(lines[header - 1]) and _title_employer(joined):
-                first, text = header - 1, joined
-        entries.append(_Entry(first, header, index, dates, text))
+        entries.append(entry)
         consumed = index
     return entries
+
+
+def _header_ranges(lines: list[_Line], entry: _Entry) -> list[tuple[int, int]]:
+    """Character ranges of the header and date lines of a role, one per span."""
+    if entry.pair is not None:
+        low, high = min(entry.first, entry.date), max(entry.header, entry.date)
+        return [(lines[i].start, lines[i].end) for i in range(low, high + 1)]
+    ranges = [(lines[entry.header].start, lines[entry.header].end)]
+    if entry.first != entry.header and entry.first < entry.date:
+        ranges = [(lines[entry.first].start, lines[entry.header].end)]
+    if entry.date != entry.header:
+        ranges.append((lines[entry.date].start, lines[entry.date].end))
+    return ranges
+
+
+def _ordered(entry: _Entry, default_title_first: bool) -> tuple[str, str] | None:
+    """`(title, employer)` of an entry; a contract qualifier is cut from the employer."""
+    if entry.pair is None:
+        pair = _title_employer(entry.header_text, default_title_first)
+    else:
+        title_first = title_comes_first(*entry.pair)
+        if title_first is None:
+            title_first = default_title_first
+        pair = entry.pair if title_first else (entry.pair[1], entry.pair[0])
+    if pair is None:
+        return None
+    return pair[0], _QUALIFIER.sub("", pair[1]).strip() or pair[1]
+
+
+def _role(
+    entry: _Entry, pair: tuple[str, str], lines: list[_Line], stop: int, norm: NormalisedText
+) -> Role:
+    body = lines[max(entry.date, entry.header) + 1 : stop]
+    description_spans = _spans(norm, [_strip_bullet(line) for line in body])
+    return Role(
+        employer=pair[1],
+        title=pair[0],
+        start=entry.dates.start,
+        end=entry.dates.end,
+        description=" ".join(s.quote for s in description_spans) or None,
+        spans=[*_spans(norm, _header_ranges(lines, entry)), *description_spans],
+        provenance="parsed",
+    )
 
 
 def extract_roles(text: str, norm: NormalisedText, section: Section) -> Extraction[Role]:
@@ -227,36 +359,34 @@ def extract_roles(text: str, norm: NormalisedText, section: Section) -> Extracti
     lines = _lines(text, section)
     warnings: list[str] = []
     entries = _entries(lines, warnings)
-    title_first = _document_order([entry.header_text for entry in entries])
+    title_first = _document_order([entry.header_text for entry in entries if not entry.is_break])
     roles: list[Role] = []
     for number, entry in enumerate(entries):
-        pair = _title_employer(entry.header_text, title_first)
+        if entry.is_break:
+            warnings.append(_BREAK_WARNING)
+            continue
+        pair = _ordered(entry, title_first)
         if pair is None:
             warnings.append("a role header could not be split into title and employer")
             continue
         stop = entries[number + 1].first if number + 1 < len(entries) else len(lines)
-        body = lines[max(entry.date, entry.header) + 1 : stop]
-        ranges = [(lines[entry.header].start, lines[entry.header].end)]
-        if entry.first != entry.header and entry.first < entry.date:
-            ranges = [(lines[entry.first].start, lines[entry.header].end)]
-        if entry.date != entry.header:
-            ranges.append((lines[entry.date].start, lines[entry.date].end))
-        description_spans = _spans(norm, [_strip_bullet(line) for line in body])
-        spans = [*_spans(norm, ranges), *description_spans]
-        roles.append(
-            Role(
-                employer=pair[1],
-                title=pair[0],
-                start=entry.dates.start,
-                end=entry.dates.end,
-                description=" ".join(s.quote for s in description_spans) or None,
-                spans=spans,
-                provenance="parsed",
-            )
-        )
+        roles.append(_role(entry, pair, lines, stop, norm))
         if entry.dates.approximate:
             warnings.append("a role has year-only dates; months were assumed")
     return Extraction(roles, warnings)
+
+
+def _last_part_institution(header: str, institution: str) -> tuple[str, str] | None:
+    """`(institution, award)` when `institution` ends in the institution proper and starts with
+    award details (`2:1, Marchmont University`): the details go back to the award."""
+    *before, last = (part.strip() for part in _PART_BREAK.split(institution))
+    if not before or not _INSTITUTION.search(last):
+        return None
+    if all(_INSTITUTION.search(part) for part in before):
+        return None  # `School of Computing, University of Fictionshire` is one institution
+    cut = header.rfind(last)
+    award = header[:cut].rstrip(_EDGE_PUNCTUATION.replace(")", "").replace("]", ""))
+    return (last, award) if cut > 0 and award else None
 
 
 def _institution_degree(header: str) -> tuple[str | None, str | None] | None:
@@ -267,8 +397,8 @@ def _institution_degree(header: str) -> tuple[str | None, str | None] | None:
     if _INSTITUTION.search(first) and not _INSTITUTION.search(second):
         return first, second or None
     if _INSTITUTION.search(second):
-        return second, first
-    if _DEGREE.search(first) and second:
+        return _last_part_institution(header, second) or (second, first)
+    if _DEGREE.search(first) and second and not _GRADE_ONLY.match(second):
         return second, first
     return (first, None) if _INSTITUTION.search(first) else None
 
@@ -323,6 +453,7 @@ class _EducationState:
     head: _Line | None = None  # a degree line whose institution is on the next line
     date_first: bool = False  # the section puts each date line above its header
     pending: tuple[DateRange, _Line] | None = None  # dates read, header not yet seen
+    awaiting_award: bool = False  # the entry just read names an institution and no award yet
 
 
 def _start_entry(state: _EducationState, line: _Line, rest: str, dates: DateRange | None,
@@ -335,6 +466,7 @@ def _start_entry(state: _EducationState, line: _Line, rest: str, dates: DateRang
         if not waits:
             state.warnings.append(_UNREADABLE)
         return
+    state.awaiting_award = item.degree is None
     if dates is None and state.pending is not None:
         pending_dates, pending_line = state.pending
         state.items.append(_with_years(item, pending_dates, norm, pending_line))
@@ -344,11 +476,25 @@ def _start_entry(state: _EducationState, line: _Line, rest: str, dates: DateRang
     state.previous = (len(state.items) - 1, line) if dates is None else None
 
 
+def _takes_award(state: _EducationState, line: _Line, norm: NormalisedText) -> bool:
+    """Give the award on `line` to the institution-only entry on the line above it
+    (`University of Fictionshire  2015 - 2018` then `BSc (Hons) Chemistry, 2:2`)."""
+    if _BULLET.match(line.text) or _INSTITUTION.search(line.text) or not _DEGREE.search(line.text):
+        return False
+    item = state.items[-1]
+    spans = [*item.spans, *_spans(norm, [(line.start, line.end)])]
+    state.items[-1] = item.model_copy(update={"degree": line.text, "spans": spans})
+    return True
+
+
 def extract_education(text: str, norm: NormalisedText, section: Section) -> Extraction[Education]:
     """Education entries: institution, degree and years, each with header and date spans."""
     all_lines = _lines(text, section)
     state = _EducationState(date_first=_starts_with_date_only_line(all_lines))
     for raw in all_lines:
+        awaiting, state.awaiting_award = state.awaiting_award, False
+        if awaiting and state.items and _takes_award(state, raw, norm):
+            continue
         joined = _joins_head(state.head, raw)
         if state.head is not None and joined is None:
             state.warnings.append(_UNREADABLE)
@@ -360,6 +506,7 @@ def extract_education(text: str, norm: NormalisedText, section: Section) -> Extr
             index = state.previous[0]
             state.items[index] = _with_years(state.items[index], dates, norm, line)
             state.previous = None
+            state.awaiting_award = state.items[index].degree is None
         elif (
             state.previous is not None
             and _is_wrap_tail(line)

@@ -98,6 +98,26 @@ def _name_spans(text: str, protected: Sequence[tuple[int, int]]) -> list[PiiSpan
     return [span for span in found if not _inside(span, protected)]
 
 
+# A house or flat number directly in front of a street name: "14", "14B", "27/A", "3-5",
+# optionally led by "Flat 2," and followed by a comma. Models often start the span at the street.
+_HOUSE_NUMBER: Final = re.compile(
+    r"(?:(?:flat|apartment|apt|unit|no\.?)\s*\d+[a-z]?\s*,?\s*)?"
+    r"\d+[a-z]?(?:[/-][a-z0-9]+)?\s*,?[ \t]*$",
+    re.IGNORECASE,
+)
+
+
+def _with_house_number(text: str, span: PiiSpan) -> PiiSpan:
+    """Widen a model address span to the left over the house number on the same line."""
+    if span.label != "address":
+        return span
+    line_start = text.rfind("\n", 0, span.start) + 1
+    found = _HOUSE_NUMBER.search(text[line_start : span.start])
+    if found is None:
+        return span
+    return PiiSpan(start=line_start + found.start(), end=span.end, label=span.label)
+
+
 def _inside(span: PiiSpan, ranges: Sequence[tuple[int, int]]) -> bool:
     return any(start <= span.start and span.end <= end for start, end in ranges)
 
@@ -128,7 +148,7 @@ class Redactor:
         spans.extend(_name_spans(text, protected))
         for detector in self._detectors:
             spans.extend(
-                s
+                _with_house_number(text, s)
                 for s in detector.detect(text)
                 if s.label not in _KEPT_LABELS and not _inside(s, protected)
             )

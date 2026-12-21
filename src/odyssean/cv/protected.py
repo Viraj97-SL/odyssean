@@ -23,7 +23,8 @@ _LABEL_END: Final = r"\s*[:\-–]\s*\S"
 _PATTERNS: Final[dict[str, re.Pattern[str]]] = {
     "photo": re.compile(r"^\s*\[?\s*(?:photo(?:graph)?)\s*\]?\s*(?:[:\-].*)?$", _FLAGS),
     "date_of_birth": re.compile(
-        r"^\s*(?:date\s+of\s+birth|d\.?\s?o\.?\s?b\.?|born(?:\s+on)?)\b\s*[:\-.]?\s*\d", _FLAGS
+        r"^\s*(?:date\s+of\s+birth|d\.?\s?o\.?\s?b\.?|born(?:\s+on)?)\b\s*[:\-\u2013\u2014.]?\s*\d",
+        _FLAGS,
     ),
     "age": re.compile(
         rf"^\s*age{_LABEL_END}|^\s*aged\s+\d{{1,2}}\b|^\s*\d{{1,2}}\s+years?\s+old\b", _FLAGS
@@ -45,7 +46,8 @@ _PATTERNS: Final[dict[str, re.Pattern[str]]] = {
     ),
     "ethnicity": re.compile(rf"^\s*(?:ethnicity|ethnic\s+origin|race){_LABEL_END}", _FLAGS),
     "right_to_work": re.compile(
-        r"^\s*(?:right\s+to\s+work|work\s+(?:permit|authori[sz]ation)|visa\s+status"
+        r"^\s*(?:(?:i\s+(?:have|hold)\s+(?:the\s+|a\s+)?)?(?:full\s+)?right\s+to\s+work"
+        r"|work\s+(?:permit|authori[sz]ation)|visa\s+status"
         r"|eligible\s+to\s+work|immigration\s+status)\b",
         _FLAGS,
     ),

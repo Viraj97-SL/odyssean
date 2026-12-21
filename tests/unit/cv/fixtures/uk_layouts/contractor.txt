@@ -1,0 +1,28 @@
+GIDEON ASHWORTH-LIM
+Contract DevOps Engineer
+Manchester ZZ4 5ZZ · 07700 900654 · gideon@example.test
+Right to work in the UK: Yes
+
+CAREER SUMMARY
+Contract DevOps engineer with eight years across banking, media and logistics. Available
+at two weeks' notice.
+
+CORE COMPETENCIES
+AWS | Terraform | Kubernetes | Python | CI/CD
+
+CAREER HISTORY
+DevOps Engineer (Contract) – Fictional Bank plc                Jan 2024 – Jun 2024
+- Migrated 40 services to EKS.
+DevOps Engineer (Contract) – Northwind Traders Ltd             Jul '23 – Dec '23
+- Wrote the Terraform modules for the landing zone.
+Platform Engineer – Quayside Media Group (6-month contract)    01/2023 - 06/2023
+- Introduced GitOps deployments.
+Cloud Engineer – Harbourline Logistics Ltd                     Mar – Sep 2022
+- Moved the build farm to spot instances.
+SRE Contractor – Meridian Placeholder Energy Services          Oct 2021 – Feb 2022
+- Set up on-call and SLO dashboards.
+Systems Administrator – Dunmore Biscuits Ltd (permanent)       2016 – Sep '21
+- Ran the Linux estate and backups.
+
+QUALIFICATIONS
+BTEC Level 3 Extended Diploma in IT, Salford Placeholder College, 2014 – 2016

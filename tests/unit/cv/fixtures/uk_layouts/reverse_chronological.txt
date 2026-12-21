@@ -1,0 +1,38 @@
+Curriculum Vitae
+
+Morwenna Trescothick
+14 Placeholder Close, Leeds ZZ6 2AB
+Tel: 0113 496 0142 | Mobile: 07700 900123
+Email: morwenna.trescothick@example.test
+Right to work in the UK: British citizen
+
+PROFESSIONAL EXPERIENCE
+
+Senior Data Analyst, Calderbrook Analytics Ltd
+Sept 2021 – Present
+• Built demand forecasting models in Python and SQL for retail clients.
+• Led a team of three analysts and ran the weekly model review.
+
+Data Analyst, Harrowgate Insurance Group
+Jan 2018 – Aug 2021
+• Automated monthly reporting with pandas, saving two days per cycle.
+
+Junior Analyst, Pennine Fictional Water plc
+2015 – 2017
+• Maintained Excel dashboards for the operations team.
+
+EDUCATION AND QUALIFICATIONS
+
+MSc Data Science (Distinction), University of Fictionshire
+2014 – 2015
+BSc (Hons) Mathematics, 2:1, Marchmont University
+2011 – 2014
+
+KEY SKILLS
+Python, SQL, pandas, Tableau, Excel
+
+INTERESTS
+Fell running, choral singing, bread baking
+
+REFERENCES
+Available on request

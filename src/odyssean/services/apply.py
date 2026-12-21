@@ -87,7 +87,7 @@ from odyssean.llm.protocol import LLMDisabledError, LLMError, LLMResponse
 from odyssean.privacy.consent import ConsentRefusedError, ConsentText
 from odyssean.privacy.gate import GateBlockedError, RedactionGate
 from odyssean.privacy.llm import GateContext, build_gated_llm
-from odyssean.privacy.redaction import Redactor
+from odyssean.privacy.name_model import installed_redactor
 from odyssean.profile.models import CandidateProfile, ScoringView
 from odyssean.profile.scoring_view import build_scoring_view
 from odyssean.services.apply_env import ApplyEnvironment
@@ -294,7 +294,7 @@ def _drafting(
     # AC-16: consent comes first, before any adapter is built, so a refusal (exit 3) cannot be
     # masked by an adapter that is not installed (`LLMUnavailableError` would turn drafting off).
     require_consent(ctx.settings, ctx.engine, LLMAccess(prompt=prompt, interactive=interactive))
-    gate = RedactionGate(Redactor())
+    gate = RedactionGate(installed_redactor(ctx.settings))
     terms = tuple(r.employer for r in profile.roles)
     try:
         client = build_gated_llm(

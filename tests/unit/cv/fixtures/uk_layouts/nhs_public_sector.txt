@@ -1,0 +1,49 @@
+CURRICULUM VITAE
+
+Name: Oluwaseun Abernethy-Cole
+Address: 8 Specimen Street, Sheffield ZZ1 2ZZ
+Telephone: 0114 496 0188
+Email: o.abernethy-cole@example.test
+Date of Birth: 14/03/1988
+Nationality: British
+
+PERSONAL PROFILE:
+Information analyst with twelve years in acute trusts and local government.
+
+EMPLOYMENT HISTORY:
+___________________
+
+April 2021 to date
+Senior Information Analyst (Band 7)
+Northmoor Teaching Hospitals NHS Foundation Trust
+Lead analyst for elective recovery reporting.
+Line manage two Band 5 analysts.
+
+September 2015 to March 2021
+Information Analyst (Band 6)
+Ridgeway Placeholder Community NHS Trust
+Produced statutory returns and waiting list reports in SQL.
+
+June 2012 until August 2015
+Performance Officer (Grade 5)
+Hallamshire Fictional Borough Council
+Reported on adult social care indicators.
+
+QUALIFICATIONS:
+______________
+
+MSc Health Informatics – University of Fictionshire (2016)
+BSc (Hons) Biomedical Science, 2:1 – Marchmont University (2010)
+NVQ Level 3 in Business Administration – Sheffield Placeholder College (2006)
+
+KEY SKILLS:
+SQL; Power BI; Excel; Statistical process control
+
+TRAINING AND DEVELOPMENT:
+Information governance refresher (2024)
+Mary Seacole leadership programme (2022)
+
+PROFESSIONAL MEMBERSHIPS:
+Member of the Fictional Association of Healthcare Analysts
+
+REFERENCES AVAILABLE ON REQUEST

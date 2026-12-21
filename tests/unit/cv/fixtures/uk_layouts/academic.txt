@@ -1,0 +1,38 @@
+CURRICULUM VITAE
+
+Dr Aurelia Penhaligon-Voss, PhD
+School of Computing, University of Fictionshire, Edinburgh ZZ8 9ZZ
+aurelia.pv@example.test · 0131 496 0077
+
+ACADEMIC APPOINTMENTS
+2020 – to date   Lecturer in Machine Learning, University of Fictionshire
+2017 – 2020      Postdoctoral Research Fellow, Royal Academy of Invention
+
+EDUCATION
+2013 – 2017   PhD Computer Science, Marchmont University
+Thesis: Sparse representations for low-resource speech recognition
+2012 – 2013   MSc Artificial Intelligence, University of Fictionshire
+2009 – 2012   BSc (Hons) Mathematics, First Class, Marchmont University
+
+PUBLICATIONS
+Penhaligon-Voss, A. and Quillfeather, T. (2022) 'Sparse adapters for speech', Journal of Imaginary Results, 14(2), pp. 101–119.
+Penhaligon-Voss, A. (2019) 'Low-resource acoustic models', Proceedings of the Fictional Speech Workshop, pp. 12–20.
+
+GRANTS AND FUNDING
+2021 – 2024   Principal Investigator, Fictional Research Council, New Investigator Award, £412,000
+2018 – 2019   Co-Investigator, Placeholder Trust Seed Fund, £18,500
+
+TEACHING
+2020 – to date   Module leader, COMP3001 Machine Learning
+2018 – 2020      Tutor, Introduction to Programming
+PGCert in Higher Education, University of Fictionshire, 2021
+
+PROFESSIONAL MEMBERSHIPS
+Fellow of the Higher Education Academy (FHEA)
+Member of the British Computer Society (MBCS)
+
+TECHNICAL SKILLS
+Python, PyTorch, Kaldi, LaTeX
+
+REFEREES
+Prof. Tamsin Quillfeather, University of Fictionshire, t.quillfeather@example.test

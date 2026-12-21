@@ -20,6 +20,7 @@ class DenseRetriever:
     def __init__(self, embedder: Embedder, cache: EmbeddingCache | None = None) -> None:
         self._embedder = embedder
         self._cache = cache or EmbeddingCache()
+        self._query_cache = EmbeddingCache()  # in memory only: a query vector is never stored
         self.model_id = embedder.model_id
 
     def retrieve(self, query: str, jobs: Sequence[Job], top_n: int) -> list[RetrievalHit]:
@@ -34,5 +35,6 @@ class DenseRetriever:
                 for posting, text, vector in zip(jobs, texts, vectors, strict=True)
             ]
         )
-        query_vector = self._cache.embed(self._embedder, [self._embedder.query_text(query)])[0]
+        query_text = self._embedder.query_text(query)
+        query_vector = self._query_cache.embed(self._embedder, [query_text])[0]
         return index.search(query_vector, top_n)

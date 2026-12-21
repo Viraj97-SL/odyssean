@@ -15,13 +15,17 @@ from odyssean.match.rerank import BgeReranker, build_reranker
 from odyssean.match.run import MatchServices
 from odyssean.match.stages import StageUnavailableError
 from odyssean.privacy.llm import GatedLLMClient
+from odyssean.storage.embedding_cache import DiskEmbeddingCache
+
+EMBEDDING_CACHE_FILE = "cache/embeddings.sqlite"
 
 
 def _dense(settings: Settings) -> DenseRetriever | None:
     if not settings.matching.dense_enabled:
         return None
     try:
-        return DenseRetriever(build_embedder(settings.matching.embedder, settings))
+        cache = DiskEmbeddingCache(settings.data_dir / EMBEDDING_CACHE_FILE)
+        return DenseRetriever(build_embedder(settings.matching.embedder, settings), cache)
     except StageUnavailableError:
         return None
 

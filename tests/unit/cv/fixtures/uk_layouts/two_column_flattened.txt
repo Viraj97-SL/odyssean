@@ -1,0 +1,20 @@
+Linus Abbeydale-Rowe
+Data Engineer
+
+CONTACT                         PROFILE
+07700 900234                    Data engineer with six years of experience building batch
+linus.ar@example.test           and streaming pipelines for retail and logistics teams.
+Glasgow ZZ2 8QQ
+                                EXPERIENCE
+SKILLS                          Senior Data Engineer, Clydeside Parcel Group
+Python                          Mar 2021 – Present
+SQL                             - Rebuilt the nightly batch as incremental dbt models.
+Apache Spark                    - Cut warehouse spend by a third.
+Apache Kafka
+dbt                             Data Engineer, Kelvinbridge Analytics Ltd
+Terraform                       Jun 2018 – Feb 2021
+                                - Ran the Kafka ingestion service.
+INTERESTS
+Hillwalking                     EDUCATION
+Film photography                BEng (Hons) Software Engineering, 2:1
+                                University of Fictionshire, 2014 – 2018

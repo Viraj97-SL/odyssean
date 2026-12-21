@@ -1,0 +1,46 @@
+{
+  "sections": [
+    "skills",
+    "summary",
+    "experience",
+    "education"
+  ],
+  "dropped": [],
+  "identity": {
+    "name": "Linus Abbeydale-Rowe",
+    "email": "linus.ar@example.test",
+    "phone": "07700 900234",
+    "postcode": "ZZ2 8QQ"
+  },
+  "summary_starts": "Data engineer with six years of experience building batch and streaming pipelines",
+  "roles": [
+    {
+      "title": "Senior Data Engineer",
+      "employer": "Clydeside Parcel Group",
+      "start": "2021-03",
+      "end": null
+    },
+    {
+      "title": "Data Engineer",
+      "employer": "Kelvinbridge Analytics Ltd",
+      "start": "2018-06",
+      "end": "2021-02"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Fictionshire",
+      "degree": "BEng (Hons) Software Engineering, 2:1",
+      "start_year": 2014,
+      "end_year": 2018
+    }
+  ],
+  "skills": [
+    "Python",
+    "SQL",
+    "Apache Spark",
+    "Apache Kafka",
+    "dbt",
+    "Terraform"
+  ]
+}

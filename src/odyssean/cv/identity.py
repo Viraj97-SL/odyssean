@@ -59,8 +59,22 @@ _CREDENTIALS: Final = frozenset(
 )  # fmt: skip
 _TITLE_WORDS: Final = TITLE_NOUNS | TITLE_MODIFIERS
 _NOT_NAMES: Final = frozenset(
-    {"curriculum vitae", "resume", "cv", "contact details", "personal details", "contact"}
+    {
+        "curriculum vitae",
+        "resume",
+        "r\u00e9sum\u00e9",
+        "cv",
+        "contact details",
+        "personal details",
+        "contact",
+    }
 )  # document titles: a short capitalised line that is no one's name
+_TITLE_PREFIX: Final = re.compile(  # `Curriculum Vitae of ...`, `CV: ...`, `Name: ...`
+    r"^(?:(?:curriculum\s+vitae|c\.?v\.?|r[e\u00e9]sum[e\u00e9])(?![^\W\d_])"
+    r"(?:\s*[:\-\u2013\u2014]|\s+(?:of|for)\b)?|(?:full\s+)?name\s*:)\s*",
+    re.IGNORECASE,
+)
+_ADDRESS_LABEL: Final = re.compile(r"^(?:home\s+)?address\s*[:\-\u2013]\s*", re.IGNORECASE)
 _MAX_NAME_WORDS: Final = 5
 _PLACE_WORDS: Final = frozenset(
     {
@@ -119,9 +133,10 @@ def _first(pattern: re.Pattern[str], lines: list[str]) -> str | None:
 
 
 def _strip_decoration(line: str) -> str:
-    """The line without a leading honorific (`Dr`), trailing credentials (`, MSc`, `PhD`) and
+    """The line without a document title or `Name:` label in front, a leading honorific
+    (`Dr`), trailing credentials (`, MSc`, `PhD`) and
     trailing pronouns (`(she/her)`, a protected attribute that is no part of the name)."""
-    words = _TRAILING_PRONOUNS.sub("", line.strip()).split()
+    words = _TRAILING_PRONOUNS.sub("", _TITLE_PREFIX.sub("", line.strip())).split()
     while words and words[0].rstrip(".").casefold() in _HONORIFICS:
         words.pop(0)
     while words and words[-1].strip(",.").casefold() in _CREDENTIALS:
@@ -230,7 +245,7 @@ def _address(lines: list[str], postcode: str | None) -> str | None:
             continue
         if (postcode and postcode in line) or _STREET.match(line):
             cleaned = line.replace(postcode, "") if postcode else line
-            return cleaned.strip(" ,;|") or None
+            return _ADDRESS_LABEL.sub("", cleaned.strip(" ,;|")).strip(" ,;|") or None
     return None
 
 

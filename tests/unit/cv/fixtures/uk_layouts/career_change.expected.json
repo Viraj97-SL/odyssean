@@ -1,0 +1,51 @@
+{
+  "sections": [
+    "summary",
+    "skills",
+    "experience",
+    "education"
+  ],
+  "dropped": [],
+  "identity": {
+    "name": "Saoirse Dunleavy-Marsh",
+    "email": "saoirse.dm@example.test",
+    "phone": "07700 900877",
+    "postcode": "ZZ9 4AP",
+    "address": "22 Placeholder Terrace, Kendal"
+  },
+  "summary_starts": "Former secondary school teacher retraining as a data analyst",
+  "roles": [
+    {
+      "title": "Trainee Data Analyst",
+      "employer": "Lakeland Fictional Building Society",
+      "start": "2024-01",
+      "end": null
+    },
+    {
+      "title": "Teacher of Mathematics",
+      "employer": "Fellside Academy",
+      "start": "2012-09",
+      "end": "2021-07"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Fictionshire",
+      "degree": "PGCE Secondary Mathematics",
+      "start_year": null,
+      "end_year": 2012
+    },
+    {
+      "institution": "Marchmont University",
+      "degree": "BSc (Hons) Mathematics (2:1)",
+      "start_year": 2008,
+      "end_year": 2011
+    }
+  ],
+  "skills": [
+    "SQL",
+    "Python",
+    "Power BI",
+    "Excel"
+  ]
+}

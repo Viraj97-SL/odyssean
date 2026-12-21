@@ -1,0 +1,57 @@
+{
+  "sections": [
+    "experience",
+    "education",
+    "skills"
+  ],
+  "dropped": [
+    "referees"
+  ],
+  "identity": {
+    "name": "Aurelia Penhaligon-Voss",
+    "email": "aurelia.pv@example.test",
+    "phone": "0131 496 0077",
+    "postcode": "ZZ8 9ZZ"
+  },
+  "summary_starts": null,
+  "roles": [
+    {
+      "title": "Lecturer in Machine Learning",
+      "employer": "University of Fictionshire",
+      "start": "2020-01",
+      "end": null
+    },
+    {
+      "title": "Postdoctoral Research Fellow",
+      "employer": "Royal Academy of Invention",
+      "start": "2017-01",
+      "end": "2020-12"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Marchmont University",
+      "degree": "PhD Computer Science",
+      "start_year": 2013,
+      "end_year": 2017
+    },
+    {
+      "institution": "University of Fictionshire",
+      "degree": "MSc Artificial Intelligence",
+      "start_year": 2012,
+      "end_year": 2013
+    },
+    {
+      "institution": "Marchmont University",
+      "degree": "BSc (Hons) Mathematics, First Class",
+      "start_year": 2009,
+      "end_year": 2012
+    }
+  ],
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Kaldi",
+    "LaTeX"
+  ]
+}

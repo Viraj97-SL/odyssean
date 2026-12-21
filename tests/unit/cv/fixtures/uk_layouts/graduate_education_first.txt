@@ -1,0 +1,35 @@
+Tobias Whitlock-Adeyemi
+Email: t.whitlock@example.test | Phone: +44 7700 900789
+Address: 5 Specimen Lane, Durham ZZ1 3ZZ
+LinkedIn: linkedin.com/in/synthetic-tobias-whitlock
+
+Education
+
+2020 – 2023  University of Fictionshire
+BSc (Hons) Computer Science, First Class
+Relevant modules: Machine Learning, Databases, Algorithms and Data Structures
+
+2018 – 2020  Ashgrove Sixth Form College
+A-Levels: Mathematics (A*), Further Mathematics (A), Physics (A)
+
+2013 – 2018  St Aldric's School
+10 GCSEs at grades 9 to 6, including English and Mathematics
+
+Work Experience
+
+Summer 2022
+Software Engineering Intern, Northwind Traders Ltd
+- Wrote Python services behind the order tracking API.
+
+Sept 2020 – June 2023
+Student Ambassador, University of Fictionshire
+- Led campus tours on open days.
+
+Skills
+Python, Java, SQL, Git, Docker
+
+Voluntary Work
+Code club mentor, Durham Placeholder Library, 2021 – 2023
+
+Hobbies and Interests
+Bouldering, chess

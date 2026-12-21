@@ -1,0 +1,59 @@
+{
+  "sections": [
+    "experience",
+    "education",
+    "skills"
+  ],
+  "dropped": [
+    "referees"
+  ],
+  "identity": {
+    "name": "Morwenna Trescothick",
+    "email": "morwenna.trescothick@example.test",
+    "phone": "0113 496 0142",
+    "postcode": "ZZ6 2AB",
+    "address": "14 Placeholder Close, Leeds"
+  },
+  "summary_starts": null,
+  "roles": [
+    {
+      "title": "Senior Data Analyst",
+      "employer": "Calderbrook Analytics Ltd",
+      "start": "2021-09",
+      "end": null
+    },
+    {
+      "title": "Data Analyst",
+      "employer": "Harrowgate Insurance Group",
+      "start": "2018-01",
+      "end": "2021-08"
+    },
+    {
+      "title": "Junior Analyst",
+      "employer": "Pennine Fictional Water plc",
+      "start": "2015-01",
+      "end": "2017-12"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Fictionshire",
+      "degree": "MSc Data Science (Distinction)",
+      "start_year": 2014,
+      "end_year": 2015
+    },
+    {
+      "institution": "Marchmont University",
+      "degree": "BSc (Hons) Mathematics, 2:1",
+      "start_year": 2011,
+      "end_year": 2014
+    }
+  ],
+  "skills": [
+    "Python",
+    "SQL",
+    "pandas",
+    "Tableau",
+    "Excel"
+  ]
+}

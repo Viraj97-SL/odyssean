@@ -29,7 +29,7 @@ from odyssean.privacy.consent import (
 )
 from odyssean.privacy.gate import RedactionGate
 from odyssean.privacy.llm import GateContext, GatedLLMClient, build_gated_llm, is_declared_local
-from odyssean.privacy.redaction import Redactor
+from odyssean.privacy.name_model import installed_redactor
 from odyssean.profile.models import CandidateProfile
 
 
@@ -88,7 +88,7 @@ def build_client(
         return build_gated_llm(
             settings,
             engine=engine,
-            gate=gate or RedactionGate(Redactor()),
+            gate=gate or RedactionGate(installed_redactor(settings)),
             context=context,
             prompt=access.prompt,
             interactive=access.interactive,

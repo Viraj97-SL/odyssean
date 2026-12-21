@@ -1,0 +1,29 @@
+Saoirse Dunleavy-Marsh
+22 Placeholder Terrace, Kendal ZZ9 4AP
+Mobile: 07700 900877
+Email: saoirse.dm@example.test
+
+Profile
+Former secondary school teacher retraining as a data analyst. Ten years of explaining
+difficult ideas to sceptical audiences, now with SQL and Python to back it up.
+
+Key Skills
+• SQL  • Python  • Power BI  • Excel
+
+Career History
+
+Trainee Data Analyst, Lakeland Fictional Building Society
+Jan 2024 – ongoing
+- Built Power BI reports for the mortgage operations team.
+
+Career break (caring responsibilities)
+Sept 2021 – Dec 2023
+- Completed a part-time data analytics bootcamp.
+
+Teacher of Mathematics, Fellside Academy
+Sep 2012 - Jul 2021
+- Taught GCSE and A-Level mathematics; head of year from 2017.
+
+Education
+PGCE Secondary Mathematics, University of Fictionshire, 2012
+BSc (Hons) Mathematics (2:1), Marchmont University, 2008 – 2011

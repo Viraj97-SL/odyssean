@@ -9,6 +9,10 @@ and month first is used only when the day-first reading is impossible) and open-
 `approximate`: a start becomes January and an end December, so a consumer never mistakes the
 guess for a stated month. A range whose end precedes its start is not a range (the parser keeps
 looking).
+
+UK short forms are read too: a two-digit year after an apostrophe (`Sep '21`), a range that
+states its year once (`Mar - Sep 2022`), and seasons (`Autumn 2019 - Summer 2021`, or `Summer
+2022` alone, which is the three months of that season). A season is always `approximate`.
 """
 
 from __future__ import annotations
@@ -36,6 +40,8 @@ _NAME: Final = (
     r"|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 )
 _YEAR: Final = r"(?:19|20)\d{2}"
+_SEASON: Final = r"(?:spring|summer|autumn|fall|winter)"
+_APOSTROPHE: Final = "['\u2018\u2019]"
 _ORDINAL: Final = r"(?:st|nd|rd|th)?"
 _NUM: Final = r"\d{1,2}"
 _POINT: Final = (
@@ -44,19 +50,37 @@ _POINT: Final = (
     rf"|(?P<{{p}}wname>{_NAME})\.?\s+(?P<{{p}}wd>{_NUM}){_ORDINAL},?\s+(?P<{{p}}wy>{_YEAR})"
     rf"|(?P<{{p}}iy>{_YEAR})[-/.](?P<{{p}}im>0[1-9]|1[0-2])(?!\d)"  # 2021-03, 2021/03, 2021.03
     rf"|(?P<{{p}}name>{_NAME})\.?,?\s+(?P<{{p}}ny>{_YEAR})"  # Mar 2021
+    rf"|(?P<{{p}}sname>{_NAME})\.?,?\s*{_APOSTROPHE}(?P<{{p}}sy>\d{{2}})(?!\d)"  # Sep '21
+    rf"|(?P<{{p}}season>{_SEASON})\s+(?P<{{p}}zy>{_YEAR})"  # Autumn 2019
     rf"|(?P<{{p}}nm>0?[1-9]|1[0-2])\s*[/.]\s*(?P<{{p}}my>{_YEAR})"  # 03/2021
     rf"|(?P<{{p}}yy>{_YEAR}))"  # 2021
 )
 _POINT_A: Final = _POINT.replace("{p}", "a_")
 _POINT_B: Final = _POINT.replace("{p}", "b_")
-_OPEN: Final = r"(?:present|current(?:ly)?|now|ongoing|to\s+date|date)"
+_OPEN: Final = r"(?:present(?:\s+day)?|current(?:ly)?|now|ongoing|to\s+date|date|today)"
 _SEPARATOR: Final = r"\s*(?:-|–|—|to|until|till)\s*"
 _RANGE: Final = re.compile(
     rf"(?<![\w/])(?:{_POINT_A})(?:{_SEPARATOR})"
     rf"(?:{_POINT_B}|(?P<open>{_OPEN}))(?![\w])",
     re.IGNORECASE,
 )
+_SHARED_YEAR: Final = re.compile(  # `Mar - Sep 2022`: the year is written once
+    rf"(?<![\w/])(?P<first>{_NAME})\.?(?:{_SEPARATOR})(?P<last>{_NAME})\.?,?\s+(?P<year>{_YEAR})"
+    r"(?![\w])",
+    re.IGNORECASE,
+)
+_LONE_SEASON: Final = re.compile(
+    rf"(?<![\w/])(?P<season>{_SEASON})\s+(?P<year>{_YEAR})(?![\w])", re.IGNORECASE
+)
 _SINGLE_YEAR: Final = re.compile(rf"(?<![\w/-])(?P<year>{_YEAR})(?![\w/-])")
+_SEASON_MONTHS: Final = {  # first and last month, and whether the last falls in the next year
+    "spring": (3, 5, 0),
+    "summer": (6, 8, 0),
+    "autumn": (9, 11, 0),
+    "fall": (9, 11, 0),
+    "winter": (12, 2, 1),
+}
+_CENTURY_PIVOT: Final = 50  # `'49` is 2049, `'50` is 1950
 _MONTH_INDEX: Final = {name: index + 1 for index, name in enumerate(_MONTH_NAMES)}
 
 
@@ -102,10 +126,25 @@ def _full_date(groups: dict[str, str | None], prefix: str) -> tuple[int, int] | 
     return None
 
 
+def _short_year(digits: str) -> int:
+    """The year of `'21`: this century below the pivot, the last one from it."""
+    value = int(digits)
+    return (2000 if value < _CENTURY_PIVOT else 1900) + value
+
+
+def _season_point(season: str, year: int, *, is_end: bool) -> tuple[int, int, bool]:
+    first, last, carry = _SEASON_MONTHS[season.lower()]
+    return (year + carry, last, True) if is_end else (year, first, True)
+
+
 def _point(match: re.Match[str], prefix: str, *, is_end: bool) -> tuple[int, int, bool] | None:
     groups = match.groupdict()
     if (full := _full_date(groups, prefix)) is not None:
         return (full[0], full[1], False) if full[1] else None
+    if groups[f"{prefix}sy"]:
+        return _short_year(groups[f"{prefix}sy"]), _written_month(groups[f"{prefix}sname"]), False
+    if groups[f"{prefix}zy"]:
+        return _season_point(groups[f"{prefix}season"], int(groups[f"{prefix}zy"]), is_end=is_end)
     if groups[f"{prefix}iy"]:
         return int(groups[f"{prefix}iy"]), int(groups[f"{prefix}im"]), False
     if groups[f"{prefix}ny"]:
@@ -141,12 +180,46 @@ def _as_range(match: re.Match[str]) -> DateRange | None:
     )
 
 
+def _shared_year_range(match: re.Match[str]) -> DateRange | None:
+    year = int(match.group("year"))
+    first, last = _written_month(match.group("first")), _written_month(match.group("last"))
+    if last < first:
+        return None
+    return DateRange(
+        _month(year, first), _month(year, last), year, year, False, match.start(), match.end()
+    )
+
+
+def _lone_season(line: str) -> DateRange | None:
+    """`Summer 2022` on its own: the three months of the season, flagged approximate."""
+    match = _LONE_SEASON.search(line)
+    if match is None:
+        return None
+    start_year, start_month, _ = _season_point(match["season"], int(match["year"]), is_end=False)
+    end_year, end_month, _ = _season_point(match["season"], int(match["year"]), is_end=True)
+    return DateRange(
+        _month(start_year, start_month),
+        _month(end_year, end_month),
+        start_year,
+        end_year,
+        True,
+        match.start(),
+        match.end(),
+    )
+
+
+def _first_range(line: str) -> DateRange | None:
+    """The valid range that starts first in `line`, of either written form."""
+    found = [r for m in _RANGE.finditer(line) if (r := _as_range(m)) is not None]
+    found += [r for m in _SHARED_YEAR.finditer(line) if (r := _shared_year_range(m)) is not None]
+    return min(found, key=lambda r: r.begin) if found else None
+
+
 def find_date_range(line: str, *, allow_single_year: bool = False) -> DateRange | None:
     """The first valid date range in `line`; optionally a lone year (as `start == end` year)."""
-    for match in _RANGE.finditer(line):
-        found = _as_range(match)
-        if found is not None:
-            return found
+    found = _first_range(line) or _lone_season(line)
+    if found is not None:
+        return found
     if allow_single_year and (single := _SINGLE_YEAR.search(line)):
         year = int(single.group("year"))
         return DateRange(
