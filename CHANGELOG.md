@@ -2,6 +2,9 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Changed (close-out, 2026-12-21)
+- Active development ended on 2026-12-21. README project status, ROADMAP, M5 and M6 gate checklists, THREAT_MODEL (section 11.5: name model, embedding cache, apply link fallback) and the held-out 4 note are updated to what was measured on 2026-12-20; [EXP-025](docs/experiments/EXP-025.md) records the UK CV layout work.
+- CLAUDE.md: the type-check command now matches CI (`mypy src tests scripts`).
 ### Added (SPEC-006: name model for the redaction gate)
 - The redaction gate can now be satisfied on a normal install. `urchade/gliner_multi-v2.1` (Apache-2.0, safetensors) and the tokenizer files of `microsoft/mdeberta-v3-base` (MIT) are pinned by revision and SHA-256 in the model manifest; `odyssean privacy models fetch microsoft/mdeberta-v3-base` and `odyssean privacy models fetch urchade/gliner_multi-v2.1` install them (about 1.2 GB). Once both are installed the LLM judge, CV extraction, rewording and apply drafting use the name detector; before that they were always refused with `model_missing`. Loading stays local: the verified tokenizer files are copied into a cache under the models folder so the library does not look the backbone up online.
 - A house or flat number directly in front of an address the model found is redacted with it (`14, `, `27/A, `, `Flat 2, 14 `). Found on a live run: the model marked the street but left the number, and the gate then refused the prompt with `residual_identifier (address)`.

@@ -325,7 +325,7 @@ Both surfaces call the same service functions; a test fails if a UI action has n
 
 - Every tier ends with a plan waiting for your approval; filling is the same step as before.
 - The tiers, the analyser that decides what follows a failure, and the supervisor share a whiteboard: an ordered log of every delegation, report and decision. Read it with `apply run-show RUN_ID` or on the run's page. `apply runs` lists runs.
-- Memory has three layers in your local store: short (one run), medium (30 days, for example what failed for a job) and long (kept). Redis and similarity search over stored postings are not built.
+- Memory has three layers in your local store: short (one run), medium (30 days, for example what failed for a job) and long (kept). `odyssean match similar "QUERY"` searches every stored posting for the ones most like a phrase. Redis is not built.
 - A CAPTCHA, bot check or sign-in page is never worked around. The browser stays open, you are told what to do, and the tool waits for you (five minutes by default). If you do not clear it, the job is reported as needing you. If you saved a sign-in for that site (`odyssean apply signin HOST`, kept in your operating system's keyring and nowhere else; `--check` and `--forget` to inspect or remove it) it is typed in for you; you press the sign-in button and handle any second factor.
 - Tier 3 has only been tested against stand-in pages, not a real Lever or Ashby page.
 
@@ -428,11 +428,13 @@ You are responsible for each site's terms, robots.txt and rate limits, and for t
 
 ## Project status
 
+**Active development ended on 2026-12-21.** The repository stays public under Apache-2.0 and can be cloned, run and forked as it is; the open items below are not scheduled. The weekly snapshot job is the only thing the maintainer runs.
+
 **Pre-release (version 0.0.1).** There is no packaged release. SPEC-001 to SPEC-005 are all on `main`.
 
 - **Core engine and Westwatch (SPEC-001):** approved and working end to end.
-- **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. all-MiniLM-L6-v2 and JobBERT-v2 are now pinned by checksum, and EXP-019 has measured the retrieval arms on human labels. Pending: the reranker model pin and run, the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
-- **Assisted apply (SPEC-003, M6):** implemented and tested against local mock forms only. It has not been run against a real ATS page; that check is a maintainer step ([runbook](docs/runbooks/apply-real-site.md)), as are the other items in [M6_GATE](docs/M6_GATE.md).
+- **CV and matching (SPEC-002, M5):** implemented; the gate is not passed. all-MiniLM-L6-v2 and JobBERT-v2 are now pinned by checksum, and EXP-019 has measured the retrieval arms on human labels. The reranker and the name-redaction model are pinned too, and the reranker and the LLM judge have each run once on real data (see "Measured on a live run"). Pending: the silver-labelled evaluation runs and the nDCG target. See [M5_GATE](docs/M5_GATE.md).
+- **Assisted apply (SPEC-003, M6):** implemented and tested against local mock forms. On real data it has been run as far as planning: 4 of 8 real Greenhouse postings planned through to "awaiting approval" (2026-12-20). Opening a real form in the browser and a person clicking Submit has not been done; that check is a maintainer step ([runbook](docs/runbooks/apply-real-site.md)), as are the other items in [M6_GATE](docs/M6_GATE.md).
 
 - **Apply orchestration and IT roles ([SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md)):** on `main`. Built: the whole apply flow in the UI or the terminal; IT role families beyond AI/ML (software, front end, back end, mobile, DevOps/SRE, cloud, network, security, QA, IT support, systems and database administration, architecture, technical management, UX/UI) with `ODYSSEAN_ROLE_SCOPE=it` to search for them; supervised runs over three tiers with a shared whiteboard and three memory layers; opt-in automatic approval and submission. Tested with mock forms and stand-in pages only, not against a real employer's site. Similarity search over stored postings is built (`odyssean match similar`). Not built: Redis, and resuming the same application after a challenge. The design excludes defeating CAPTCHAs or bot detection: a challenge is handed to you.
 
