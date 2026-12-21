@@ -2,6 +2,24 @@
 Format: Keep a Changelog. Versioning: SemVer.
 
 ## [Unreleased]
+### Added (SPEC-006: name model for the redaction gate)
+- The redaction gate can now be satisfied on a normal install. `urchade/gliner_multi-v2.1` (Apache-2.0, safetensors) and the tokenizer files of `microsoft/mdeberta-v3-base` (MIT) are pinned by revision and SHA-256 in the model manifest; `odyssean privacy models fetch microsoft/mdeberta-v3-base` and `odyssean privacy models fetch urchade/gliner_multi-v2.1` install them (about 1.2 GB). Once both are installed the LLM judge, CV extraction, rewording and apply drafting use the name detector; before that they were always refused with `model_missing`. Loading stays local: the verified tokenizer files are copied into a cache under the models folder so the library does not look the backbone up online.
+- A house or flat number directly in front of an address the model found is redacted with it (`14, `, `27/A, `, `Flat 2, 14 `). Found on a live run: the model marked the street but left the number, and the gate then refused the prompt with `residual_identifier (address)`.
+- No new package: `gliner` was already in the `cv` extra.
+### Added (SPEC-006: similarity search over stored postings)
+- `odyssean match similar "QUERY" [--top N]` searches every stored posting for the ones most like a phrase: dense search when dense retrieval is on and the model is installed, keyword search (BM25) otherwise. The output says which was used.
+- Posting vectors are now kept on disk (`<data_dir>/cache/embeddings.sqlite`), keyed by model, revision and text hash, so a second run embeds only new or changed postings. Before this every run embedded every posting again. The query (your redacted CV text or a search phrase) is embedded in memory and never written to that file.
+- Still not built: Redis for the short- and medium-term memory layers.
+### Fixed (found by a live run on 9,918 postings)
+- Apply: a posting with no separate apply link (every Greenhouse posting) is now planned from its posting link; before, it was refused as "the job has no apply link". The host allowlist still applies. On 8 real Greenhouse-hosted postings, 4 now plan through to "awaiting approval" and 4 stop because the profile has no phone number.
+- The loaded name model is kept for the life of the process, not loaded again for each job.
+- CI: type errors in two SPEC-006 test files stopped the test jobs on `main` (PR #14).
+- Measured results from the live run are in the README under "Measured on a live run".
+### Changed (CV parser: UK layouts)
+- The rule-based CV parser handles ten UK layouts, each with a synthetic fixture and expected output: reverse-chronological, skills-based, graduate with education first, academic, two-column export flattened to text, personal statement at the top, contractor with many short roles, career change with a career break, NHS / public sector with bands and grades, and a skills matrix.
+- UK conventions: heading synonyms in any case with colons or underlines (Personal Statement, Key Skills, Employment History, Career History, Education and Qualifications, Professional Memberships, Voluntary Work, Interests, References); date forms (`Sept 2021 – Present`, `Sep '21`, `09/2021 - 03/2023`, `2019-2021`, "to date", "ongoing", seasons); qualifications (GCSEs, A-Levels, BTEC, HND, BSc (Hons) with 2:1 or First, MSc, PGCE, NVQ, Level 3 apprenticeships); every UK postcode shape, `+44` and `0` phone forms; "Curriculum Vitae" title lines; date of birth, nationality, driving licence and right-to-work lines no longer become skills or roles.
+- Measured with `odyssean metrics cv-parse` before and after: the original set and held-out sets 1 to 3 are unchanged (0.933, 0.947, 0.947, 0.775 field accuracy); held-out set 4 went from 0.386 to 0.647 (roles F1 0.200 to 0.728). Held-out 4 is no longer independent evidence: its failure causes are listed in EXP-009 and several new rules match them. Two of its layouts (`designer_two_tone`, `moderncv_like`) did not improve.
+- Not handled: two columns flattened with single spaces, label-per-line application forms (`Employer:` / `Job Title:`), letter-spaced headings, a qualification with no institution.
 ### Added (SPEC-006: one-surface apply)
 - [SPEC-006](docs/specs/SPEC-006-apply-orchestration-and-it-roles.md): apply orchestration in three tiers with a supervisor and layered memory, the whole apply flow on one surface, and IT role families beyond AI/ML. Only the first slice below is built.
 - The whole assisted-apply flow now works in the local UI as well as the terminal: accept the notice (`/apply/notice`), "Plan application" on a match or a job page, type your own value for a field, "Open the form and fill it" (a visible browser on a worker thread; close its window when you are done), "I sent this application myself", and the outcome. Each action calls the same service function as its command.
